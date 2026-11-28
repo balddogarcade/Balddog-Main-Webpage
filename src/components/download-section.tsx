@@ -110,7 +110,7 @@ export function DownloadSection() {
 
                   <div className="flex items-center gap-2 text-xs text-muted-gray pt-1">
                     <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <span>Compilado con R8 ProGuard • Binarios Rust optimizados con llvm-strip</span>
+                    <span>Compilado con R8 ProGuard • Binarios Rust (llvm-strip) • Soporte 16 KB</span>
                   </div>
                 </div>
 
@@ -132,7 +132,7 @@ export function DownloadSection() {
                   </li>
                   <li className="flex items-start gap-2 bg-graphite/40 p-3 rounded-none border border-charcoal">
                     <span className="font-mono text-arcade-magenta font-bold">3.</span>
-                    <span>Abre la app, otorga permisos de almacenamiento y ¡a jugar!</span>
+                    <span>Abre la app, inicia sesión y ¡a jugar!</span>
                   </li>
                 </ol>
               </div>
@@ -191,7 +191,7 @@ export function DownloadSection() {
                     Ficha Técnica del Build
                   </span>
                 </div>
-                <Badge variant="mono">RELEASE</Badge>
+                <Badge variant="mono">RELEASE v0.6.1</Badge>
               </div>
 
               <div className="divide-y divide-charcoal/60 font-mono text-xs">
@@ -205,7 +205,7 @@ export function DownloadSection() {
                 </div>
                 <div className="py-3 flex justify-between items-center">
                   <span className="text-muted-gray">Tamaño del APK</span>
-                  <span className="text-arcade-magenta font-bold">~25.4 MB</span>
+                  <span className="text-arcade-magenta font-bold">~88.6 MB</span>
                 </div>
                 <div className="py-3 flex justify-between items-center">
                   <span className="text-muted-gray">Android Mínimo</span>
@@ -225,7 +225,7 @@ export function DownloadSection() {
                 </div>
                 <div className="py-3 flex justify-between items-center">
                   <span className="text-muted-gray">Licencia</span>
-                  <span className="text-emerald-400">GPL-3.0 / Open Source</span>
+                  <span className="text-emerald-400">MIT / Open Source</span>
                 </div>
               </div>
 
