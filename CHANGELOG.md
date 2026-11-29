@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Added
+- Rebuilt `public/wasm/fbneo.js` and `public/wasm/fbneo.wasm.gz` via `.github/workflows/build-wasm.yml` with integrated `rcheevos` (`rc_runtime`), counterfactual `CoinProbe`, and `zstd` compression.
 - Added `/profile` (`MyProfileView`) with profile/username editing, DiceBear avatar randomizer, SVG country flag selector (`country-flag-icons`), `is_private` toggle, 1CC high scores, match history, follower/following management, ROM cache usage/cleanup, and `delete-account` integration.
 - Added `/rankings` (`RankingsView`) for global and per-game 1CC leaderboards with `FollowButton` social actions (also added to `/u/[username]`).
 - Added live Single-Player browser emulation (`LiveGamePlayerModal`, `src/lib/session-recorder.ts`) integrated into `/games/[slug]` with mandatory login, 1CC cold-boot rules, "Reiniciar 1CC", 2nd-credit confirmation dialog, automatic `.bsv.zst` high-score submission, 25-minute JWT refresh, `BroadcastChannel` multi-tab lock, Screen Wake Lock, auto-pause on blur/hidden, and `keepalive` play-session/match-history telemetry.
@@ -33,5 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/releases/tag/v0.1.0
