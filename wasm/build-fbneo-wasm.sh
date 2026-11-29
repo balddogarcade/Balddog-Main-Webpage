@@ -53,7 +53,6 @@ emcc -O3 -fno-fast-math -ffp-contract=off \
   -s FORCE_FILESYSTEM=1 \
   -s EXPORTED_RUNTIME_METHODS='["FS","ccall","cwrap","HEAPU8","HEAP16"]' \
   -s EXPORTED_FUNCTIONS='["_malloc","_free","_bd_init","_bd_load_game","_bd_set_input_frame","_bd_run_frame","_bd_reset","_bd_unload_game","_bd_get_video_ptr","_bd_get_video_width","_bd_get_video_height","_bd_get_audio_ptr","_bd_get_audio_frames","_bd_get_sample_rate","_bd_get_ram_ptr","_bd_get_ram_size","_bd_lboard_init","_bd_lboard_eval","_bd_lboard_reset","_bd_lboard_is_active","_bd_lboard_get_score","_bd_lboard_is_triggered","_bd_probe_coin","_bd_compress_zstd","_bd_free_buf"]' \
-  -I"${BUILD_DIR}/fbneo/src/burner/libretro" \
   -I"${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/include" \
   -I"${BUILD_DIR}/rcheevos/include" \
   -I"${BUILD_DIR}/rcheevos/src" \
