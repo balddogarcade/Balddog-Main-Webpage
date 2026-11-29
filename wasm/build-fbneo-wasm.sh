@@ -45,6 +45,7 @@ emcc -O3 -fno-fast-math -ffp-contract=off \
   -Wl,--allow-multiple-definition \
   -DRC_DISABLE_LUA \
   -DZSTD_DISABLE_ASM \
+  -DUSE_LIBRETRO_VFS \
   -s MODULARIZE=1 \
   -s EXPORT_NAME=createFbneoModule \
   -s ALLOW_MEMORY_GROWTH=1 \
@@ -62,7 +63,12 @@ emcc -O3 -fno-fast-math -ffp-contract=off \
   "${BUILD_DIR}/rcheevos/src/util/"*.c \
   "${BUILD_DIR}/zstd/lib/common/"*.c \
   "${BUILD_DIR}/zstd/lib/compress/"*.c \
-  "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.a" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/streams/file_stream_transforms.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/streams/file_stream.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/vfs/vfs_implementation.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/compat/compat_strl.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/encodings/encoding_utf.c" \
+  -Wl,--start-group "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.a" -Wl,--end-group \
   -o "${OUT_DIR}/fbneo.js"
 
 gzip -9 -n -f "${OUT_DIR}/fbneo.wasm"
