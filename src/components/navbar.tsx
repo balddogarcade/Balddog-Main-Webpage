@@ -4,16 +4,21 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Download, Menu, X } from "lucide-react";
+import { LogIn, LogOut, Menu, Trophy, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/auth/auth-context";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [userMenuOpen, setUserMenuOpen] = React.useState(false);
   const pathname = usePathname();
+  const { user, profile, isLoading, openAuthModal, signOut } = useAuth();
 
   const isHomeActive = pathname === "/";
   const isCatalogActive = pathname === "/games" || pathname.startsWith("/games/");
+  const isRankingsActive = pathname === "/rankings" || pathname.startsWith("/rankings/");
   const isRoomsActive =
     pathname === "/rooms" ||
     pathname.startsWith("/rooms/") ||
@@ -31,6 +36,8 @@ export function Navbar() {
     `block rounded-none px-3 py-2 text-sm font-medium hover:bg-graphite hover:text-pure-white ${
       active ? "text-arcade-magenta" : "text-silver-gray"
     }`;
+
+  const displayUsername = profile?.username ?? user?.email?.split("@")[0] ?? "jugador";
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-charcoal/80 bg-obsidian/85 backdrop-blur-md">
@@ -67,7 +74,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-7">
           <Link
             href="/"
             onClick={() => trackNavigation("/", "navbar_desktop", "Inicio")}
@@ -81,6 +88,13 @@ export function Navbar() {
             className={getDesktopLinkClass(isCatalogActive)}
           >
             Catálogo
+          </Link>
+          <Link
+            href="/rankings"
+            onClick={() => trackNavigation("/rankings", "navbar_desktop", "Rankings")}
+            className={getDesktopLinkClass(isRankingsActive)}
+          >
+            Rankings
           </Link>
           <Link
             href="/rooms"
@@ -98,29 +112,98 @@ export function Navbar() {
           </Link>
         </nav>
 
-        {/* Action Button */}
-        <div className="hidden sm:flex items-center gap-3">
-          <Link
-            href="/#download"
-            onClick={() => trackNavigation("/#download", "navbar_cta", "Instalar App")}
-          >
-            <Button variant="default" size="sm" className="gap-2">
-              <Download className="h-4 w-4" />
-              <span>Instalar App</span>
+        {/* Auth Action / User Menu (Desktop) */}
+        <div className="hidden sm:flex items-center gap-3 relative">
+          {!isLoading && user ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 bg-carbon border border-charcoal hover:border-steel px-3 py-1.5 text-xs font-mono text-pure-white transition-colors rounded-none"
+              >
+                <DiceBearAvatar
+                  seed={profile?.avatar_seed || displayUsername}
+                  size={22}
+                  className="border border-charcoal"
+                />
+                <span className="max-w-[120px] truncate">@{displayUsername}</span>
+              </button>
+
+              {userMenuOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-carbon border border-charcoal shadow-xl z-50 py-1">
+                  <Link
+                    href="/profile"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      trackNavigation("/profile", "navbar_user_menu", "Mi Perfil");
+                    }}
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-silver-gray hover:bg-graphite hover:text-pure-white"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    Mi Perfil
+                  </Link>
+                  <Link
+                    href="/rankings"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      trackNavigation("/rankings", "navbar_user_menu", "Rankings");
+                    }}
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-silver-gray hover:bg-graphite hover:text-pure-white"
+                  >
+                    <Trophy className="h-3.5 w-3.5" />
+                    Rankings 1CC
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      void signOut();
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-mono text-arcade-magenta hover:bg-graphite text-left border-t border-charcoal"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Cerrar Sesión
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Button
+              variant="default"
+              size="sm"
+              className="gap-2"
+              onClick={() => openAuthModal("login", "navbar_desktop")}
+            >
+              <LogIn className="h-4 w-4" />
+              <span>Iniciar Sesión</span>
             </Button>
-          </Link>
+          )}
         </div>
 
         {/* Mobile menu trigger */}
         <div className="flex md:hidden items-center gap-2">
-          <Link
-            href="/#download"
-            onClick={() => trackNavigation("/#download", "navbar_mobile_cta", "Instalar App")}
-          >
-            <Button variant="default" size="sm" className="h-9 px-3 text-xs">
-              <Download className="h-3.5 w-3.5" />
+          {!isLoading && user ? (
+            <Link
+              href="/profile"
+              onClick={() => trackNavigation("/profile", "navbar_mobile_avatar", "Perfil")}
+              className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal px-2 py-1 text-xs font-mono text-pure-white"
+            >
+              <DiceBearAvatar
+                seed={profile?.avatar_seed || displayUsername}
+                size={20}
+              />
+            </Link>
+          ) : (
+            <Button
+              variant="default"
+              size="sm"
+              className="h-9 px-3 text-xs gap-1.5"
+              onClick={() => openAuthModal("login", "navbar_mobile")}
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span className="hidden xs:inline">Entrar</span>
             </Button>
-          </Link>
+          )}
           <button
             onClick={() => {
               const nextState = !mobileMenuOpen;
@@ -159,6 +242,16 @@ export function Navbar() {
             Catálogo
           </Link>
           <Link
+            href="/rankings"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              trackNavigation("/rankings", "navbar_mobile", "Rankings");
+            }}
+            className={getMobileLinkClass(isRankingsActive)}
+          >
+            Rankings
+          </Link>
+          <Link
             href="/rooms"
             onClick={() => {
               setMobileMenuOpen(false);
@@ -178,6 +271,30 @@ export function Navbar() {
           >
             Wiki
           </Link>
+          {user && (
+            <>
+              <Link
+                href="/profile"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  trackNavigation("/profile", "navbar_mobile", "Mi Perfil");
+                }}
+                className={getMobileLinkClass(pathname === "/profile")}
+              >
+                Mi Perfil (@{displayUsername})
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void signOut();
+                }}
+                className="block w-full text-left rounded-none px-3 py-2 text-sm font-medium text-arcade-magenta hover:bg-graphite"
+              >
+                Cerrar Sesión
+              </button>
+            </>
+          )}
         </div>
       )}
     </header>

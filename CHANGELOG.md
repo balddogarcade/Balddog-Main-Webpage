@@ -8,10 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added Firebase 3-pillar Web observability helpers: `src/lib/performance.ts` (`measureAsync` / `startTrace`), `src/lib/diagnostics.ts` (`addBreadcrumb` / `recordNonFatal` + global error listeners), and extended `src/lib/analytics.ts` (`setAnalyticsUser` + typed auth/ROM/game/social events) with unit tests.
+- Added `@supabase/ssr` authentication (`src/lib/supabase/*`, scoped `src/middleware.ts`, dual-flow `/auth/callback` supporting PKCE `code` and OTP `token_hash`), `AuthProvider`, and `AuthModal` (Google OAuth + Email/Password + password recovery + welcome email trigger).
 - Added `.github/workflows/release.yml` for SemVer tag releases with automated `CHANGELOG.md` notes, WASM artifact packaging with SHA-256 checksums, SLSA Build Provenance attestation, GitHub Release publishing, and Cloudflare Workers deployment.
 - Added `.github/workflows/build-wasm.yml` for on-demand Emscripten builds of `public/wasm/fbneo.js` and `public/wasm/fbneo.wasm.gz`.
 
 ### Changed
+- Replaced the Navbar "Instalar App" button with "Iniciar Sesión" and authenticated user menu (`Navbar` + `Rankings` link), and expanded `PublicGame` / `PUBLIC_GAME_SELECT` with ROM metadata and `score_config`.
 - Updated `.github/workflows/deploy.yml` and `.github/workflows/quality.yml` to pass `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` during build and CI checks.
 
 ### Fixed

@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { sanitizeAnalyticsParams } from "./analytics-utils.ts";
+import {
+  sanitizeAnalyticsParams,
+  sanitizeDiagnosticString,
+  sanitizeTraceAttributes,
+} from "./analytics-utils.ts";
 
 describe("analytics helpers", () => {
   it("sanitizeAnalyticsParams strips undefined values", () => {
@@ -28,5 +32,22 @@ describe("analytics helpers", () => {
   it("sanitizeAnalyticsParams returns undefined when all values are undefined", () => {
     const result = sanitizeAnalyticsParams({ a: undefined, b: undefined });
     assert.equal(result, undefined);
+  });
+
+  it("sanitizeDiagnosticString redacts emails, bearer tokens, and JWTs", () => {
+    const raw =
+      "Failed for user@example.com with Bearer secret_token_123 and eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig";
+    const result = sanitizeDiagnosticString(raw);
+    assert.equal(result.includes("user@example.com"), false);
+    assert.equal(result.includes("secret_token_123"), false);
+    assert.equal(result.includes("eyJ"), false);
+  });
+
+  it("sanitizeTraceAttributes cleans keys and truncates values", () => {
+    const result = sanitizeTraceAttributes({
+      "game-slug": "mslug3",
+      empty: undefined,
+    });
+    assert.deepEqual(result, { game_slug: "mslug3" });
   });
 });

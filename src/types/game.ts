@@ -1,3 +1,8 @@
+export interface GameScoreConfig {
+  lboard?: string | null;
+  [key: string]: unknown;
+}
+
 export interface PublicGame {
   id: string;
   slug: string;
@@ -8,6 +13,13 @@ export interface PublicGame {
   is_coop: boolean;
   download_count: number;
   total_play_seconds: number;
+  rom_filename: string | null;
+  ipfs_cid: string | null;
+  sha256: string | null;
+  crc32: string | null;
+  size_bytes: number | null;
+  max_valid_score: number | null;
+  score_config: GameScoreConfig | null;
   game_name: string | null;
   adb_title: string | null;
   short_title: string | null;
