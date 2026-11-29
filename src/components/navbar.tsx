@@ -51,9 +51,9 @@ export function Navbar() {
           <Image
             src="/images/logo-neogeo.webp"
             alt="bald.dog ARCADE"
-            width={245}
-            height={40}
-            className="h-9 sm:h-10 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
+            width={196}
+            height={32}
+            className="h-7 sm:h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
             priority
           />
         </Link>
