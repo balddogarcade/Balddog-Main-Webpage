@@ -691,7 +691,7 @@ export function LiveGamePlayerModal({
       )}
 
       {/* Main viewport */}
-      <div className="relative flex-1 flex items-center justify-center bg-pure-black overflow-hidden">
+      <div className="relative flex-1 min-h-0 w-full flex items-center justify-center bg-pure-black overflow-hidden">
         {stage !== "ready" ? (
           <div className="w-full max-w-md px-6 py-8 space-y-5 bg-carbon border border-charcoal">
             <div className="space-y-3 text-xs font-mono">
@@ -762,7 +762,7 @@ export function LiveGamePlayerModal({
           <>
             <canvas
               ref={canvasRef}
-              className="max-h-full max-w-full object-contain"
+              className="h-full w-full object-contain"
               style={{ imageRendering: "pixelated" }}
             />
             {isPaused && !show2ndCreditConfirm && !showRemap && (

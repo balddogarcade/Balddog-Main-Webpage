@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Scaled `LiveGamePlayerModal` `<canvas>` to `h-full w-full object-contain` inside a `min-h-0` flex viewport so low-resolution arcade framebuffers fill the screen cleanly with crisp pixel-art rendering.
 - Fixed Google OAuth redirect falling back to `localhost:3000` by updating Supabase Auth `site_url` to `https://bald.dog`, adding wildcard `/auth/callback/**` allow-list entries, passing clean `/auth/callback/` `redirectTo` with `bd_auth_next` cookie, and adding the Google icon (`ic_google`) plus `cursor-pointer` to the OAuth button in `AuthModal`.
 
 ## [0.2.0] - 2026-11-29
