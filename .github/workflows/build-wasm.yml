@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Emscripten SDK
-        uses: mymindstorm/setup-emsdk@e2100a24a78201e9445b689139d08c20461a1b43 # v14
+        uses: mymindstorm/setup-emsdk@6ab9eb1bda2574c4ddb79809fc9247783eaf9021 # v14
         with:
           version: "3.1.73"
 
@@ -24,7 +24,7 @@ jobs:
         run: bash ./wasm/build-fbneo-wasm.sh
 
       - name: Upload WASM artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b54b0dca091bc49e513c54b77 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fbneo-wasm
           path: |
