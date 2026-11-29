@@ -28,12 +28,13 @@ if [ ! -d "${BUILD_DIR}/zstd" ]; then
 fi
 
 echo "Building FBNeo libretro static archive (deterministic single-thread)..."
-make -C "${BUILD_DIR}/fbneo/src/burner/libretro" \
+emmake make -C "${BUILD_DIR}/fbneo/src/burner/libretro" \
   platform=emscripten \
+  CC=emcc \
+  CXX=em++ \
+  AR=emar \
   EXTERNAL_ZLIB=0 \
   HAVE_GRIFFIN=0 \
-  CFLAGS="-O3 -fno-fast-math -ffp-contract=off" \
-  CXXFLAGS="-O3 -fno-fast-math -ffp-contract=off" \
   -j"$(nproc)"
 
 echo "Compiling rcheevos + zstd + bridge.cpp into fbneo.js / fbneo.wasm..."
