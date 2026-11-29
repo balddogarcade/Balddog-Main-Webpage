@@ -42,6 +42,11 @@ import {
 } from "@/lib/ipfs-loader";
 import { measureAsync } from "@/lib/performance";
 import {
+  computeNextPeak1ccScore,
+  hasPending1ccSubmission,
+  shouldCaptureOnFrame,
+} from "@/lib/score-capture";
+import {
   ensureFreshAccessToken,
   flushPlaySessionTelemetry,
   submit1ccScoreIfBest,
@@ -79,6 +84,7 @@ export function LiveGamePlayerModal({
   const [creditsUsed, setCreditsUsed] = React.useState(0);
   const [is1ccDisqualified, setIs1ccDisqualified] = React.useState(!hasLboard);
   const [submitStatus, setSubmitStatus] = React.useState<string | null>(null);
+  const [isExiting, setIsExiting] = React.useState(false);
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
@@ -94,10 +100,19 @@ export function LiveGamePlayerModal({
   const creditsUsedRef = React.useRef(creditsUsed);
   const is1ccDisqualifiedRef = React.useRef(is1ccDisqualified);
   const liveScoreRef = React.useRef(liveScore);
+  const peak1ccScoreRef = React.useRef(0);
+  const lastSubmittedScoreRef = React.useRef(0);
+  const prevSubmittedScoreRef = React.useRef(0);
+  const prevLboardTriggeredRef = React.useRef(false);
+  const prevLboardActiveRef = React.useRef(false);
+  const pendingExportRef = React.useRef<{
+    promise: Promise<void>;
+    resolve: () => void;
+    targetScore: number;
+  } | null>(null);
   const pendingCoinFramesRef = React.useRef(0);
   const prevCoinHeldRef = React.useRef(false);
   const inFlightStepRef = React.useRef(false);
-  const submittedRunRef = React.useRef(false);
   const telemetryFlushedRef = React.useRef(false);
   const activeSecondsRef = React.useRef(0);
   const sessionUuidRef = React.useRef(crypto.randomUUID());
@@ -107,8 +122,8 @@ export function LiveGamePlayerModal({
   }, [bindings]);
 
   React.useEffect(() => {
-    isPausedRef.current = isPaused || showRemap || show2ndCreditConfirm;
-  }, [isPaused, showRemap, show2ndCreditConfirm]);
+    isPausedRef.current = isPaused || isExiting || showRemap || show2ndCreditConfirm;
+  }, [isPaused, isExiting, showRemap, show2ndCreditConfirm]);
 
   React.useEffect(() => {
     isMutedRef.current = isMuted;
@@ -168,7 +183,48 @@ export function LiveGamePlayerModal({
     };
   }, [stage]);
 
-  // Auto-pause on tab hidden / window blur + keepalive telemetry on pagehide
+  const triggerReplayExportAndSubmit = React.useCallback(async (): Promise<void> => {
+    if (pendingExportRef.current) {
+      await pendingExportRef.current.promise;
+    }
+    if (!workerRef.current || !user) return;
+    if (
+      !hasPending1ccSubmission({
+        hasLboard,
+        is1ccDisqualified: is1ccDisqualifiedRef.current,
+        creditsUsed: creditsUsedRef.current,
+        peak1ccScore: peak1ccScoreRef.current,
+        lastSubmittedScore: lastSubmittedScoreRef.current,
+        maxValidScore: game.max_valid_score,
+      })
+    ) {
+      return;
+    }
+
+    const targetScore = peak1ccScoreRef.current;
+    prevSubmittedScoreRef.current = lastSubmittedScoreRef.current;
+    lastSubmittedScoreRef.current = targetScore;
+
+    let resolveExport = () => {};
+    const promise = new Promise<void>((resolve) => {
+      resolveExport = resolve;
+    });
+    pendingExportRef.current = {
+      promise,
+      resolve: resolveExport,
+      targetScore,
+    };
+
+    setSubmitStatus("Comprimiendo y enviando récord 1CC...");
+    workerRef.current.postMessage({
+      type: "exportReplay",
+      romCrc32: parseCrc32Hex(game.crc32),
+    });
+
+    await promise;
+  }, [game.crc32, game.max_valid_score, hasLboard, user]);
+
+  // Auto-pause on tab hidden / window blur + checkpoint 1CC + keepalive telemetry on pagehide
   React.useEffect(() => {
     const flushKeepalive = () => {
       if (telemetryFlushedRef.current || !user) return;
@@ -179,7 +235,7 @@ export function LiveGamePlayerModal({
           gameSlug: game.slug,
           uid: user.id,
           durationSeconds: activeSecondsRef.current,
-          score: liveScoreRef.current,
+          score: Math.max(liveScoreRef.current, peak1ccScoreRef.current),
           is1cc: !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1,
           sessionUuid: sessionUuidRef.current,
           keepalive: true,
@@ -190,11 +246,28 @@ export function LiveGamePlayerModal({
     const onVisibility = () => {
       if (document.hidden) {
         setIsPaused(true);
-        flushKeepalive();
+        void triggerReplayExportAndSubmit();
       }
     };
     const onBlur = () => {
       setIsPaused(true);
+    };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (
+        user &&
+        (pendingExportRef.current ||
+          hasPending1ccSubmission({
+            hasLboard,
+            is1ccDisqualified: is1ccDisqualifiedRef.current,
+            creditsUsed: creditsUsedRef.current,
+            peak1ccScore: peak1ccScoreRef.current,
+            lastSubmittedScore: lastSubmittedScoreRef.current,
+            maxValidScore: game.max_valid_score,
+          }))
+      ) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
     };
     const onPageHide = () => {
       flushKeepalive();
@@ -202,13 +275,15 @@ export function LiveGamePlayerModal({
 
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [game.id, game.slug, user]);
+  }, [game.id, game.max_valid_score, game.slug, hasLboard, triggerReplayExportAndSubmit, user]);
 
   // Keyboard listeners
   React.useEffect(() => {
@@ -238,36 +313,14 @@ export function LiveGamePlayerModal({
     };
   }, []);
 
-  const triggerReplayExportAndSubmit = React.useCallback(() => {
-    if (
-      submittedRunRef.current ||
-      !hasLboard ||
-      !user ||
-      !workerRef.current ||
-      is1ccDisqualifiedRef.current ||
-      creditsUsedRef.current !== 1
-    ) {
-      return;
-    }
-    const score = liveScoreRef.current;
-    if (score <= 0) return;
-    if (game.max_valid_score != null && score > game.max_valid_score) return;
-
-    submittedRunRef.current = true;
-    setSubmitStatus("Comprimiendo y enviando récord 1CC...");
-    workerRef.current.postMessage({
-      type: "exportReplay",
-      romCrc32: parseCrc32Hex(game.crc32),
-    });
-  }, [game.crc32, game.max_valid_score, hasLboard, user]);
-
   const handleCoinRequest = React.useCallback(() => {
     if (hasLboard && !is1ccDisqualifiedRef.current && creditsUsedRef.current >= 1) {
+      void triggerReplayExportAndSubmit();
       setShow2ndCreditConfirm(true);
       return;
     }
     pendingCoinFramesRef.current = 4;
-  }, [hasLboard]);
+  }, [hasLboard, triggerReplayExportAndSubmit]);
 
   // Main boot & 60fps Worker loop
   React.useEffect(() => {
@@ -367,39 +420,109 @@ export function LiveGamePlayerModal({
             }
 
             if (msg.coinAccepted === true) {
-              setCreditsUsed((prev) => {
-                const next = prev + 1;
-                if (next > 1) setIs1ccDisqualified(true);
-                return next;
-              });
+              const nextCredits = creditsUsedRef.current + 1;
+              creditsUsedRef.current = nextCredits;
+              setCreditsUsed(nextCredits);
+              if (nextCredits > 1) {
+                is1ccDisqualifiedRef.current = true;
+                setIs1ccDisqualified(true);
+              }
             }
 
             if (typeof msg.lboardScore === "number") {
-              setLiveScore(msg.lboardScore);
+              const nextPeak = computeNextPeak1ccScore({
+                currentPeak: peak1ccScoreRef.current,
+                frameScore: msg.lboardScore,
+                creditsUsed: creditsUsedRef.current,
+                is1ccDisqualified: is1ccDisqualifiedRef.current,
+              });
+              peak1ccScoreRef.current = nextPeak;
+              const displayScore =
+                creditsUsedRef.current === 1 && !is1ccDisqualifiedRef.current
+                  ? Math.max(msg.lboardScore, nextPeak)
+                  : msg.lboardScore;
+              liveScoreRef.current = displayScore;
+              setLiveScore(displayScore);
             }
 
-            if (msg.lboardTriggered && !submittedRunRef.current) {
-              triggerReplayExportAndSubmit();
+            const lboardTriggered = Boolean(msg.lboardTriggered);
+            const lboardActive = Boolean(msg.lboardActive);
+            if (
+              shouldCaptureOnFrame({
+                hasLboard,
+                is1ccDisqualified: is1ccDisqualifiedRef.current,
+                creditsUsed: creditsUsedRef.current,
+                peak1ccScore: peak1ccScoreRef.current,
+                lastSubmittedScore: lastSubmittedScoreRef.current,
+                maxValidScore: game.max_valid_score,
+                lboardTriggered,
+                prevLboardTriggered: prevLboardTriggeredRef.current,
+                lboardActive,
+                prevLboardActive: prevLboardActiveRef.current,
+              })
+            ) {
+              void triggerReplayExportAndSubmit();
             }
-          } else if (msg.type === "replayExported" && user) {
+            prevLboardTriggeredRef.current = lboardTriggered;
+            prevLboardActiveRef.current = lboardActive;
+          } else if (msg.type === "replayExported") {
+            const currentPending = pendingExportRef.current;
+            const scoreToSubmit =
+              currentPending?.targetScore ??
+              Math.max(liveScoreRef.current, peak1ccScoreRef.current);
+
+            if (!user) {
+              currentPending?.resolve();
+              pendingExportRef.current = null;
+              return;
+            }
+
             const bytes = new Uint8Array(msg.data as ArrayBuffer);
             void submit1ccScoreIfBest({
               gameId: game.id,
               gameSlug: game.slug,
               romSha256: game.sha256 ?? "",
               uid: user.id,
-              score: liveScoreRef.current,
+              score: scoreToSubmit,
               replayBytes: bytes,
               format: msg.format === "zstd" ? "zstd" : "gzip",
-            }).then((res) => {
-              setSubmitStatus(
-                res.submitted
-                  ? "¡Récord 1CC enviado (pendiente de verificación)!"
-                  : res.reason ?? null
-              );
-            });
+            })
+              .then((res) => {
+                if (
+                  !res.submitted &&
+                  res.reason?.startsWith("Error")
+                ) {
+                  lastSubmittedScoreRef.current = Math.min(
+                    lastSubmittedScoreRef.current,
+                    prevSubmittedScoreRef.current
+                  );
+                }
+                setSubmitStatus(
+                  res.submitted
+                    ? "¡Récord 1CC enviado (pendiente de verificación)!"
+                    : res.reason ?? null
+                );
+              })
+              .catch((err) => {
+                lastSubmittedScoreRef.current = Math.min(
+                  lastSubmittedScoreRef.current,
+                  prevSubmittedScoreRef.current
+                );
+                recordNonFatal(err, {
+                  area: "1cc",
+                  action: "replay_exported_submit",
+                });
+              })
+              .finally(() => {
+                currentPending?.resolve();
+                if (pendingExportRef.current === currentPending) {
+                  pendingExportRef.current = null;
+                }
+              });
           } else if (msg.type === "error") {
             inFlightStepRef.current = false;
+            pendingExportRef.current?.resolve();
+            pendingExportRef.current = null;
             recordNonFatal(new Error(msg.message), {
               area: "live_player",
               action: "worker_runtime",
@@ -465,6 +588,7 @@ export function LiveGamePlayerModal({
               ) {
                 // Intercept 2nd coin on keyboard/gamepad
                 p0 &= ~(1 << RETRO_BIT.SELECT);
+                void triggerReplayExportAndSubmit();
                 setShow2ndCreditConfirm(true);
               } else {
                 probeCoinThisBatch = true;
@@ -526,7 +650,16 @@ export function LiveGamePlayerModal({
   const handleRestart1cc = () => {
     if (!workerRef.current) return;
     audioRef.current?.clear();
-    submittedRunRef.current = false;
+    peak1ccScoreRef.current = 0;
+    lastSubmittedScoreRef.current = 0;
+    prevSubmittedScoreRef.current = 0;
+    prevLboardTriggeredRef.current = false;
+    prevLboardActiveRef.current = false;
+    pendingExportRef.current?.resolve();
+    pendingExportRef.current = null;
+    creditsUsedRef.current = 0;
+    is1ccDisqualifiedRef.current = !hasLboard;
+    liveScoreRef.current = 0;
     setCreditsUsed(0);
     setLiveScore(0);
     setIs1ccDisqualified(!hasLboard);
@@ -540,20 +673,29 @@ export function LiveGamePlayerModal({
   };
 
   const handleExit = async () => {
-    triggerReplayExportAndSubmit();
-    if (user && !telemetryFlushedRef.current && activeSecondsRef.current >= 5) {
-      telemetryFlushedRef.current = true;
-      await flushPlaySessionTelemetry({
-        gameId: game.id,
-        gameSlug: game.slug,
-        uid: user.id,
-        durationSeconds: activeSecondsRef.current,
-        score: liveScoreRef.current,
-        is1cc: !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1,
-        sessionUuid: sessionUuidRef.current,
-      });
+    if (isExiting) return;
+    setIsExiting(true);
+    isPausedRef.current = true;
+    try {
+      await Promise.race([
+        triggerReplayExportAndSubmit(),
+        new Promise<void>((resolve) => setTimeout(resolve, 15000)),
+      ]);
+      if (user && !telemetryFlushedRef.current && activeSecondsRef.current >= 5) {
+        telemetryFlushedRef.current = true;
+        await flushPlaySessionTelemetry({
+          gameId: game.id,
+          gameSlug: game.slug,
+          uid: user.id,
+          durationSeconds: activeSecondsRef.current,
+          score: Math.max(liveScoreRef.current, peak1ccScoreRef.current),
+          is1cc: !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1,
+          sessionUuid: sessionUuidRef.current,
+        });
+      }
+    } finally {
+      onClose();
     }
-    onClose();
   };
 
   const handleFullscreen = () => {
@@ -664,11 +806,16 @@ export function LiveGamePlayerModal({
           )}
           <button
             type="button"
+            disabled={isExiting}
             onClick={() => void handleExit()}
-            className="inline-flex items-center gap-1 bg-arcade-magenta px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90"
+            className="inline-flex items-center gap-1 bg-arcade-magenta px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
-            <X className="h-3.5 w-3.5" />
-            <span>Salir</span>
+            {isExiting ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <X className="h-3.5 w-3.5" />
+            )}
+            <span>{isExiting ? "Guardando..." : "Salir"}</span>
           </button>
         </div>
       </div>

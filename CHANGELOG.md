@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Fixed truncated 1CC replays and under-reported scores in `LiveGamePlayerModal` (`src/lib/score-capture.ts`) by tracking `peak1ccScore` across mid-game `lboardTriggered` events, capturing edge transitions (`lboardTriggered` / `lboardActive`) and 2nd-credit prompts, awaiting replay export/upload on manual **Salir**, checkpointing on `visibilitychange`, and guarding `beforeunload` when a higher 1CC score is pending.
 - Scaled `LiveGamePlayerModal` `<canvas>` to `h-full w-full object-contain` inside a `min-h-0` flex viewport so low-resolution arcade framebuffers fill the screen cleanly with crisp pixel-art rendering.
 - Fixed Google OAuth redirect falling back to `localhost:3000` by updating Supabase Auth `site_url` to `https://bald.dog`, adding wildcard `/auth/callback/**` allow-list entries, passing clean `/auth/callback/` `redirectTo` with `bd_auth_next` cookie, and adding the Google icon (`ic_google`) plus `cursor-pointer` to the OAuth button in `AuthModal`.
 

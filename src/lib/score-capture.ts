@@ -1,0 +1,67 @@
+export interface Peak1ccScoreInput {
+  currentPeak: number;
+  frameScore: number;
+  creditsUsed: number;
+  is1ccDisqualified: boolean;
+}
+
+/**
+ * Tracks the highest score reached during a valid 1-credit run so a RAM reset
+ * on Game Over / Continue / Attract mode never overwrites the player's peak score.
+ */
+export function computeNextPeak1ccScore({
+  currentPeak,
+  frameScore,
+  creditsUsed,
+  is1ccDisqualified,
+}: Peak1ccScoreInput): number {
+  if (is1ccDisqualified || creditsUsed !== 1) return currentPeak;
+  if (!Number.isFinite(frameScore) || frameScore < 0) return currentPeak;
+  return Math.max(currentPeak, Math.floor(frameScore));
+}
+
+export interface Pending1ccInput {
+  hasLboard: boolean;
+  is1ccDisqualified: boolean;
+  creditsUsed: number;
+  peak1ccScore: number;
+  lastSubmittedScore: number;
+  maxValidScore?: number | null;
+}
+
+/**
+ * Returns true when an eligible 1CC run has a higher score than the last
+ * exported/submitted score and respects the game's max_valid_score ceiling.
+ */
+export function hasPending1ccSubmission({
+  hasLboard,
+  is1ccDisqualified,
+  creditsUsed,
+  peak1ccScore,
+  lastSubmittedScore,
+  maxValidScore,
+}: Pending1ccInput): boolean {
+  if (!hasLboard || is1ccDisqualified || creditsUsed !== 1) return false;
+  if (!Number.isFinite(peak1ccScore) || peak1ccScore <= 0) return false;
+  if (peak1ccScore <= lastSubmittedScore) return false;
+  if (maxValidScore != null && peak1ccScore > maxValidScore) return false;
+  return true;
+}
+
+export interface FrameCaptureCheckInput extends Pending1ccInput {
+  lboardTriggered: boolean;
+  prevLboardTriggered: boolean;
+  lboardActive: boolean;
+  prevLboardActive: boolean;
+}
+
+/**
+ * Detects rising edge of lboardTriggered or falling edge of lboardActive
+ * without re-triggering on every frame while sticky g_lboard_triggered stays true.
+ */
+export function shouldCaptureOnFrame(input: FrameCaptureCheckInput): boolean {
+  if (!hasPending1ccSubmission(input)) return false;
+  const triggeredRising = input.lboardTriggered && !input.prevLboardTriggered;
+  const activeFalling = input.prevLboardActive && !input.lboardActive;
+  return triggeredRising || activeFalling;
+}
