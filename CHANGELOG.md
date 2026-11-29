@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added unified WASM emulation engine (`src/workers/fbneo.worker.ts`, `src/lib/webgl-renderer.ts`, `src/lib/emulator-audio.ts`, `public/audio/fbneo-worklet.js`) with WebGL2 `NEAREST` rendering, `AudioWorklet` linear resampling, `bsv-encoder.ts`, configurable keyboard/gamepad remapping (`src/lib/controls.ts`, `ControlRemapModal`), and landscape-only mobile `TouchOverlay` with unit tests.
 - Added Firebase 3-pillar Web observability helpers: `src/lib/performance.ts` (`measureAsync` / `startTrace`), `src/lib/diagnostics.ts` (`addBreadcrumb` / `recordNonFatal` + global error listeners), and extended `src/lib/analytics.ts` (`setAnalyticsUser` + typed auth/ROM/game/social events) with unit tests.
 - Added deterministic FBNeo Emscripten build toolchain (`wasm/bridge.cpp`, `wasm/build-fbneo-wasm.sh`) with integrated `rcheevos`, counterfactual `CoinProbe`, and `zstd` compression, plus `src/lib/wasm-version.ts` cache-busting.
 - Added HTTP security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) and immutable `/wasm/*` caching in `public/_headers`.
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `.github/workflows/build-wasm.yml` for on-demand Emscripten builds of `public/wasm/fbneo.js` and `public/wasm/fbneo.wasm.gz`.
 
 ### Changed
+- Replaced the `Navbar` and `Footer` brand mark with the optimized `public/images/logo-neogeo.webp` image-only logo.
 - Replaced the Navbar "Instalar App" button with "Iniciar Sesión" and authenticated user menu (`Navbar` + `Rankings` link), and expanded `PublicGame` / `PUBLIC_GAME_SELECT` with ROM metadata and `score_config`.
 - Updated `.github/workflows/deploy.yml` and `.github/workflows/quality.yml` to pass `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` during build and CI checks.
 

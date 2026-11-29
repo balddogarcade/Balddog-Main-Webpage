@@ -42,35 +42,20 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-charcoal/80 bg-obsidian/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Logo & Name */}
+        {/* Brand Logo */}
         <Link
           href="/"
           onClick={() => trackNavigation("/", "navbar_logo", "bald.dog ARCADE")}
-          className="flex items-center gap-3 group"
+          className="flex items-center group"
         >
-          <div className="relative h-10 w-10 overflow-hidden rounded-none border border-charcoal bg-carbon group-hover:border-steel transition-colors">
-            <Image
-              src="/images/mascot-portrait.webp"
-              alt="CHOPPER - bald.dog ARCADE"
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-              sizes="40px"
-              priority
-            />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-bold tracking-tight text-pure-white group-hover:text-silver-gray transition-colors">
-                bald.dog
-              </span>
-              <span className="font-display text-xs font-bold tracking-widest text-arcade-magenta uppercase">
-                ARCADE
-              </span>
-            </div>
-            <span className="text-[10px] text-muted-gray font-mono hidden sm:inline-block">
-              dog.bald.arcade
-            </span>
-          </div>
+          <Image
+            src="/images/logo-neogeo.webp"
+            alt="bald.dog ARCADE"
+            width={245}
+            height={40}
+            className="h-9 sm:h-10 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
+            priority
+          />
         </Link>
 
         {/* Desktop Navigation Links */}

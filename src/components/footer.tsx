@@ -72,24 +72,14 @@ export function Footer() {
           
           {/* Brand Info (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
-            <TrackedLink href="/" source="footer_brand" label="bald.dog ARCADE" className="flex items-center gap-3">
-              <div className="relative h-9 w-9 rounded-none overflow-hidden border border-charcoal bg-obsidian">
-                <Image
-                  src="/images/mascot-portrait.webp"
-                  alt="CHOPPER - bald.dog ARCADE"
-                  fill
-                  className="object-cover"
-                  sizes="36px"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-bold tracking-tight text-pure-white">
-                  bald.dog
-                </span>
-                <span className="font-display text-xs font-bold tracking-widest text-arcade-magenta uppercase">
-                  ARCADE
-                </span>
-              </div>
+            <TrackedLink href="/" source="footer_brand" label="bald.dog ARCADE" className="inline-flex items-center group">
+              <Image
+                src="/images/logo-neogeo.webp"
+                alt="bald.dog ARCADE"
+                width={220}
+                height={36}
+                className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
+              />
             </TrackedLink>
 
             <p className="text-xs sm:text-sm text-muted-gray leading-relaxed max-w-sm">
