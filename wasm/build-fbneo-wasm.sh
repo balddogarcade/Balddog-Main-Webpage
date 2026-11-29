@@ -42,6 +42,7 @@ cp "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.bc" \
 
 echo "Compiling rcheevos + zstd + bridge.cpp into fbneo.js / fbneo.wasm..."
 emcc -O3 -fno-fast-math -ffp-contract=off \
+  -Wl,--allow-multiple-definition \
   -DRC_DISABLE_LUA \
   -DZSTD_DISABLE_ASM \
   -s MODULARIZE=1 \
