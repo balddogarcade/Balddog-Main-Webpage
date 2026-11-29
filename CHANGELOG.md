@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-29
+
 ### Fixed
 - Fixed truncated 1CC replays and under-reported scores in `LiveGamePlayerModal` (`src/lib/score-capture.ts`) by tracking `peak1ccScore` across mid-game `lboardTriggered` events, capturing edge transitions (`lboardTriggered` / `lboardActive`) and 2nd-credit prompts, awaiting replay export/upload on manual **Salir**, checkpointing on `visibilitychange`, and guarding `beforeunload` when a higher 1CC score is pending.
 - Scaled `LiveGamePlayerModal` `<canvas>` to `h-full w-full object-contain` inside a `min-h-0` flex viewport so low-resolution arcade framebuffers fill the screen cleanly with crisp pixel-art rendering.
@@ -41,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/releases/tag/v0.1.0
