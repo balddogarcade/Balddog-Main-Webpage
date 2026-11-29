@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added `/profile` (`MyProfileView`) with profile/username editing, DiceBear avatar randomizer, SVG country flag selector (`country-flag-icons`), `is_private` toggle, 1CC high scores, match history, follower/following management, ROM cache usage/cleanup, and `delete-account` integration.
+- Added `/rankings` (`RankingsView`) for global and per-game 1CC leaderboards with `FollowButton` social actions (also added to `/u/[username]`).
 - Added live Single-Player browser emulation (`LiveGamePlayerModal`, `src/lib/session-recorder.ts`) integrated into `/games/[slug]` with mandatory login, 1CC cold-boot rules, "Reiniciar 1CC", 2nd-credit confirmation dialog, automatic `.bsv.zst` high-score submission, 25-minute JWT refresh, `BroadcastChannel` multi-tab lock, Screen Wake Lock, auto-pause on blur/hidden, and `keepalive` play-session/match-history telemetry.
 - Added unified WASM emulation engine (`src/workers/fbneo.worker.ts`, `src/lib/webgl-renderer.ts`, `src/lib/emulator-audio.ts`, `public/audio/fbneo-worklet.js`) with WebGL2 `NEAREST` rendering, `AudioWorklet` linear resampling, `bsv-encoder.ts`, configurable keyboard/gamepad remapping (`src/lib/controls.ts`, `ControlRemapModal`), and landscape-only mobile `TouchOverlay` with unit tests.
 - Added Firebase 3-pillar Web observability helpers: `src/lib/performance.ts` (`measureAsync` / `startTrace`), `src/lib/diagnostics.ts` (`addBreadcrumb` / `recordNonFatal` + global error listeners), and extended `src/lib/analytics.ts` (`setAnalyticsUser` + typed auth/ROM/game/social events) with unit tests.

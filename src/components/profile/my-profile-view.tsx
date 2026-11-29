@@ -1,0 +1,576 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  Dices,
+  HardDrive,
+  History,
+  Loader2,
+  Lock,
+  Save,
+  Trash2,
+  Trophy,
+  Users,
+  X,
+} from "lucide-react";
+import { useAuth } from "@/components/auth/auth-context";
+import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { trackCacheCleanup, trackSocialAction } from "@/lib/analytics";
+import { isValidUsername } from "@/lib/auth-utils";
+import { recordNonFatal } from "@/lib/diagnostics";
+import { clearRomCache, getRomCacheUsage } from "@/lib/ipfs-loader";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+
+interface HighScoreRow {
+  id?: string;
+  game_slug?: string;
+  game_title?: string;
+  score: number;
+  verification_status?: string;
+  achieved_at?: string;
+}
+
+interface MatchRow {
+  id: string;
+  game_title?: string;
+  game_slug?: string;
+  mode: string;
+  duration_seconds: number;
+  score: number;
+  played_at: string;
+}
+
+interface FollowUserRow {
+  user_id: string;
+  username: string;
+  avatar_seed: string | null;
+  country_code: string | null;
+}
+
+export function MyProfileView() {
+  const { user, session, profile, isLoading, openAuthModal, refreshProfile, signOut } =
+    useAuth();
+
+  const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social">(
+    "profile"
+  );
+
+  const [draft, setDraft] = React.useState<{
+    username?: string;
+    bio?: string;
+    avatarSeed?: string;
+    countryCode?: string;
+    isPrivate?: boolean;
+  }>({});
+  const username = draft.username ?? profile?.username ?? "";
+  const bio = draft.bio ?? profile?.bio ?? "";
+  const avatarSeed =
+    draft.avatarSeed ?? profile?.avatar_seed ?? profile?.username ?? "balddog";
+  const countryCode = draft.countryCode ?? profile?.country_code ?? "";
+  const isPrivate = draft.isPrivate ?? Boolean(profile?.is_private);
+  const [saving, setSaving] = React.useState(false);
+  const [saveMsg, setSaveMsg] = React.useState<string | null>(null);
+  const [saveErr, setSaveErr] = React.useState<string | null>(null);
+
+  const [scores, setScores] = React.useState<HighScoreRow[]>([]);
+  const [matches, setMatches] = React.useState<MatchRow[]>([]);
+  const [followers, setFollowers] = React.useState<FollowUserRow[]>([]);
+  const [following, setFollowing] = React.useState<FollowUserRow[]>([]);
+
+  const [cacheUsage, setCacheUsage] = React.useState<{
+    totalBytes: number;
+    count: number;
+  }>({ totalBytes: 0, count: 0 });
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const [deleting, setDeleting] = React.useState(false);
+
+  React.useEffect(() => {
+    void getRomCacheUsage().then(setCacheUsage);
+  }, []);
+
+  React.useEffect(() => {
+    if (!user) return;
+    const supabase = getSupabaseBrowserClient();
+    if (tab === "scores") {
+      void supabase.rpc("get_my_high_scores").then(({ data }) => {
+        if (Array.isArray(data)) setScores(data as HighScoreRow[]);
+      });
+    } else if (tab === "history") {
+      void supabase
+        .rpc("get_my_match_history", { p_limit: 25, p_offset: 0 })
+        .then(({ data }) => {
+          if (Array.isArray(data)) setMatches(data as MatchRow[]);
+        });
+    } else if (tab === "social") {
+      void Promise.all([
+        supabase.rpc("get_follow_list", { p_user_id: user.id, p_kind: "followers" }),
+        supabase.rpc("get_follow_list", { p_user_id: user.id, p_kind: "following" }),
+      ]).then(([f1, f2]) => {
+        if (Array.isArray(f1.data)) setFollowers(f1.data as FollowUserRow[]);
+        if (Array.isArray(f2.data)) setFollowing(f2.data as FollowUserRow[]);
+      });
+    }
+  }, [tab, user]);
+
+  if (isLoading) {
+    return (
+      <div className="py-16 flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-arcade-magenta" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="bg-carbon border border-charcoal p-8 text-center space-y-4">
+        <h2 className="font-display text-lg font-bold uppercase">
+          Inicia sesión para ver tu perfil
+        </h2>
+        <p className="text-xs font-mono text-silver-gray max-w-md mx-auto">
+          Gestiona tu username, récords 1CC, historial de partidas, seguidores y caché local de ROMs.
+        </p>
+        <button
+          type="button"
+          onClick={() => openAuthModal("login", "profile_gate")}
+          className="bg-pure-white text-pure-black px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider"
+        >
+          Iniciar Sesión
+        </button>
+      </div>
+    );
+  }
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaveErr(null);
+    setSaveMsg(null);
+
+    if (!isValidUsername(username)) {
+      setSaveErr("Username inválido: 3-20 caracteres alfanuméricos o '_'.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("update_my_profile", {
+        p_username: username.trim(),
+        p_bio: bio.trim() || null,
+        p_avatar_seed: avatarSeed.trim() || username.trim(),
+        p_country_code: countryCode || null,
+        p_is_private: isPrivate,
+      });
+      if (error) throw error;
+      await refreshProfile();
+      setSaveMsg("Perfil actualizado correctamente.");
+    } catch (err) {
+      recordNonFatal(err, { area: "profile", action: "update_my_profile" });
+      setSaveErr(err instanceof Error ? err.message : "Error guardando perfil.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClearCache = async () => {
+    const freed = await clearRomCache();
+    trackCacheCleanup(freed);
+    setCacheUsage({ totalBytes: 0, count: 0 });
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!session?.access_token) return;
+    setDeleting(true);
+    try {
+      const { url, anonKey } = getSupabaseConfig();
+      const res = await fetch(`${url.replace(/\/+$/, "")}/functions/v1/delete-account`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: anonKey,
+        },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await signOut();
+    } catch (err) {
+      recordNonFatal(err, { area: "profile", action: "delete_account" });
+      setDeleting(false);
+    }
+  };
+
+  const handleRemoveFollower = async (followerId: string) => {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      await supabase.rpc("remove_follower", { p_follower_id: followerId });
+      setFollowers((prev) => prev.filter((f) => f.user_id !== followerId));
+      trackSocialAction("remove_follower", "profile");
+    } catch (err) {
+      recordNonFatal(err, { area: "profile", action: "remove_follower" });
+    }
+  };
+
+  const handleUnfollow = async (targetId: string) => {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      await supabase.rpc("unfollow_user", { p_target_user_id: targetId });
+      setFollowing((prev) => prev.filter((f) => f.user_id !== targetId));
+      trackSocialAction("unfollow", "profile");
+    } catch (err) {
+      recordNonFatal(err, { area: "profile", action: "unfollow" });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-charcoal pb-3">
+        {(
+          [
+            { id: "profile", label: "Editar Perfil", icon: Save },
+            { id: "scores", label: "Mis Récords 1CC", icon: Trophy },
+            { id: "history", label: "Historial", icon: History },
+            { id: "social", label: "Seguidores", icon: Users },
+          ] as const
+        ).map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase border transition-colors ${
+                active
+                  ? "bg-pure-white text-pure-black border-pure-white font-bold"
+                  : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === "profile" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form
+            onSubmit={handleSaveProfile}
+            className="lg:col-span-2 bg-carbon border border-charcoal p-6 space-y-4"
+          >
+            <div className="flex items-center gap-4">
+              <DiceBearAvatar
+                seed={avatarSeed || username || "balddog"}
+                size={64}
+                className="border border-steel"
+              />
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((d) => ({
+                      ...d,
+                      avatarSeed: `bd-${Math.random().toString(36).slice(2, 10)}`,
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 bg-obsidian border border-steel hover:border-pure-white px-3 py-1.5 text-xs font-mono text-pure-white"
+                >
+                  <Dices className="h-3.5 w-3.5 text-arcade-magenta" />
+                  Randomizar Avatar
+                </button>
+                {profile?.username && (
+                  <p className="text-[11px] font-mono text-muted-gray">
+                    Perfil público:{" "}
+                    <Link
+                      href={`/u/${encodeURIComponent(profile.username)}`}
+                      className="text-arcade-magenta underline"
+                    >
+                      /u/{profile.username}
+                    </Link>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-mono uppercase text-silver-gray">
+                  Username
+                </label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, username: e.target.value }))
+                  }
+                  className="w-full bg-obsidian border border-charcoal px-3 py-2 text-sm font-mono text-pure-white outline-none focus:border-steel"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-mono uppercase text-silver-gray">
+                  País
+                </label>
+                <div className="flex items-center gap-2">
+                  <CountryFlag code={countryCode} />
+                  <select
+                    value={countryCode}
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, countryCode: e.target.value }))
+                    }
+                    className="flex-1 bg-obsidian border border-charcoal px-3 py-2 text-sm font-mono text-pure-white outline-none focus:border-steel"
+                  >
+                    {COMMON_COUNTRIES.map((c) => (
+                      <option key={c.code || "none"} value={c.code}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-[11px] font-mono uppercase text-silver-gray">
+                Biografía
+              </label>
+              <textarea
+                rows={3}
+                maxLength={240}
+                value={bio}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, bio: e.target.value }))
+                }
+                placeholder="Jugador arcade retro..."
+                className="w-full bg-obsidian border border-charcoal px-3 py-2 text-sm font-mono text-pure-white outline-none focus:border-steel"
+              />
+            </div>
+
+            <label className="flex items-start gap-3 bg-obsidian border border-charcoal p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPrivate}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, isPrivate: e.target.checked }))
+                }
+                className="mt-1"
+              />
+              <div className="space-y-0.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-pure-white">
+                  <Lock className="h-3.5 w-3.5 text-arcade-magenta" />
+                  Perfil privado
+                </span>
+                <p className="text-[11px] font-mono text-muted-gray">
+                  Oculta tu historial reciente y estadísticas detalladas en /u/{username || "tu-perfil"}, manteniendo tus récords 1CC en rankings globales.
+                </p>
+              </div>
+            </label>
+
+            {saveErr && <p className="text-xs font-mono text-arcade-magenta">{saveErr}</p>}
+            {saveMsg && <p className="text-xs font-mono text-emerald-400">{saveMsg}</p>}
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 bg-pure-white text-pure-black hover:bg-silver-gray px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider disabled:opacity-50"
+            >
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Guardar Cambios
+            </button>
+          </form>
+
+          {/* Storage & Danger Zone */}
+          <div className="space-y-4">
+            <div className="bg-carbon border border-charcoal p-5 space-y-3">
+              <div className="flex items-center gap-2 font-display text-sm font-bold uppercase">
+                <HardDrive className="h-4 w-4 text-arcade-amber" />
+                <span>Caché Local de ROMs</span>
+              </div>
+              <p className="text-xs font-mono text-silver-gray">
+                {cacheUsage.count} ROM(s) en IndexedDB (
+                {(cacheUsage.totalBytes / (1024 * 1024)).toFixed(1)} MB)
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleClearCache()}
+                disabled={cacheUsage.count === 0}
+                className="w-full border border-steel bg-obsidian hover:border-pure-white px-3 py-2 text-xs font-mono text-pure-white disabled:opacity-40"
+              >
+                Limpiar caché de ROMs
+              </button>
+            </div>
+
+            <div className="bg-carbon border border-red-900/50 p-5 space-y-3">
+              <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-red-400">
+                <Trash2 className="h-4 w-4" />
+                <span>Eliminar Cuenta</span>
+              </div>
+              <p className="text-[11px] font-mono text-muted-gray">
+                Elimina permanentemente tu cuenta, perfil y replays en Storage.
+              </p>
+              {!confirmDelete ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="w-full border border-red-500/50 text-red-300 hover:bg-red-950/40 px-3 py-2 text-xs font-mono uppercase"
+                >
+                  Solicitar eliminación
+                </button>
+              ) : (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => void handleDeleteAccount()}
+                    className="w-full bg-red-600 text-pure-white px-3 py-2 text-xs font-mono font-bold uppercase"
+                  >
+                    {deleting ? "Eliminando..." : "Confirmar eliminación definitiva"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="w-full border border-charcoal px-3 py-1.5 text-xs font-mono text-silver-gray"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "scores" && (
+        <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
+          {scores.length === 0 ? (
+            <p className="p-6 text-xs font-mono text-muted-gray">
+              Aún no tienes récords 1CC registrados.
+            </p>
+          ) : (
+            scores.map((s, idx) => (
+              <div
+                key={s.id ?? idx}
+                className="px-4 py-3 flex items-center justify-between text-xs font-mono"
+              >
+                <div>
+                  <span className="text-pure-white font-bold">
+                    {s.game_title || s.game_slug || "Juego"}
+                  </span>
+                  <span className="ml-2 text-[10px] uppercase text-muted-gray">
+                    {s.verification_status ?? "pending"}
+                  </span>
+                </div>
+                <span className="text-arcade-amber font-bold">
+                  {Number(s.score).toLocaleString("es-ES")} PTS
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === "history" && (
+        <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
+          {matches.length === 0 ? (
+            <p className="p-6 text-xs font-mono text-muted-gray">
+              Aún no hay partidas registradas.
+            </p>
+          ) : (
+            matches.map((m) => (
+              <div
+                key={m.id}
+                className="px-4 py-3 flex items-center justify-between text-xs font-mono"
+              >
+                <div>
+                  <span className="text-pure-white font-bold">
+                    {m.game_title || m.game_slug || "Arcade"}
+                  </span>
+                  <span className="ml-2 text-muted-gray">
+                    {m.mode} • {Math.floor(m.duration_seconds / 60)}m{" "}
+                    {m.duration_seconds % 60}s
+                  </span>
+                </div>
+                <span className="text-silver-gray">
+                  {m.score > 0 ? `${m.score.toLocaleString("es-ES")} pts` : "—"}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === "social" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-carbon border border-charcoal p-4 space-y-3">
+            <h3 className="font-display text-sm font-bold uppercase">
+              Seguidores ({followers.length})
+            </h3>
+            {followers.length === 0 ? (
+              <p className="text-xs font-mono text-muted-gray">Sin seguidores aún.</p>
+            ) : (
+              followers.map((f) => (
+                <div
+                  key={f.user_id}
+                  className="flex items-center justify-between border-t border-charcoal pt-2 text-xs font-mono"
+                >
+                  <Link
+                    href={`/u/${encodeURIComponent(f.username)}`}
+                    className="flex items-center gap-2 hover:text-arcade-magenta"
+                  >
+                    <DiceBearAvatar seed={f.avatar_seed || f.username} size={24} />
+                    <CountryFlag code={f.country_code} />
+                    <span>@{f.username}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemoveFollower(f.user_id)}
+                    className="text-muted-gray hover:text-arcade-magenta p-1"
+                    title="Eliminar seguidor"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="bg-carbon border border-charcoal p-4 space-y-3">
+            <h3 className="font-display text-sm font-bold uppercase">
+              Siguiendo ({following.length})
+            </h3>
+            {following.length === 0 ? (
+              <p className="text-xs font-mono text-muted-gray">
+                No sigues a ningún jugador aún.
+              </p>
+            ) : (
+              following.map((f) => (
+                <div
+                  key={f.user_id}
+                  className="flex items-center justify-between border-t border-charcoal pt-2 text-xs font-mono"
+                >
+                  <Link
+                    href={`/u/${encodeURIComponent(f.username)}`}
+                    className="flex items-center gap-2 hover:text-arcade-magenta"
+                  >
+                    <DiceBearAvatar seed={f.avatar_seed || f.username} size={24} />
+                    <CountryFlag code={f.country_code} />
+                    <span>@{f.username}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void handleUnfollow(f.user_id)}
+                    className="border border-charcoal px-2 py-1 text-[11px] text-silver-gray hover:text-pure-white"
+                  >
+                    Dejar de seguir
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

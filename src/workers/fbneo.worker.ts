@@ -78,6 +78,17 @@ let api: {
 let recordedFrames: Array<[number, number, number, number]> = [];
 let activeMode: "live" | "replay" = "live";
 
+function postToMain(msg: unknown, transfer?: Transferable[]) {
+  const workerGlobal = self as unknown as {
+    postMessage: (message: unknown, transfer?: Transferable[]) => void;
+  };
+  if (transfer && transfer.length > 0) {
+    workerGlobal.postMessage(msg, transfer);
+  } else {
+    workerGlobal.postMessage(msg);
+  }
+}
+
 function tryCwrap<T>(
   moduleObj: FbneoWasmModule,
   name: string,
@@ -278,7 +289,7 @@ function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
     transferables.push(audioMerged.buffer);
   }
 
-  self.postMessage(
+  postToMain(
     {
       type: "frame",
       width: w,
@@ -334,7 +345,7 @@ async function handleExportReplay(cmd: Extract<WorkerCommand, { type: "exportRep
         const compressed = new Uint8Array(outLen);
         compressed.set(mod.HEAPU8.subarray(dstPtr, dstPtr + outLen));
         api.freeBuf(dstPtr);
-        self.postMessage(
+        postToMain(
           {
             type: "replayExported",
             data: compressed.buffer,
@@ -356,7 +367,7 @@ async function handleExportReplay(cmd: Extract<WorkerCommand, { type: "exportRep
   const gzBuf = await new Response(
     new Blob([bsvBytes as unknown as BlobPart]).stream().pipeThrough(cs)
   ).arrayBuffer();
-  self.postMessage(
+  postToMain(
     {
       type: "replayExported",
       data: gzBuf,

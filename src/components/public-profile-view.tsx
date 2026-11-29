@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
+import { FollowButton } from "@/components/social/follow-button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { formatPlayDuration, type LatestReplayItem } from "@/lib/arcade-stats";
 import {
@@ -124,6 +125,12 @@ export function PublicProfileView({ profile }: { profile: PublicWebProfile }) {
                   {profile.global_points.toLocaleString("es-ES")} PTS
                   {profile.global_rank !== null && ` · #${profile.global_rank}`}
                 </span>
+              </div>
+              <div className="pt-2">
+                <FollowButton
+                  targetUsername={profile.username}
+                  source="public_profile"
+                />
               </div>
             </div>
           </div>

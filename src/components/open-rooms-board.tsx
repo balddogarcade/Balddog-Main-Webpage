@@ -185,6 +185,21 @@ export function OpenRoomsBoard({ initialRooms, initialStats }: OpenRoomsBoardPro
           })}
         </div>
       )}
+
+      {/* Discreet APK Netplay Banner */}
+      <div className="border border-charcoal bg-carbon/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs font-mono text-silver-gray">
+          Las salas multijugador <span className="text-pure-white font-bold">Netplay P2P + chat de voz</span> requieren la App Android nativa.
+        </p>
+        <Link
+          href="/#download"
+          onClick={() => trackNavigation("/#download", "rooms_netplay_banner", "Descargar APK")}
+          className="inline-flex items-center gap-1.5 border border-steel bg-obsidian hover:border-pure-white px-3 py-1.5 text-xs font-mono text-pure-white"
+        >
+          <Smartphone className="h-3.5 w-3.5 text-arcade-magenta" />
+          Descargar APK para Netplay
+        </Link>
+      </div>
     </div>
   );
 }
