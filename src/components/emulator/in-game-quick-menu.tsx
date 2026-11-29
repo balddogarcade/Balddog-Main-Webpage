@@ -19,6 +19,7 @@ export interface InGameQuickMenuProps {
   isMuted: boolean;
   isExiting: boolean;
   hasLboard: boolean;
+  lboardActive: boolean;
   is1ccDisqualified: boolean;
   creditsUsed: number;
   liveScore: number;
@@ -43,6 +44,7 @@ export function InGameQuickMenu({
   isMuted,
   isExiting,
   hasLboard,
+  lboardActive,
   is1ccDisqualified,
   creditsUsed,
   liveScore,
@@ -103,7 +105,12 @@ export function InGameQuickMenu({
           </div>
           {hasLboard && (
             <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-charcoal/70">
-              <span className="text-silver-gray">Puntaje actual</span>
+              <span className="text-silver-gray">
+                Puntaje actual{" "}
+                <span className="text-[10px] text-muted-gray">
+                  ({lboardActive ? "Detectando" : "En espera"})
+                </span>
+              </span>
               <span className="inline-flex items-center gap-1 text-arcade-amber font-bold">
                 <Trophy className="h-3.5 w-3.5" />
                 {liveScore.toLocaleString("es-ES")}

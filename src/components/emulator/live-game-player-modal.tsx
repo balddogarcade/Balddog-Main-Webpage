@@ -105,6 +105,7 @@ export function LiveGamePlayerModal({
   );
 
   const [liveScore, setLiveScore] = React.useState(0);
+  const [lboardActive, setLboardActive] = React.useState(false);
   const [creditsUsed, setCreditsUsed] = React.useState(0);
   const [is1ccDisqualified, setIs1ccDisqualified] = React.useState(!hasLboard);
   const [submitStatus, setSubmitStatus] = React.useState<string | null>(null);
@@ -467,11 +468,12 @@ export function LiveGamePlayerModal({
             }
 
             const lboardTriggered = Boolean(msg.lboardTriggered);
-            const lboardActive = Boolean(msg.lboardActive);
+            const nextLboardActive = Boolean(msg.lboardActive);
+            setLboardActive(nextLboardActive);
 
             const syncedCredits = resolveEffectiveCreditsUsed(
               creditsUsedRef.current,
-              lboardActive,
+              nextLboardActive,
               is1ccDisqualifiedRef.current
             );
             if (syncedCredits !== creditsUsedRef.current) {
@@ -505,14 +507,14 @@ export function LiveGamePlayerModal({
                 maxValidScore: game.max_valid_score,
                 lboardTriggered,
                 prevLboardTriggered: prevLboardTriggeredRef.current,
-                lboardActive,
+                lboardActive: nextLboardActive,
                 prevLboardActive: prevLboardActiveRef.current,
               })
             ) {
               void triggerReplayExportAndSubmitRef.current();
             }
             prevLboardTriggeredRef.current = lboardTriggered;
-            prevLboardActiveRef.current = lboardActive;
+            prevLboardActiveRef.current = nextLboardActive;
           } else if (msg.type === "replayExported") {
             const currentPending = pendingExportRef.current;
             const scoreToSubmit =
@@ -1038,6 +1040,7 @@ export function LiveGamePlayerModal({
                 isMuted={isMuted}
                 isExiting={isExiting}
                 hasLboard={hasLboard}
+                lboardActive={lboardActive}
                 is1ccDisqualified={is1ccDisqualified}
                 creditsUsed={creditsUsed}
                 liveScore={liveScore}
