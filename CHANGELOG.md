@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Added Firebase 3-pillar Web observability helpers: `src/lib/performance.ts` (`measureAsync` / `startTrace`), `src/lib/diagnostics.ts` (`addBreadcrumb` / `recordNonFatal` + global error listeners), and extended `src/lib/analytics.ts` (`setAnalyticsUser` + typed auth/ROM/game/social events) with unit tests.
+- Added deterministic FBNeo Emscripten build toolchain (`wasm/bridge.cpp`, `wasm/build-fbneo-wasm.sh`) with integrated `rcheevos`, counterfactual `CoinProbe`, and `zstd` compression, plus `src/lib/wasm-version.ts` cache-busting.
+- Added HTTP security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) and immutable `/wasm/*` caching in `public/_headers`.
 - Added verified IPFS ROM downloading (`src/lib/ipfs-loader.ts`, `src/lib/ipfs-utils.ts`) with 15s gateway timeouts, SHA-256/CRC32/size verification, IndexedDB LRU quota eviction, cache usage/cleanup helpers, and `increment_game_download` telemetry.
 - Added `@supabase/ssr` authentication (`src/lib/supabase/*`, scoped `src/middleware.ts`, dual-flow `/auth/callback` supporting PKCE `code` and OTP `token_hash`), `AuthProvider`, and `AuthModal` (Google OAuth + Email/Password + password recovery + welcome email trigger).
 - Added `.github/workflows/release.yml` for SemVer tag releases with automated `CHANGELOG.md` notes, WASM artifact packaging with SHA-256 checksums, SLSA Build Provenance attestation, GitHub Release publishing, and Cloudflare Workers deployment.

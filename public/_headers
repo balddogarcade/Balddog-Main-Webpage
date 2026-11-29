@@ -1,6 +1,15 @@
 # https://developers.cloudflare.com/workers/static-assets/headers
-# https://opennext.js.org/cloudflare/caching#static-assets-caching
+# https://opennextjs.js.org/cloudflare/caching#static-assets-caching
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: fullscreen=(self), gamepad=(self)
+
 /_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
+
+/wasm/*
   Cache-Control: public,max-age=31536000,immutable
 
 /.well-known/assetlinks.json
