@@ -37,6 +37,9 @@ emmake make -C "${BUILD_DIR}/fbneo/src/burner/libretro" \
   HAVE_GRIFFIN=0 \
   -j"$(nproc)"
 
+cp "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.bc" \
+   "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.a"
+
 echo "Compiling rcheevos + zstd + bridge.cpp into fbneo.js / fbneo.wasm..."
 emcc -O3 -fno-fast-math -ffp-contract=off \
   -DRC_DISABLE_LUA \
@@ -58,7 +61,7 @@ emcc -O3 -fno-fast-math -ffp-contract=off \
   "${BUILD_DIR}/rcheevos/src/util/"*.c \
   "${BUILD_DIR}/zstd/lib/common/"*.c \
   "${BUILD_DIR}/zstd/lib/compress/"*.c \
-  "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.bc" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.a" \
   -o "${OUT_DIR}/fbneo.js"
 
 gzip -9 -n -f "${OUT_DIR}/fbneo.wasm"
