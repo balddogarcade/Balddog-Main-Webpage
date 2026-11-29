@@ -21,8 +21,12 @@ import {
 import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { ControlRemapModal } from "@/components/emulator/control-remap-modal";
-import { TouchOverlay } from "@/components/emulator/touch-overlay";
-import { trackGameLaunch } from "@/lib/analytics";
+import { InGameQuickMenu } from "@/components/emulator/in-game-quick-menu";
+import {
+  TouchOverlay,
+  useIsTouchDevice,
+} from "@/components/emulator/touch-overlay";
+import { trackGameLaunch, trackModal } from "@/lib/analytics";
 import { parseCrc32Hex } from "@/lib/bsv-encoder";
 import {
   buildJoypadMaskFromGamepad,
@@ -44,13 +48,21 @@ import { measureAsync } from "@/lib/performance";
 import {
   computeNextPeak1ccScore,
   hasPending1ccSubmission,
+  resolveEffectiveCreditsUsed,
   shouldCaptureOnFrame,
+  shouldRollbackSubmittedScore,
 } from "@/lib/score-capture";
 import {
   ensureFreshAccessToken,
   flushPlaySessionTelemetry,
   submit1ccScoreIfBest,
 } from "@/lib/session-recorder";
+import {
+  loadTouchLayoutConfig,
+  resetTouchLayoutConfig,
+  saveTouchLayoutConfig,
+  type TouchLayoutConfig,
+} from "@/lib/touch-layout-prefs";
 import { WebGL2VideoRenderer } from "@/lib/webgl-renderer";
 
 type PlayerStage = "downloading" | "booting" | "ready" | "error";
@@ -63,7 +75,12 @@ export function LiveGamePlayerModal({
   onClose: () => void;
 }) {
   const { user } = useAuth();
+  const userRef = React.useRef(user);
+  React.useEffect(() => {
+    userRef.current = user;
+  }, [user]);
   const hasLboard = Boolean(game.score_config?.lboard?.trim());
+  const { isTouchDevice, isLandscape } = useIsTouchDevice();
 
   const [stage, setStage] = React.useState<PlayerStage>("downloading");
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -74,6 +91,13 @@ export function LiveGamePlayerModal({
   const [isPaused, setIsPaused] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(false);
   const [showRemap, setShowRemap] = React.useState(false);
+  const [showQuickMenu, setShowQuickMenu] = React.useState(false);
+  const [editLayoutMode, setEditLayoutMode] = React.useState(false);
+  const [touchConfig, setTouchConfig] = React.useState<TouchLayoutConfig>(() =>
+    loadTouchLayoutConfig()
+  );
+  const [fps, setFps] = React.useState(60);
+  const [hasGamepad, setHasGamepad] = React.useState(false);
   const [show2ndCreditConfirm, setShow2ndCreditConfirm] = React.useState(false);
   const [tabConflictWarning, setTabConflictWarning] = React.useState(false);
   const [bindings, setBindings] = React.useState<ControlBindings>(() =>
@@ -112,6 +136,7 @@ export function LiveGamePlayerModal({
   } | null>(null);
   const pendingCoinFramesRef = React.useRef(0);
   const prevCoinHeldRef = React.useRef(false);
+  const hasGamepadRef = React.useRef(false);
   const inFlightStepRef = React.useRef(false);
   const telemetryFlushedRef = React.useRef(false);
   const activeSecondsRef = React.useRef(0);
@@ -122,8 +147,13 @@ export function LiveGamePlayerModal({
   }, [bindings]);
 
   React.useEffect(() => {
-    isPausedRef.current = isPaused || isExiting || showRemap || show2ndCreditConfirm;
-  }, [isPaused, isExiting, showRemap, show2ndCreditConfirm]);
+    isPausedRef.current =
+      isPaused ||
+      isExiting ||
+      showRemap ||
+      show2ndCreditConfirm ||
+      showQuickMenu;
+  }, [isPaused, isExiting, showRemap, show2ndCreditConfirm, showQuickMenu]);
 
   React.useEffect(() => {
     isMutedRef.current = isMuted;
@@ -187,7 +217,7 @@ export function LiveGamePlayerModal({
     if (pendingExportRef.current) {
       await pendingExportRef.current.promise;
     }
-    if (!workerRef.current || !user) return;
+    if (!workerRef.current || !userRef.current) return;
     if (
       !hasPending1ccSubmission({
         hasLboard,
@@ -222,7 +252,14 @@ export function LiveGamePlayerModal({
     });
 
     await promise;
-  }, [game.crc32, game.max_valid_score, hasLboard, user]);
+  }, [game.crc32, game.max_valid_score, hasLboard]);
+
+  const triggerReplayExportAndSubmitRef = React.useRef(
+    triggerReplayExportAndSubmit
+  );
+  React.useEffect(() => {
+    triggerReplayExportAndSubmitRef.current = triggerReplayExportAndSubmit;
+  }, [triggerReplayExportAndSubmit]);
 
   // Auto-pause on tab hidden / window blur + checkpoint 1CC + keepalive telemetry on pagehide
   React.useEffect(() => {
@@ -429,6 +466,19 @@ export function LiveGamePlayerModal({
               }
             }
 
+            const lboardTriggered = Boolean(msg.lboardTriggered);
+            const lboardActive = Boolean(msg.lboardActive);
+
+            const syncedCredits = resolveEffectiveCreditsUsed(
+              creditsUsedRef.current,
+              lboardActive,
+              is1ccDisqualifiedRef.current
+            );
+            if (syncedCredits !== creditsUsedRef.current) {
+              creditsUsedRef.current = syncedCredits;
+              setCreditsUsed(syncedCredits);
+            }
+
             if (typeof msg.lboardScore === "number") {
               const nextPeak = computeNextPeak1ccScore({
                 currentPeak: peak1ccScoreRef.current,
@@ -445,8 +495,6 @@ export function LiveGamePlayerModal({
               setLiveScore(displayScore);
             }
 
-            const lboardTriggered = Boolean(msg.lboardTriggered);
-            const lboardActive = Boolean(msg.lboardActive);
             if (
               shouldCaptureOnFrame({
                 hasLboard,
@@ -461,7 +509,7 @@ export function LiveGamePlayerModal({
                 prevLboardActive: prevLboardActiveRef.current,
               })
             ) {
-              void triggerReplayExportAndSubmit();
+              void triggerReplayExportAndSubmitRef.current();
             }
             prevLboardTriggeredRef.current = lboardTriggered;
             prevLboardActiveRef.current = lboardActive;
@@ -471,7 +519,8 @@ export function LiveGamePlayerModal({
               currentPending?.targetScore ??
               Math.max(liveScoreRef.current, peak1ccScoreRef.current);
 
-            if (!user) {
+            const activeUser = userRef.current;
+            if (!activeUser) {
               currentPending?.resolve();
               pendingExportRef.current = null;
               return;
@@ -482,16 +531,13 @@ export function LiveGamePlayerModal({
               gameId: game.id,
               gameSlug: game.slug,
               romSha256: game.sha256 ?? "",
-              uid: user.id,
+              uid: activeUser.id,
               score: scoreToSubmit,
               replayBytes: bytes,
               format: msg.format === "zstd" ? "zstd" : "gzip",
             })
               .then((res) => {
-                if (
-                  !res.submitted &&
-                  res.reason?.startsWith("Error")
-                ) {
+                if (shouldRollbackSubmittedScore(res)) {
                   lastSubmittedScoreRef.current = Math.min(
                     lastSubmittedScoreRef.current,
                     prevSubmittedScoreRef.current
@@ -536,6 +582,8 @@ export function LiveGamePlayerModal({
 
         let lastTime = performance.now();
         let accumulator = 0;
+        let fpsFrames = 0;
+        let fpsWindowStart = lastTime;
         const frameDurationMs = 1000 / 60;
 
         const loop = (now: number) => {
@@ -564,14 +612,20 @@ export function LiveGamePlayerModal({
             p0 |= touchMaskRef.current;
 
             const pads = navigator.getGamepads?.() ?? [];
+            let padConnected = false;
             for (const pad of pads) {
               if (pad) {
+                padConnected = true;
                 p0 |= buildJoypadMaskFromGamepad(
                   pad.buttons,
                   pad.axes,
                   bindingsRef.current
                 );
               }
+            }
+            if (padConnected !== hasGamepadRef.current) {
+              hasGamepadRef.current = padConnected;
+              setHasGamepad(padConnected);
             }
 
             if (pendingCoinFramesRef.current > 0) {
@@ -588,7 +642,7 @@ export function LiveGamePlayerModal({
               ) {
                 // Intercept 2nd coin on keyboard/gamepad
                 p0 &= ~(1 << RETRO_BIT.SELECT);
-                void triggerReplayExportAndSubmit();
+                void triggerReplayExportAndSubmitRef.current();
                 setShow2ndCreditConfirm(true);
               } else {
                 probeCoinThisBatch = true;
@@ -600,6 +654,13 @@ export function LiveGamePlayerModal({
           }
 
           if (batch.length > 0) {
+            fpsFrames += batch.length;
+            const elapsed = now - fpsWindowStart;
+            if (elapsed >= 500) {
+              setFps(Math.min(60, (fpsFrames * 1000) / elapsed));
+              fpsFrames = 0;
+              fpsWindowStart = now;
+            }
             inFlightStepRef.current = true;
             workerRef.current.postMessage({
               type: "step",
@@ -645,7 +706,7 @@ export function LiveGamePlayerModal({
         audioRef.current = null;
       }
     };
-  }, [game, hasLboard, retryKey, triggerReplayExportAndSubmit, user]);
+  }, [game, hasLboard, retryKey]);
 
   const handleRestart1cc = () => {
     if (!workerRef.current) return;
@@ -707,13 +768,23 @@ export function LiveGamePlayerModal({
     }
   };
 
+  const showDesktopTopHud = !isTouchDevice || stage !== "ready";
+  const shouldShowTouch =
+    isTouchDevice && (!hasGamepad || touchConfig.forceShowTouch || editLayoutMode);
+
+  const handleTouchConfigChange = React.useCallback((next: TouchLayoutConfig) => {
+    setTouchConfig(next);
+    saveTouchLayoutConfig(next);
+  }, []);
+
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[90] flex flex-col bg-pure-black text-pure-white"
+      className="fixed inset-0 z-[90] flex flex-col bg-pure-black text-pure-white h-[100dvh] w-screen"
     >
-      {/* Top HUD */}
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-charcoal bg-carbon">
+      {/* Top HUD (Desktop o pantalla de carga) */}
+      {showDesktopTopHud && (
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-charcoal bg-carbon">
         <div className="flex items-center gap-3 min-w-0">
           <span className="font-display text-sm font-bold uppercase tracking-wider truncate">
             {game.title}
@@ -818,10 +889,11 @@ export function LiveGamePlayerModal({
             <span>{isExiting ? "Guardando..." : "Salir"}</span>
           </button>
         </div>
-      </div>
+        </div>
+      )}
 
-      {/* Status banner */}
-      {(submitStatus || tabConflictWarning) && (
+      {/* Status banner (Desktop) */}
+      {showDesktopTopHud && (submitStatus || tabConflictWarning) && (
         <div className="bg-obsidian border-b border-charcoal px-4 py-1.5 text-xs font-mono flex items-center justify-between">
           {submitStatus && (
             <span className="text-emerald-400 inline-flex items-center gap-1.5">
@@ -912,7 +984,7 @@ export function LiveGamePlayerModal({
               className="h-full w-full object-contain"
               style={{ imageRendering: "pixelated" }}
             />
-            {isPaused && !show2ndCreditConfirm && !showRemap && (
+            {isPaused && !isTouchDevice && !show2ndCreditConfirm && !showRemap && (
               <div className="absolute inset-0 flex items-center justify-center bg-pure-black/75">
                 <div className="bg-carbon border border-charcoal p-6 text-center space-y-4">
                   <p className="font-display text-lg font-bold uppercase">Pausa</p>
@@ -931,12 +1003,80 @@ export function LiveGamePlayerModal({
               </div>
             )}
             <TouchOverlay
+              visible={shouldShowTouch && !showQuickMenu}
+              isLandscape={isLandscape}
+              config={touchConfig}
+              editMode={editLayoutMode}
+              fps={fps}
+              creditsUsed={creditsUsed}
+              is1ccEligible={hasLboard && !is1ccDisqualified}
+              onConfigChange={handleTouchConfigChange}
               onMaskChange={(m) => {
                 touchMaskRef.current = m;
               }}
               onCoinPress={handleCoinRequest}
-              is1ccEligible={hasLboard && !is1ccDisqualified}
+              onOpenMenu={() => {
+                setShowQuickMenu(true);
+                setIsPaused(true);
+                trackModal("in_game_quick_menu", "open");
+              }}
+              onFinishEditLayout={() => {
+                setEditLayoutMode(false);
+                saveTouchLayoutConfig(touchConfig);
+              }}
             />
+            {isTouchDevice && !showQuickMenu && submitStatus && (
+              <div className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-40 rounded-lg border border-steel bg-carbon/90 px-3 py-1.5 text-[11px] font-mono text-emerald-400">
+                {submitStatus}
+              </div>
+            )}
+            {showQuickMenu && (
+              <InGameQuickMenu
+                gameTitle={game.title}
+                fps={fps}
+                hasGamepad={hasGamepad}
+                isMuted={isMuted}
+                isExiting={isExiting}
+                hasLboard={hasLboard}
+                is1ccDisqualified={is1ccDisqualified}
+                creditsUsed={creditsUsed}
+                liveScore={liveScore}
+                submitStatus={submitStatus}
+                touchConfig={touchConfig}
+                editLayoutMode={editLayoutMode}
+                onTouchConfigChange={handleTouchConfigChange}
+                onToggleEditLayout={() => {
+                  const nextEdit = !editLayoutMode;
+                  setEditLayoutMode(nextEdit);
+                  if (nextEdit) {
+                    setShowQuickMenu(false);
+                    setIsPaused(false);
+                  } else {
+                    saveTouchLayoutConfig(touchConfig);
+                  }
+                }}
+                onResetLayout={() => {
+                  setTouchConfig(resetTouchLayoutConfig());
+                }}
+                onToggleMute={() => setIsMuted((m) => !m)}
+                onRestart1cc={() => {
+                  handleRestart1cc();
+                  setShowQuickMenu(false);
+                }}
+                onOpenRemap={() => {
+                  setShowQuickMenu(false);
+                  setShowRemap(true);
+                }}
+                onFullscreen={handleFullscreen}
+                onResume={() => {
+                  audioRef.current?.resumeSync();
+                  setShowQuickMenu(false);
+                  setIsPaused(false);
+                  setTabConflictWarning(false);
+                }}
+                onExit={() => void handleExit()}
+              />
+            )}
           </>
         )}
       </div>

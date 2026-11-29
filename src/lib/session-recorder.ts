@@ -100,7 +100,27 @@ export interface Submit1ccParams {
 
 export interface Submit1ccResult {
   submitted: boolean;
+  belowPersonalBest?: boolean;
   reason?: string;
+}
+
+function mapSubmitRejectReason(reason?: string | null): string {
+  switch (reason) {
+    case "anonymous_not_allowed":
+      return "Debes iniciar sesión con una cuenta registrada para guardar récords.";
+    case "single_credit_only":
+      return "Solo las partidas de 1 crédito (1CC) califican al ranking.";
+    case "rom_mismatch":
+      return "La ROM verificada no coincide con el hash oficial del catálogo.";
+    case "score_exceeds_max":
+      return "El puntaje excede el máximo válido permitido para este juego.";
+    case "leaderboard_not_configured":
+      return "Este juego no tiene leaderboard configurado.";
+    default:
+      return reason
+        ? `Puntaje rechazado por el servidor (${String(reason).slice(0, 60)})`
+        : "El servidor rechazó el envío del puntaje.";
+  }
 }
 
 /**
@@ -149,6 +169,7 @@ export async function submit1ccScoreIfBest(
       if (currentBest > 0 && params.score < currentBest) {
         return {
           submitted: false,
+          belowPersonalBest: true,
           reason: `Puntaje (${params.score}) menor a tu récord actual (${currentBest})`,
         };
       }
@@ -181,23 +202,49 @@ export async function submit1ccScoreIfBest(
       }
 
       // 3. Submit high score
-      const { error: submitErr } = await supabase.rpc("submit_high_score", {
-        p_game_id: params.gameId,
-        p_score: params.score,
-        p_rom_sha256: params.romSha256,
-        p_credits_used: 1,
-        p_is_hardcore: true,
-        p_replay_path: replayPath,
-        p_replay_size_bytes: params.replayBytes.byteLength,
-        p_replay_sha256: replaySha256,
-      });
+      const { data: submitData, error: submitErr } = await supabase.rpc(
+        "submit_high_score",
+        {
+          p_game_id: params.gameId,
+          p_score: params.score,
+          p_rom_sha256: params.romSha256,
+          p_credits_used: 1,
+          p_is_hardcore: true,
+          p_replay_path: replayPath,
+          p_replay_size_bytes: params.replayBytes.byteLength,
+          p_replay_sha256: replaySha256,
+        }
+      );
 
       if (submitErr) {
         recordNonFatal(submitErr, { area: "1cc", action: "submit_high_score" });
         return { submitted: false, reason: submitErr.message };
       }
 
-      trackLeaderboardSubmit(params.gameSlug, params.score, params.score > currentBest);
+      const rpcRes = submitData as {
+        accepted?: boolean;
+        is_new_record?: boolean;
+        reason?: string | null;
+      } | null;
+
+      if (rpcRes && rpcRes.accepted === false) {
+        const cleanReason = String(rpcRes.reason ?? "rejected").slice(0, 80);
+        addBreadcrumb("1cc", `rejected_${params.gameSlug}_${cleanReason}`);
+        recordNonFatal(new Error(`submit_high_score rejected: ${cleanReason}`), {
+          area: "1cc",
+          action: "submit_high_score_rejected",
+        });
+        return {
+          submitted: false,
+          reason: mapSubmitRejectReason(rpcRes.reason),
+        };
+      }
+
+      trackLeaderboardSubmit(
+        params.gameSlug,
+        params.score,
+        Boolean(rpcRes?.is_new_record ?? params.score > currentBest)
+      );
       addBreadcrumb("1cc", `submitted_${params.gameSlug}_${params.score}`);
       return { submitted: true };
     },

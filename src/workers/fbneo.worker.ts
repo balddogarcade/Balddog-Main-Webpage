@@ -233,10 +233,7 @@ async function handleInit(cmd: Extract<WorkerCommand, { type: "init" }>) {
 function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
   if (!mod || !api) return;
 
-  let coinAccepted: boolean | null = null;
-  if (cmd.probeCoin) {
-    coinAccepted = api.probeCoin ? api.probeCoin() === 1 : true;
-  }
+  let coinAccepted: boolean | null = cmd.probeCoin && !api.probeCoin ? true : null;
 
   const audioChunks: Int16Array[] = [];
   let totalAudioSamples = 0;
@@ -250,6 +247,9 @@ function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
     api.runFrame();
     if (api.lboardEval) {
       api.lboardEval();
+    }
+    if (cmd.probeCoin && api.probeCoin && coinAccepted !== true) {
+      coinAccepted = api.probeCoin() === 1;
     }
 
     if (cmd.captureAudio !== false) {

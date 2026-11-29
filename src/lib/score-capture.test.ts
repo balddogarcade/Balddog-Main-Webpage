@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import {
   computeNextPeak1ccScore,
   hasPending1ccSubmission,
+  resolveEffectiveCreditsUsed,
   shouldCaptureOnFrame,
+  shouldRollbackSubmittedScore,
 } from "./score-capture.ts";
 
 describe("score-capture", () => {
@@ -140,6 +142,25 @@ describe("score-capture", () => {
         maxValidScore: 1000000,
       }),
       false
+    );
+  });
+
+  it("synchronizes creditsUsed to 1 when lboardActive becomes true while creditsUsed was 0", () => {
+    assert.equal(resolveEffectiveCreditsUsed(0, true, false), 1);
+    assert.equal(resolveEffectiveCreditsUsed(0, false, false), 0);
+    assert.equal(resolveEffectiveCreditsUsed(0, true, true), 0);
+    assert.equal(resolveEffectiveCreditsUsed(2, true, false), 2);
+  });
+
+  it("rolls back submitted score on failures/rejections but not when below personal best", () => {
+    assert.equal(shouldRollbackSubmittedScore({ submitted: true }), false);
+    assert.equal(
+      shouldRollbackSubmittedScore({ submitted: false, belowPersonalBest: true }),
+      false
+    );
+    assert.equal(
+      shouldRollbackSubmittedScore({ submitted: false, belowPersonalBest: false }),
+      true
     );
   });
 });

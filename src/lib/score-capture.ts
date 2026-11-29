@@ -30,6 +30,32 @@ export interface Pending1ccInput {
 }
 
 /**
+ * Synchronizes creditsUsed to 1 if the leaderboard engine already transitioned
+ * to active while coin probing missed the coin-in frame.
+ */
+export function resolveEffectiveCreditsUsed(
+  currentCredits: number,
+  lboardActive: boolean,
+  is1ccDisqualified: boolean
+): number {
+  if (currentCredits === 0 && lboardActive && !is1ccDisqualified) {
+    return 1;
+  }
+  return currentCredits;
+}
+
+/**
+ * Returns true when a failed/rejected 1CC submission should roll back the
+ * optimistic lastSubmittedScore marker so exit/retry can attempt it again.
+ */
+export function shouldRollbackSubmittedScore(result: {
+  submitted: boolean;
+  belowPersonalBest?: boolean;
+}): boolean {
+  return !result.submitted && !result.belowPersonalBest;
+}
+
+/**
  * Returns true when an eligible 1CC run has a higher score than the last
  * exported/submitted score and respects the game's max_valid_score ceiling.
  */

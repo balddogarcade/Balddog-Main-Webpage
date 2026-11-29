@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed 1CC scores being lost on mobile web due to `probeCoin()` evaluating before `runFrame()`, `submit1ccScoreIfBest()` ignoring `{ accepted: false }` responses from `submit_high_score`, `lastSubmittedScoreRef` not rolling back on server rejections/network errors, and `boot()` restarting the WASM worker on Supabase `user` reference refreshes.
+
+### Changed
+- Redesigned mobile touch emulator UI (`TouchOverlay`, `InGameQuickMenu`, `touch-layout-prefs.ts`) to match the `Balddog-Android-App` layout: full-screen viewport without top bar, top-left `FICHA`/`START` pills, top-right `MENU · FPS` pill, 8-way circular D-pad, multi-touch circular `L R / Y X / B A` cluster, and slide-over quick menu with opacity/scale sliders and layout repositioning.
+
 ## [0.2.1] - 2026-11-29
 
 ### Fixed
