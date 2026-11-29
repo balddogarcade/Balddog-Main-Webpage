@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed Google OAuth redirect falling back to `localhost:3000` by updating Supabase Auth `site_url` to `https://bald.dog`, adding wildcard `/auth/callback/**` allow-list entries, passing clean `/auth/callback/` `redirectTo` with `bd_auth_next` cookie, and adding the Google icon (`ic_google`) plus `cursor-pointer` to the OAuth button in `AuthModal`.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added
