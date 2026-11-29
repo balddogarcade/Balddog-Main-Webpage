@@ -58,11 +58,50 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 - **PROHIBIDO** omitir el botón `Volver` o el componente `<Breadcrumb />` en páginas internas.
 - **PROHIBIDO** alterar los paddings horizontales (`px-4 sm:px-6 lg:px-8`) o el ancho máximo (`max-w-7xl`) respecto al resto de las páginas internas.
 
-## 3. Regla de Instrumentación de Analytics
+## 3. Regla Mandatoria de Observabilidad Firebase (3 Pilares por Defecto)
 
-- Todo nuevo botón, enlace de navegación, filtro, modal o acción interactiva **DEBE** instrumentarse usando `@/lib/analytics` (`trackEvent`, `trackNavigation`, `trackDownload`, `trackModal`, `trackFilter`, `trackShare`), `@/hooks/use-analytics`, o `@/components/tracked-link`.
-- Nunca importar `firebase/analytics` directamente en componentes UI; usar siempre los helpers SSR-safe de `src/lib/analytics.ts`.
+- **SIEMPRE** que se construya un bloque fundacional (nuevas páginas, rutas API/callback, flujos Auth, descarga IPFS, Web Worker/WASM, flujos 1CC, perfil, rankings o acciones interactivas) se deben incorporar por defecto los **3 pilares de Firebase Web**:
+  1. **Analytics (`@/lib/analytics`):** `setAnalyticsUser(uid)` al autenticar y eventos tipados sin PII (`trackEvent`, `trackNavigation`, `trackDownload`, `trackModal`, `trackFilter`, `trackShare`, etc.) vía `@/lib/analytics`, `@/hooks/use-analytics` o `@/components/tracked-link`.
+  2. **Performance (`@/lib/performance`):** trazas personalizadas (`measureAsync` / `startTrace`) en operaciones críticas o de latencia (Auth callback, descarga/verificación IPFS, init/carga WASM, compresión `.bsv.zst`, subida de replays).
+  3. **Diagnostics (`@/lib/diagnostics`):** breadcrumbs (`addBreadcrumb`) en transiciones de estado relevantes y `recordNonFatal(error, context)` en bloques `catch` críticos.
+- **PROHIBIDO** importar `firebase/analytics` o `firebase/performance` directamente en componentes UI; usar siempre los helpers SSR-safe de `src/lib/`.
+- **PROHIBIDO** enviar tokens, JWTs, contraseñas o PII en eventos, atributos de traza o breadcrumbs (sanear valores a `<= 100` caracteres).
 
-
-## Replays (`.bsv.zst` + `.bsv.gz`)
+## 4. Replays (`.bsv.zst` + `.bsv.gz`)
 - `src/lib/bsv-parser.ts` utiliza `fzstd` para descomprimir `.bsv.zst` y `DecompressionStream("gzip")` para `.bsv.gz` mediante detección por *magic bytes*. Mantener ambos caminos al modificar el reproductor de replays.
+
+---
+
+## 5. Reglas de Comunicación, Git y Commits
+
+1. **Idioma obligatorio:**
+   - **SIEMPRE** comunícate con el usuario en **español** (respuestas, explicaciones, preguntas, reportes y errores).
+   - **SIEMPRE** redacta tanto el título como la descripción (cuerpo) de cada commit en **inglés**.
+2. **Autoría exclusiva (`cjbaezilla`) — Prohibido co-autorear commits:**
+   - **NUNCA** agregues líneas `Co-authored-by:` ni atribución a IA/herramientas en los mensajes de commit.
+   - El **único autor** de todos los commits debe ser siempre **`cjbaezilla`**.
+3. **Verificación obligatoria de secretos antes de hacer commit:**
+   - **SIEMPRE** revisa `git diff` / `git diff --cached` antes de hacer `git add` o `commit` para asegurar que **no** se incluyan API keys privadas, tokens Cloudflare/Supabase (`service_role`), JWTs, `.env.local`, `.dev.vars` ni credenciales hardcodeadas.
+4. **Título y descripción obligatorios en cada commit:**
+   - Incluye siempre un **título** claro y conciso seguido de un **cuerpo descriptivo** detallando qué se modificó, por qué y su impacto.
+
+---
+
+## 6. Protocolo Obligatorio: Versionamiento, `CHANGELOG.md` y Releases
+
+1. **Versionamiento SemVer y `CHANGELOG.md`:**
+   - Todo cambio relevante para el usuario/web debe registrarse en `CHANGELOG.md` bajo `## [Unreleased]` siguiendo *Keep a Changelog*, **sin crear tags** hasta publicar un release.
+   - Los cambios puramente internos (`docs/`, `AGENTS.md`, `.agents/skills/`) no requieren entrada en `CHANGELOG.md`.
+   - **NUNCA** crees tags `vX.Y.Z` para cambios internos sin intención de publicar: cualquier tag `v*.*.*` dispara `.github/workflows/release.yml`, publica un GitHub Release y despliega a Cloudflare Workers.
+   - Al preparar un release `vX.Y.Z`, actualiza `package.json` (`version`), mueve los ítems de `[Unreleased]` a `[X.Y.Z] - YYYY-MM-DD` y actualiza los enlaces comparativos antes de crear el tag.
+2. **Runbook operativo:** Consulta `.agents/skills/release-management/SKILL.md` y `.agents/skills/firebase-observability/SKILL.md`.
+
+---
+
+## 7. Protocolo Obligatorio: Calidad CI y Unit Tests
+
+- Antes de pushear cambios, ejecuta localmente:
+  - `npm run lint`
+  - `npm test` (`node --no-warnings --test src/**/*.test.ts`)
+  - `npm run build`
+- Toda lógica pura nueva (verificación IPFS/LRU, codificador BSV1, remapeo de controles, saneador Diagnostics/Performance, validación de redirects Auth) **DEBE** incluir unit tests en `src/**/*.test.ts`.
