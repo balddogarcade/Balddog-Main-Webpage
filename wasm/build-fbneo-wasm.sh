@@ -68,6 +68,13 @@ emcc -O3 -fno-fast-math -ffp-contract=off \
   "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/vfs/vfs_implementation.c" \
   "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/compat/compat_strl.c" \
   "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/encodings/encoding_utf.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/string/stdstring.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/file/file_path.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/file/file_path_io.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/file/retro_dirent.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/lists/string_list.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/lists/dir_list.c" \
+  "${BUILD_DIR}/fbneo/src/burner/libretro/libretro-common/time/rtime.c" \
   -Wl,--start-group "${BUILD_DIR}/fbneo/src/burner/libretro/fbneo_libretro_emscripten.a" -Wl,--end-group \
   -o "${OUT_DIR}/fbneo.js"
 
