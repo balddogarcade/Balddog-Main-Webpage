@@ -1,0 +1,841 @@
+"use client";
+
+import * as React from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Coins,
+  Cpu,
+  HardDriveDownload,
+  Loader2,
+  Maximize2,
+  Pause,
+  Play,
+  RotateCcw,
+  Settings2,
+  Trophy,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import type { PublicGame } from "@/types/game";
+import { useAuth } from "@/components/auth/auth-context";
+import { ControlRemapModal } from "@/components/emulator/control-remap-modal";
+import { TouchOverlay } from "@/components/emulator/touch-overlay";
+import { trackGameLaunch } from "@/lib/analytics";
+import { parseCrc32Hex } from "@/lib/bsv-encoder";
+import {
+  buildJoypadMaskFromGamepad,
+  buildJoypadMaskFromKeyboard,
+  loadControlBindings,
+  RETRO_BIT,
+  type ControlBindings,
+} from "@/lib/controls";
+import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
+import {
+  createEmulatorAudio,
+  type EmulatorAudioHandle,
+} from "@/lib/emulator-audio";
+import {
+  downloadStandaloneGameRom,
+  type IpfsDownloadProgress,
+} from "@/lib/ipfs-loader";
+import { measureAsync } from "@/lib/performance";
+import {
+  ensureFreshAccessToken,
+  flushPlaySessionTelemetry,
+  submit1ccScoreIfBest,
+} from "@/lib/session-recorder";
+import { WebGL2VideoRenderer } from "@/lib/webgl-renderer";
+
+type PlayerStage = "downloading" | "booting" | "ready" | "error";
+
+export function LiveGamePlayerModal({
+  game,
+  onClose,
+}: {
+  game: PublicGame;
+  onClose: () => void;
+}) {
+  const { user } = useAuth();
+  const hasLboard = Boolean(game.score_config?.lboard?.trim());
+
+  const [stage, setStage] = React.useState<PlayerStage>("downloading");
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [ipfsProgress, setIpfsProgress] =
+    React.useState<IpfsDownloadProgress | null>(null);
+  const [retryKey, setRetryKey] = React.useState(0);
+
+  const [isPaused, setIsPaused] = React.useState(false);
+  const [isMuted, setIsMuted] = React.useState(false);
+  const [showRemap, setShowRemap] = React.useState(false);
+  const [show2ndCreditConfirm, setShow2ndCreditConfirm] = React.useState(false);
+  const [tabConflictWarning, setTabConflictWarning] = React.useState(false);
+  const [bindings, setBindings] = React.useState<ControlBindings>(() =>
+    loadControlBindings()
+  );
+
+  const [liveScore, setLiveScore] = React.useState(0);
+  const [creditsUsed, setCreditsUsed] = React.useState(0);
+  const [is1ccDisqualified, setIs1ccDisqualified] = React.useState(!hasLboard);
+  const [submitStatus, setSubmitStatus] = React.useState<string | null>(null);
+
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const workerRef = React.useRef<Worker | null>(null);
+  const rendererRef = React.useRef<WebGL2VideoRenderer | null>(null);
+  const audioRef = React.useRef<EmulatorAudioHandle | null>(null);
+
+  const pressedKeysRef = React.useRef<Set<string>>(new Set());
+  const touchMaskRef = React.useRef<number>(0);
+  const bindingsRef = React.useRef<ControlBindings>(bindings);
+  const isPausedRef = React.useRef(isPaused);
+  const isMutedRef = React.useRef(isMuted);
+  const creditsUsedRef = React.useRef(creditsUsed);
+  const is1ccDisqualifiedRef = React.useRef(is1ccDisqualified);
+  const liveScoreRef = React.useRef(liveScore);
+  const pendingCoinFramesRef = React.useRef(0);
+  const prevCoinHeldRef = React.useRef(false);
+  const inFlightStepRef = React.useRef(false);
+  const submittedRunRef = React.useRef(false);
+  const telemetryFlushedRef = React.useRef(false);
+  const activeSecondsRef = React.useRef(0);
+  const sessionUuidRef = React.useRef(crypto.randomUUID());
+
+  React.useEffect(() => {
+    bindingsRef.current = bindings;
+  }, [bindings]);
+
+  React.useEffect(() => {
+    isPausedRef.current = isPaused || showRemap || show2ndCreditConfirm;
+  }, [isPaused, showRemap, show2ndCreditConfirm]);
+
+  React.useEffect(() => {
+    isMutedRef.current = isMuted;
+    audioRef.current?.setMuted(isMuted);
+  }, [isMuted]);
+
+  React.useEffect(() => {
+    creditsUsedRef.current = creditsUsed;
+  }, [creditsUsed]);
+
+  React.useEffect(() => {
+    is1ccDisqualifiedRef.current = is1ccDisqualified;
+  }, [is1ccDisqualified]);
+
+  React.useEffect(() => {
+    liveScoreRef.current = liveScore;
+  }, [liveScore]);
+
+  // Multi-tab BroadcastChannel lock
+  React.useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("balddog-emulator-lock");
+    const myId = sessionUuidRef.current;
+    channel.postMessage({ type: "claim", id: myId });
+    channel.onmessage = (ev: MessageEvent) => {
+      if (ev.data?.type === "claim" && ev.data?.id !== myId) {
+        setIsPaused(true);
+        setTabConflictWarning(true);
+      }
+    };
+    return () => channel.close();
+  }, []);
+
+  // Periodic JWT refresh every 25 minutes during long runs
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      void ensureFreshAccessToken(true);
+    }, 25 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Screen Wake Lock while active
+  React.useEffect(() => {
+    let wakeLock: WakeLockSentinel | null = null;
+    if (stage === "ready" && "wakeLock" in navigator) {
+      void navigator.wakeLock
+        .request("screen")
+        .then((wl) => {
+          wakeLock = wl;
+        })
+        .catch(() => {
+          // ignore unsupported/denied
+        });
+    }
+    return () => {
+      void wakeLock?.release();
+    };
+  }, [stage]);
+
+  // Auto-pause on tab hidden / window blur + keepalive telemetry on pagehide
+  React.useEffect(() => {
+    const flushKeepalive = () => {
+      if (telemetryFlushedRef.current || !user) return;
+      if (activeSecondsRef.current >= 5) {
+        telemetryFlushedRef.current = true;
+        void flushPlaySessionTelemetry({
+          gameId: game.id,
+          gameSlug: game.slug,
+          uid: user.id,
+          durationSeconds: activeSecondsRef.current,
+          score: liveScoreRef.current,
+          is1cc: !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1,
+          sessionUuid: sessionUuidRef.current,
+          keepalive: true,
+        });
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        setIsPaused(true);
+        flushKeepalive();
+      }
+    };
+    const onBlur = () => {
+      setIsPaused(true);
+    };
+    const onPageHide = () => {
+      flushKeepalive();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [game.id, game.slug, user]);
+
+  // Keyboard listeners
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "Escape") {
+        setIsPaused((p) => !p);
+        return;
+      }
+      if (
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(
+          e.code
+        )
+      ) {
+        e.preventDefault();
+      }
+      pressedKeysRef.current.add(e.code);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      pressedKeysRef.current.delete(e.code);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, []);
+
+  const triggerReplayExportAndSubmit = React.useCallback(() => {
+    if (
+      submittedRunRef.current ||
+      !hasLboard ||
+      !user ||
+      !workerRef.current ||
+      is1ccDisqualifiedRef.current ||
+      creditsUsedRef.current !== 1
+    ) {
+      return;
+    }
+    const score = liveScoreRef.current;
+    if (score <= 0) return;
+    if (game.max_valid_score != null && score > game.max_valid_score) return;
+
+    submittedRunRef.current = true;
+    setSubmitStatus("Comprimiendo y enviando récord 1CC...");
+    workerRef.current.postMessage({
+      type: "exportReplay",
+      romCrc32: parseCrc32Hex(game.crc32),
+    });
+  }, [game.crc32, game.max_valid_score, hasLboard, user]);
+
+  const handleCoinRequest = React.useCallback(() => {
+    if (hasLboard && !is1ccDisqualifiedRef.current && creditsUsedRef.current >= 1) {
+      setShow2ndCreditConfirm(true);
+      return;
+    }
+    pendingCoinFramesRef.current = 4;
+  }, [hasLboard]);
+
+  // Main boot & 60fps Worker loop
+  React.useEffect(() => {
+    const abortController = new AbortController();
+    let rafId = 0;
+    let cancelled = false;
+
+    async function boot() {
+      try {
+        setErrorMsg(null);
+        setStage("downloading");
+        inFlightStepRef.current = false;
+
+        const asset = await downloadStandaloneGameRom(
+          game,
+          (p) => {
+            if (!cancelled) setIpfsProgress(p);
+          },
+          abortController.signal
+        );
+        if (cancelled) return;
+
+        setStage("booting");
+        const audioHandle = await createEmulatorAudio();
+        if (cancelled) {
+          void audioHandle.close();
+          return;
+        }
+        audioHandle.resumeSync();
+        audioRef.current = audioHandle;
+
+        const worker = new Worker(
+          new URL("../../workers/fbneo.worker.ts", import.meta.url)
+        );
+        workerRef.current = worker;
+
+        await measureAsync(
+          "wasm_core_init",
+          () =>
+            new Promise<void>((resolve, reject) => {
+              worker.onmessage = (ev: MessageEvent) => {
+                const msg = ev.data;
+                if (!msg) return;
+                if (msg.type === "ready") resolve();
+                else if (msg.type === "error") {
+                  reject(new Error(msg.message ?? "Error iniciando emulador"));
+                }
+              };
+              worker.onerror = (err) => {
+                reject(new Error(err.message || "Error fatal en Web Worker"));
+              };
+
+              const romCopy = new Uint8Array(asset.data.byteLength);
+              romCopy.set(asset.data);
+              worker.postMessage(
+                {
+                  type: "init",
+                  mode: "live",
+                  romFilename: asset.filename,
+                  assets: [{ filename: asset.filename, data: romCopy.buffer }],
+                  lboardExpr: game.score_config?.lboard ?? null,
+                  romCrc32: parseCrc32Hex(game.crc32),
+                },
+                [romCopy.buffer]
+              );
+            }),
+          { game_slug: game.slug }
+        );
+        if (cancelled) return;
+
+        worker.onmessage = (ev: MessageEvent) => {
+          const msg = ev.data;
+          if (!msg) return;
+          if (msg.type === "frame") {
+            inFlightStepRef.current = false;
+            const canvas = canvasRef.current;
+            if (canvas) {
+              if (!rendererRef.current) {
+                rendererRef.current = new WebGL2VideoRenderer(canvas);
+              }
+              rendererRef.current.renderFrame(
+                new Uint8Array(msg.video),
+                msg.width,
+                msg.height
+              );
+            }
+            if (
+              !isMutedRef.current &&
+              msg.audio instanceof ArrayBuffer &&
+              msg.audio.byteLength > 0
+            ) {
+              audioRef.current?.resumeSync();
+              audioRef.current?.pushPcm(
+                new Int16Array(msg.audio),
+                msg.sampleRate || 44100
+              );
+            }
+
+            if (msg.coinAccepted === true) {
+              setCreditsUsed((prev) => {
+                const next = prev + 1;
+                if (next > 1) setIs1ccDisqualified(true);
+                return next;
+              });
+            }
+
+            if (typeof msg.lboardScore === "number") {
+              setLiveScore(msg.lboardScore);
+            }
+
+            if (msg.lboardTriggered && !submittedRunRef.current) {
+              triggerReplayExportAndSubmit();
+            }
+          } else if (msg.type === "replayExported" && user) {
+            const bytes = new Uint8Array(msg.data as ArrayBuffer);
+            void submit1ccScoreIfBest({
+              gameId: game.id,
+              gameSlug: game.slug,
+              romSha256: game.sha256 ?? "",
+              uid: user.id,
+              score: liveScoreRef.current,
+              replayBytes: bytes,
+              format: msg.format === "zstd" ? "zstd" : "gzip",
+            }).then((res) => {
+              setSubmitStatus(
+                res.submitted
+                  ? "¡Récord 1CC enviado (pendiente de verificación)!"
+                  : res.reason ?? null
+              );
+            });
+          } else if (msg.type === "error") {
+            inFlightStepRef.current = false;
+            recordNonFatal(new Error(msg.message), {
+              area: "live_player",
+              action: "worker_runtime",
+            });
+          }
+        };
+
+        trackGameLaunch(game.slug, "web_single");
+        addBreadcrumb("live_player", `ready_${game.slug}`);
+        setStage("ready");
+
+        let lastTime = performance.now();
+        let accumulator = 0;
+        const frameDurationMs = 1000 / 60;
+
+        const loop = (now: number) => {
+          if (cancelled) return;
+          rafId = requestAnimationFrame(loop);
+
+          const dt = Math.min(100, now - lastTime);
+          lastTime = now;
+
+          if (isPausedRef.current || inFlightStepRef.current || !workerRef.current) {
+            return;
+          }
+
+          activeSecondsRef.current += dt / 1000;
+          accumulator += dt;
+          const batch: Array<[number, number, number, number]> = [];
+          let probeCoinThisBatch = false;
+
+          while (accumulator >= frameDurationMs && batch.length < 2) {
+            accumulator -= frameDurationMs;
+
+            let p0 = buildJoypadMaskFromKeyboard(
+              pressedKeysRef.current,
+              bindingsRef.current
+            );
+            p0 |= touchMaskRef.current;
+
+            const pads = navigator.getGamepads?.() ?? [];
+            for (const pad of pads) {
+              if (pad) {
+                p0 |= buildJoypadMaskFromGamepad(
+                  pad.buttons,
+                  pad.axes,
+                  bindingsRef.current
+                );
+              }
+            }
+
+            if (pendingCoinFramesRef.current > 0) {
+              p0 |= 1 << RETRO_BIT.SELECT;
+              pendingCoinFramesRef.current--;
+            }
+
+            const coinBit = (p0 & (1 << RETRO_BIT.SELECT)) !== 0;
+            if (coinBit && !prevCoinHeldRef.current) {
+              if (
+                hasLboard &&
+                !is1ccDisqualifiedRef.current &&
+                creditsUsedRef.current >= 1
+              ) {
+                // Intercept 2nd coin on keyboard/gamepad
+                p0 &= ~(1 << RETRO_BIT.SELECT);
+                setShow2ndCreditConfirm(true);
+              } else {
+                probeCoinThisBatch = true;
+              }
+            }
+            prevCoinHeldRef.current = coinBit;
+
+            batch.push([p0, 0, 0, 0]);
+          }
+
+          if (batch.length > 0) {
+            inFlightStepRef.current = true;
+            workerRef.current.postMessage({
+              type: "step",
+              frames: batch,
+              probeCoin: probeCoinThisBatch,
+              captureAudio: !isMutedRef.current,
+            });
+          }
+        };
+
+        rafId = requestAnimationFrame(loop);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        recordNonFatal(err, { area: "live_player", action: "boot" });
+        setErrorMsg(
+          err instanceof Error ? err.message : "Error inesperado cargando el juego."
+        );
+        setStage("error");
+      }
+    }
+
+    void boot();
+
+    return () => {
+      cancelled = true;
+      abortController.abort();
+      if (rafId) cancelAnimationFrame(rafId);
+      if (workerRef.current) {
+        try {
+          workerRef.current.postMessage({ type: "unload" });
+          workerRef.current.terminate();
+        } catch {
+          // ignore
+        }
+        workerRef.current = null;
+      }
+      if (rendererRef.current) {
+        rendererRef.current.destroy();
+        rendererRef.current = null;
+      }
+      if (audioRef.current) {
+        void audioRef.current.close();
+        audioRef.current = null;
+      }
+    };
+  }, [game, hasLboard, retryKey, triggerReplayExportAndSubmit, user]);
+
+  const handleRestart1cc = () => {
+    if (!workerRef.current) return;
+    audioRef.current?.clear();
+    submittedRunRef.current = false;
+    setCreditsUsed(0);
+    setLiveScore(0);
+    setIs1ccDisqualified(!hasLboard);
+    setSubmitStatus(null);
+    setIsPaused(false);
+    workerRef.current.postMessage({
+      type: "reset",
+      lboardExpr: game.score_config?.lboard ?? null,
+    });
+    addBreadcrumb("live_player", `reset_1cc_${game.slug}`);
+  };
+
+  const handleExit = async () => {
+    triggerReplayExportAndSubmit();
+    if (user && !telemetryFlushedRef.current && activeSecondsRef.current >= 5) {
+      telemetryFlushedRef.current = true;
+      await flushPlaySessionTelemetry({
+        gameId: game.id,
+        gameSlug: game.slug,
+        uid: user.id,
+        durationSeconds: activeSecondsRef.current,
+        score: liveScoreRef.current,
+        is1cc: !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1,
+        sessionUuid: sessionUuidRef.current,
+      });
+    }
+    onClose();
+  };
+
+  const handleFullscreen = () => {
+    if (!containerRef.current) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void containerRef.current.requestFullscreen();
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-[90] flex flex-col bg-pure-black text-pure-white"
+    >
+      {/* Top HUD */}
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-charcoal bg-carbon">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="font-display text-sm font-bold uppercase tracking-wider truncate">
+            {game.title}
+          </span>
+          <span
+            className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase border ${
+              !hasLboard
+                ? "bg-obsidian border-charcoal text-muted-gray"
+                : is1ccDisqualified
+                  ? "bg-red-950/50 border-red-500/50 text-red-300"
+                  : "bg-obsidian border-arcade-magenta text-arcade-magenta"
+            }`}
+          >
+            {!hasLboard
+              ? "1CC no disponible"
+              : is1ccDisqualified
+                ? "1CC Descalificado"
+                : "1CC Activo"}
+          </span>
+          {hasLboard && (
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-arcade-amber font-bold">
+              <Trophy className="h-3.5 w-3.5" />
+              {liveScore.toLocaleString("es-ES")}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {stage === "ready" && (
+            <>
+              <button
+                type="button"
+                onClick={handleCoinRequest}
+                className="hidden sm:inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white"
+                title="Insertar Ficha (Shift)"
+              >
+                <Coins className="h-3.5 w-3.5 text-arcade-amber" />
+                <span>Ficha ({creditsUsed})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPaused((p) => !p)}
+                className="inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-pure-white"
+              >
+                {isPaused ? (
+                  <Play className="h-3.5 w-3.5" />
+                ) : (
+                  <Pause className="h-3.5 w-3.5" />
+                )}
+                <span className="hidden md:inline">{isPaused ? "Reanudar" : "Pausa"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleRestart1cc}
+                className="inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-pure-white"
+                title="Reiniciar 1CC (Cold Reset)"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">Reiniciar 1CC</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRemap(true)}
+                className="bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
+                title="Configurar Controles"
+              >
+                <Settings2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMuted((m) => !m)}
+                className="bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
+                aria-label={isMuted ? "Activar audio" : "Silenciar"}
+              >
+                {isMuted ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleFullscreen}
+                className="hidden sm:block bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
+                aria-label="Pantalla completa"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => void handleExit()}
+            className="inline-flex items-center gap-1 bg-arcade-magenta px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90"
+          >
+            <X className="h-3.5 w-3.5" />
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Status banner */}
+      {(submitStatus || tabConflictWarning) && (
+        <div className="bg-obsidian border-b border-charcoal px-4 py-1.5 text-xs font-mono flex items-center justify-between">
+          {submitStatus && (
+            <span className="text-emerald-400 inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {submitStatus}
+            </span>
+          )}
+          {tabConflictWarning && (
+            <span className="text-arcade-amber">
+              Se detectó otra pestaña jugando; esta sesión fue pausada automáticamente.
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Main viewport */}
+      <div className="relative flex-1 flex items-center justify-center bg-pure-black overflow-hidden">
+        {stage !== "ready" ? (
+          <div className="w-full max-w-md px-6 py-8 space-y-5 bg-carbon border border-charcoal">
+            <div className="space-y-3 text-xs font-mono">
+              <div className="flex items-center gap-3">
+                {stage === "downloading" ? (
+                  <Loader2 className="h-4 w-4 text-arcade-amber animate-spin" />
+                ) : (
+                  <HardDriveDownload className="h-4 w-4 text-emerald-400" />
+                )}
+                <span>1. Descargando y verificando ROM desde IPFS</span>
+              </div>
+              <div className="flex items-center gap-3">
+                {stage === "booting" ? (
+                  <Loader2 className="h-4 w-4 text-arcade-amber animate-spin" />
+                ) : (
+                  <Cpu className="h-4 w-4 text-muted-gray" />
+                )}
+                <span>2. Iniciando FBNeo WASM (Cold Boot 1CC)</span>
+              </div>
+            </div>
+
+            {stage === "downloading" && ipfsProgress && (
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-mono">
+                  <span className="truncate">{ipfsProgress.currentFile}</span>
+                  <span className="text-arcade-amber font-bold">
+                    {ipfsProgress.percent}%
+                  </span>
+                </div>
+                <div className="h-2 w-full bg-obsidian overflow-hidden">
+                  <div
+                    className="h-full bg-arcade-magenta transition-all duration-150"
+                    style={{ width: `${ipfsProgress.percent}%` }}
+                  />
+                </div>
+                <p className="text-[11px] font-mono text-muted-gray">
+                  Gateway: {ipfsProgress.gateway}
+                </p>
+              </div>
+            )}
+
+            {stage === "error" && errorMsg && (
+              <div className="space-y-3 border border-red-500/40 bg-red-950/30 p-3 text-xs font-mono text-red-200">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="border border-charcoal px-3 py-1.5 text-silver-gray"
+                  >
+                    Cerrar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRetryKey((k) => k + 1)}
+                    className="bg-arcade-magenta px-3 py-1.5 text-pure-white font-bold"
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <canvas
+              ref={canvasRef}
+              className="max-h-full max-w-full object-contain"
+              style={{ imageRendering: "pixelated" }}
+            />
+            {isPaused && !show2ndCreditConfirm && !showRemap && (
+              <div className="absolute inset-0 flex items-center justify-center bg-pure-black/75">
+                <div className="bg-carbon border border-charcoal p-6 text-center space-y-4">
+                  <p className="font-display text-lg font-bold uppercase">Pausa</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioRef.current?.resumeSync();
+                      setIsPaused(false);
+                      setTabConflictWarning(false);
+                    }}
+                    className="bg-pure-white text-pure-black px-5 py-2 text-xs font-display font-bold uppercase tracking-wider"
+                  >
+                    Reanudar Partida
+                  </button>
+                </div>
+              </div>
+            )}
+            <TouchOverlay
+              onMaskChange={(m) => {
+                touchMaskRef.current = m;
+              }}
+              onCoinPress={handleCoinRequest}
+              is1ccEligible={hasLboard && !is1ccDisqualified}
+            />
+          </>
+        )}
+      </div>
+
+      {/* 2nd Credit Confirmation Dialog */}
+      {show2ndCreditConfirm && (
+        <div className="fixed inset-0 z-[105] flex items-center justify-center bg-pure-black/85 p-4">
+          <div className="w-full max-w-md bg-carbon border border-arcade-magenta p-6 space-y-4">
+            <h3 className="font-display text-base font-bold uppercase text-pure-white">
+              ¿Insertar 2.º Crédito?
+            </h3>
+            <p className="text-xs font-mono text-silver-gray leading-relaxed">
+              Insertar un 2.º crédito descalificará esta partida del ranking{" "}
+              <span className="text-arcade-magenta font-bold">1CC</span>. Podrás seguir jugando por diversión, pero tu puntaje no se enviará al leaderboard.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShow2ndCreditConfirm(false)}
+                className="border border-charcoal bg-obsidian px-4 py-2 text-xs font-mono text-pure-white"
+              >
+                Cancelar (Seguir 1CC)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIs1ccDisqualified(true);
+                  pendingCoinFramesRef.current = 4;
+                  setShow2ndCreditConfirm(false);
+                }}
+                className="bg-arcade-magenta px-4 py-2 text-xs font-display font-bold uppercase text-pure-white"
+              >
+                Insertar Crédito
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRemap && (
+        <ControlRemapModal
+          bindings={bindings}
+          onChange={setBindings}
+          onClose={() => setShowRemap(false)}
+        />
+      )}
+    </div>
+  );
+}

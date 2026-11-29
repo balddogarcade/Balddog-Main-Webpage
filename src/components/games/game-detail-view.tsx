@@ -6,6 +6,8 @@ import { ArrowLeft, Cpu, Gamepad2, Play, Users, X } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { IpfsImage } from "@/components/games/ipfs-image";
+import { useAuth } from "@/components/auth/auth-context";
+import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-modal";
 import { trackModal, trackNavigation } from "@/lib/analytics";
 
 export function GameDetailView({ game }: { game: PublicGame }) {
@@ -21,6 +23,19 @@ export function GameDetailView({ game }: { game: PublicGame }) {
   );
 
   const [lightbox, setLightbox] = React.useState<{ label: string; url: string } | null>(null);
+  const [isPlayingLive, setIsPlayingLive] = React.useState(false);
+  const { user, openAuthModal } = useAuth();
+
+  const canPlayInBrowser = Boolean(game.ipfs_cid && game.rom_filename);
+
+  const handlePlayClick = () => {
+    if (!user) {
+      openAuthModal("login", `play_${game.slug}`);
+      return;
+    }
+    setIsPlayingLive(true);
+    trackModal("live_game_player", "open", game.slug);
+  };
 
   const specs = [
     { label: "Género", value: game.genre },
@@ -122,6 +137,24 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                 </span>
               )}
             </div>
+
+            {canPlayInBrowser && (
+              <div className="pt-3 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePlayClick}
+                  className="inline-flex items-center gap-2 bg-pure-white text-pure-black hover:bg-silver-gray px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors rounded-none"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Jugar Ahora
+                </button>
+                {!user && (
+                  <span className="text-[11px] font-mono text-muted-gray">
+                    Requiere iniciar sesión para competir en rankings 1CC.
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -240,6 +273,15 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             />
           </div>
         </div>
+      )}
+      {isPlayingLive && (
+        <LiveGamePlayerModal
+          game={game}
+          onClose={() => {
+            setIsPlayingLive(false);
+            trackModal("live_game_player", "close", game.slug);
+          }}
+        />
       )}
       </main>
     </div>
