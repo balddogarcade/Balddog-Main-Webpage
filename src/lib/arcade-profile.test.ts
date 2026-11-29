@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { getArcadeRank, computeArcadeBadges, type PublicWebProfile } from "./arcade-profile.ts";
+import { getArcadeRank, computeArcadeBadges, sanitizeSocialLinks, type PublicWebProfile } from "./arcade-profile.ts";
 
 describe("getArcadeRank", () => {
   it("returns correct rank thresholds", () => {
@@ -45,5 +45,27 @@ describe("computeArcadeBadges", () => {
     assert.ok(ids.includes("podium"));
     assert.ok(ids.includes("1cc_master"));
     assert.ok(ids.includes("verified_replay"));
+  });
+});
+
+describe("sanitizeSocialLinks", () => {
+  it("trims values, omits blanks, and drops unsafe schemes", () => {
+    const result = sanitizeSocialLinks({
+      x: "  @balddog  ",
+      instagram: "   ",
+      youtube: "https://youtube.com/@balddog",
+      twitch: "balddog_live",
+      discord: "balddog#0001",
+      github: "cjbaezilla",
+      website: "javascript:alert(1)",
+    });
+    assert.deepEqual(result, {
+      x: "@balddog",
+      youtube: "https://youtube.com/@balddog",
+      twitch: "balddog_live",
+      discord: "balddog#0001",
+      github: "cjbaezilla",
+    });
+    assert.deepEqual(sanitizeSocialLinks(null), {});
   });
 });

@@ -223,6 +223,32 @@ export function resolveSocialLinks(links?: SocialLinks | null): ResolvedSocialLi
   return resolved;
 }
 
+const SOCIAL_LINK_KEYS: Array<keyof SocialLinks> = [
+  "x",
+  "instagram",
+  "youtube",
+  "twitch",
+  "discord",
+  "github",
+  "website",
+];
+
+/**
+ * Normalizes and sanitizes social links before sending them to Supabase.
+ * Trims whitespace, omits empty values, and rejects unsafe URI schemes.
+ */
+export function sanitizeSocialLinks(links?: SocialLinks | null): SocialLinks {
+  if (!links) return {};
+  const clean: SocialLinks = {};
+  for (const key of SOCIAL_LINK_KEYS) {
+    const raw = links[key]?.trim();
+    if (!raw) continue;
+    if (/^(javascript|data|vbscript):/i.test(raw)) continue;
+    clean[key] = raw.slice(0, 200);
+  }
+  return clean;
+}
+
 export function toReplayModalItem(
   profile: PublicWebProfile,
   scoreItem: PublicHighScoreItem

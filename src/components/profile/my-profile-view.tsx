@@ -18,8 +18,9 @@ import { useAuth } from "@/components/auth/auth-context";
 import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { trackCacheCleanup, trackSocialAction } from "@/lib/analytics";
+import { sanitizeSocialLinks, type SocialLinks } from "@/lib/arcade-profile";
 import { isValidUsername } from "@/lib/auth-utils";
-import { recordNonFatal } from "@/lib/diagnostics";
+import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { clearRomCache, getRomCacheUsage } from "@/lib/ipfs-loader";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -64,6 +65,7 @@ export function MyProfileView() {
     avatarSeed?: string;
     countryCode?: string;
     isPrivate?: boolean;
+    socialLinks?: SocialLinks;
   }>({});
   const username = draft.username ?? profile?.username ?? "";
   const bio = draft.bio ?? profile?.bio ?? "";
@@ -71,6 +73,7 @@ export function MyProfileView() {
     draft.avatarSeed ?? profile?.avatar_seed ?? profile?.username ?? "balddog";
   const countryCode = draft.countryCode ?? profile?.country_code ?? "";
   const isPrivate = draft.isPrivate ?? Boolean(profile?.is_private);
+  const socialLinks = draft.socialLinks ?? profile?.social_links ?? {};
   const [saving, setSaving] = React.useState(false);
   const [saveMsg, setSaveMsg] = React.useState<string | null>(null);
   const [saveErr, setSaveErr] = React.useState<string | null>(null);
@@ -156,14 +159,20 @@ export function MyProfileView() {
     setSaving(true);
     try {
       const supabase = getSupabaseBrowserClient();
+      const cleanSocialLinks = sanitizeSocialLinks(socialLinks);
       const { error } = await supabase.rpc("update_my_profile", {
         p_username: username.trim(),
         p_bio: bio.trim() || null,
         p_avatar_seed: avatarSeed.trim() || username.trim(),
         p_country_code: countryCode || null,
         p_is_private: isPrivate,
+        p_social_links: cleanSocialLinks,
       });
       if (error) throw error;
+      addBreadcrumb(
+        "profile",
+        `update_my_profile (private=${String(isPrivate)}, social=${Object.keys(cleanSocialLinks).length})`
+      );
       await refreshProfile();
       setSaveMsg("Perfil actualizado correctamente.");
     } catch (err) {
@@ -346,6 +355,47 @@ export function MyProfileView() {
                 placeholder="Jugador arcade retro..."
                 className="w-full bg-obsidian border border-charcoal px-3 py-2 text-sm font-mono text-pure-white outline-none focus:border-steel"
               />
+            </div>
+
+            <div className="space-y-3 border-t border-charcoal pt-4">
+              <p className="text-[11px] font-mono uppercase text-silver-gray">
+                Redes Sociales (Opcional)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(
+                  [
+                    { key: "x", label: "X (Twitter)", placeholder: "@usuario o https://x.com/..." },
+                    { key: "instagram", label: "Instagram", placeholder: "@usuario o URL" },
+                    { key: "youtube", label: "YouTube", placeholder: "@canal o URL" },
+                    { key: "twitch", label: "Twitch", placeholder: "usuario o URL" },
+                    { key: "discord", label: "Discord", placeholder: "usuario o invitación" },
+                    { key: "github", label: "GitHub", placeholder: "usuario o URL" },
+                    { key: "website", label: "Sitio Web", placeholder: "https://..." },
+                  ] as const
+                ).map((field) => (
+                  <div key={field.key} className="space-y-1">
+                    <label className="block text-[10px] font-mono uppercase text-muted-gray">
+                      {field.label}
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={200}
+                      value={socialLinks[field.key] ?? ""}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          socialLinks: {
+                            ...(d.socialLinks ?? profile?.social_links ?? {}),
+                            [field.key]: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder={field.placeholder}
+                      className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none focus:border-steel"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
 
             <label className="flex items-start gap-3 bg-obsidian border border-charcoal p-3 cursor-pointer">
