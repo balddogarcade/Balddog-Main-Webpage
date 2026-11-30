@@ -94,6 +94,8 @@ export function MyProfileView() {
   const [matches, setMatches] = React.useState<MatchRow[]>([]);
   const [followers, setFollowers] = React.useState<FollowUserRow[]>([]);
   const [following, setFollowing] = React.useState<FollowUserRow[]>([]);
+  const [socialLoading, setSocialLoading] = React.useState(false);
+  const [socialError, setSocialError] = React.useState<string | null>(null);
 
   const [cacheUsage, setCacheUsage] = React.useState<{
     totalBytes: number;
@@ -120,13 +122,37 @@ export function MyProfileView() {
           if (Array.isArray(data)) setMatches(data as MatchRow[]);
         });
     } else if (tab === "social") {
-      void Promise.all([
-        supabase.rpc("get_follow_list", { p_user_id: user.id, p_kind: "followers" }),
-        supabase.rpc("get_follow_list", { p_user_id: user.id, p_kind: "following" }),
-      ]).then(([f1, f2]) => {
-        if (Array.isArray(f1.data)) setFollowers(f1.data as FollowUserRow[]);
-        if (Array.isArray(f2.data)) setFollowing(f2.data as FollowUserRow[]);
-      });
+      void Promise.resolve()
+        .then(() => {
+          setSocialLoading(true);
+          setSocialError(null);
+          return Promise.all([
+            supabase.rpc("get_follow_list", { p_user_id: user.id, p_kind: "followers" }),
+            supabase.rpc("get_follow_list", { p_user_id: user.id, p_kind: "following" }),
+          ]);
+        })
+        .then(([f1, f2]) => {
+          if (f1.error) {
+            recordNonFatal(f1.error, { area: "profile", action: "load_followers" });
+          }
+          if (f2.error) {
+            recordNonFatal(f2.error, { area: "profile", action: "load_following" });
+          }
+          if (f1.error || f2.error) {
+            setSocialError(
+              f1.error?.message || f2.error?.message || "No se pudo cargar la lista de seguidores."
+            );
+          }
+          if (Array.isArray(f1.data)) setFollowers(f1.data as FollowUserRow[]);
+          if (Array.isArray(f2.data)) setFollowing(f2.data as FollowUserRow[]);
+        })
+        .catch((err) => {
+          recordNonFatal(err, { area: "profile", action: "load_follow_list" });
+          setSocialError("No se pudo cargar la lista de seguidores.");
+        })
+        .finally(() => {
+          setSocialLoading(false);
+        });
     }
   }, [tab, user]);
 
@@ -224,7 +250,8 @@ export function MyProfileView() {
   const handleRemoveFollower = async (followerId: string) => {
     try {
       const supabase = getSupabaseBrowserClient();
-      await supabase.rpc("remove_follower", { p_follower_id: followerId });
+      const { error } = await supabase.rpc("remove_follower", { p_follower_id: followerId });
+      if (error) throw error;
       setFollowers((prev) => prev.filter((f) => f.user_id !== followerId));
       trackSocialAction("remove_follower", "profile");
     } catch (err) {
@@ -235,7 +262,8 @@ export function MyProfileView() {
   const handleUnfollow = async (targetId: string) => {
     try {
       const supabase = getSupabaseBrowserClient();
-      await supabase.rpc("unfollow_user", { p_target_user_id: targetId });
+      const { error } = await supabase.rpc("unfollow_user", { p_target_user_id: targetId });
+      if (error) throw error;
       setFollowing((prev) => prev.filter((f) => f.user_id !== targetId));
       trackSocialAction("unfollow", "profile");
     } catch (err) {
@@ -593,7 +621,18 @@ export function MyProfileView() {
       )}
 
       {tab === "social" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          {socialError && (
+            <div className="bg-carbon border border-arcade-magenta/60 p-3 text-xs font-mono text-arcade-magenta">
+              Error al cargar seguidos/seguidores: {socialError}
+            </div>
+          )}
+          {socialLoading ? (
+            <div className="py-10 flex items-center justify-center">
+              <Loader2 className="h-5 w-5 animate-spin text-arcade-magenta" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-carbon border border-charcoal p-4 space-y-3">
             <h3 className="font-display text-sm font-bold uppercase">
               Seguidores ({followers.length})
@@ -660,6 +699,8 @@ export function MyProfileView() {
               ))
             )}
           </div>
+            </div>
+          )}
         </div>
       )}
     </div>

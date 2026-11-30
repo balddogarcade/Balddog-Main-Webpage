@@ -13,12 +13,14 @@ export function FollowButton({
   initialFollowing = false,
   source,
   compact = false,
+  onFollowChange,
 }: {
   targetUserId?: string;
   targetUsername?: string;
   initialFollowing?: boolean;
   source: string;
   compact?: boolean;
+  onFollowChange?: (following: boolean) => void;
 }) {
   const { user, profile, openAuthModal } = useAuth();
   const [following, setFollowing] = React.useState(initialFollowing);
@@ -54,6 +56,7 @@ export function FollowButton({
         p_target_user_id: resolvedId,
       });
       if (error) throw error;
+      onFollowChange?.(next);
       trackSocialAction(next ? "follow" : "unfollow", source);
     } catch (err) {
       setFollowing(!next);

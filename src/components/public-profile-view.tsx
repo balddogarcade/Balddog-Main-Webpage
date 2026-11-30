@@ -63,6 +63,7 @@ export function PublicProfileView({
 
   const rank = getArcadeRank(profile.global_points);
   const flag = countryCodeToFlagEmoji(profile.country_code);
+  const [followersCount, setFollowersCount] = React.useState(profile.followers_count);
   const badges = React.useMemo(() => computeArcadeBadges(profile), [profile]);
   const socialLinks = React.useMemo(
     () => resolveSocialLinks(profile.social_links),
@@ -143,6 +144,9 @@ export function PublicProfileView({
                 <FollowButton
                   targetUsername={profile.username}
                   source="public_profile"
+                  onFollowChange={(isNowFollowing) =>
+                    setFollowersCount((c) => Math.max(0, c + (isNowFollowing ? 1 : -1)))
+                  }
                 />
               </div>
             </div>
@@ -158,7 +162,7 @@ export function PublicProfileView({
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-obsidian border border-charcoal py-2.5 px-3 text-center rounded-none">
               <span className="font-mono text-xs font-bold text-pure-white">
-                SEGUIDORES ({profile.followers_count.toLocaleString("es-ES")})
+                SEGUIDORES ({followersCount.toLocaleString("es-ES")})
               </span>
             </div>
             <div className="bg-obsidian border border-charcoal py-2.5 px-3 text-center rounded-none">
