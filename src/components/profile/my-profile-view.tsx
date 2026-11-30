@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Crown,
   Dices,
@@ -57,8 +58,17 @@ export function MyProfileView() {
   const { user, session, profile, isLoading, openAuthModal, refreshProfile, signOut } =
     useAuth();
 
+  const searchParams = useSearchParams();
+  const initialTabParam = searchParams.get("tab");
+  const validInitialTab =
+    initialTabParam === "scores" ||
+    initialTabParam === "history" ||
+    initialTabParam === "social" ||
+    initialTabParam === "supporter"
+      ? initialTabParam
+      : "profile";
   const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social" | "supporter">(
-    "profile"
+    validInitialTab
   );
 
   const [draft, setDraft] = React.useState<{
@@ -243,7 +253,7 @@ export function MyProfileView() {
             { id: "scores", label: "Mis Récords 1CC", icon: Trophy },
             { id: "history", label: "Historial", icon: History },
             { id: "social", label: "Seguidores", icon: Users },
-            { id: "supporter", label: "👑 Suscripción", icon: Crown },
+            { id: "supporter", label: "Suscripción", icon: Crown },
           ] as const
         ).map((item) => {
           const Icon = item.icon;

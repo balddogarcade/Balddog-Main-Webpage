@@ -42,15 +42,17 @@ export function SupporterTab({
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [polling, setPolling] = useState(flowStatus === "pending");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(
+    flowStatus === "cancelled"
+      ? "El enrolamiento de tarjeta fue cancelado."
+      : flowStatus === "error"
+        ? "Ocurrió un problema al procesar el retorno desde Flow."
+        : null
+  );
   const [infoMsg, setInfoMsg] = useState<string | null>(
     flowStatus === "card_updated"
       ? "Tu tarjeta fue actualizada correctamente."
-      : flowStatus === "cancelled"
-        ? "El enrolamiento de tarjeta fue cancelado."
-        : flowStatus === "error"
-          ? "Ocurrió un problema al procesar el retorno desde Flow."
-          : null
+      : null
   );
 
   const [customer, setCustomer] = useState<FlowCustomerRecord | null>(null);
@@ -228,7 +230,7 @@ export function SupporterTab({
           <div className="flex items-center gap-2">
             <Crown className="h-5 w-5 text-arcade-amber" />
             <h2 className="font-display text-base font-bold uppercase tracking-wider text-pure-white">
-              👑 Suscripción Supporter ($5.000 CLP / mes)
+              Suscripción Supporter ($5.000 CLP / mes)
             </h2>
           </div>
           {isSupporter && (

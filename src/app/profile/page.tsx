@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -38,7 +39,9 @@ export default function ProfilePage() {
         </div>
       </div>
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        <MyProfileView />
+        <Suspense fallback={null}>
+          <MyProfileView />
+        </Suspense>
       </main>
       <Footer />
     </div>

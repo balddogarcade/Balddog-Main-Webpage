@@ -37,7 +37,7 @@ async function handleReturn(req: NextRequest) {
       );
     }
 
-    const isEnrolled = statusRes.status === 1;
+    const isEnrolled = Number(statusRes.status) === 1;
     await admin
       .from("flow_customers")
       .update({

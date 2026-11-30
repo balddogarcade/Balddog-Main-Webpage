@@ -266,7 +266,7 @@ export function computeIsSupporterActive(
   },
   now: Date = new Date()
 ): boolean {
-  if (sub.status !== 1) return false;
+  if (Number(sub.status) !== 1) return false;
   if (sub.cancel_at_period_end && sub.period_end) {
     const end = new Date(sub.period_end);
     if (!Number.isNaN(end.getTime()) && end.getTime() <= now.getTime()) {

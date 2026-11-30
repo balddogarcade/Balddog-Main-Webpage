@@ -52,8 +52,9 @@ export async function POST(req: NextRequest) {
   try {
     // Always validate against Flow API using the token (anti-spoofing)
     const payment = await getFlowPaymentStatus(token);
-    const isPaid = payment.status === 2; // Flow payment status 2 = Pagada
-    const isRejected = payment.status === 3 || payment.status === 4;
+    const paymentStatusNum = Number(payment.status);
+    const isPaid = paymentStatusNum === 2; // Flow payment status 2 = Pagada
+    const isRejected = paymentStatusNum === 3 || paymentStatusNum === 4;
 
     const subscriptionId = rawBody.subscriptionId || null;
     let userId: string | null = null;
@@ -102,7 +103,7 @@ export async function POST(req: NextRequest) {
         await admin
           .from("profiles")
           .update({
-            is_supporter: isActive && (isPaid || remoteSub.status === 1),
+            is_supporter: isActive && (isPaid || Number(remoteSub.status) === 1),
             supporter_since:
               profile?.supporter_since ??
               (isPaid ? new Date().toISOString() : null),
