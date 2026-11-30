@@ -73,14 +73,21 @@ export async function activateSubscriptionFromFlowResponse(
       const { data: authUser } = await admin.auth.admin.getUserById(userId);
       const email = authUser.user?.email;
       if (email) {
-        await admin
-          .from("flow_subscriptions")
-          .update({ thank_you_email_sent: true })
-          .eq("id", subRow.id);
-        void sendSupporterThankYouEmail(
+        const emailResult = await sendSupporterThankYouEmail(
           email,
           profile?.username || "Jugador"
-        ).catch(() => {});
+        );
+        if (emailResult.ok) {
+          await admin
+            .from("flow_subscriptions")
+            .update({ thank_you_email_sent: true })
+            .eq("id", subRow.id);
+        } else {
+          console.error(
+            "[flow-sync] thank-you email failed:",
+            emailResult.error
+          );
+        }
       }
     }
   }

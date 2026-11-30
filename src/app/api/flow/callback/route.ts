@@ -116,15 +116,21 @@ export async function POST(req: NextRequest) {
           );
           const email = authUser.user?.email;
           if (email) {
-            await admin
-              .from("flow_subscriptions")
-              .update({ thank_you_email_sent: true })
-              .eq("id", subRow.id);
-            // Non-blocking email dispatch
-            void sendSupporterThankYouEmail(
+            const emailResult = await sendSupporterThankYouEmail(
               email,
               profile?.username || "Jugador"
-            ).catch(() => {});
+            );
+            if (emailResult.ok) {
+              await admin
+                .from("flow_subscriptions")
+                .update({ thank_you_email_sent: true })
+                .eq("id", subRow.id);
+            } else {
+              console.error(
+                "[flow/callback] thank-you email failed:",
+                emailResult.error
+              );
+            }
           }
         } else if (isRejected) {
           const { data: authUser } = await admin.auth.admin.getUserById(

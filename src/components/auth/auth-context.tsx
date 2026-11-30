@@ -6,6 +6,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 import { setAnalyticsUser, trackAuth, trackModal } from "@/lib/analytics";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
+import { buildDefaultProfilePayload } from "@/lib/profile-defaults";
 
 export interface MyProfile {
   id: string;
@@ -58,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const { url, anonKey } = getSupabaseConfig();
         if (!url || !anonKey) return;
-        await fetch(`${url.replace(/\/+$/, "")}/functions/v1/send-welcome-email`, {
+        const res = await fetch(`${url.replace(/\/+$/, "")}/functions/v1/send-welcome-email`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${activeSession.access_token}`,
@@ -67,7 +68,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           },
           body: "{}",
         });
+        if (!res.ok) {
+          welcomeTriggeredRef.current.delete(prof.id);
+          recordNonFatal(new Error(`send-welcome-email HTTP ${res.status}`), {
+            area: "auth",
+            action: "send_welcome_email",
+          });
+        }
       } catch (err) {
+        welcomeTriggeredRef.current.delete(prof.id);
         recordNonFatal(err, { area: "auth", action: "send_welcome_email" });
       }
     },
@@ -96,6 +105,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         if (data) {
           const prof = data as MyProfile;
+          setProfile(prof);
+          void triggerWelcomeEmailIfNeeded(prof, activeSession);
+          return;
+        }
+
+        const payload = buildDefaultProfilePayload(
+          activeSession.user.id,
+          activeSession.user.user_metadata?.username
+        );
+        const { data: created, error: insertError } = await supabase
+          .from("profiles")
+          .insert(payload)
+          .select(
+            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter"
+          )
+          .single();
+
+        if (insertError) {
+          recordNonFatal(insertError, { area: "auth", action: "create_profile" });
+          return;
+        }
+        if (created) {
+          const prof = created as MyProfile;
           setProfile(prof);
           void triggerWelcomeEmailIfNeeded(prof, activeSession);
         }
