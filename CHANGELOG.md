@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Automatically create the initial `profiles` row in `AuthProvider` when a newly authenticated user (e.g. first Google OAuth login) has no profile yet, and validate `send-welcome-email` HTTP responses so welcome emails are reliably dispatched and retried on failure.
+- Await `sendSupporterThankYouEmail` in `/api/flow/callback` and `flow-sync` and only mark `thank_you_email_sent = true` when Resend confirms delivery (`ok === true`), preventing failed dispatches from blocking retries.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
