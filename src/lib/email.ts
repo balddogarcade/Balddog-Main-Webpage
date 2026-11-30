@@ -122,3 +122,17 @@ export async function sendSupporterCanceledEmail(
   );
   return sendResendEmail(to, "Confirmación de cancelación — bald.dog", html);
 }
+
+export async function sendWelcomeEmail(
+  to: string,
+  username: string
+): Promise<SendEmailResult> {
+  const html = wrapArcadeEmailLayout(
+    "¡Bienvenido a bald.dog ARCADE!",
+    `<p>Hola <strong>${username}</strong>,</p>
+     <p>Tu cuenta en <strong>bald.dog ARCADE</strong> ya está lista.</p>
+     <p>Explora el catálogo de juegos clásicos, juega directo desde tu navegador o desde la app Android, guarda tus replays 1CC y compite en los rankings globales.</p>
+     <p>Puedes personalizar tu perfil en cualquier momento desde <a href="https://bald.dog/profile" style="color:#f59e0b;">bald.dog/profile</a>.</p>`
+  );
+  return sendResendEmail(to, "¡Bienvenido a bald.dog ARCADE!", html);
+}

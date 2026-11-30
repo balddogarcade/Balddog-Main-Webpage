@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Moved welcome email dispatch from the cross-origin Supabase Edge Function (blocked by CORS `405` on preflight `OPTIONS`) to a same-origin Next.js API route (`/api/auth/welcome-email`) powered by Resend.
+
 ## [0.3.1] - 2026-11-30
 
 ### Fixed

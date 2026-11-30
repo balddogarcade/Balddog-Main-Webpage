@@ -3,7 +3,7 @@
 import * as React from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { setAnalyticsUser, trackAuth, trackModal } from "@/lib/analytics";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { buildDefaultProfilePayload } from "@/lib/profile-defaults";
@@ -57,13 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       welcomeTriggeredRef.current.add(prof.id);
 
       try {
-        const { url, anonKey } = getSupabaseConfig();
-        if (!url || !anonKey) return;
-        const res = await fetch(`${url.replace(/\/+$/, "")}/functions/v1/send-welcome-email`, {
+        const res = await fetch("/api/auth/welcome-email", {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${activeSession.access_token}`,
-            apikey: anonKey,
             "Content-Type": "application/json",
           },
           body: "{}",
