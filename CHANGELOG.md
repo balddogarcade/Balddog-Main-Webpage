@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed 1CC scores being lost on mobile web due to `probeCoin()` evaluating before `runFrame()`, `submit1ccScoreIfBest()` ignoring `{ accepted: false }` responses from `submit_high_score`, `lastSubmittedScoreRef` not rolling back on server rejections/network errors, and `boot()` restarting the WASM worker on Supabase `user` reference refreshes.
 
 ### Changed
+- Expanded home page sections (`GameRankings` and `LatestReplays`) from 6 to 12 results (2 rows of 6 cards on desktop) for Top 12 Most Downloaded, Top 12 Most Played by Time, and Latest 12 Replays.
 - Added social links editing (`x`, `instagram`, `youtube`, `twitch`, `discord`, `github`, `website`) in `MyProfileView` (`/profile`), matching `Balddog-Android-App` and syncing via `update_my_profile`.
 - Added live leaderboard detector status (`Detectando` / `En espera`) inside `InGameQuickMenu` alongside the current score.
 - Redesigned mobile touch emulator UI (`TouchOverlay`, `InGameQuickMenu`, `touch-layout-prefs.ts`) to match the `Balddog-Android-App` layout: full-screen viewport without top bar, top-left `FICHA`/`START` pills, top-right `MENU · FPS` pill, 8-way circular D-pad, multi-touch circular `L R / Y X / B A` cluster, and slide-over quick menu with opacity/scale sliders and layout repositioning.

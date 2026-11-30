@@ -130,7 +130,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
 
   return (
     <>
-      {/* Top 6 Más Descargados */}
+      {/* Top 12 Más Descargados */}
       {topDownloaded.length > 0 && (
         <section
           id="top-downloads"
@@ -150,7 +150,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
               <div className="space-y-2">
                 <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
                   <Flame className="h-3 w-3 mr-1.5 text-arcade-magenta" />
-                  <span>TOP 6 MÁS DESCARGADOS</span>
+                  <span>TOP 12 MÁS DESCARGADOS</span>
                 </Badge>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
                   Los favoritos del catálogo IPFS.
@@ -162,7 +162,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-              {topDownloaded.map((game, idx) => (
+              {topDownloaded.slice(0, 12).map((game, idx) => (
                 <GamePosterCard
                   key={game.slug}
                   game={game}
@@ -176,7 +176,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
         </section>
       )}
 
-      {/* Top 6 Más Jugados por Tiempo */}
+      {/* Top 12 Más Jugados por Tiempo */}
       {topPlayed.length > 0 && (
         <section
           id="most-played"
@@ -196,7 +196,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
               <div className="space-y-2">
                 <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
                   <Trophy className="h-3 w-3 mr-1.5 text-arcade-amber" />
-                  <span>TOP 6 MÁS JUGADOS EN TIEMPO</span>
+                  <span>TOP 12 MÁS JUGADOS EN TIEMPO</span>
                 </Badge>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
                   Donde se queman más horas de fichín.
@@ -208,7 +208,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-              {topPlayed.map((game, idx) => (
+              {topPlayed.slice(0, 12).map((game, idx) => (
                 <GamePosterCard
                   key={game.slug}
                   game={game}
