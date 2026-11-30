@@ -39,9 +39,9 @@ Reemplazar únicamente:
 
 ---
 
-## 3. Cron Trigger Diario (`wrangler.jsonc`)
+## 3. Cron Diario (`.github/workflows/flow-expire-cron.yml`)
 
-`wrangler.jsonc` incluye `"triggers": { "crons": ["0 4 * * *"] }` para ejecutar diariamente `POST /api/flow/expire-cron` y desactivar `profiles.is_supporter = false` cuando `cancel_at_period_end = true` y `period_end < now()`.
+Un workflow programado en GitHub Actions (`0 4 * * *` UTC) ejecuta diariamente `POST https://bald.dog/api/flow/expire-cron` para desactivar `profiles.is_supporter = false` cuando `cancel_at_period_end = true` y `period_end < now()`.
 
 ---
 

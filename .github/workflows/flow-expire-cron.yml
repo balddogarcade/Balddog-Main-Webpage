@@ -1,0 +1,14 @@
+name: Flow Subscription Daily Expiration
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  expire-supporters:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Flow expiration endpoint
+        run: |
+          curl -fsS -X POST https://bald.dog/api/flow/expire-cron
