@@ -8,6 +8,7 @@ import { LogIn, LogOut, Menu, Trophy, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 
 export function Navbar() {
@@ -111,7 +112,9 @@ export function Navbar() {
                   size={22}
                   className="border border-charcoal"
                 />
-                <span className="max-w-[120px] truncate">@{displayUsername}</span>
+                <span className="max-w-[140px] truncate">
+                  @<UsernameWithBadge username={displayUsername} isSupporter={(profile as { is_supporter?: boolean } | null)?.is_supporter} />
+                </span>
               </button>
 
               {userMenuOpen && (

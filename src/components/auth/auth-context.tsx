@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from("profiles")
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent"
+            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter"
           )
           .eq("id", activeSession.user.id)
           .maybeSingle();

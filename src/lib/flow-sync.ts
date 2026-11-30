@@ -38,7 +38,10 @@ export async function activateSubscriptionFromFlowResponse(
         amount: Number(inv.amount),
         currency: inv.currency || "CLP",
         status: Number(inv.status),
-        paid_at: Number(inv.status) === 2 ? new Date().toISOString() : null,
+        paid_at:
+          Number(inv.status) === 1 || Number(inv.status) === 2
+            ? new Date().toISOString()
+            : null,
         raw_payload: inv,
       },
       { onConflict: "flow_invoice_id" }

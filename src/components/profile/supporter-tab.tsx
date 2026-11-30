@@ -422,7 +422,7 @@ export function SupporterTab({
                       ${Number(inv.amount).toLocaleString("es-CL")} {inv.currency}
                     </td>
                     <td className="py-2">
-                      {inv.status === 2 ? (
+                      {inv.status === 1 || inv.status === 2 ? (
                         <span className="text-emerald-400">Pagada</span>
                       ) : inv.status === 3 || inv.status === 4 ? (
                         <span className="text-arcade-magenta">Fallida</span>
