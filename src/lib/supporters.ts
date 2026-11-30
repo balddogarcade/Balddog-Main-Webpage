@@ -16,9 +16,10 @@ export async function getSupporterUsernames(
       p_usernames: unique,
     });
 
+    const rows = (data ?? []) as Array<{ username?: string }>;
     return new Set(
-      (data ?? [])
-        .map((r) => (r as { username?: string }).username)
+      rows
+        .map((r) => r.username)
         .filter((u): u is string => Boolean(u))
     );
   } catch {
