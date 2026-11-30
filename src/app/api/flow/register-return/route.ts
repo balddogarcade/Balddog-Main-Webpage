@@ -6,6 +6,7 @@ import {
   createFlowSubscription,
   getFlowRegisterStatus,
 } from "@/lib/flow";
+import { activateSubscriptionFromFlowResponse } from "@/lib/flow-sync";
 
 async function handleReturn(req: NextRequest) {
   const token =
@@ -82,19 +83,7 @@ async function handleReturn(req: NextRequest) {
         customer.flow_customer_id,
         FLOW_SUPPORTER_PLAN_ID
       );
-      await admin.from("flow_subscriptions").insert({
-        user_id: customer.user_id,
-        flow_subscription_id: sub.subscriptionId,
-        flow_plan_id: sub.planId,
-        flow_customer_id: sub.customerId,
-        status: sub.status,
-        morose: sub.morose ?? 0,
-        period_start: sub.period_start,
-        period_end: sub.period_end,
-        next_invoice_date: sub.next_invoice_date,
-        cancel_at_period_end: Boolean(sub.cancel_at_period_end),
-        raw_response: sub,
-      });
+      await activateSubscriptionFromFlowResponse(admin, customer.user_id, sub);
     }
 
     return NextResponse.redirect(
