@@ -16,6 +16,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { FollowButton } from "@/components/social/follow-button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -29,7 +30,13 @@ import {
   toReplayModalItem,
 } from "@/lib/arcade-profile";
 
-export function PublicProfileView({ profile }: { profile: PublicWebProfile }) {
+export function PublicProfileView({
+  profile,
+  isSupporter,
+}: {
+  profile: PublicWebProfile;
+  isSupporter?: boolean;
+}) {
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedReplayId, setCopiedReplayId] = React.useState<string | null>(null);
@@ -107,7 +114,13 @@ export function PublicProfileView({ profile }: { profile: PublicWebProfile }) {
                   </span>
                 )}
                 <h1 className="font-display text-xl sm:text-2xl font-bold text-pure-white truncate">
-                  {profile.username}
+                  <UsernameWithBadge
+                    username={profile.username}
+                    isSupporter={
+                      isSupporter ??
+                      (profile as { is_supporter?: boolean }).is_supporter
+                    }
+                  />
                 </h1>
                 {profile.is_private && (
                   <Lock

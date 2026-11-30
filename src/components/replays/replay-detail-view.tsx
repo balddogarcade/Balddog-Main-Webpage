@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { ReplayPlayer } from "@/components/replay-player-modal";
 import { countryCodeToFlagEmoji } from "@/lib/arcade-profile";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
@@ -116,7 +117,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
                       seed={replay.avatar_seed || replay.username}
                       size={22}
                     />
-                    <span>{replay.username}</span>
+                    <UsernameWithBadge username={replay.username} isSupporter={replay.is_supporter} />
                     {flag && <span aria-hidden="true">{flag}</span>}
                   </Link>
                 </div>

@@ -25,6 +25,8 @@ export interface ReplayAssetRef {
   size_bytes: number;
 }
 
+import { getSupporterUsernames } from "@/lib/supporters";
+
 export interface LatestReplayItem {
   id: string;
   score: number;
@@ -34,6 +36,7 @@ export interface LatestReplayItem {
   verification_status: string;
   achieved_at: string;
   username: string;
+  is_supporter?: boolean;
   country_code: string | null;
   avatar_seed: string | null;
   game_slug: string;
@@ -95,8 +98,12 @@ export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> 
 
     const baseUrl = supabaseUrl.replace(/\/+$/, "");
     if (Array.isArray(data.latest_replays)) {
+      const supporters = await getSupporterUsernames(
+        data.latest_replays.map((r) => r.username)
+      );
       data.latest_replays = data.latest_replays.map((item) => ({
         ...item,
+        is_supporter: supporters.has(item.username),
         replay_url: `${baseUrl}/storage/v1/object/public/replays/${item.replay_path}`,
       }));
     } else {

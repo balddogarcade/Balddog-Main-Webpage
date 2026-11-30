@@ -10,6 +10,8 @@ import { getArcadeRank } from "@/lib/arcade-profile";
 import { recordNonFatal } from "@/lib/diagnostics";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PublicGame } from "@/types/game";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
+import { getSupporterUsernames } from "@/lib/supporters";
 
 interface GlobalLeaderRow {
   user_id: string;
@@ -19,6 +21,7 @@ interface GlobalLeaderRow {
   global_points: number;
   total_1cc: number;
   is_following?: boolean;
+  is_supporter?: boolean;
 }
 
 interface GameLeaderRow {
@@ -29,6 +32,7 @@ interface GameLeaderRow {
   score: number;
   verification_status: string;
   is_following?: boolean;
+  is_supporter?: boolean;
 }
 
 export function RankingsView({ games }: { games: PublicGame[] }) {
@@ -51,7 +55,11 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           const { data, error } = await supabase.rpc("get_global_leaderboard");
           if (error) throw error;
           if (active && Array.isArray(data)) {
-            setGlobalRows(data as GlobalLeaderRow[]);
+            const rows = data as GlobalLeaderRow[];
+            const supporters = await getSupporterUsernames(rows.map((r) => r.username));
+            setGlobalRows(
+              rows.map((r) => ({ ...r, is_supporter: supporters.has(r.username) }))
+            );
           }
         } else if (selectedGameId) {
           const { data, error } = await supabase.rpc("get_game_leaderboard_v2", {
@@ -59,7 +67,11 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           });
           if (error) throw error;
           if (active && Array.isArray(data)) {
-            setGameRows(data as GameLeaderRow[]);
+            const rows = data as GameLeaderRow[];
+            const supporters = await getSupporterUsernames(rows.map((r) => r.username));
+            setGameRows(
+              rows.map((r) => ({ ...r, is_supporter: supporters.has(r.username) }))
+            );
           }
         }
       } catch (err) {
@@ -149,7 +161,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                       href={`/u/${encodeURIComponent(row.username)}`}
                       className="text-pure-white font-bold hover:text-arcade-magenta truncate"
                     >
-                      @{row.username}
+                      @<UsernameWithBadge username={row.username} isSupporter={row.is_supporter} />
                     </Link>
                     <span className="hidden sm:inline-block px-2 py-0.5 bg-obsidian border border-charcoal text-[10px] uppercase text-silver-gray">
                       {rank.title}

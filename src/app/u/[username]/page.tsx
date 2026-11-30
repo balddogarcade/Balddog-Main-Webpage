@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { PublicProfileView } from "@/components/public-profile-view";
 import { getPublicWebProfile } from "@/lib/arcade-profile";
+import { getSupporterUsernames } from "@/lib/supporters";
 
 export const revalidate = 120;
 
@@ -69,11 +70,13 @@ export default async function UserProfilePage({ params }: PageProps) {
     );
   }
 
+  const supporters = await getSupporterUsernames([profile.username]);
+
   return (
     <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
       <Navbar />
       <div className="flex-1">
-        <PublicProfileView profile={profile} />
+        <PublicProfileView profile={profile} isSupporter={supporters.has(profile.username)} />
       </div>
       <Footer />
     </div>

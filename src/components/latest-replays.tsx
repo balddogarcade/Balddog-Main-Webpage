@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Play, ShieldCheck, Clock, Film, Share2, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { trackModal, trackNavigation, trackShare } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
@@ -137,7 +138,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
                         />
                         <span className="truncate">
                           <span className="text-pure-white font-semibold group-hover/user:underline">
-                            {item.username}
+                            <UsernameWithBadge username={item.username} isSupporter={item.is_supporter} />
                           </span>
                           {item.country_code ? ` (${item.country_code})` : ""}
                         </span>
