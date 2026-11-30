@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### Added
+- Monthly auto-renewable **Supporter** subscription ($5.000 CLP/month, day-0 first charge, indefinite duration) powered by **Flow Chile** (`/api/flow/subscribe`, `/api/flow/update-card`, `/api/flow/register-return`, `/api/flow/callback`, `/api/flow/cancel`, and daily `/api/flow/expire-cron` via `wrangler.jsonc` Cron Trigger).
+- Transactional HTML emails via **Resend** (`noreply@bald.dog`) for supporter thank-you, renewal payment failure, and cancellation confirmation.
+- New `👑 Suscripción` tab in `MyProfileView` (`/profile?tab=supporter`) with billing history, card update, polling on `?flow_status=pending`, highlighted active membership card above "Caché Local de ROMs", and reusable `<UsernameWithBadge />` (`👑`).
+
 ### Fixed
 - Fixed 1CC scores being lost on mobile web due to `probeCoin()` evaluating before `runFrame()`, `submit1ccScoreIfBest()` ignoring `{ accepted: false }` responses from `submit_high_score`, `lastSubmittedScoreRef` not rolling back on server rejections/network errors, and `boot()` restarting the WASM worker on Supabase `user` reference refreshes.
 

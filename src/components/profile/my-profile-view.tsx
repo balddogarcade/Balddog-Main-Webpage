@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  Crown,
   Dices,
   HardDrive,
   History,
@@ -14,6 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { SupporterTab } from "@/components/profile/supporter-tab";
 import { useAuth } from "@/components/auth/auth-context";
 import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
@@ -55,7 +57,7 @@ export function MyProfileView() {
   const { user, session, profile, isLoading, openAuthModal, refreshProfile, signOut } =
     useAuth();
 
-  const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social">(
+  const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social" | "supporter">(
     "profile"
   );
 
@@ -241,6 +243,7 @@ export function MyProfileView() {
             { id: "scores", label: "Mis Récords 1CC", icon: Trophy },
             { id: "history", label: "Historial", icon: History },
             { id: "social", label: "Seguidores", icon: Users },
+            { id: "supporter", label: "👑 Suscripción", icon: Crown },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -433,6 +436,25 @@ export function MyProfileView() {
 
           {/* Storage & Danger Zone */}
           <div className="space-y-4">
+            {Boolean((profile as { is_supporter?: boolean } | null)?.is_supporter) && (
+              <div className="bg-carbon border border-arcade-amber/50 p-5 space-y-2">
+                <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-arcade-amber">
+                  <Crown className="h-4 w-4" />
+                  <span>👑 Supporter Activo</span>
+                </div>
+                <p className="text-xs font-mono text-silver-gray">
+                  Gracias por apoyar a bald.dog ARCADE. Tu medalla 👑 está activa.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setTab("supporter")}
+                  className="w-full border border-arcade-amber/60 bg-obsidian hover:bg-arcade-amber/10 px-3 py-2 text-xs font-mono text-arcade-amber"
+                >
+                  Ver detalles de suscripción
+                </button>
+              </div>
+            )}
+
             <div className="bg-carbon border border-charcoal p-5 space-y-3">
               <div className="flex items-center gap-2 font-display text-sm font-bold uppercase">
                 <HardDrive className="h-4 w-4 text-arcade-amber" />
@@ -549,6 +571,15 @@ export function MyProfileView() {
             ))
           )}
         </div>
+      )}
+
+      {tab === "supporter" && user?.id && (
+        <SupporterTab
+          userId={user.id}
+          isSupporter={Boolean(
+            (profile as { is_supporter?: boolean } | null)?.is_supporter
+          )}
+        />
       )}
 
       {tab === "social" && (
