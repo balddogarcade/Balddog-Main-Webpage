@@ -218,14 +218,14 @@ export function SupporterTab({
       const res = await fetch("/api/flow/unregister-card", { method: "POST" });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) {
-        throw new Error(json.error || "No se pudo desenrolar la tarjeta.");
+        throw new Error(json.error || "No se pudo eliminar la tarjeta.");
       }
       setInfoMsg("Tarjeta desenrolada correctamente.");
       await loadData();
       onStatusRefresh?.();
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Error al desenrolar la tarjeta.";
+        err instanceof Error ? err.message : "Error al eliminar la tarjeta.";
       setErrorMsg(msg);
       recordNonFatal(err, { area: "flow", action: "unregister_card" });
     } finally {
@@ -268,8 +268,7 @@ export function SupporterTab({
 
         <p className="text-xs font-mono text-silver-gray leading-relaxed">
           Esta suscripción mensual autorenovable de{" "}
-          <strong className="text-pure-white">$5.000 CLP / mes</strong> (duración
-          indefinida, primer cobro el día 0) es un{" "}
+          <strong className="text-pure-white">$5.000 CLP / mes</strong> es un{" "}
           <strong className="text-pure-white">apoyo 100% voluntario</strong> para
           mantener bald.dog ARCADE.{" "}
           <strong className="text-arcade-amber">
@@ -377,7 +376,7 @@ export function SupporterTab({
               onClick={() => void handleUnregisterCard()}
               className="inline-flex items-center gap-2 border border-charcoal bg-obsidian hover:border-red-500 px-4 py-2 text-xs font-mono text-silver-gray hover:text-red-300 disabled:opacity-50"
             >
-              Desenrolar tarjeta
+              Eliminar tarjeta
             </button>
           )}
 

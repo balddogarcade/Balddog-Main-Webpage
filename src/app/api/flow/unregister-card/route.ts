@@ -30,7 +30,7 @@ export async function POST() {
       return NextResponse.json(
         {
           error:
-            "Debes cancelar la renovación automática antes de desenrolar tu tarjeta.",
+            "Debes cancelar la renovación automática antes de eliminar tu tarjeta.",
         },
         { status: 409 }
       );
@@ -66,7 +66,7 @@ export async function POST() {
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Error al desenrolar la tarjeta.";
+      err instanceof Error ? err.message : "Error al eliminar la tarjeta.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
