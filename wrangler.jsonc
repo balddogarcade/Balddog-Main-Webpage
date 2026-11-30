@@ -8,6 +8,7 @@
     { "pattern": "www.bald.dog", "custom_domain": true }
   ],
   "compatibility_flags": [
+    "nodejs_compat",
     "global_fetch_strictly_public"
   ],
   "assets": {

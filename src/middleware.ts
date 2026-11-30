@@ -10,5 +10,5 @@ export async function middleware(request: NextRequest) {
  * (/, /games, /games/[slug], /u/[username], /rooms, /wiki) preserve CDN ISR caching.
  */
 export const config = {
-  matcher: ["/profile/:path*", "/rankings/:path*", "/auth/:path*"],
+  matcher: ["/profile/:path*", "/rankings/:path*"],
 };
