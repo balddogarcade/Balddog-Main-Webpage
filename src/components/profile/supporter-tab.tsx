@@ -207,6 +207,32 @@ export function SupporterTab({
     }
   }
 
+  async function handleUnregisterCard() {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setActionLoading(true);
+    addBreadcrumb("flow", "unregister_card_start");
+    trackEvent("supporter_unregister_card_click", {});
+
+    try {
+      const res = await fetch("/api/flow/unregister-card", { method: "POST" });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(json.error || "No se pudo desenrolar la tarjeta.");
+      }
+      setInfoMsg("Tarjeta desenrolada correctamente.");
+      await loadData();
+      onStatusRefresh?.();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Error al desenrolar la tarjeta.";
+      setErrorMsg(msg);
+      recordNonFatal(err, { area: "flow", action: "unregister_card" });
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="bg-carbon border border-charcoal p-6 flex items-center gap-2 text-xs font-mono text-silver-gray">
@@ -341,6 +367,17 @@ export function SupporterTab({
             >
               <CreditCard className="h-3.5 w-3.5" />
               Actualizar tarjeta
+            </button>
+          )}
+
+          {customer?.last4_card_digits && (
+            <button
+              type="button"
+              disabled={actionLoading}
+              onClick={() => void handleUnregisterCard()}
+              className="inline-flex items-center gap-2 border border-charcoal bg-obsidian hover:border-red-500 px-4 py-2 text-xs font-mono text-silver-gray hover:text-red-300 disabled:opacity-50"
+            >
+              Desenrolar tarjeta
             </button>
           )}
 

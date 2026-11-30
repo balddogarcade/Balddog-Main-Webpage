@@ -153,6 +153,18 @@ export async function registerFlowCard(
   );
 }
 
+export async function unregisterFlowCard(
+  customerId: string,
+  config?: FlowConfig
+): Promise<FlowCustomerResponse> {
+  return flowRequest<FlowCustomerResponse>(
+    "POST",
+    "/customer/unRegister",
+    { customerId },
+    config
+  );
+}
+
 export interface FlowRegisterStatusResponse {
   status: number;
   customerId: string;
