@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-30
+
 ### Fixed
 - Automatically create the initial `profiles` row in `AuthProvider` when a newly authenticated user (e.g. first Google OAuth login) has no profile yet, and validate `send-welcome-email` HTTP responses so welcome emails are reliably dispatched and retried on failure.
 - Await `sendSupporterThankYouEmail` in `/api/flow/callback` and `flow-sync` and only mark `thank_you_email_sent = true` when Resend confirms delivery (`ok === true`), preventing failed dispatches from blocking retries.
@@ -63,7 +65,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/releases/tag/v0.1.0
