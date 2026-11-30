@@ -12,11 +12,9 @@ export async function getSupporterUsernames(
   try {
     const { url, anonKey } = getSupabaseConfig();
     const supabase = createClient(url, anonKey);
-    const { data } = await supabase
-      .from("profiles")
-      .select("username")
-      .in("username", unique)
-      .eq("is_supporter", true);
+    const { data } = await supabase.rpc("get_supporter_usernames", {
+      p_usernames: unique,
+    });
 
     return new Set(
       (data ?? [])
