@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Converted `public/images/puristas_bg.png` to optimized WebP (`public/images/puristas_bg.webp`) and applied it as the background with a dark gradient overlay in `Features` (`src/components/features.tsx`).
 - Removed the bottom border (`border-b`) from `Navbar` (`src/components/navbar.tsx`).
 - Standardized landing page copy (`Hero`, `Features`, `GameRankings`, `Philosophy`, `DownloadSection`) to neutral Latin American Spanish.
 - Moved `<Features />` below `<DownloadSection />` in `src/app/page.tsx`.

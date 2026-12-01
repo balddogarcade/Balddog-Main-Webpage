@@ -56,8 +56,18 @@ export function Features() {
   ];
 
   return (
-    <section id="features" className="py-20 lg:py-28 border-b border-charcoal/60 bg-obsidian relative">
-      <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6">
+    <section id="features" className="py-20 lg:py-28 border-b border-charcoal/60 bg-obsidian relative overflow-hidden">
+      {/* Background Image & Overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[url('/images/puristas_bg.webp')] bg-cover bg-center bg-no-repeat opacity-20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/70 to-obsidian/95"
+      />
+
+      <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6">
         
         {/* Section Header */}
         <div className="flex flex-col items-center text-center space-y-4 max-w-3xl mx-auto mb-16">
