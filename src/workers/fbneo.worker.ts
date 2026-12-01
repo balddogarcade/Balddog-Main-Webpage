@@ -255,10 +255,12 @@ function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
       coinAccepted = api.probeCoin() === 1;
       coinProbedThisStep = true;
     }
+    // Never pass or record coin bits if the probe explicitly rejected the pulse
+    const p0 = coinAccepted === false ? f[0] & ~COIN_BIT_MASK : f[0];
     if (activeMode === "live") {
-      recordedFrames.push([f[0], f[1], f[2], f[3]]);
+      recordedFrames.push([p0, f[1], f[2], f[3]]);
     }
-    api.setInputFrame(f[0], f[1], f[2], f[3]);
+    api.setInputFrame(p0, f[1], f[2], f[3]);
     api.runFrame();
     if (api.lboardEval) {
       api.lboardEval();

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.17] - 2026-12-01
+
+### Fixed
+- Masked `COIN_BIT_MASK` in `src/workers/fbneo.worker.ts` before recording and executing `setInputFrame()` whenever `bd_probe_coin()` returns `false`, and cleared remaining `pendingCoinFramesRef` on rejected probes in `LiveGamePlayerModal`, preventing ROM credits from desyncing from the 1CC UI on rapid boot clicks (e.g. `tmnt2`).
+
+### Removed
+- Removed the extra `Reiniciar 1CC` button from the 2nd-credit confirmation dialog in `LiveGamePlayerModal`.
+
 ## [0.3.16] - 2026-12-01
 
 ### Changed

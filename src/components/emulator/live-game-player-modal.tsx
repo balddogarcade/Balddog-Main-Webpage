@@ -485,6 +485,9 @@ export function LiveGamePlayerModal({
             }
             if (msg.coinAccepted !== null && msg.coinAccepted !== undefined) {
               awaitingCoinProbeRef.current = false;
+              if (msg.coinAccepted === false) {
+                pendingCoinFramesRef.current = 0;
+              }
             }
             if (msg.coinAccepted === true) {
               const nextCredits = creditsUsedRef.current + 1;
@@ -1153,19 +1156,7 @@ export function LiveGamePlayerModal({
               Insertar un 2.º crédito descalificará esta partida del ranking{" "}
               <span className="text-arcade-magenta font-bold">1CC</span>. Podrás seguir jugando por diversión, pero tu puntaje no se enviará al leaderboard.
             </p>
-            <div className="flex flex-wrap justify-end gap-2 pt-2">
-              {!lboardActive && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShow2ndCreditConfirm(false);
-                    handleRestart1cc();
-                  }}
-                  className="border border-steel bg-obsidian px-4 py-2 text-xs font-mono text-arcade-amber hover:text-pure-white"
-                >
-                  Reiniciar 1CC
-                </button>
-              )}
+            <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShow2ndCreditConfirm(false)}
