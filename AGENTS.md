@@ -18,7 +18,7 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 
 2. **Barra de sub-encabezado (obligatoria inmediatamente debajo de `<Navbar />`):**
    - Contenedor externo: `border-b border-charcoal bg-pure-black`
-   - Contenedor interno: `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 flex-wrap`
+   - Contenedor interno: `mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap`
    - **Lado izquierdo** (`flex items-center gap-3`):
      - Botón **Volver**:
        ```tsx
@@ -46,17 +46,18 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
      />
      ```
 
-3. **Contenedor `<main>`:**
-   - **SIEMPRE** usar exactamente estas clases para mantener los mismos márgenes, ancho máximo y espaciado vertical:
+3. **Contenedor `<main>` y Alineación Global:**
+   - **SIEMPRE** usar exactamente estas clases en `<main>` para mantener los mismos márgenes, ancho máximo y espaciado vertical que `Navbar`, `Footer` y el Home:
      ```tsx
-     <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+     <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
      ```
+   - Todas las secciones del sitio (`Navbar`, `Hero`, secciones del Home, sub-encabezados internos, `<main>` y `Footer`) deben compartir exactamente `max-w-screen-2xl px-4 sm:px-5 lg:px-6`. Consulta [docs/LAYOUT_AND_DESIGN.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/LAYOUT_AND_DESIGN.md).
 
 ## 2. Prohibiciones
 
 - **PROHIBIDO** crear encabezados alternativos dentro de `<main>` con `py-12`, kickers sueltos o `<h1>` grandes (`text-3xl sm:text-4xl`) en páginas internas de navegación.
 - **PROHIBIDO** omitir el botón `Volver` o el componente `<Breadcrumb />` en páginas internas.
-- **PROHIBIDO** alterar los paddings horizontales (`px-4 sm:px-6 lg:px-8`) o el ancho máximo (`max-w-7xl`) respecto al resto de las páginas internas.
+- **PROHIBIDO** alterar los paddings horizontales (`px-4 sm:px-5 lg:px-6`) o el ancho máximo (`max-w-screen-2xl`) respecto al resto de las páginas y secciones.
 
 ## 3. Regla Mandatoria de Observabilidad Firebase (3 Pilares por Defecto)
 

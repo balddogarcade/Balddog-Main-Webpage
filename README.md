@@ -10,11 +10,10 @@
 This repository contains the Next.js web application for **bald.dog ARCADE**, built following the official Brand Manual (*High-Contrast Monochrome Editorial Arcade* with neon accents).
 
 ### Key Features
-- **High-Impact Hero & Live Telemetry:** Mascot artwork showcase, official slogan, live community counters (players, playtime, matches, 1CC records), and direct Android APK download CTA.
-- **Arcade Pulse & Top 6 Rankings:** Real-time aggregated stats (`#stats`), Top 6 Most Downloaded (`#top-downloads`), and Top 6 Most Played by Time (`#most-played`) with official 3:4 `.webp` flyers.
+- **Full-Bleed Hero & Integrated Community Telemetry:** Unified WebP background (`/images/hero_web_bg.webp`) spanning the transparent `Navbar` (`transparentOnTop`) and tall `Hero` (`min-h-[82vh] lg:min-h-[88vh]`), showcasing left-aligned copy (Android app, offline & live co-op modalities, audited 1CC rankings), CTAs, and 6 live community metrics.
+- **Wide Unified Layout (`max-w-screen-2xl`):** Consistent `max-w-screen-2xl px-4 sm:px-5 lg:px-6` container alignment across `Navbar`, `Hero`, `GameRankings` (`#top-downloads`, `#most-played`), `LatestReplays`, `DownloadSection`, `Features`, `Philosophy`, `Footer`, and all internal pages.
 - **Direct APK Distribution & QR Code:** Direct download link to `app-release.apk` from GitHub Releases (`releases/latest/download/app-release.apk`), release notes link, and instant SVG QR code.
-- **Security & VirusTotal Transparency:** Dedicated section highlighting **VirusTotal API v3** scanning, **SLSA Build Provenance** attestation, and `app-release.apk.sha256` verification.
-- **Arcade Capabilities Grid:** Details on Rust/FBNeo native emulation (NeoGeo, CPS1/2), 1CC RAM-probed leaderboards, P2P netplay, and IPFS ROM distribution.
+- **Arcade Capabilities & Editorial Philosophy:** Details on Rust/FBNeo native emulation (NeoGeo, CPS1/2), 1CC RAM-probed leaderboards, P2P netplay, IPFS ROM distribution, and poster-first 3:4 aesthetics.
 - **Legal Pages:** `/privacy/` and `/terms/` routes plus `robots.txt` and `sitemap.xml`.
 - **Cloudflare Workers Ready:** Powered by `@opennextjs/cloudflare` and `wrangler` with automatic custom domain routing (`bald.dog` and `www.bald.dog`), plus Edge Image Caching & AVIF/WebP compression (`/api/img` + Cloudflare `IMAGES` binding, see [docs/IMAGE_CACHING_AND_COMPRESSION.md](docs/IMAGE_CACHING_AND_COMPRESSION.md)).
 
