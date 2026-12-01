@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Switched Flow Chile **Supporter** membership to accumulative prepaid monthly passes (`1–24` months at `$5.000 CLP / month`, `30 days` per month) via `POST /payment/create`, with idempotent crediting in `creditSupporterPaymentFromToken()` (`/api/flow/payment-return` and `/api/flow/callback`), live countdown timer and progress bar in `SupporterTab` and `MyProfileView`, and public `👑` badge resolution via `get_supporter_usernames` RPC across Home replays, Replay details, Rankings, Navbar, and `/u/[username]`.
+
 ## [0.3.2] - 2026-11-30
 
 ### Fixed

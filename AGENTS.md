@@ -105,3 +105,11 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
   - `npm test` (`node --no-warnings --test src/**/*.test.ts`)
   - `npm run build`
 - Toda lógica pura nueva (verificación IPFS/LRU, codificador BSV1, remapeo de controles, saneador Diagnostics/Performance, validación de redirects Auth) **DEBE** incluir unit tests en `src/**/*.test.ts`.
+
+---
+
+## 8. Pagos y Membresía Supporter (Flow Chile)
+
+- **Documentación:** Consulta [docs/FLOW_SUBSCRIPTION.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/FLOW_SUBSCRIPTION.md) para el flujo de abonos mensuales acumulables (`POST /payment/create`, `$5.000 CLP / mes`, acreditación idempotente en `creditSupporterPaymentFromToken()` y cron diario `.github/workflows/flow-expire-cron.yml`).
+- **Invariante de Seguridad:** **NUNCA** expongas `FLOW_API_SECRET` ni `SUPABASE_SERVICE_ROLE_KEY` en componentes cliente (`"use client"`) ni en commits; toda firma `HMAC-SHA256` y escritura en `flow_*` se ejecuta en `src/app/api/flow/*` y `src/lib/flow-sync.ts`.
+- **Insignia `👑` Global:** Usa `<UsernameWithBadge />` (`src/components/ui/username-with-badge.tsx`) y `getSupporterUsernames()` (`src/lib/supporters.ts`, vía RPC `get_supporter_usernames`) en cualquier vista nueva que muestre nombres de usuario.

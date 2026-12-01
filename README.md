@@ -83,3 +83,10 @@ GPL-3.0 License. Open source arcade preservation.
 
 ## Replays
 El visor web de replays soporta `.bsv.zst` (Zstandard vía `fzstd`) y `.bsv.gz` (Gzip legacy) de forma transparente.
+
+---
+
+## Supporter Membership (`👑`) & Flow Chile
+
+- **Abonos acumulables:** Membresía voluntaria de `$5.000 CLP / mes` (`1` a `24` meses, `30 días` por mes) mediante `POST /payment/create` en Flow Chile, con acreditación idempotente (`/api/flow/payment-return` + `/api/flow/callback`), contador regresivo + barra de progreso en `/profile?tab=supporter` y medalla visual `👑` global (`UsernameWithBadge` + RPC `get_supporter_usernames`).
+- **Documentación:** [docs/FLOW_SUBSCRIPTION.md](docs/FLOW_SUBSCRIPTION.md).
