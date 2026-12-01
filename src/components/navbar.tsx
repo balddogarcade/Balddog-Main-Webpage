@@ -65,7 +65,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
           : "bg-obsidian/85 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4 sm:px-5 lg:px-6">
         {/* Brand Logo */}
         <Link
           href="/"

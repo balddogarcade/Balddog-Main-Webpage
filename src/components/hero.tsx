@@ -67,7 +67,7 @@ export function Hero({ stats }: HeroProps) {
     : [];
 
   return (
-    <section className="relative overflow-hidden -mt-16 pt-24 pb-14 lg:pt-28 lg:pb-20 border-b border-charcoal/60 bg-obsidian">
+    <section className="relative overflow-hidden -mt-16 min-h-[82vh] lg:min-h-[88vh] flex items-center pt-28 pb-16 lg:pt-32 lg:pb-24 border-b border-charcoal/60 bg-obsidian">
       {/* Shared Full-Bleed Background Artwork (covers transparent Navbar + Hero) */}
       <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 z-0">
         <Image
@@ -87,7 +87,7 @@ export function Hero({ stats }: HeroProps) {
         <div className="absolute inset-0 bg-gradient-to-b from-obsidian/55 via-transparent to-obsidian" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left Column Only: Slogan, Headline, Description, CTAs & Community Stats */}
           <div className="lg:col-span-7 flex flex-col items-start space-y-5 text-left">
