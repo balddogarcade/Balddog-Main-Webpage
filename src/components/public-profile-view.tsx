@@ -292,7 +292,7 @@ export function PublicProfileView({
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="relative h-14 w-11 shrink-0 bg-obsidian border border-charcoal overflow-hidden rounded-none">
                         <Image
-                          src={`/images/covers/${rec.game_slug}.webp`}
+                          src={`https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${rec.game_slug}.webp`}
                           alt={rec.game_title}
                           fill
                           className="object-contain"

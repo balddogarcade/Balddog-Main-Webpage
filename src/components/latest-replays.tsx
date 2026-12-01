@@ -84,7 +84,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
               >
                 <div className="relative aspect-[3/4] w-full bg-obsidian overflow-hidden">
                   <Image
-                    src={`/images/covers/${item.game_slug}.webp`}
+                    src={`https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${item.game_slug}.webp`}
                     alt={item.game_title}
                     fill
                     className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
