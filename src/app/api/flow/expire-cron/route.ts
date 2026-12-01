@@ -42,6 +42,17 @@ export async function POST(req: NextRequest) {
     expiredCount += 1;
   }
 
+  // Also expire prepaid Supporter passes past supporter_expires_at
+  const { data: expiredPrepaid } = await admin
+    .from("profiles")
+    .update({ is_supporter: false })
+    .eq("is_supporter", true)
+    .not("supporter_expires_at", "is", null)
+    .lt("supporter_expires_at", nowIso)
+    .select("id");
+
+  expiredCount += expiredPrepaid?.length ?? 0;
+
   return NextResponse.json({ ok: true, expiredCount });
 }
 

@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { computeIsSupporterActive, signFlowParams } from "./flow.ts";
+import {
+  computeAccumulatedPeriod,
+  computeIsSupporterActive,
+  signFlowParams,
+} from "./flow.ts";
 
 describe("Flow HMAC-SHA256 signing", () => {
   it("sorts keys alphabetically and produces deterministic hex signature", () => {
@@ -61,6 +65,40 @@ describe("computeIsSupporterActive", () => {
         period_end: null,
       }),
       false
+    );
+  });
+});
+
+describe("computeAccumulatedPeriod", () => {
+  it("starts from now when user has no active period", () => {
+    const now = new Date("2026-11-30T12:00:00Z");
+    const res = computeAccumulatedPeriod({
+      currentStart: null,
+      currentEnd: null,
+      months: 2,
+      now,
+    });
+    assert.equal(res.periodStart, "2026-11-30T12:00:00.000Z");
+    assert.equal(
+      new Date(res.periodEnd).getTime() - now.getTime(),
+      60 * 86_400_000
+    );
+  });
+
+  it("accumulates months onto existing active periodEnd", () => {
+    const now = new Date("2026-11-30T12:00:00Z");
+    const currentStart = "2026-11-20T12:00:00.000Z";
+    const currentEnd = "2026-12-20T12:00:00.000Z";
+    const res = computeAccumulatedPeriod({
+      currentStart,
+      currentEnd,
+      months: 1,
+      now,
+    });
+    assert.equal(res.periodStart, currentStart);
+    assert.equal(
+      new Date(res.periodEnd).getTime() - new Date(currentEnd).getTime(),
+      30 * 86_400_000
     );
   });
 });

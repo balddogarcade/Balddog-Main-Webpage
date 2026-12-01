@@ -90,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from("profiles")
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter"
+            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_period_start,supporter_expires_at"
           )
           .eq("id", activeSession.user.id)
           .maybeSingle();
@@ -114,7 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from("profiles")
           .insert(payload)
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter"
+            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_period_start,supporter_expires_at"
           )
           .single();
 

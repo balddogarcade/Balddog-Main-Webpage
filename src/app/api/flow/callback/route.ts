@@ -9,6 +9,7 @@ import {
   sendSupporterPaymentFailedEmail,
   sendSupporterThankYouEmail,
 } from "@/lib/email";
+import { creditSupporterPaymentFromToken } from "@/lib/flow-sync";
 
 export async function POST(req: NextRequest) {
   const admin = createAdminClient();
@@ -50,6 +51,18 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // Handle prepaid Supporter payment created via /payment/create
+    if (!rawBody.subscriptionId) {
+      await creditSupporterPaymentFromToken(admin, token);
+      if (eventRow?.id) {
+        await admin
+          .from("flow_webhook_events")
+          .update({ processed: true })
+          .eq("id", eventRow.id);
+      }
+      return NextResponse.json({ ok: true });
+    }
+
     // Always validate against Flow API using the token (anti-spoofing)
     const payment = await getFlowPaymentStatus(token);
     const paymentStatusNum = Number(payment.status);

@@ -4,6 +4,8 @@ export const FLOW_SUPPORTER_PLAN_ID = "supporter_5000_clp";
 export const FLOW_SUPPORTER_AMOUNT_CLP = 5000;
 export const FLOW_SUPPORTER_CALLBACK_URL = "https://bald.dog/api/flow/callback";
 export const FLOW_SUPPORTER_RETURN_URL = "https://bald.dog/api/flow/register-return";
+export const FLOW_SUPPORTER_PAYMENT_RETURN_URL =
+  "https://bald.dog/api/flow/payment-return";
 
 export interface FlowConfig {
   apiUrl: string;
@@ -261,6 +263,73 @@ export async function getFlowPaymentStatus(
     { token },
     config
   );
+}
+
+export interface FlowPaymentCreateResponse {
+  url: string;
+  token: string;
+  flowOrder: number;
+}
+
+export async function createFlowPayment(
+  params: {
+    commerceOrder: string;
+    subject: string;
+    amount: number;
+    email: string;
+    urlConfirmation?: string;
+    urlReturn?: string;
+  },
+  config?: FlowConfig
+): Promise<FlowPaymentCreateResponse> {
+  return flowRequest<FlowPaymentCreateResponse>(
+    "POST",
+    "/payment/create",
+    {
+      commerceOrder: params.commerceOrder,
+      subject: params.subject,
+      currency: "CLP",
+      amount: params.amount,
+      email: params.email,
+      urlConfirmation: params.urlConfirmation ?? FLOW_SUPPORTER_CALLBACK_URL,
+      urlReturn: params.urlReturn ?? FLOW_SUPPORTER_PAYMENT_RETURN_URL,
+    },
+    config
+  );
+}
+
+const MS_PER_DAY = 86_400_000;
+
+/**
+ * Computes the new supporter period start/end when crediting `months` (30 days/month).
+ * If the user already has an active expiration in the future, the new days are
+ * accumulated on top of `currentEnd`.
+ */
+export function computeAccumulatedPeriod(params: {
+  currentStart: string | null;
+  currentEnd: string | null;
+  months: number;
+  now?: Date;
+}): { periodStart: string; periodEnd: string } {
+  const now = params.now ?? new Date();
+  const daysToAdd = Math.max(1, Math.floor(params.months)) * 30;
+  const existingEnd = params.currentEnd ? new Date(params.currentEnd) : null;
+  const hasActive =
+    existingEnd !== null &&
+    !Number.isNaN(existingEnd.getTime()) &&
+    existingEnd.getTime() > now.getTime();
+
+  const start =
+    hasActive && params.currentStart
+      ? new Date(params.currentStart)
+      : now;
+  const baseEnd = hasActive && existingEnd ? existingEnd : now;
+  const nextEnd = new Date(baseEnd.getTime() + daysToAdd * MS_PER_DAY);
+
+  return {
+    periodStart: start.toISOString(),
+    periodEnd: nextEnd.toISOString(),
+  };
 }
 
 /**

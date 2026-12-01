@@ -16,7 +16,10 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { SupporterTab } from "@/components/profile/supporter-tab";
+import {
+  computeCountdownAndProgress,
+  SupporterTab,
+} from "@/components/profile/supporter-tab";
 import { useAuth } from "@/components/auth/auth-context";
 import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
@@ -70,6 +73,7 @@ export function MyProfileView() {
   const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social" | "supporter">(
     validInitialTab
   );
+  const [nowMs] = React.useState(() => Date.now());
 
   const [draft, setDraft] = React.useState<{
     username?: string;
@@ -474,24 +478,45 @@ export function MyProfileView() {
 
           {/* Storage & Danger Zone */}
           <div className="space-y-4">
-            {Boolean((profile as { is_supporter?: boolean } | null)?.is_supporter) && (
-              <div className="bg-carbon border border-arcade-amber/50 p-5 space-y-2">
-                <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-arcade-amber">
-                  <Crown className="h-4 w-4" />
-                  <span>👑 Supporter Activo</span>
+            {Boolean((profile as { is_supporter?: boolean } | null)?.is_supporter) && (() => {
+              const p = profile as {
+                supporter_period_start?: string | null;
+                supporter_expires_at?: string | null;
+              } | null;
+              const stats = computeCountdownAndProgress(
+                p?.supporter_period_start,
+                p?.supporter_expires_at,
+                nowMs
+              );
+              return (
+                <div className="bg-carbon border border-arcade-amber/50 p-5 space-y-2.5">
+                  <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-arcade-amber">
+                    <Crown className="h-4 w-4" />
+                    <span>👑 Supporter Activo</span>
+                  </div>
+                  <p className="text-xs font-mono text-silver-gray">
+                    {stats.active
+                      ? `Tiempo restante: ${stats.label}`
+                      : "Gracias por apoyar a bald.dog ARCADE. Tu medalla 👑 está activa."}
+                  </p>
+                  {stats.active && (
+                    <div className="w-full h-2 bg-obsidian border border-charcoal overflow-hidden">
+                      <div
+                        className="h-full bg-arcade-amber"
+                        style={{ width: `${stats.progressPct.toFixed(1)}%` }}
+                      />
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setTab("supporter")}
+                    className="w-full border border-arcade-amber/60 bg-obsidian hover:bg-arcade-amber/10 px-3 py-2 text-xs font-mono text-arcade-amber"
+                  >
+                    Extender membresía
+                  </button>
                 </div>
-                <p className="text-xs font-mono text-silver-gray">
-                  Gracias por apoyar a bald.dog ARCADE. Tu medalla 👑 está activa.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setTab("supporter")}
-                  className="w-full border border-arcade-amber/60 bg-obsidian hover:bg-arcade-amber/10 px-3 py-2 text-xs font-mono text-arcade-amber"
-                >
-                  Ver detalles de suscripción
-                </button>
-              </div>
-            )}
+              );
+            })()}
 
             <div className="bg-carbon border border-charcoal p-5 space-y-3">
               <div className="flex items-center gap-2 font-display text-sm font-bold uppercase">
@@ -617,6 +642,14 @@ export function MyProfileView() {
           isSupporter={Boolean(
             (profile as { is_supporter?: boolean } | null)?.is_supporter
           )}
+          supporterPeriodStart={
+            (profile as { supporter_period_start?: string | null } | null)
+              ?.supporter_period_start
+          }
+          supporterExpiresAt={
+            (profile as { supporter_expires_at?: string | null } | null)
+              ?.supporter_expires_at
+          }
         />
       )}
 
