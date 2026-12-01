@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-01
+
+### Fixed
+- Fixed multi-coin insertion bypassing 1CC tracking during ROM boot/title screens (e.g. **Tetris Plus**) by running `bd_probe_coin()` in `src/workers/fbneo.worker.ts` **before** `setInputFrame`/`runFrame` so the rising coin edge is evaluated cleanly, blocking overlapping coin pulses in flight, and masking `RETRO_BIT.SELECT` across all held frames while 1CC is active (`src/lib/score-capture.ts`, `LiveGamePlayerModal`).
+
 ## [0.3.3] - 2026-11-30
 
 ### Added
@@ -75,7 +80,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.6...HEAD
+[0.3.6]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.5...v0.3.6
+[0.3.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.2.1...v0.3.0

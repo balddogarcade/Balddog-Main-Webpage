@@ -17,7 +17,7 @@ Cuando se requiera actualizar el núcleo (`wasm/bridge.cpp` o `wasm/build-fbneo-
 - **DIP Switches bloqueados:** `RETRO_ENVIRONMENT_GET_VARIABLE` retorna `false` para garantizar que todos los jugadores compitan bajo los mismos ajustes de fábrica que el verificador Linux.
 - **Módulos integrados en `wasm/bridge.cpp`:**
   - `rcheevos` (`rc_runtime`): `bd_lboard_init`, `bd_lboard_eval`, `bd_lboard_reset`, `bd_lboard_is_active`, `bd_lboard_get_score`, `bd_lboard_is_triggered`.
-  - `CoinProbe` contrafactual: `bd_probe_coin()` compara 5 frames con pulso `RETRO_COIN_MASK` frente a 5 frames sin moneda sobre un snapshot temporal en memoria.
+  - `CoinProbe` contrafactual: `bd_probe_coin()` compara 5 frames con pulso `RETRO_COIN_MASK` frente a 5 frames sin moneda sobre un snapshot temporal en memoria (`src/workers/fbneo.worker.ts` lo invoca **antes** de `setInputFrame`/`runFrame` en el frame del flanco de subida para no evaluar una pulsación ya consumida).
   - Compresión Zstandard: `bd_compress_zstd()` + `bd_free_buf()` para exportar `.bsv.zst` en memoria.
 
 ## 3. Cabeceras de Seguridad y Ausencia Deliberada de `COOP/COEP`
