@@ -252,5 +252,27 @@ describe("score-capture", () => {
       }),
       true
     );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        frameCount: 60,
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      false
+    );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        frameCount: 120,
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      true
+    );
   });
 });

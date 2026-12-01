@@ -140,6 +140,7 @@ export function LiveGamePlayerModal({
   const pendingCoinFramesRef = React.useRef(0);
   const prevCoinHeldRef = React.useRef(false);
   const awaitingCoinProbeRef = React.useRef(false);
+  const frameCountRef = React.useRef(0);
   const hasGamepadRef = React.useRef(false);
   const inFlightStepRef = React.useRef(false);
   const telemetryFlushedRef = React.useRef(false);
@@ -371,6 +372,7 @@ export function LiveGamePlayerModal({
       !canStartCoinPulse({
         pendingCoinFrames: pendingCoinFramesRef.current,
         awaitingCoinProbe: awaitingCoinProbeRef.current,
+        frameCount: frameCountRef.current,
         hasLboard,
         is1ccDisqualified: is1ccDisqualifiedRef.current,
         creditsUsed: creditsUsedRef.current,
@@ -378,7 +380,7 @@ export function LiveGamePlayerModal({
     ) {
       return;
     }
-    pendingCoinFramesRef.current = 4;
+    pendingCoinFramesRef.current = 6;
   }, [hasLboard, triggerReplayExportAndSubmit]);
 
   // Main boot & 60fps Worker loop
@@ -478,6 +480,9 @@ export function LiveGamePlayerModal({
               );
             }
 
+            if (typeof msg.frameCount === "number") {
+              frameCountRef.current = msg.frameCount;
+            }
             if (msg.coinAccepted !== null && msg.coinAccepted !== undefined) {
               awaitingCoinProbeRef.current = false;
             }
@@ -655,7 +660,8 @@ export function LiveGamePlayerModal({
               setHasGamepad(padConnected);
             }
 
-            if (pendingCoinFramesRef.current > 0) {
+            const fromPendingPulse = pendingCoinFramesRef.current > 0;
+            if (fromPendingPulse) {
               p0 |= 1 << RETRO_BIT.SELECT;
               pendingCoinFramesRef.current--;
             }
@@ -663,6 +669,7 @@ export function LiveGamePlayerModal({
             const coinBit = (p0 & (1 << RETRO_BIT.SELECT)) !== 0;
             if (
               coinBit &&
+              !fromPendingPulse &&
               shouldInterceptExtraCoin({
                 hasLboard,
                 is1ccDisqualified: is1ccDisqualifiedRef.current,
@@ -757,6 +764,7 @@ export function LiveGamePlayerModal({
     pendingCoinFramesRef.current = 0;
     prevCoinHeldRef.current = false;
     awaitingCoinProbeRef.current = false;
+    frameCountRef.current = 0;
     creditsUsedRef.current = 0;
     is1ccDisqualifiedRef.current = !hasLboard;
     liveScoreRef.current = 0;
@@ -1132,7 +1140,19 @@ export function LiveGamePlayerModal({
               Insertar un 2.º crédito descalificará esta partida del ranking{" "}
               <span className="text-arcade-magenta font-bold">1CC</span>. Podrás seguir jugando por diversión, pero tu puntaje no se enviará al leaderboard.
             </p>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
+              {!lboardActive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShow2ndCreditConfirm(false);
+                    handleRestart1cc();
+                  }}
+                  className="border border-steel bg-obsidian px-4 py-2 text-xs font-mono text-arcade-amber hover:text-pure-white"
+                >
+                  Reiniciar 1CC
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShow2ndCreditConfirm(false)}

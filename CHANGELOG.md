@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-01
+
+### Fixed
+- Fixed 1st-credit coin pulse being truncated after frame 1 (`p0 &= ~(1 << RETRO_BIT.SELECT)`) once `coinAccepted` incremented `creditsUsed` to `1` (which left `CREDITS 0` on hardware with multi-frame coin debounce such as **Tetris (Atari)** and **Tetris Plus 2**), extended the authorized coin pulse to 6 frames, added a 120-frame initial ROM boot guard (`MIN_BOOT_FRAMES_FOR_COIN`), and added a direct **Reiniciar 1CC** action to the 2nd-credit dialog when `!lboardActive`.
+
 ## [0.3.7] - 2026-12-01
 
 ### Added

@@ -110,22 +110,29 @@ export function shouldInterceptExtraCoin({
   return hasLboard && !is1ccDisqualified && creditsUsed >= 1;
 }
 
+export const MIN_BOOT_FRAMES_FOR_COIN = 120;
+
 export interface CoinPulseGuardInput extends ExtraCoinGuardInput {
   pendingCoinFrames: number;
   awaitingCoinProbe: boolean;
+  frameCount?: number;
 }
 
 /**
  * Prevents overlapping coin pulses from queueing multiple credits before the
- * worker finishes probing the previous coin edge.
+ * worker finishes probing the previous coin edge, and blocks coins during initial ROM POST.
  */
 export function canStartCoinPulse({
   pendingCoinFrames,
   awaitingCoinProbe,
+  frameCount,
   hasLboard,
   is1ccDisqualified,
   creditsUsed,
 }: CoinPulseGuardInput): boolean {
+  if (typeof frameCount === "number" && frameCount < MIN_BOOT_FRAMES_FOR_COIN) {
+    return false;
+  }
   if (shouldInterceptExtraCoin({ hasLboard, is1ccDisqualified, creditsUsed })) {
     return false;
   }
