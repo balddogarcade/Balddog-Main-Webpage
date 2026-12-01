@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Removed the bottom border (`border-b`) from `Navbar` (`src/components/navbar.tsx`).
+
 ## [0.3.18] - 2026-12-01
 
 ### Changed

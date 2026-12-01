@@ -59,10 +59,10 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b transition-colors duration-300 ${
+      className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
         isTransparent
-          ? "border-transparent bg-transparent"
-          : "border-charcoal/80 bg-obsidian/85 backdrop-blur-md"
+          ? "bg-transparent"
+          : "bg-obsidian/85 backdrop-blur-md"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
