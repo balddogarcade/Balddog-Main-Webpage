@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.13] - 2026-12-01
+
+### Changed
+- Redesigned the `Philosophy` home section (`src/components/philosophy.tsx`) to display the 6 global ranking levels (with their emojis and point thresholds) and the 6 profile badge categories (`REY DEL ARCADE`, `PODIO`, `1CC MASTER`, `REPLAY VERIFICADO`, `VETERANO`, `ANFITRIÓN NETPLAY`) with their unlock criteria.
+
 ## [0.3.12] - 2026-12-01
 
 ### Added
