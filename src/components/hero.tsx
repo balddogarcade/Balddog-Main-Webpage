@@ -67,7 +67,7 @@ export function Hero({ stats }: HeroProps) {
     : [];
 
   return (
-    <section className="relative overflow-hidden -mt-16 min-h-[840px] lg:min-h-[1040px] flex items-center pt-32 pb-20 lg:pt-40 lg:pb-28 border-b border-charcoal/60 bg-obsidian">
+    <section className="relative overflow-hidden -mt-16 min-h-[700px] lg:min-h-[820px] flex items-center pt-28 pb-16 lg:pt-32 lg:pb-24 border-b border-charcoal/60 bg-obsidian">
       {/* Shared Full-Bleed Background Artwork (covers transparent Navbar + Hero) */}
       <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 z-0">
         <Image
@@ -79,12 +79,14 @@ export function Hero({ stats }: HeroProps) {
           sizes="100vw"
           className="object-cover object-right lg:object-center"
         />
-        {/* Mobile darkening scrim for readability */}
-        <div className="absolute inset-0 bg-obsidian/60 lg:bg-transparent" />
-        {/* Left-to-right gradient keeping left copy crisp and Chopper visible on the right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-obsidian/95 via-obsidian/70 to-obsidian/15" />
-        {/* Subtle top navbar scrim + bottom fade into next section */}
-        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/55 via-transparent to-obsidian" />
+        {/* Mobile darkening scrim (lighter) */}
+        <div className="absolute inset-0 bg-obsidian/45 lg:bg-transparent" />
+        {/* Lighter left-side gradient, zero shadow on the right */}
+        <div className="absolute inset-0 bg-gradient-to-r from-obsidian/80 via-obsidian/45 via-45% to-transparent" />
+        {/* Stronger top-to-bottom fade behind transparent Navbar */}
+        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/25 via-25% to-transparent" />
+        {/* Stronger bottom-to-top fade into next section */}
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/55 via-25% to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6">

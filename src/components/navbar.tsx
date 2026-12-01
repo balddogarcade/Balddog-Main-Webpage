@@ -46,7 +46,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const isWikiActive = pathname === "/wiki" || pathname.startsWith("/wiki/");
 
   const getDesktopLinkClass = (active: boolean) =>
-    `text-sm font-medium transition-colors ${active
+    `text-base font-medium transition-colors ${active
       ? "text-arcade-magenta hover:text-pure-white"
       : "text-silver-gray hover:text-pure-white"
     }`;
