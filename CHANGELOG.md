@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-01
+
+### Added
+- Added Cloudflare Edge Image Proxy (`/api/img` and `src/lib/image-proxy-utils.ts`) using `caches.default` (`max-age=31536000, immutable`), multi-gateway IPFS fallback (`pinata` → `ipfs.io` → `dweb.link`), strict SSRF allowlist validation, and Cloudflare `IMAGES` binding for on-the-fly AVIF/WebP compression and `scale-down` resizing, integrated into `IpfsImage` (`GameCard`, `GameDetailView`) with automatic direct-URL fallback and Firebase Diagnostics breadcrumbs.
+- Added explicit `Cache-Control: public,max-age=604800,stale-while-revalidate=86400` header rule for `/images/*` in `public/_headers`.
+- Added unit tests for image proxy URL validation, width bucketing, format negotiation, and canonical cache key generation in `src/lib/image-proxy-utils.test.ts`, plus architecture documentation in `docs/IMAGE_CACHING_AND_COMPRESSION.md`.
+
+### Changed
+- Enabled `next/image` AVIF/WebP optimization (`formats: ["image/avif", "image/webp"]` and scoped `remotePatterns`) in `next.config.ts` using `@opennextjs/cloudflare` and the `IMAGES` binding instead of `unoptimized: true`.
+- Converted `public/images/brand-logo-arcade.jpg` (421 KB) to `public/images/brand-logo-arcade.webp` (100 KB) and updated OpenGraph/Twitter metadata references in `src/app/layout.tsx`.
+
 ## [0.3.6] - 2026-12-01
 
 ### Fixed
@@ -80,7 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.6...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.7...HEAD
+[0.3.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.5...v0.3.6
 [0.3.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.1...v0.3.2
