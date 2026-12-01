@@ -380,7 +380,7 @@ export function LiveGamePlayerModal({
     ) {
       return;
     }
-    pendingCoinFramesRef.current = 6;
+    pendingCoinFramesRef.current = 3;
   }, [hasLboard, triggerReplayExportAndSubmit]);
 
   // Main boot & 60fps Worker loop
@@ -660,30 +660,43 @@ export function LiveGamePlayerModal({
               setHasGamepad(padConnected);
             }
 
+            const rawCoinBit = (p0 & (1 << RETRO_BIT.SELECT)) !== 0;
             const fromPendingPulse = pendingCoinFramesRef.current > 0;
             if (fromPendingPulse) {
               p0 |= 1 << RETRO_BIT.SELECT;
               pendingCoinFramesRef.current--;
+            } else if (rawCoinBit) {
+              // Suppress raw held coin input so physical/gamepad presses emit a clean 3-frame pulse
+              p0 &= ~(1 << RETRO_BIT.SELECT);
+              if (!prevCoinHeldRef.current) {
+                if (
+                  shouldInterceptExtraCoin({
+                    hasLboard,
+                    is1ccDisqualified: is1ccDisqualifiedRef.current,
+                    creditsUsed: creditsUsedRef.current,
+                  })
+                ) {
+                  addBreadcrumb("live_player", "intercept_2nd_coin_input");
+                  void triggerReplayExportAndSubmitRef.current();
+                  setShow2ndCreditConfirm(true);
+                } else if (
+                  canStartCoinPulse({
+                    pendingCoinFrames: pendingCoinFramesRef.current,
+                    awaitingCoinProbe: awaitingCoinProbeRef.current,
+                    frameCount: frameCountRef.current,
+                    hasLboard,
+                    is1ccDisqualified: is1ccDisqualifiedRef.current,
+                    creditsUsed: creditsUsedRef.current,
+                  })
+                ) {
+                  p0 |= 1 << RETRO_BIT.SELECT;
+                  pendingCoinFramesRef.current = 2;
+                }
+              }
             }
 
             const coinBit = (p0 & (1 << RETRO_BIT.SELECT)) !== 0;
             if (
-              coinBit &&
-              !fromPendingPulse &&
-              shouldInterceptExtraCoin({
-                hasLboard,
-                is1ccDisqualified: is1ccDisqualifiedRef.current,
-                creditsUsed: creditsUsedRef.current,
-              })
-            ) {
-              // Always mask extra coin bits while 1CC is active (not only on rising edge)
-              p0 &= ~(1 << RETRO_BIT.SELECT);
-              if (!prevCoinHeldRef.current) {
-                addBreadcrumb("live_player", "intercept_2nd_coin_input");
-                void triggerReplayExportAndSubmitRef.current();
-                setShow2ndCreditConfirm(true);
-              }
-            } else if (
               coinBit &&
               !prevCoinHeldRef.current &&
               !awaitingCoinProbeRef.current
@@ -691,7 +704,7 @@ export function LiveGamePlayerModal({
               probeCoinThisBatch = true;
               awaitingCoinProbeRef.current = true;
             }
-            prevCoinHeldRef.current = coinBit;
+            prevCoinHeldRef.current = rawCoinBit || fromPendingPulse;
 
             batch.push([p0, 0, 0, 0]);
           }
@@ -1164,7 +1177,7 @@ export function LiveGamePlayerModal({
                 type="button"
                 onClick={() => {
                   setIs1ccDisqualified(true);
-                  pendingCoinFramesRef.current = 4;
+                  pendingCoinFramesRef.current = 3;
                   setShow2ndCreditConfirm(false);
                 }}
                 className="bg-arcade-magenta px-4 py-2 text-xs font-display font-bold uppercase text-pure-white"

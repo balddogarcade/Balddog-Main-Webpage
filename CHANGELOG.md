@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-01
+
+### Fixed
+- Normalized coin pulses (`RETRO_BIT.SELECT`) in `LiveGamePlayerModal` to exactly **3 frames** across UI coin button, 2nd-credit confirmation, and physical keyboard/gamepad inputs, suppressing held-button tail frames until release to prevent `score_mismatch` and desyncs in games like **Turtles in Time (`tmnt2`)**.
+
 ## [0.3.8] - 2026-12-01
 
 ### Fixed
