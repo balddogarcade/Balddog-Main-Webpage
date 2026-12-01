@@ -23,8 +23,8 @@ export default async function Home() {
           topPlayed={stats?.top_played ?? []}
         />
         <LatestReplays replays={stats?.latest_replays ?? []} />
-        <Features />
         <DownloadSection />
+        <Features />
         <Philosophy />
       </main>
       <Footer />
