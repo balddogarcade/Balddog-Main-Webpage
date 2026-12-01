@@ -267,7 +267,7 @@ describe("score-capture", () => {
       canStartCoinPulse({
         pendingCoinFrames: 0,
         awaitingCoinProbe: false,
-        frameCount: 120,
+        frameCount: 240,
         hasLboard: true,
         is1ccDisqualified: false,
         creditsUsed: 0,

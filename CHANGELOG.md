@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-01
+
+### Fixed
+- Increased `MIN_BOOT_FRAMES_FOR_COIN` from `120` to `240` frames (4s at 60fps) in `src/lib/score-capture.ts` so rapid coin clicks during longer ROM boot sequences (such as **Turtles in Time (`tmnt2`)**) cannot desync ROM credit counts from the 1CC UI state.
+
 ## [0.3.9] - 2026-12-01
 
 ### Fixed

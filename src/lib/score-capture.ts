@@ -110,7 +110,7 @@ export function shouldInterceptExtraCoin({
   return hasLboard && !is1ccDisqualified && creditsUsed >= 1;
 }
 
-export const MIN_BOOT_FRAMES_FOR_COIN = 120;
+export const MIN_BOOT_FRAMES_FOR_COIN = 240;
 
 export interface CoinPulseGuardInput extends ExtraCoinGuardInput {
   pendingCoinFrames: number;
