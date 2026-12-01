@@ -67,7 +67,7 @@ export function Hero({ stats }: HeroProps) {
     : [];
 
   return (
-    <section className="relative overflow-hidden -mt-16 min-h-[82vh] lg:min-h-[88vh] flex items-center pt-28 pb-16 lg:pt-32 lg:pb-24 border-b border-charcoal/60 bg-obsidian">
+    <section className="relative overflow-hidden -mt-16 min-h-[calc(100vh+4rem)] lg:min-h-[calc(100vh+6rem)] flex items-center pt-32 pb-20 lg:pt-40 lg:pb-28 border-b border-charcoal/60 bg-obsidian">
       {/* Shared Full-Bleed Background Artwork (covers transparent Navbar + Hero) */}
       <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 z-0">
         <Image
