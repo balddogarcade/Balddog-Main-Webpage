@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.18] - 2026-12-01
+
+### Changed
+- Redesigned `Hero` (`src/components/hero.tsx`) with a unified full-bleed background (`public/images/hero_web_bg.webp`, converted from PNG to WebP) spanning both the transparent `Navbar` (`transparentOnTop` in `src/components/navbar.tsx` on `/`) and the hero section, keeping the left-aligned content and removing the right-side mascot card.
+- Updated `Hero` copy to highlight the Android app, offline/live co-op modalities, and audited 1CC rankings, and integrated the 6 community telemetry metrics directly into the Hero.
+- Reused `/images/bg_numeros.webp` with a dark overlay in `Philosophy` (`src/components/philosophy.tsx`).
+
+### Removed
+- Removed `ArcadePulse` (`src/components/arcade-pulse.tsx`) from `src/app/page.tsx` after consolidating its community metrics into `Hero`, and deleted the unoptimized `public/images/hero_web_bg.png`.
+
 ## [0.3.17] - 2026-12-01
 
 ### Fixed
@@ -144,7 +154,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.16...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.18...HEAD
+[0.3.18]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.17...v0.3.18
+[0.3.17]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.16...v0.3.17
 [0.3.16]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.15...v0.3.16
 [0.3.11]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.10...v0.3.11
 [0.3.10]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.9...v0.3.10

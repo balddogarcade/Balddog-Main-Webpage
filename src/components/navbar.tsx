@@ -11,11 +11,30 @@ import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 
-export function Navbar() {
+interface NavbarProps {
+  transparentOnTop?: boolean;
+}
+
+export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [userMenuOpen, setUserMenuOpen] = React.useState(false);
+  const [isScrolled, setIsScrolled] = React.useState(false);
   const pathname = usePathname();
   const { user, profile, isLoading, openAuthModal, signOut } = useAuth();
+
+  React.useEffect(() => {
+    if (!transparentOnTop) return;
+
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [transparentOnTop]);
+
+  const isTransparent = transparentOnTop && !isScrolled && !mobileMenuOpen;
 
   const isHomeActive = pathname === "/";
   const isCatalogActive = pathname === "/games" || pathname.startsWith("/games/");
@@ -39,7 +58,13 @@ export function Navbar() {
   const displayUsername = profile?.username ?? user?.email?.split("@")[0] ?? "jugador";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-charcoal/80 bg-obsidian/85 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-50 w-full border-b transition-colors duration-300 ${
+        isTransparent
+          ? "border-transparent bg-transparent"
+          : "border-charcoal/80 bg-obsidian/85 backdrop-blur-md"
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <Link

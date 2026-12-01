@@ -38,7 +38,17 @@ const PROFILE_BADGES = [
 export function Philosophy() {
   return (
     <section id="philosophy" className="py-20 lg:py-28 border-b border-charcoal/60 bg-carbon/50 relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Reused community background image + dark overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 z-0 bg-[url('/images/bg_numeros.webp')] bg-cover bg-center bg-no-repeat"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 z-0 bg-obsidian/75"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
