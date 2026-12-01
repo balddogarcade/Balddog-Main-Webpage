@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-01
+
+### Changed
+- Redesigned `GameCard` (`src/components/games/game-card.tsx`) to match `ArcadeGameCard.kt` from `Balddog-Android-App`: uncropped `object-contain` 3:4 poster stage, top-left overlay pills (system, players, downloads, ROM size in MB, and total play duration), fixed 2-line title height, and full-width `JUGAR` action button.
+
 ## [0.3.10] - 2026-12-01
 
 ### Fixed
@@ -106,7 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.7...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.11...HEAD
+[0.3.11]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.10...v0.3.11
+[0.3.10]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.9...v0.3.10
 [0.3.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.5...v0.3.6
 [0.3.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.2...v0.3.3
