@@ -200,7 +200,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
                   <span>TOP 12 MÁS JUGADOS EN TIEMPO</span>
                 </Badge>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
-                  Donde se queman más horas de fichín.
+                  Donde se acumulan más horas de juego.
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-muted-gray font-mono">

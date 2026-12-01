@@ -66,7 +66,7 @@ export function DownloadSection() {
                   </div>
                   <span className="mt-2 text-[11px] font-mono text-muted-gray flex items-center gap-1">
                     <QrCode className="h-3.5 w-3.5 text-arcade-magenta" />
-                    <span>Escanear con tu móvil</span>
+                    <span>Escanear con tu celular</span>
                   </span>
                 </div>
 

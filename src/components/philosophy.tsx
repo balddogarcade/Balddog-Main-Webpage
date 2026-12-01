@@ -71,7 +71,7 @@ export function Philosophy() {
                       CHOPPER — Perro Calvo
                     </span>
                     <span className="text-[10px] text-muted-gray font-mono">
-                      Guardián del código y los fichines
+                      Guardián del código y las partidas
                     </span>
                   </div>
                   <Badge variant="mono" className="text-[10px]">

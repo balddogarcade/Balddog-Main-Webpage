@@ -67,11 +67,11 @@ export function Features() {
           </Badge>
 
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-pure-white">
-            Construido para puristas del fichín.
+            Construido para puristas del arcade.
           </h2>
 
           <p className="font-sans text-base sm:text-lg text-muted-gray leading-relaxed">
-            bald.dog ARCADE combina la preservación histórica con tecnología móvil moderna. Cada función fue diseñada para honrar la experiencia original de las salas recreativas.
+            bald.dog ARCADE combina la preservación histórica con tecnología móvil moderna. Cada función fue diseñada para honrar la experiencia original de los salones arcade.
           </p>
         </div>
 

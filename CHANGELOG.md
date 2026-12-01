@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Removed the bottom border (`border-b`) from `Navbar` (`src/components/navbar.tsx`).
+- Standardized landing page copy (`Hero`, `Features`, `GameRankings`, `Philosophy`, `DownloadSection`) to neutral Latin American Spanish.
 
 ## [0.3.18] - 2026-12-01
 

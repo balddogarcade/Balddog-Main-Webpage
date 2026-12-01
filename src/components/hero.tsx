@@ -36,7 +36,7 @@ export function Hero({ stats }: HeroProps) {
         {
           label: "Tiempo en CRT",
           value: formatPlayDuration(stats.total_play_seconds),
-          detail: `${crtDays} días continuos de fichín`,
+          detail: `${crtDays} días continuos de juego`,
           accent: "text-arcade-amber",
         },
         {
@@ -101,12 +101,12 @@ export function Hero({ stats }: HeroProps) {
 
             {/* Main Headline */}
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-pure-white leading-[1.08]">
-              Inserta tu ficha, arma la reta y domina el salón arcade.
+              Inserta tu ficha, juega en línea y domina el salón arcade.
             </h1>
 
             {/* Description */}
             <p className="font-sans text-base sm:text-lg text-silver-gray leading-relaxed max-w-2xl">
-              Lleva los clásicos de NeoGeo y CPS2 en tu celular con nuestra app Android. Disfruta partidas en solitario 100% offline, arma salas cooperativas en vivo con rollback netplay sin intermediarios o compite por la cima en rankings 1CC auditados contra trampas.
+              Lleva los clásicos de NeoGeo y CPS2 en tu celular con nuestra app Android. Disfruta partidas en solitario 100% offline, crea salas cooperativas en vivo con rollback netplay sin intermediarios o compite por la cima en rankings 1CC auditados contra trampas.
             </p>
 
             {/* Action Buttons */}
