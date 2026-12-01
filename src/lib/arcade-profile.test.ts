@@ -5,12 +5,18 @@ import { getArcadeRank, computeArcadeBadges, sanitizeSocialLinks, type PublicWeb
 describe("getArcadeRank", () => {
   it("returns correct rank thresholds", () => {
     assert.equal(getArcadeRank(0).title, "NOVATO");
+    assert.equal(getArcadeRank(0).emoji, "🍼");
     assert.equal(getArcadeRank(149).title, "NOVATO");
     assert.equal(getArcadeRank(150).title, "RETADOR");
+    assert.equal(getArcadeRank(150).emoji, "🏹");
     assert.equal(getArcadeRank(450).title, "LUCHADOR");
+    assert.equal(getArcadeRank(450).emoji, "✊");
     assert.equal(getArcadeRank(900).title, "MAESTRO");
+    assert.equal(getArcadeRank(900).emoji, "🥋");
     assert.equal(getArcadeRank(1500).title, "GRAN MAESTRO");
+    assert.equal(getArcadeRank(1500).emoji, "🧙‍♂️");
     assert.equal(getArcadeRank(2000).title, "LEYENDA");
+    assert.equal(getArcadeRank(2000).emoji, "🎸");
     assert.equal(getArcadeRank(5000).title, "LEYENDA");
   });
 });

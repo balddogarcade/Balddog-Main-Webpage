@@ -113,7 +113,11 @@ export function Navbar() {
                   className="border border-charcoal"
                 />
                 <span className="max-w-[140px] truncate">
-                  @<UsernameWithBadge username={displayUsername} isSupporter={(profile as { is_supporter?: boolean } | null)?.is_supporter} />
+                  @<UsernameWithBadge
+                    username={displayUsername}
+                    isSupporter={(profile as { is_supporter?: boolean } | null)?.is_supporter}
+                    globalPoints={(profile as { global_points?: number } | null)?.global_points}
+                  />
                 </span>
               </button>
 

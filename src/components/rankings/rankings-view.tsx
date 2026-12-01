@@ -165,7 +165,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                       href={`/u/${encodeURIComponent(row.username)}`}
                       className="text-pure-white font-bold hover:text-arcade-magenta truncate"
                     >
-                      @<UsernameWithBadge username={row.username} isSupporter={row.is_supporter} />
+                      @<UsernameWithBadge username={row.username} isSupporter={row.is_supporter} globalPoints={row.global_points} />
                     </Link>
                     <span className="hidden sm:inline-block px-2 py-0.5 bg-obsidian border border-charcoal text-[10px] uppercase text-silver-gray">
                       {rank.title}

@@ -69,15 +69,16 @@ export interface PublicWebProfile {
 export interface ArcadeRank {
   title: string;
   minPoints: number;
+  emoji: string;
 }
 
 const ARCADE_RANKS: ArcadeRank[] = [
-  { title: "NOVATO", minPoints: 0 },
-  { title: "RETADOR", minPoints: 150 },
-  { title: "LUCHADOR", minPoints: 450 },
-  { title: "MAESTRO", minPoints: 900 },
-  { title: "GRAN MAESTRO", minPoints: 1500 },
-  { title: "LEYENDA", minPoints: 2000 },
+  { title: "NOVATO", minPoints: 0, emoji: "🍼" },
+  { title: "RETADOR", minPoints: 150, emoji: "🏹" },
+  { title: "LUCHADOR", minPoints: 450, emoji: "✊" },
+  { title: "MAESTRO", minPoints: 900, emoji: "🥋" },
+  { title: "GRAN MAESTRO", minPoints: 1500, emoji: "🧙‍♂️" },
+  { title: "LEYENDA", minPoints: 2000, emoji: "🎸" },
 ];
 
 export function getArcadeRank(points: number): ArcadeRank {

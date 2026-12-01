@@ -121,6 +121,7 @@ export function PublicProfileView({
                       isSupporter ??
                       (profile as { is_supporter?: boolean }).is_supporter
                     }
+                    globalPoints={profile.global_points}
                   />
                 </h1>
                 {profile.is_private && (

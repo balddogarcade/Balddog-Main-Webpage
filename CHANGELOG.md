@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-01
+
+### Added
+- Added global rank level emojis (`🍼` NOVATO, `🏹` RETADOR, `✊` LUCHADOR, `🥋` MAESTRO, `🧙‍♂️` GRAN MAESTRO, `🎸` LEYENDA) to `UsernameWithBadge` (`src/components/ui/username-with-badge.tsx`) and `ARCADE_RANKS` (`src/lib/arcade-profile.ts`), displayed after the Supporter crown (`👑`) when both apply across profiles, global rankings, and the navbar.
+
 ## [0.3.11] - 2026-12-01
 
 ### Changed
