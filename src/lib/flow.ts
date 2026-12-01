@@ -2,10 +2,10 @@ import { createHmac } from "node:crypto";
 
 export const FLOW_SUPPORTER_PLAN_ID = "supporter_5000_clp";
 export const FLOW_SUPPORTER_AMOUNT_CLP = 5000;
-export const FLOW_SUPPORTER_CALLBACK_URL = "https://bald.dog/api/flow/callback";
-export const FLOW_SUPPORTER_RETURN_URL = "https://bald.dog/api/flow/register-return";
+export const FLOW_SUPPORTER_CALLBACK_URL = "https://bald.dog/api/flow/callback/";
+export const FLOW_SUPPORTER_RETURN_URL = "https://bald.dog/api/flow/register-return/";
 export const FLOW_SUPPORTER_PAYMENT_RETURN_URL =
-  "https://bald.dog/api/flow/payment-return";
+  "https://bald.dog/api/flow/payment-return/";
 
 export interface FlowConfig {
   apiUrl: string;
