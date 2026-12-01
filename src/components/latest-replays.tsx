@@ -87,6 +87,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
                     src={`https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${item.game_slug}.webp`}
                     alt={item.game_title}
                     fill
+                    unoptimized
                     className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 18vw"
                   />

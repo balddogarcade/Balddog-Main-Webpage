@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.15] - 2026-12-01
+
+### Fixed
+- Added `unoptimized` to the remaining `<Image />` cover components (`GameRankings`, `LatestReplays`, `PublicProfileView`) so game covers load directly without hitting `/_next/image` (Error 1101).
+
 ## [0.3.14] - 2026-12-01
 
 ### Fixed

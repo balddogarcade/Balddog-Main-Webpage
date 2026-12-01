@@ -296,6 +296,7 @@ export function PublicProfileView({
                           src={`https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${rec.game_slug}.webp`}
                           alt={rec.game_title}
                           fill
+                          unoptimized
                           className="object-contain"
                           sizes="44px"
                         />
