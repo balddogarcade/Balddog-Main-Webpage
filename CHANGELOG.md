@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.16] - 2026-12-01
+
+### Changed
+- Increased `GameCard` (`src/components/games/game-card.tsx`) overlay pill typography (`text-xs`), icon size (`h-3 w-3`), and horizontal padding (`px-2 py-0.5`) for better readability over cover art, and included `src/components/navbar.tsx` updates.
+
 ## [0.3.15] - 2026-12-01
 
 ### Fixed
@@ -131,7 +136,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.11...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.16...HEAD
+[0.3.16]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.15...v0.3.16
 [0.3.11]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.10...v0.3.11
 [0.3.10]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.9...v0.3.10
 [0.3.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.6...v0.3.7

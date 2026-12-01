@@ -36,26 +36,26 @@ export function GameCard({ game }: { game: PublicGame }) {
         />
 
         <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
-          <span className="bg-obsidian/85 border border-steel px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-pure-white">
+          <span className="bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-bold uppercase tracking-wider text-pure-white">
             {game.system}
           </span>
-          <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-1.5 py-0.5 text-[10px] font-mono font-medium text-pure-white">
-            <Gamepad2 className="h-2.5 w-2.5 shrink-0" />
+          <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-medium text-pure-white">
+            <Gamepad2 className="h-3 w-3 shrink-0" />
             {game.nplayers || `${game.players ?? game.max_players}P`}
           </span>
-          <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-1.5 py-0.5 text-[10px] font-mono font-medium text-pure-white">
-            <Download className="h-2.5 w-2.5 shrink-0" />
+          <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-medium text-pure-white">
+            <Download className="h-3 w-3 shrink-0" />
             {game.download_count}
           </span>
           {sizeMb !== null && (
-            <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-1.5 py-0.5 text-[10px] font-mono font-medium text-pure-white">
-              <HardDrive className="h-2.5 w-2.5 shrink-0" />
+            <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-medium text-pure-white">
+              <HardDrive className="h-3 w-3 shrink-0" />
               {sizeMb} MB
             </span>
           )}
           {game.total_play_seconds > 0 && (
-            <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-1.5 py-0.5 text-[10px] font-mono font-medium text-pure-white">
-              <Clock className="h-2.5 w-2.5 shrink-0" />
+            <span className="inline-flex items-center gap-1 bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-medium text-pure-white">
+              <Clock className="h-3 w-3 shrink-0" />
               {formatCompactDuration(game.total_play_seconds)}
             </span>
           )}

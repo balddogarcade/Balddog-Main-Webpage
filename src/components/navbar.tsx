@@ -27,15 +27,13 @@ export function Navbar() {
   const isWikiActive = pathname === "/wiki" || pathname.startsWith("/wiki/");
 
   const getDesktopLinkClass = (active: boolean) =>
-    `text-sm font-medium transition-colors ${
-      active
-        ? "text-arcade-magenta hover:text-pure-white"
-        : "text-silver-gray hover:text-pure-white"
+    `text-sm font-medium transition-colors ${active
+      ? "text-arcade-magenta hover:text-pure-white"
+      : "text-silver-gray hover:text-pure-white"
     }`;
 
   const getMobileLinkClass = (active: boolean) =>
-    `block rounded-none px-3 py-2 text-sm font-medium hover:bg-graphite hover:text-pure-white ${
-      active ? "text-arcade-magenta" : "text-silver-gray"
+    `block rounded-none px-3 py-2 text-sm font-medium hover:bg-graphite hover:text-pure-white ${active ? "text-arcade-magenta" : "text-silver-gray"
     }`;
 
   const displayUsername = profile?.username ?? user?.email?.split("@")[0] ?? "jugador";
@@ -88,7 +86,7 @@ export function Navbar() {
             onClick={() => trackNavigation("/rooms", "navbar_desktop", "Salas en Vivo")}
             className={getDesktopLinkClass(isRoomsActive)}
           >
-            Salas en Vivo
+            Salas
           </Link>
           <Link
             href="/wiki"
@@ -252,7 +250,7 @@ export function Navbar() {
             }}
             className={getMobileLinkClass(isRoomsActive)}
           >
-            Salas en Vivo
+            Salas
           </Link>
           <Link
             href="/wiki"
