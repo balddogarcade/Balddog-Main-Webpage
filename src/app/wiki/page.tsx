@@ -17,7 +17,7 @@ export default function WikiPage() {
     <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
       <Navbar />
       <div className="border-b border-charcoal bg-pure-black">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -38,7 +38,7 @@ export default function WikiPage() {
           />
         </div>
       </div>
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
         <WikiBrowser />
       </main>
       <Footer />

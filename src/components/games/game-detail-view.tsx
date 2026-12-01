@@ -49,7 +49,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
   return (
     <div className="min-h-screen bg-obsidian text-pure-white">
       <div className="border-b border-charcoal bg-pure-black">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Link
               href="/games"
@@ -72,7 +72,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           />
         </div>
       </div>
-      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
 
       {/* Hero */}
       <section className="bg-carbon border border-charcoal p-6 rounded-none space-y-6">

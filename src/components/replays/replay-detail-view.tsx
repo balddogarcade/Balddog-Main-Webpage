@@ -50,7 +50,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
     <div className="min-h-screen bg-obsidian text-pure-white">
       {/* Top Bar estilo páginas internas */}
       <div className="border-b border-charcoal bg-pure-black">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/"
@@ -75,7 +75,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
       </div>
 
       {/* Contenido principal */}
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <main className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Reproductor embebido */}
           <div className="lg:col-span-8">

@@ -74,7 +74,7 @@ export function PublicProfileView({
     <div className="min-h-screen bg-obsidian text-pure-white">
       {/* Top Bar estilo PublicProfileScreen.kt */}
       <div className="border-b border-charcoal bg-pure-black">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -96,7 +96,7 @@ export function PublicProfileView({
         </div>
       </div>
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
         {/* Hero Card */}
         <section className="bg-carbon border border-charcoal p-4 sm:p-6 space-y-4 rounded-none">
           <div className="flex items-center gap-4">
