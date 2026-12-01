@@ -36,9 +36,13 @@ interface GameLeaderRow {
 }
 
 export function RankingsView({ games }: { games: PublicGame[] }) {
+  const rankedGames = React.useMemo(
+    () => games.filter((g) => Boolean(g.score_config?.lboard?.trim())),
+    [games]
+  );
   const [mode, setMode] = React.useState<"global" | "game">("global");
   const [selectedGameId, setSelectedGameId] = React.useState<string>(
-    games[0]?.id ?? ""
+    rankedGames[0]?.id ?? ""
   );
   const [globalRows, setGlobalRows] = React.useState<GlobalLeaderRow[]>([]);
   const [gameRows, setGameRows] = React.useState<GameLeaderRow[]>([]);
@@ -117,13 +121,13 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           </button>
         </div>
 
-        {mode === "game" && games.length > 0 && (
+        {mode === "game" && rankedGames.length > 0 && (
           <select
             value={selectedGameId}
             onChange={(e) => setSelectedGameId(e.target.value)}
             className="bg-carbon border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none focus:border-steel"
           >
-            {games.map((g) => (
+            {rankedGames.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.title} ({g.system})
               </option>

@@ -148,9 +148,14 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                   <Play className="h-4 w-4 fill-current" />
                   Jugar Ahora
                 </button>
-                {!user && (
+                {!user && Boolean(game.score_config?.lboard?.trim()) && (
                   <span className="text-[11px] font-mono text-muted-gray">
                     Requiere iniciar sesión para competir en rankings 1CC.
+                  </span>
+                )}
+                {!game.score_config?.lboard?.trim() && (
+                  <span className="text-[11px] font-mono text-muted-gray">
+                    Modo libre (sin ranking 1CC).
                   </span>
                 )}
               </div>
