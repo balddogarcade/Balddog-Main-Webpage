@@ -30,7 +30,7 @@ Todas las secciones de la página principal (`/`) y todas las páginas internas 
 ## 2. Hero y Navbar Transparente en `/`
 
 - **Fondo unificado:** En la página principal (`/`), `<Navbar transparentOnTop />` inicia transparente (`bg-transparent`) sin borde inferior (`border-b` removido), mientras `<Hero />` utiliza `-mt-16` para extender su ilustración de fondo (`/images/hero_web_bg.webp`) detrás del `Navbar`. Al hacer scroll (`window.scrollY > 20`) o abrir el menú móvil, `Navbar` transiciona a `bg-obsidian/85 backdrop-blur-md`.
-- **Altura del Hero:** `min-h-[700px] lg:min-h-[820px] flex items-center pt-28 pb-16 lg:pt-32 lg:pb-24`.
+- **Altura del Hero:** `min-h-[90svh] lg:min-h-[calc(100svh+80px)] flex items-center pt-24 pb-14 lg:pt-32 lg:pb-20`.
 - **Composición:** Columna izquierda (`lg:col-span-7` dentro de `grid-cols-1 lg:grid-cols-12`) con eslogan, titular, descripción en español latino neutro, botones CTA y las 6 métricas comunitarias en vivo. La derecha queda libre para destacar la ilustración de Chopper.
 - **Páginas internas:** `<Navbar />` se renderiza sin `transparentOnTop` manteniendo su fondo sólido translúcido sobre la barra de sub-encabezado (`bg-pure-black`).
 

@@ -67,7 +67,7 @@ export function Hero({ stats }: HeroProps) {
     : [];
 
   return (
-    <section className="relative overflow-hidden -mt-16 min-h-[700px] lg:min-h-[820px] flex items-center pt-28 pb-16 lg:pt-32 lg:pb-24 border-b border-charcoal/60 bg-obsidian">
+    <section className="relative overflow-hidden -mt-16 min-h-[90svh] lg:min-h-[calc(100svh+80px)] flex items-center pt-24 pb-14 lg:pt-32 lg:pb-20 border-b border-charcoal/60 bg-obsidian">
       {/* Shared Full-Bleed Background Artwork (covers transparent Navbar + Hero) */}
       <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 z-0">
         <Image
@@ -79,14 +79,14 @@ export function Hero({ stats }: HeroProps) {
           sizes="100vw"
           className="object-cover object-right lg:object-center"
         />
-        {/* Mobile darkening scrim (lighter) */}
-        <div className="absolute inset-0 bg-obsidian/45 lg:bg-transparent" />
-        {/* Lighter left-side gradient, zero shadow on the right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-obsidian/80 via-obsidian/45 via-45% to-transparent" />
-        {/* Stronger top-to-bottom fade behind transparent Navbar */}
-        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/25 via-25% to-transparent" />
-        {/* Stronger bottom-to-top fade into next section */}
-        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/55 via-25% to-transparent" />
+        {/* Light mobile scrim for text legibility */}
+        <div className="absolute inset-0 bg-obsidian/30 lg:bg-transparent" />
+        {/* Left-only gradient behind copy (zero overlay on right 40%) */}
+        <div className="absolute inset-y-0 left-0 w-full lg:w-3/5 bg-gradient-to-r from-obsidian/70 via-obsidian/30 to-transparent" />
+        {/* Top-edge fade restricted to Navbar zone */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-obsidian/85 to-transparent" />
+        {/* Bottom-edge fade into next section */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6">
