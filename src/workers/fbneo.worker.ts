@@ -1,5 +1,8 @@
 import { encodeBsv1 } from "@/lib/bsv-encoder";
+import { RETRO_BIT } from "@/lib/controls";
 import { getWasmBinaryUrl, getWasmJsUrl } from "@/lib/wasm-version";
+
+const COIN_BIT_MASK = 1 << RETRO_BIT.SELECT;
 
 interface FbneoWasmModule {
   FS: {
@@ -234,12 +237,24 @@ function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
   if (!mod || !api) return;
 
   let coinAccepted: boolean | null = cmd.probeCoin && !api.probeCoin ? true : null;
+  let coinProbedThisStep = false;
 
   const audioChunks: Int16Array[] = [];
   let totalAudioSamples = 0;
 
   for (let i = 0; i < cmd.frames.length; i++) {
     const f = cmd.frames[i];
+    // Probe BEFORE setInputFrame/runFrame so saved_p0 still holds the pre-coin state
+    // and bd_probe_coin() evaluates the real rising edge instead of a post-credit hold.
+    if (
+      cmd.probeCoin &&
+      api.probeCoin &&
+      !coinProbedThisStep &&
+      ((f[0] & COIN_BIT_MASK) !== 0 || i === cmd.frames.length - 1)
+    ) {
+      coinAccepted = api.probeCoin() === 1;
+      coinProbedThisStep = true;
+    }
     if (activeMode === "live") {
       recordedFrames.push([f[0], f[1], f[2], f[3]]);
     }
@@ -247,9 +262,6 @@ function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
     api.runFrame();
     if (api.lboardEval) {
       api.lboardEval();
-    }
-    if (cmd.probeCoin && api.probeCoin && coinAccepted !== true) {
-      coinAccepted = api.probeCoin() === 1;
     }
 
     if (cmd.captureAudio !== false) {

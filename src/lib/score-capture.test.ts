@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  canStartCoinPulse,
   computeNextPeak1ccScore,
   hasPending1ccSubmission,
   resolveEffectiveCreditsUsed,
   shouldCaptureOnFrame,
+  shouldInterceptExtraCoin,
   shouldRollbackSubmittedScore,
 } from "./score-capture.ts";
 
@@ -160,6 +162,94 @@ describe("score-capture", () => {
     );
     assert.equal(
       shouldRollbackSubmittedScore({ submitted: false, belowPersonalBest: false }),
+      true
+    );
+  });
+
+  it("intercepts extra coins only when 1CC leaderboard is active, not disqualified, and >= 1 credit was used", () => {
+    assert.equal(
+      shouldInterceptExtraCoin({
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      false
+    );
+    assert.equal(
+      shouldInterceptExtraCoin({
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 1,
+      }),
+      true
+    );
+    assert.equal(
+      shouldInterceptExtraCoin({
+        hasLboard: true,
+        is1ccDisqualified: true,
+        creditsUsed: 1,
+      }),
+      false
+    );
+    assert.equal(
+      shouldInterceptExtraCoin({
+        hasLboard: false,
+        is1ccDisqualified: false,
+        creditsUsed: 1,
+      }),
+      false
+    );
+  });
+
+  it("blocks overlapping coin pulses while frames are pending or probe is awaiting worker reply", () => {
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      true
+    );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 2,
+        awaitingCoinProbe: false,
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      false
+    );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: true,
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      false
+    );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 1,
+      }),
+      false
+    );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        hasLboard: true,
+        is1ccDisqualified: true,
+        creditsUsed: 1,
+      }),
       true
     );
   });

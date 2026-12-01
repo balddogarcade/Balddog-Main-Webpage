@@ -91,3 +91,46 @@ export function shouldCaptureOnFrame(input: FrameCaptureCheckInput): boolean {
   const activeFalling = input.prevLboardActive && !input.lboardActive;
   return triggeredRising || activeFalling;
 }
+
+export interface ExtraCoinGuardInput {
+  hasLboard: boolean;
+  is1ccDisqualified: boolean;
+  creditsUsed: number;
+}
+
+/**
+ * Returns true when an additional coin input must be masked and gated behind
+ * the 2nd-credit 1CC disqualification confirmation dialog.
+ */
+export function shouldInterceptExtraCoin({
+  hasLboard,
+  is1ccDisqualified,
+  creditsUsed,
+}: ExtraCoinGuardInput): boolean {
+  return hasLboard && !is1ccDisqualified && creditsUsed >= 1;
+}
+
+export interface CoinPulseGuardInput extends ExtraCoinGuardInput {
+  pendingCoinFrames: number;
+  awaitingCoinProbe: boolean;
+}
+
+/**
+ * Prevents overlapping coin pulses from queueing multiple credits before the
+ * worker finishes probing the previous coin edge.
+ */
+export function canStartCoinPulse({
+  pendingCoinFrames,
+  awaitingCoinProbe,
+  hasLboard,
+  is1ccDisqualified,
+  creditsUsed,
+}: CoinPulseGuardInput): boolean {
+  if (shouldInterceptExtraCoin({ hasLboard, is1ccDisqualified, creditsUsed })) {
+    return false;
+  }
+  if (pendingCoinFrames > 0 || awaitingCoinProbe) {
+    return false;
+  }
+  return true;
+}

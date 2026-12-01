@@ -46,10 +46,12 @@ import {
 } from "@/lib/ipfs-loader";
 import { measureAsync } from "@/lib/performance";
 import {
+  canStartCoinPulse,
   computeNextPeak1ccScore,
   hasPending1ccSubmission,
   resolveEffectiveCreditsUsed,
   shouldCaptureOnFrame,
+  shouldInterceptExtraCoin,
   shouldRollbackSubmittedScore,
 } from "@/lib/score-capture";
 import {
@@ -137,6 +139,7 @@ export function LiveGamePlayerModal({
   } | null>(null);
   const pendingCoinFramesRef = React.useRef(0);
   const prevCoinHeldRef = React.useRef(false);
+  const awaitingCoinProbeRef = React.useRef(false);
   const hasGamepadRef = React.useRef(false);
   const inFlightStepRef = React.useRef(false);
   const telemetryFlushedRef = React.useRef(false);
@@ -352,9 +355,27 @@ export function LiveGamePlayerModal({
   }, []);
 
   const handleCoinRequest = React.useCallback(() => {
-    if (hasLboard && !is1ccDisqualifiedRef.current && creditsUsedRef.current >= 1) {
+    if (
+      shouldInterceptExtraCoin({
+        hasLboard,
+        is1ccDisqualified: is1ccDisqualifiedRef.current,
+        creditsUsed: creditsUsedRef.current,
+      })
+    ) {
+      addBreadcrumb("live_player", "intercept_2nd_coin_button");
       void triggerReplayExportAndSubmit();
       setShow2ndCreditConfirm(true);
+      return;
+    }
+    if (
+      !canStartCoinPulse({
+        pendingCoinFrames: pendingCoinFramesRef.current,
+        awaitingCoinProbe: awaitingCoinProbeRef.current,
+        hasLboard,
+        is1ccDisqualified: is1ccDisqualifiedRef.current,
+        creditsUsed: creditsUsedRef.current,
+      })
+    ) {
       return;
     }
     pendingCoinFramesRef.current = 4;
@@ -457,10 +478,14 @@ export function LiveGamePlayerModal({
               );
             }
 
+            if (msg.coinAccepted !== null && msg.coinAccepted !== undefined) {
+              awaitingCoinProbeRef.current = false;
+            }
             if (msg.coinAccepted === true) {
               const nextCredits = creditsUsedRef.current + 1;
               creditsUsedRef.current = nextCredits;
               setCreditsUsed(nextCredits);
+              addBreadcrumb("live_player", `coin_accepted_${nextCredits}`);
               if (nextCredits > 1) {
                 is1ccDisqualifiedRef.current = true;
                 setIs1ccDisqualified(true);
@@ -636,19 +661,28 @@ export function LiveGamePlayerModal({
             }
 
             const coinBit = (p0 & (1 << RETRO_BIT.SELECT)) !== 0;
-            if (coinBit && !prevCoinHeldRef.current) {
-              if (
-                hasLboard &&
-                !is1ccDisqualifiedRef.current &&
-                creditsUsedRef.current >= 1
-              ) {
-                // Intercept 2nd coin on keyboard/gamepad
-                p0 &= ~(1 << RETRO_BIT.SELECT);
+            if (
+              coinBit &&
+              shouldInterceptExtraCoin({
+                hasLboard,
+                is1ccDisqualified: is1ccDisqualifiedRef.current,
+                creditsUsed: creditsUsedRef.current,
+              })
+            ) {
+              // Always mask extra coin bits while 1CC is active (not only on rising edge)
+              p0 &= ~(1 << RETRO_BIT.SELECT);
+              if (!prevCoinHeldRef.current) {
+                addBreadcrumb("live_player", "intercept_2nd_coin_input");
                 void triggerReplayExportAndSubmitRef.current();
                 setShow2ndCreditConfirm(true);
-              } else {
-                probeCoinThisBatch = true;
               }
+            } else if (
+              coinBit &&
+              !prevCoinHeldRef.current &&
+              !awaitingCoinProbeRef.current
+            ) {
+              probeCoinThisBatch = true;
+              awaitingCoinProbeRef.current = true;
             }
             prevCoinHeldRef.current = coinBit;
 
@@ -720,6 +754,9 @@ export function LiveGamePlayerModal({
     prevLboardActiveRef.current = false;
     pendingExportRef.current?.resolve();
     pendingExportRef.current = null;
+    pendingCoinFramesRef.current = 0;
+    prevCoinHeldRef.current = false;
+    awaitingCoinProbeRef.current = false;
     creditsUsedRef.current = 0;
     is1ccDisqualifiedRef.current = !hasLboard;
     liveScoreRef.current = 0;
