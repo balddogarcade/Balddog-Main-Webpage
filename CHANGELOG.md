@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.14] - 2026-12-01
+
+### Fixed
+- Added `unoptimized` to local `/images/*.webp` `<Image />` components (`Navbar`, `Hero`, `Philosophy`, `Footer`) so they are served directly as static assets instead of hitting `/_next/image` (which threw Cloudflare Worker `Error 1101`).
+
 ## [0.3.13] - 2026-12-01
 
 ### Changed

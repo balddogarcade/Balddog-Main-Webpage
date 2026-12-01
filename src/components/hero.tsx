@@ -110,6 +110,7 @@ export function Hero({ stats }: HeroProps) {
                   src="/images/mascot-pointing.webp"
                   alt="CHOPPER, Doberman calvo señalando al jugador - bald.dog ARCADE"
                   fill
+                  unoptimized
                   className="object-cover object-center"
                   priority
                   sizes="(max-width: 768px) 100vw, 500px"

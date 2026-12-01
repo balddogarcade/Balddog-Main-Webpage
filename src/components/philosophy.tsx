@@ -50,6 +50,7 @@ export function Philosophy() {
                   src="/images/mascot-portrait.webp"
                   alt="CHOPPER, Mascota Doberman Calvo - bald.dog ARCADE"
                   fill
+                  unoptimized
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 768px) 100vw, 400px"
                 />

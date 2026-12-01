@@ -78,6 +78,7 @@ export function Footer() {
                 alt="bald.dog ARCADE"
                 width={220}
                 height={36}
+                unoptimized
                 className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
               />
             </TrackedLink>

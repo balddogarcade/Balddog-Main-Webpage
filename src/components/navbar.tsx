@@ -54,6 +54,7 @@ export function Navbar() {
             alt="bald.dog ARCADE"
             width={196}
             height={32}
+            unoptimized
             className="h-7 sm:h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
             priority
           />
