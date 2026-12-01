@@ -67,8 +67,9 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 - **PROHIBIDO** importar `firebase/analytics` o `firebase/performance` directamente en componentes UI; usar siempre los helpers SSR-safe de `src/lib/`.
 - **PROHIBIDO** enviar tokens, JWTs, contraseñas o PII en eventos, atributos de traza o breadcrumbs (sanear valores a `<= 100` caracteres).
 
-## 4. Replays (`.bsv.zst` + `.bsv.gz`)
+## 4. Replays (`.bsv.zst` + `.bsv.gz`) y Caché de Imágenes
 - `src/lib/bsv-parser.ts` utiliza `fzstd` para descomprimir `.bsv.zst` y `DecompressionStream("gzip")` para `.bsv.gz` mediante detección por *magic bytes*. Mantener ambos caminos al modificar el reproductor de replays.
+- Toda imagen IPFS en componentes UI **DEBE** renderizarse con `<IpfsImage />` (`src/components/games/ipfs-image.tsx`), que enruta por `/api/img` (caché inmutable en Cloudflare Edge + compresión AVIF/WebP). No relajar la allowlist SSRF en `src/lib/image-proxy-utils.ts` ni reintroducir `images.unoptimized: true` en `next.config.ts`. Consulta [docs/IMAGE_CACHING_AND_COMPRESSION.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/IMAGE_CACHING_AND_COMPRESSION.md).
 
 ---
 

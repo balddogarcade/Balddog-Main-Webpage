@@ -14,6 +14,7 @@ La web está construida con **Next.js 16 (App Router + Turbopack)** y se ejecuta
     `ENOENT: no such file or directory, open '.../.next/standalone/.next/server/pages-manifest.json'`.
 - **Configuración de Wrangler (`wrangler.jsonc`):**
   - Worker: `balddog-main-webpage`
+  - Binding `IMAGES`: habilita la compresión WebP/AVIF y redimensionado en edge tanto para `/_next/image` como para el proxy IPFS `/api/img` (ver [IMAGE_CACHING_AND_COMPRESSION.md](./IMAGE_CACHING_AND_COMPRESSION.md)).
   - Dominios personalizados (`custom_domain: true`):
     - `bald.dog`
     - `www.bald.dog`

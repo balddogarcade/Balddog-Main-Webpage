@@ -16,7 +16,7 @@ This repository contains the Next.js web application for **bald.dog ARCADE**, bu
 - **Security & VirusTotal Transparency:** Dedicated section highlighting **VirusTotal API v3** scanning, **SLSA Build Provenance** attestation, and `app-release.apk.sha256` verification.
 - **Arcade Capabilities Grid:** Details on Rust/FBNeo native emulation (NeoGeo, CPS1/2), 1CC RAM-probed leaderboards, P2P netplay, and IPFS ROM distribution.
 - **Legal Pages:** `/privacy/` and `/terms/` routes plus `robots.txt` and `sitemap.xml`.
-- **Cloudflare Workers Ready:** Powered by `@opennextjs/cloudflare` and `wrangler` with automatic custom domain routing (`bald.dog` and `www.bald.dog`).
+- **Cloudflare Workers Ready:** Powered by `@opennextjs/cloudflare` and `wrangler` with automatic custom domain routing (`bald.dog` and `www.bald.dog`), plus Edge Image Caching & AVIF/WebP compression (`/api/img` + Cloudflare `IMAGES` binding, see [docs/IMAGE_CACHING_AND_COMPRESSION.md](docs/IMAGE_CACHING_AND_COMPRESSION.md)).
 
 ---
 
