@@ -81,6 +81,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             <IpfsImage
               src={game.url_image_marquee}
               alt={`${game.title} marquee`}
+              widthHint={800}
               containerClassName="relative w-full min-h-24 max-h-32 overflow-hidden bg-obsidian flex items-center justify-center"
               className="w-full max-h-32 object-contain mx-auto"
               fallbackText="MARQUEE NO DISPONIBLE"
@@ -93,6 +94,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             <IpfsImage
               src={game.cover_url || game.url_image_title}
               alt={game.title}
+              widthHint={384}
               className="w-full h-full object-cover"
             />
           </div>
@@ -184,6 +186,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                     src={item.url}
                     alt={`${game.title} ${item.label}`}
                     loading="lazy"
+                    widthHint={640}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     fallbackText="NO DISPONIBLE"
                   />
@@ -272,6 +275,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             <IpfsImage
               src={lightbox.url}
               alt={lightbox.label}
+              widthHint={1080}
               containerClassName="relative w-full min-h-[40vh] max-h-[75vh] overflow-hidden bg-obsidian flex items-center justify-center"
               className="w-full max-h-[75vh] object-contain bg-obsidian"
               fallbackText="IMAGEN NO DISPONIBLE"

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { buildIpfsImageProxyUrl } from "@/lib/image-proxy-utils";
+import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 
 type ImageStatus = "loading" | "loaded" | "error";
 
@@ -11,6 +13,7 @@ interface IpfsImageProps {
   containerClassName?: string;
   loading?: "eager" | "lazy";
   fallbackText?: string;
+  widthHint?: number;
 }
 
 export function IpfsImage({
@@ -20,19 +23,32 @@ export function IpfsImage({
   containerClassName = "relative h-full w-full overflow-hidden bg-obsidian",
   loading = "eager",
   fallbackText = "SIN PORTADA",
+  widthHint = 640,
 }: IpfsImageProps) {
   const imgRef = React.useRef<HTMLImageElement | null>(null);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
   const [errorSrc, setErrorSrc] = React.useState<string | null>(null);
+  const [fallbackFromSrc, setFallbackFromSrc] = React.useState<string | null>(null);
 
-  const status: ImageStatus = !src || errorSrc === src
+  const proxiedSrc = React.useMemo(() => {
+    if (!src) return null;
+    return buildIpfsImageProxyUrl(src, widthHint);
+  }, [src, widthHint]);
+
+  const effectiveSrc = React.useMemo(() => {
+    if (!src) return null;
+    if (fallbackFromSrc === src) return src;
+    return proxiedSrc;
+  }, [src, proxiedSrc, fallbackFromSrc]);
+
+  const status: ImageStatus = !effectiveSrc || errorSrc === effectiveSrc
     ? "error"
-    : loadedSrc === src
+    : loadedSrc === effectiveSrc
       ? "loaded"
       : "loading";
 
   React.useEffect(() => {
-    if (!src) return;
+    if (!effectiveSrc) return;
 
     const img = imgRef.current;
     if (!img || !img.complete) return;
@@ -41,19 +57,19 @@ export function IpfsImage({
     Promise.resolve().then(() => {
       if (cancelled) return;
       if (img.naturalWidth > 0) {
-        setLoadedSrc(src);
+        setLoadedSrc(effectiveSrc);
       } else {
-        setErrorSrc(src);
+        setErrorSrc(effectiveSrc);
       }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [src]);
+  }, [effectiveSrc]);
 
   const handleLoad = React.useCallback(async () => {
-    if (!src) return;
+    if (!effectiveSrc) return;
     const img = imgRef.current;
     if (img && typeof img.decode === "function") {
       try {
@@ -62,15 +78,25 @@ export function IpfsImage({
         // Ignorar errores de decode si el navegador ya pintó o canceló
       }
     }
-    setLoadedSrc(src);
-  }, [src]);
+    setLoadedSrc(effectiveSrc);
+  }, [effectiveSrc]);
 
   const handleError = React.useCallback(() => {
-    if (!src) return;
-    setErrorSrc(src);
-  }, [src]);
+    if (!src || !effectiveSrc) return;
+    if (effectiveSrc !== src && fallbackFromSrc !== src) {
+      addBreadcrumb("ipfs_image", "proxy_fallback_to_direct");
+      setFallbackFromSrc(src);
+      return;
+    }
+    addBreadcrumb("ipfs_image", "image_load_failed");
+    recordNonFatal(new Error("IPFS image load failed"), {
+      area: "ipfs_image",
+      action: `load_w${widthHint}`,
+    });
+    setErrorSrc(effectiveSrc);
+  }, [src, effectiveSrc, fallbackFromSrc, widthHint]);
 
-  if (!src || status === "error") {
+  if (!effectiveSrc || status === "error") {
     return (
       <div className={`${containerClassName} flex items-center justify-center text-xs font-mono text-muted-gray`}>
         {fallbackText}
@@ -91,7 +117,7 @@ export function IpfsImage({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imgRef}
-        src={src}
+        src={effectiveSrc}
         alt={alt}
         loading={loading}
         onLoad={handleLoad}

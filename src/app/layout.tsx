@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     siteName: "bald.dog ARCADE",
     images: [
       {
-        url: "/images/brand-logo-arcade.jpg",
+        url: "/images/brand-logo-arcade.webp",
         width: 1024,
         height: 1024,
         alt: "bald.dog ARCADE Logo Oficial",
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     title: "bald.dog ARCADE — El patio de recreo de los perros calvos",
     description:
       "El patio de recreo de los perros calvos. Preservación arcade pura en Android. Emulación fiel, leaderboards 1CC reales y netplay cooperativo.",
-    images: ["/images/brand-logo-arcade.jpg"],
+    images: ["/images/brand-logo-arcade.webp"],
     creator: "@cjbaezilla",
   },
 };
