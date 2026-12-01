@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the bottom border (`border-b`) from `Navbar` (`src/components/navbar.tsx`).
 - Standardized landing page copy (`Hero`, `Features`, `GameRankings`, `Philosophy`, `DownloadSection`) to neutral Latin American Spanish.
 - Moved `<Features />` below `<DownloadSection />` in `src/app/page.tsx`.
+- Expanded `Hero` vertical height (`min-h-[82vh] lg:min-h-[88vh]`) and unified all containers (`Navbar`, `Hero`, Home sections, `Footer`, and internal pages) to `max-w-screen-2xl px-4 sm:px-5 lg:px-6`.
 
 ## [0.3.18] - 2026-12-01
 
