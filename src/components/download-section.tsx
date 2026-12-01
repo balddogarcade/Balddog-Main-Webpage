@@ -27,7 +27,7 @@ export function DownloadSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/45 to-obsidian/75"
       />
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6">
         
         {/* Section Header */}
         <div className="flex flex-col items-center text-center space-y-4 max-w-3xl mx-auto mb-16">

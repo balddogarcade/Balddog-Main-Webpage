@@ -57,7 +57,7 @@ export function Features() {
 
   return (
     <section id="features" className="py-20 lg:py-28 border-b border-charcoal/60 bg-obsidian relative">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6">
         
         {/* Section Header */}
         <div className="flex flex-col items-center text-center space-y-4 max-w-3xl mx-auto mb-16">

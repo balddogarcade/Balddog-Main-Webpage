@@ -54,7 +54,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/45 to-obsidian/75"
       />
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
