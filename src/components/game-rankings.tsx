@@ -107,8 +107,7 @@ function GamePosterCard({
           <div className="pt-2 border-t border-charcoal/70 flex items-center justify-between gap-2 text-xs font-mono">
             <CalculatorReadout
               value={game.download_count}
-              icon={<Download className="h-4 w-4 shrink-0 text-arcade-magenta" aria-hidden="true" />}
-              valueClassName="text-pure-white"
+              icon={<Download className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />}
               ariaLabel={`Descargas: ${Math.max(0, Math.floor(game.download_count)).toLocaleString("es-ES", { useGrouping: "always" })}`}
             />
             <PlayActionButton slug={game.slug} title={game.title} />
@@ -119,7 +118,6 @@ function GamePosterCard({
               <CalculatorReadout
                 value={formatPlayDuration(game.total_play_seconds)}
                 icon={<Clock className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />}
-                valueClassName="text-pure-white"
                 ariaLabel={`Tiempo jugado: ${formatPlayDuration(game.total_play_seconds)}`}
               />
               <PlayActionButton slug={game.slug} title={game.title} />
