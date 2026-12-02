@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.5] - 2026-12-02
 
+### Changed
+- Redesigned the home replay cards in `LatestReplays` (`src/components/latest-replays.tsx`) by removing country codes (e.g. `(CL)`), replay size in KB, and the `"1CC"` score label, replacing the score area with a full-width calculator-style readout featuring a coin icon (`Coins`) and an adaptive right-aligned score (`ResizeObserver`) that scales dynamically to fit the container across viewports.
+
 ### Added
 - Added **Compartir repetición** (`Share2` / `Check`) and **Ver** (`ReplayPlayerModal`) action buttons to each 1CC record row in the **Por Juego (1CC)** tab of `RankingsView` (`src/components/rankings/rankings-view.tsx`), matching the UX and analytics tracking (`trackShare`, `trackModal`) of `LatestReplays`.
 - Added `buildLeaderboardReplayItem` (`src/lib/replay-utils.ts` + `src/lib/replays.test.ts`) and extended `getPublicReplayById` (`src/lib/replays.ts`) to resolve `<username>-<game_uuid>` shared replay links via `getPublicWebProfile` when a replay is outside the latest 12 global replays.
