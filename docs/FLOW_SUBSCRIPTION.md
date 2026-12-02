@@ -4,26 +4,26 @@ Guía operativa y técnica de la membresía voluntaria **Supporter (`👑`)** de
 
 ---
 
-## 1. Secrets en Cloudflare Workers (`wrangler secret put` / `bulk`) y GitHub Actions (`gh secret set`)
+## 1. Secrets en Cloudflare Pages (`wrangler pages secret bulk`) y GitHub Actions (`gh secret set`)
 
 ### Sandbox (actualmente activo para pruebas)
 - `FLOW_API_URL`: `https://sandbox.flow.cl/api`
 - `FLOW_API_KEY` / `FLOW_API_SECRET`: credenciales de Flow Sandbox
 - `RESEND_API_KEY`: llave de Resend
 - `EMAIL_FROM`: `noreply@bald.dog`
-- `SUPABASE_SERVICE_ROLE_KEY`: llave de servicio Supabase
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: credenciales Supabase
 
 ### Producción (al habilitar `compliance-Flow@Flow.cl`)
-Reemplazar únicamente `FLOW_API_URL` (`https://www.flow.cl/api`), `FLOW_API_KEY` y `FLOW_API_SECRET` en Cloudflare Workers (`npx wrangler secret bulk`) y GitHub Actions (`gh secret set`).
+Reemplazar únicamente `FLOW_API_URL` (`https://www.flow.cl/api`), `FLOW_API_KEY` y `FLOW_API_SECRET` en Cloudflare Pages (`npx wrangler pages secret bulk --project-name=balddog-main-webpage`) y GitHub Actions (`gh secret set`).
 
 ---
 
-## 2. Flujo de Abonos Acumulables (`POST /payment/create`)
+## 2. Flujo de Abonos Acumulables (`POST /payment/create` en Pages Functions)
 
-1. **`POST /api/flow/subscribe`:** Valida sesión (`supabase.auth.getUser()`), email verificado y `months` (`1..24`). Calcula `amount = months * 5000`, registra la transacción pendiente en `flow_invoices_transactions` (`months`, `flow_token`, `credited = false`) y llama a `POST /payment/create` en Flow con:
-   - `urlConfirmation`: `https://bald.dog/api/flow/callback`
-   - `urlReturn`: `https://bald.dog/api/flow/payment-return`
-2. **`GET|POST /api/flow/payment-return` y `POST /api/flow/callback`:** Ambos invocan `creditSupporterPaymentFromToken()` (`src/lib/flow-sync.ts`), que consulta `GET /payment/getStatus?token=...` en Flow y reclama atómicamente `credited = false -> true` para evitar acreditaciones duplicadas.
+1. **`POST /api/flow/subscribe` (`functions/api/flow/subscribe.ts`):** Valida el Bearer JWT del usuario contra Supabase Auth (`getSupabaseUserFromRequest`), email verificado y `months` (`1..24`). Calcula `amount = months * 5000`, registra la transacción pendiente en `flow_invoices_transactions` (`months`, `flow_token`, `credited = false`) y llama a `POST /payment/create` en Flow con firma `HMAC-SHA256` (`crypto.subtle`):
+   - `urlConfirmation`: `https://bald.dog/api/flow/callback/`
+   - `urlReturn`: `https://bald.dog/api/flow/payment-return/`
+2. **`GET|POST /api/flow/payment-return` y `POST /api/flow/callback`:** Ambos invocan `creditSupporterPaymentFromToken()` (`functions/_lib/flow-sync.ts`), que consulta `GET /payment/getStatus?token=...` en Flow, reclama atómicamente `credited = false -> true` para evitar acreditaciones duplicadas y envía el correo de agradecimiento (`sendSupporterThankYouEmail`) vía Resend.
 3. **Acumulación de tiempo (`computeAccumulatedPeriod`):**
    - Si `profiles.supporter_expires_at` está en el futuro, suma `months * 30 días` sobre ese vencimiento.
    - Si no tiene período vigente, inicia desde `now` hasta `now + months * 30 días`.

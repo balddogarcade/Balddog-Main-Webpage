@@ -70,7 +70,7 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 
 ## 4. Replays (`.bsv.zst` + `.bsv.gz`) y Caché de Imágenes
 - `src/lib/bsv-parser.ts` utiliza `fzstd` para descomprimir `.bsv.zst` y `DecompressionStream("gzip")` para `.bsv.gz` mediante detección por *magic bytes*. Mantener ambos caminos al modificar el reproductor de replays.
-- Toda imagen IPFS en componentes UI **DEBE** renderizarse con `<IpfsImage />` (`src/components/games/ipfs-image.tsx`), que enruta por `/api/img` (caché inmutable en Cloudflare Edge + compresión AVIF/WebP). No relajar la allowlist SSRF en `src/lib/image-proxy-utils.ts` ni reintroducir `images.unoptimized: true` en `next.config.ts`. Consulta [docs/IMAGE_CACHING_AND_COMPRESSION.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/IMAGE_CACHING_AND_COMPRESSION.md).
+- Toda imagen IPFS en componentes UI **DEBE** renderizarse con `<IpfsImage />` (`src/components/games/ipfs-image.tsx`), que resuelve URLs directas a gateways IPFS permitidos con rotación automática en `onError` y caché HTTP nativa en el cliente. No relajar la allowlist SSRF en `src/lib/image-proxy-utils.ts`. Consulta [docs/IMAGE_CACHING_AND_COMPRESSION.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/IMAGE_CACHING_AND_COMPRESSION.md).
 
 ---
 
@@ -94,7 +94,7 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 1. **Versionamiento SemVer y `CHANGELOG.md`:**
    - Todo cambio relevante para el usuario/web debe registrarse en `CHANGELOG.md` bajo `## [Unreleased]` siguiendo *Keep a Changelog*, **sin crear tags** hasta publicar un release.
    - Los cambios puramente internos (`docs/`, `AGENTS.md`, `.agents/skills/`) no requieren entrada en `CHANGELOG.md`.
-   - **NUNCA** crees tags `vX.Y.Z` para cambios internos sin intención de publicar: cualquier tag `v*.*.*` dispara `.github/workflows/release.yml`, publica un GitHub Release y despliega a Cloudflare Workers.
+   - **NUNCA** crees tags `vX.Y.Z` para cambios internos sin intención de publicar: cualquier tag `v*.*.*` dispara `.github/workflows/release.yml`, publica un GitHub Release y despliega a Cloudflare Pages.
    - Al preparar un release `vX.Y.Z`, actualiza `package.json` (`version`), mueve los ítems de `[Unreleased]` a `[X.Y.Z] - YYYY-MM-DD` y actualiza los enlaces comparativos antes de crear el tag.
 2. **Runbook operativo:** Consulta `.agents/skills/release-management/SKILL.md` y `.agents/skills/firebase-observability/SKILL.md`.
 
@@ -113,5 +113,5 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 ## 8. Pagos y Membresía Supporter (Flow Chile)
 
 - **Documentación:** Consulta [docs/FLOW_SUBSCRIPTION.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/FLOW_SUBSCRIPTION.md) para el flujo de abonos mensuales acumulables (`POST /payment/create`, `$5.000 CLP / mes`, acreditación idempotente en `creditSupporterPaymentFromToken()` y cron diario `.github/workflows/flow-expire-cron.yml`).
-- **Invariante de Seguridad:** **NUNCA** expongas `FLOW_API_SECRET` ni `SUPABASE_SERVICE_ROLE_KEY` en componentes cliente (`"use client"`) ni en commits; toda firma `HMAC-SHA256` y escritura en `flow_*` se ejecuta en `src/app/api/flow/*` y `src/lib/flow-sync.ts`.
+- **Invariante de Seguridad:** **NUNCA** expongas `FLOW_API_SECRET` ni `SUPABASE_SERVICE_ROLE_KEY` en componentes cliente (`"use client"`) ni en commits; toda firma `HMAC-SHA256` (`crypto.subtle`) y escritura en `flow_*` se ejecuta en `functions/api/flow/*` y `functions/_lib/flow-sync.ts`.
 - **Insignia `👑` Global:** Usa `<UsernameWithBadge />` (`src/components/ui/username-with-badge.tsx`) y `getSupporterUsernames()` (`src/lib/supporters.ts`, vía RPC `get_supporter_usernames`) en cualquier vista nueva que muestre nombres de usuario.

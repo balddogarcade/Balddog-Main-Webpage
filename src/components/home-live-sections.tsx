@@ -1,0 +1,45 @@
+"use client";
+
+import * as React from "react";
+import { Hero } from "@/components/hero";
+import { GameRankings } from "@/components/game-rankings";
+import { LatestReplays } from "@/components/latest-replays";
+import {
+  getPublicArcadeStats,
+  type PublicArcadeStats,
+} from "@/lib/arcade-stats";
+
+interface HomeLiveSectionsProps {
+  initialStats: PublicArcadeStats | null;
+}
+
+export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
+  const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
+
+  React.useEffect(() => {
+    let active = true;
+    getPublicArcadeStats()
+      .then((fresh) => {
+        if (active && fresh) {
+          setStats(fresh);
+        }
+      })
+      .catch(() => {
+        // Mantener snapshot SSG inicial si falla la red
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <>
+      <Hero stats={stats?.summary ?? null} />
+      <GameRankings
+        topDownloaded={stats?.top_downloaded ?? []}
+        topPlayed={stats?.top_played ?? []}
+      />
+      <LatestReplays replays={stats?.latest_replays ?? []} />
+    </>
+  );
+}

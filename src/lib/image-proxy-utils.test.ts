@@ -5,6 +5,7 @@ import {
   buildIpfsImageProxyUrl,
   clampImageQuality,
   parseIpfsImageUrl,
+  resolveDirectIpfsImageUrls,
   resolveTargetFormat,
   snapImageWidth,
 } from "./image-proxy-utils.ts";
@@ -60,10 +61,18 @@ describe("image-proxy-utils", () => {
     assert.equal(resolveTargetFormat("orig", "image/avif"), null);
   });
 
-  it("rewrites only IPFS URLs in buildIpfsImageProxyUrl", () => {
+  it("resolves direct IPFS gateway URLs in buildIpfsImageProxyUrl and resolveDirectIpfsImageUrls", () => {
     assert.equal(
-      buildIpfsImageProxyUrl("https://ipfs.io/ipfs/QmTestCid", 400, 80),
-      "/api/img?url=https%3A%2F%2Fipfs.io%2Fipfs%2FQmTestCid&w=640&q=80&f=auto"
+      buildIpfsImageProxyUrl("ipfs://QmTestCid", 400, 80),
+      "https://gateway.pinata.cloud/ipfs/QmTestCid"
+    );
+    assert.deepEqual(
+      resolveDirectIpfsImageUrls("https://ipfs.io/ipfs/QmTestCid"),
+      [
+        "https://ipfs.io/ipfs/QmTestCid",
+        "https://gateway.pinata.cloud/ipfs/QmTestCid",
+        "https://dweb.link/ipfs/QmTestCid",
+      ]
     );
     assert.equal(
       buildIpfsImageProxyUrl("/images/covers/mslug.webp", 400),

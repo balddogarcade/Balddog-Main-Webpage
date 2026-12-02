@@ -1,41 +1,31 @@
-# Autenticación SSR y Preservación de Caché en Cloudflare (`@supabase/ssr`)
+# Autenticación Client-Side y Caché Estático en Cloudflare Pages
 
-Este documento detalla cómo funciona la autenticación de usuarios en `Balddog-Main-Webpage` sobre **Next.js App Router** y **Cloudflare Workers (`@opennextjs/cloudflare`)**, preservando el caché CDN de las páginas públicas.
+Este documento detalla cómo funciona la autenticación de usuarios en `Balddog-Main-Webpage` sobre **Next.js Static Export (`output: "export"`)** y **Cloudflare Pages + Pages Functions**.
 
-## 1. Estrategia de `middleware.ts` Acotado
+## 1. Cero Middleware SSR = Caché CDN Completo
 
-En Next.js sobre Cloudflare Workers, cualquier middleware que lea o escriba cabeceras `Set-Cookie` en todas las rutas impide que Cloudflare CDN cachee las páginas estáticas o ISR (`export const revalidate = 120`).
+Al exportar la aplicación estáticamente (`out/`), **todas las páginas públicas** (`/`, `/games`, `/games/[slug]`, `/u/[username]`, `/rooms`, `/wiki`, `/terms`, `/privacy`) se sirven directamente desde la CDN de Cloudflare Pages sin middleware SSR ni cookies de servidor (`0 ms` de CPU).
 
-Por esta razón, `src/middleware.ts` define un `matcher` estrictamente acotado:
+- Los componentes cliente (`Navbar`, `AuthProvider`, `Profile`, `SupporterTab`) gestionan la sesión directamente en el navegador mediante `getSupabaseBrowserClient()`.
+- Las llamadas autenticadas a Cloudflare Pages Functions (`/api/auth/welcome-email`, `/api/flow/subscribe`, `/api/flow/cancel`, `/api/flow/update-card`, `/api/flow/unregister-card`) envían el header `Authorization: Bearer <access_token>`.
 
-```ts
-export const config = {
-  matcher: ["/profile/:path*", "/rankings/:path*", "/auth/:path*"],
-};
-```
+## 2. Doble Flujo en `/auth/callback` (`src/app/auth/callback/page.tsx`)
 
-- **Rutas cacheadas intactas:** `/`, `/games`, `/games/[slug]`, `/u/[username]`, `/rooms`, `/wiki` no pasan por `middleware.ts` en el servidor y conservan su caché ISR en Cloudflare.
-- **Sesión en páginas públicas:** Los componentes cliente (`Navbar`, `GameDetailView`, etc.) leen y reaccionan a la sesión directamente en el navegador mediante `getSupabaseBrowserClient()` (`@supabase/ssr` `createBrowserClient`), sincronizando las cookies con el servidor.
-- **Rutas protegidas/dinámicas:** `/profile` y `/rankings` sí refrescan la cookie de sesión en `middleware.ts` antes de renderizar.
-
-## 2. Doble Flujo en `/auth/callback` (`src/app/auth/callback/route.ts`)
-
-El Route Handler `/auth/callback` soporta los dos mecanismos oficiales de Supabase Auth:
+La página estática cliente `/auth/callback` soporta los dos mecanismos oficiales de Supabase Auth:
 
 1. **Flujo PKCE / OAuth (`?code=...&next=...`):**
    - Utilizado por Google OAuth (`signInWithOAuth`).
-   - Ejecuta `supabase.auth.exchangeCodeForSession(code)` en el servidor, escribiendo la cookie de sesión HTTP.
+   - Ejecuta `supabase.auth.exchangeCodeForSession(code)` en el navegador.
    - Valida el parámetro `next` mediante `sanitizeRedirectPath()` (`src/lib/auth-utils.ts`) para bloquear *open redirects* (`//`, `https://`, `\`).
 2. **Flujo Email OTP (`?token_hash=...&type=...`):**
    - Utilizado por confirmación de registro con correo no-Gmail (`signup` / `email`) y recuperación de contraseña (`recovery`).
    - Ejecuta `supabase.auth.verifyOtp({ token_hash, type })`.
    - Si `type === "recovery"`, redirige automáticamente a `/profile?reset=1` para completar el cambio de contraseña.
 
-## 3. Regla de Cuentas y Post-Login
+## 3. Regla de Cuentas y Correo de Bienvenida
 
-- **Cero cuentas anónimas:** Toda la plataforma exige `is_anonymous = false`. No existe modo invitado para jugar ni para enviar puntajes.
-- **Google OAuth:** El trigger de Postgres (`027` / `037`) crea automáticamente la fila en `public.profiles`, marca `email_verified = true` y genera un `@username` válido si no existe. El usuario puede personalizar su `@username` posteriormente desde `/profile`.
-- **Correo de bienvenida idempotente:** Tras autenticar en el cliente, `AuthProvider` consulta `public.profiles.welcome_email_sent`; si es `false`, invoca en segundo plano la Edge Function `POST /functions/v1/send-welcome-email` con el `access_token` de la sesión.
+- **Cero cuentas anónimas:** Toda la plataforma exige `is_anonymous = false`.
+- **Correo de bienvenida idempotente:** Tras autenticar en el cliente, `AuthProvider` consulta `public.profiles.welcome_email_sent`; si es `false`, invoca `POST /api/auth/welcome-email` (Pages Function en `functions/api/auth/welcome-email.ts`) con `Authorization: Bearer <access_token>` para enviar el correo vía Resend y marcar `welcome_email_sent = true`.
 - **URLs permitidas en Supabase Dashboard:**
   - `https://bald.dog/auth/callback`
   - `https://www.bald.dog/auth/callback`

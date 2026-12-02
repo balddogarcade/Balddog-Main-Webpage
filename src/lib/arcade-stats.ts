@@ -26,6 +26,7 @@ export interface ReplayAssetRef {
 }
 
 import { getSupporterUsernames } from "@/lib/supporters";
+import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 
 export interface LatestReplayItem {
   id: string;
@@ -59,12 +60,10 @@ export interface PublicArcadeStats {
 }
 
 export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> {
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!isSupabaseConfigured()) {
     return null;
   }
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getSupabaseConfig();
 
   try {
     const controller = new AbortController();
@@ -81,7 +80,6 @@ export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> 
         },
         body: "{}",
         signal: controller.signal,
-        next: { revalidate: 300 },
       }
     );
 

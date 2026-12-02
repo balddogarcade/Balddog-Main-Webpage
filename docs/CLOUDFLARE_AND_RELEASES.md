@@ -1,4 +1,4 @@
-# Arquitectura, Despliegue en Cloudflare Workers y Distribución de Releases
+# Arquitectura, Despliegue en Cloudflare Pages y Distribución de Releases
 
 Guía técnica completa para el mantenimiento, operación y despliegue de **bald.dog ARCADE — Official Landing Webpage** (`bald.dog`).
 
@@ -6,19 +6,20 @@ Guía técnica completa para el mantenimiento, operación y despliegue de **bald
 
 ## 1. Arquitectura de Hosting y Runtime
 
-La web está construida con **Next.js 16 (App Router + Turbopack)** y se ejecuta sobre **Cloudflare Workers** mediante `@opennextjs/cloudflare` y `wrangler`:
+La web está construida con **Next.js 16 (App Router + Turbopack)** usando exportación estática (`output: "export"`) sobre **Cloudflare Pages** + **Cloudflare Pages Functions**:
 
-- **Adaptador:** `@opennextjs/cloudflare` empaqueta la aplicación en `.open-next/worker.js` y los archivos estáticos en `.open-next/assets`.
-- **Configuración de Next.js (`next.config.ts`):**
-  - **Invariante crítica:** NO definir `output: "export"` en `next.config.ts`. OpenNext requiere la salida estándar/standalone de Next.js; usar `output: "export"` (residuo de GitHub Pages) provoca el error:
-    `ENOENT: no such file or directory, open '.../.next/standalone/.next/server/pages-manifest.json'`.
+- **Frontend Estático (`out/`):**
+  - `next.config.ts` define `output: "export"` y `images: { unoptimized: true }`.
+  - Todas las páginas (`/`, `/games/`, `/rankings/`, `/wiki/`, `/terms/`, `/privacy/`, `/rooms/`, `/profile/`, `/auth/callback/`) se sirven directo desde la CDN de Cloudflare Pages con **0 ms de CPU**, eliminando errores 1102 en el plan Free.
+  - Los datos dinámicos (rankings en vivo, últimas repeticiones, salas abiertas, perfiles públicos) se hidratan y refrescan en el navegador contra Supabase usando `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+  - Las rutas dinámicas infinitas (`/u/*`, `/replays/*`, `/room/*`, y fallback `/games/*`) se resuelven mediante `public/_redirects` (`200` rewrite hacia sus shells estáticos `_`).
+- **Backend Ligero (`functions/api/**`):**
+  - Cloudflare Pages Functions escritas en TypeScript puro (sin Next.js/React/OpenNext, `< 2 ms` de CPU) manejan exclusivamente operaciones con secretos de servidor:
+    - `functions/api/flow/*`: pagos, webhook (`callback.ts`), retornos, cancelación y cron de expiración con Flow Chile (`HMAC-SHA256` vía `crypto.subtle`).
+    - `functions/api/auth/welcome-email.ts`: correo de bienvenida vía Resend validando Bearer JWT de Supabase.
 - **Configuración de Wrangler (`wrangler.jsonc`):**
-  - Worker: `balddog-main-webpage`
-  - Binding `IMAGES`: habilita la compresión WebP/AVIF y redimensionado en edge tanto para `/_next/image` como para el proxy IPFS `/api/img` (ver [IMAGE_CACHING_AND_COMPRESSION.md](./IMAGE_CACHING_AND_COMPRESSION.md)).
-  - Dominios personalizados (`custom_domain: true`):
-    - `bald.dog`
-    - `www.bald.dog`
-  - Al declarar `routes` con `custom_domain: true`, `wrangler deploy` crea y mantiene automáticamente los registros DNS y certificados SSL/TLS en Cloudflare.
+  - Proyecto Pages: `balddog-main-webpage` (`pages_build_output_dir: "out"`).
+  - Dominios personalizados en Cloudflare Pages: `bald.dog` y `www.bald.dog`.
 
 ---
 
@@ -31,13 +32,8 @@ La web está construida con **Next.js 16 (App Router + Turbopack)** y se ejecuta
 
 ### Comandos de Verificación DNS y HTTPS
 ```bash
-# Verificar delegación NS
 dig @1.1.1.1 NS bald.dog +short
-
-# Verificar resolución A hacia Cloudflare
 dig @1.1.1.1 A bald.dog +short
-
-# Verificar respuesta HTTP/2 y cabeceras
 curl -sI https://bald.dog | head -n 5
 ```
 
@@ -48,16 +44,22 @@ curl -sI https://bald.dog | head -n 5
 Cada `push` a `main` (o ejecución manual vía `workflow_dispatch`) ejecuta:
 1. `actions/checkout@v4` y `actions/setup-node@v4` (Node.js 22 + caché `npm`).
 2. `npm ci`
-3. `npm run deploy` (`opennextjs-cloudflare build && opennextjs-cloudflare deploy`).
+3. `npm run deploy` (`next build && wrangler pages deploy out --project-name=balddog-main-webpage`).
 
 ### GitHub Secrets Requeridos (`Settings > Secrets and variables > Actions`)
 | Secret | Descripción |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | Token de API de Cloudflare con permisos de *Workers Scripts: Edit* y *Zone/DNS* |
-| `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare donde vive el Worker |
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | Secrets del Worker (`wrangler secret put`) para consultar `get_public_arcade_stats()` server-side |
+| `CLOUDFLARE_API_TOKEN` | Token de API de Cloudflare con permisos de *Cloudflare Pages: Edit* |
+| `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare donde vive el proyecto |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Variables públicas inyectadas en el build estático |
+| `NEXT_PUBLIC_FIREBASE_*` | Configuración pública de Firebase Web Analytics/Performance/Diagnostics |
 
-> **Seguridad:** Nunca commitear `.dev.vars`, tokens ni credenciales en el repositorio.
+### Secrets de Runtime en Cloudflare Pages (`wrangler pages secret bulk`)
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `FLOW_API_URL`, `FLOW_API_KEY`, `FLOW_API_SECRET`, `FLOW_CRON_SECRET`
+- `RESEND_API_KEY`, `EMAIL_FROM`
+
+> **Seguridad:** Nunca commitear `.dev.vars`, `.env.local`, `local.properties`, tokens ni credenciales en el repositorio.
 
 ---
 
@@ -67,17 +69,17 @@ Cada `push` a `main` (o ejecución manual vía `workflow_dispatch`) ejecuta:
 # Servidor local de desarrollo (Next.js)
 npm run dev
 
-# Compilación de verificación TypeScript / Next.js
+# Compilación estática (genera out/)
 npm run build
 
-# Previsualización local simulando el runtime de Cloudflare Workers (workerd)
+# Previsualización local simulando Cloudflare Pages + functions/
 npm run preview
 
-# Compilar bundle OpenNext y desplegar manualmente a Cloudflare Workers
+# Compilar y desplegar manualmente a Cloudflare Pages
 CLOUDFLARE_API_TOKEN="..." CLOUDFLARE_ACCOUNT_ID="..." npm run deploy
 
-# Inspeccionar logs en vivo del Worker en producción
-npx wrangler tail balddog-main-webpage
+# Inspeccionar logs en vivo de Pages Functions
+npx wrangler pages deployment tail --project-name=balddog-main-webpage
 ```
 
 ---
@@ -97,14 +99,3 @@ El banner **Transparencia y Análisis VirusTotal** destaca:
 - Atestación **SLSA Build Provenance** (`actions/attest-build-provenance`).
 - Escaneo automático con **VirusTotal API v3** enlazado en cada Release.
 - Verificación de integridad **SHA-256** previa a la instalación tanto manual como desde el auto-actualizador in-app.
-
----
-
-## 6. Troubleshooting Rápido
-
-- **Error `ENOENT: .../.next/standalone/.next/server/pages-manifest.json`:**
-  Verifica que `next.config.ts` no tenga `output: "export"`.
-- **Error `DNS_PROBE_POSSIBLE` en el navegador:**
-  Verifica que los nameservers en Porkbun apunten a `apollo.ns.cloudflare.com` y `lilith.ns.cloudflare.com`, y ejecuta `npm run deploy` para que `wrangler` registre `bald.dog` y `www.bald.dog` como *Custom Domains* en Cloudflare.
-- **Fallo en GitHub Actions al desplegar:**
-  Confirma que `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` estén cargados en **Repository secrets** (no en *Variables*).

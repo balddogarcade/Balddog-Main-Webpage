@@ -121,19 +121,29 @@ export function resolveTargetFormat(
 }
 
 /**
- * Reescribe URLs IPFS hacia el endpoint proxy en edge (/api/img).
+ * Resuelve la lista ordenada de URLs directas HTTPS para una imagen IPFS.
+ * Si la URL no pertenece a IPFS (por ejemplo assets locales o Supabase), la devuelve en un arreglo de 1 elemento.
+ */
+export function resolveDirectIpfsImageUrls(src: string): string[] {
+  const parsed = parseIpfsImageUrl(src);
+  if (!parsed) return [src];
+  return parsed.gatewayUrls;
+}
+
+/**
+ * Devuelve la URL directa preferida para imágenes IPFS (caché HTTP nativa en cliente).
  * Si la URL no pertenece a IPFS (por ejemplo assets locales o Supabase), la devuelve intacta.
  */
 export function buildIpfsImageProxyUrl(
   src: string,
-  width: number = DEFAULT_IMAGE_WIDTH,
-  quality: number = DEFAULT_IMAGE_QUALITY
+  _width: number = DEFAULT_IMAGE_WIDTH,
+  _quality: number = DEFAULT_IMAGE_QUALITY
 ): string {
+  void _width;
+  void _quality;
   const parsed = parseIpfsImageUrl(src);
   if (!parsed) return src;
-  const w = snapImageWidth(width);
-  const q = clampImageQuality(quality);
-  return `/api/img?url=${encodeURIComponent(src)}&w=${w}&q=${q}&f=auto`;
+  return parsed.gatewayUrls[0] ?? src;
 }
 
 export function buildCanonicalEdgeCacheUrl(

@@ -5,21 +5,14 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { OpenRoomsBoard } from "@/components/open-rooms-board";
-import { getPublicMatchmakingStats, getPublicOpenRooms } from "@/lib/open-rooms";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Salas Abiertas en Vivo | bald.dog ARCADE",
-  description: "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+  description:
+    "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
 };
 
-export default async function RoomsPage() {
-  const [rooms, stats] = await Promise.all([
-    getPublicOpenRooms(),
-    getPublicMatchmakingStats(),
-  ]);
-
+export default function RoomsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
       <Navbar />
@@ -46,7 +39,7 @@ export default async function RoomsPage() {
         </div>
       </div>
       <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
-        <OpenRoomsBoard initialRooms={rooms} initialStats={stats} />
+        <OpenRoomsBoard />
       </main>
       <Footer />
     </div>

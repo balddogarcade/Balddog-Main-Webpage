@@ -153,9 +153,20 @@ export function SupporterTab({
 
     try {
       const data = await measureAsync("flow_subscribe_api", async () => {
+        const supabase = getSupabaseBrowserClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`;
+        }
+
         const res = await fetch("/api/flow/subscribe", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({ months }),
         });
         const json = (await res.json()) as { error?: string; url?: string };

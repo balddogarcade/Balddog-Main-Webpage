@@ -7,8 +7,6 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { CatalogGrid } from "@/components/games/catalog-grid";
 import { getPublicCatalog } from "@/lib/games";
 
-export const revalidate = 120;
-
 export const metadata: Metadata = {
   title: "Catálogo Arcade — bald.dog ARCADE",
   description:

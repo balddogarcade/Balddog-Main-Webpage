@@ -1,3 +1,5 @@
+import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
+
 export interface PublicRoomPlayer {
   username: string;
   avatar_seed: string | null;
@@ -30,9 +32,8 @@ export interface MatchmakingStats {
 }
 
 async function callSupabasePublicRpc<T>(rpcName: string): Promise<T | null> {
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseAnonKey) return null;
+  if (!isSupabaseConfigured()) return null;
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getSupabaseConfig();
 
   try {
     const controller = new AbortController();

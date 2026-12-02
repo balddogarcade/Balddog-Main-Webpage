@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+### Changed
+- Migrated hosting from Cloudflare Workers (`@opennextjs/cloudflare` SSR) to **Cloudflare Pages** static export (`output: "export"` in `next.config.ts`) + **Cloudflare Pages Functions** (`functions/api/**`) to eliminate Error 1102 (`503`) 10ms CPU limit failures on the Cloudflare Free plan.
+- Updated public pages (`/`, `/games/`, `/rankings/`, `/rooms/`) and dynamic routes (`/games/[slug]/`, `/u/[username]/`, `/replays/[id]/`, `/room/[id]/` via `public/_redirects` rewrites) to serve static HTML with 0ms server CPU and refresh live data client-side from Supabase.
+- Converted `/auth/callback` to client-side PKCE/OTP handling (`src/app/auth/callback/page.tsx`) and removed SSR `src/middleware.ts` and `src/lib/supabase/server.ts`.
+- Migrated `<IpfsImage />` (`src/components/games/ipfs-image.tsx`) and `src/lib/image-proxy-utils.ts` to direct client-side IPFS gateway loading (`gateway.pinata.cloud`, `ipfs.io`, `dweb.link`) with automatic `onError` gateway rotation and browser HTTP caching.
+- Migrated Flow Chile payment endpoints (`functions/api/flow/*`, including webhook `callback.ts`, `payment-return.ts`, `subscribe.ts`, `cancel.ts`, `update-card.ts`, `unregister-card.ts`, `register-return.ts`, `expire-cron.ts`), Resend transactional emails (welcome, Supporter thank-you, payment failed, canceled), and `/api/auth/welcome-email` to lightweight TypeScript Pages Functions using Web Crypto (`crypto.subtle`) and Supabase REST API with Bearer JWT auth.
+
+### Removed
+- Removed `@opennextjs/cloudflare` dependency, `open-next.config.ts`, `src/app/api/img/route.ts`, and `src/app/api/rooms/route.ts`.
+
 ## [0.3.19] - 2026-12-02
 
 ### Fixed
@@ -167,6 +179,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
 [Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...v0.4.0
 [0.3.19]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.18...v0.3.19
 [0.3.18]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.17...v0.3.18
 [0.3.17]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.16...v0.3.17

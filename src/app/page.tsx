@@ -1,14 +1,10 @@
 import { Navbar } from "@/components/navbar";
-import { Hero } from "@/components/hero";
-import { GameRankings } from "@/components/game-rankings";
-import { LatestReplays } from "@/components/latest-replays";
+import { HomeLiveSections } from "@/components/home-live-sections";
 import { Features } from "@/components/features";
 import { DownloadSection } from "@/components/download-section";
 import { Philosophy } from "@/components/philosophy";
 import { Footer } from "@/components/footer";
 import { getPublicArcadeStats } from "@/lib/arcade-stats";
-
-export const revalidate = 300;
 
 export default async function Home() {
   const stats = await getPublicArcadeStats();
@@ -17,12 +13,7 @@ export default async function Home() {
     <div className="flex min-h-screen flex-col bg-obsidian">
       <Navbar transparentOnTop />
       <main className="flex-1">
-        <Hero stats={stats?.summary ?? null} />
-        <GameRankings
-          topDownloaded={stats?.top_downloaded ?? []}
-          topPlayed={stats?.top_played ?? []}
-        />
-        <LatestReplays replays={stats?.latest_replays ?? []} />
+        <HomeLiveSections initialStats={stats} />
         <DownloadSection />
         <Features />
         <Philosophy />

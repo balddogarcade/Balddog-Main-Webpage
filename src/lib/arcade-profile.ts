@@ -282,8 +282,10 @@ export function toReplayModalItem(
 export async function getPublicWebProfile(
   username: string
 ): Promise<PublicWebProfile | null> {
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey || !username.trim()) {
     return null;
@@ -304,7 +306,6 @@ export async function getPublicWebProfile(
         },
         body: JSON.stringify({ p_username: username.trim() }),
         signal: controller.signal,
-        next: { revalidate: 120 },
       }
     );
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { buildIpfsImageProxyUrl } from "@/lib/image-proxy-utils";
+import { resolveDirectIpfsImageUrls } from "@/lib/image-proxy-utils";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 
 type ImageStatus = "loading" | "loaded" | "error";
@@ -28,18 +28,23 @@ export function IpfsImage({
   const imgRef = React.useRef<HTMLImageElement | null>(null);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
   const [errorSrc, setErrorSrc] = React.useState<string | null>(null);
-  const [fallbackFromSrc, setFallbackFromSrc] = React.useState<string | null>(null);
+  const [gatewayState, setGatewayState] = React.useState<{
+    source: string;
+    index: number;
+  } | null>(null);
 
-  const proxiedSrc = React.useMemo(() => {
-    if (!src) return null;
-    return buildIpfsImageProxyUrl(src, widthHint);
-  }, [src, widthHint]);
+  const candidateUrls = React.useMemo(() => {
+    if (!src) return [];
+    return resolveDirectIpfsImageUrls(src);
+  }, [src]);
+
+  const activeIndex =
+    src && gatewayState?.source === src ? gatewayState.index : 0;
 
   const effectiveSrc = React.useMemo(() => {
-    if (!src) return null;
-    if (fallbackFromSrc === src) return src;
-    return proxiedSrc;
-  }, [src, proxiedSrc, fallbackFromSrc]);
+    if (!src || candidateUrls.length === 0) return null;
+    return candidateUrls[activeIndex] ?? null;
+  }, [src, candidateUrls, activeIndex]);
 
   const status: ImageStatus = !effectiveSrc || errorSrc === effectiveSrc
     ? "error"
@@ -83,9 +88,9 @@ export function IpfsImage({
 
   const handleError = React.useCallback(() => {
     if (!src || !effectiveSrc) return;
-    if (effectiveSrc !== src && fallbackFromSrc !== src) {
-      addBreadcrumb("ipfs_image", "proxy_fallback_to_direct");
-      setFallbackFromSrc(src);
+    if (activeIndex + 1 < candidateUrls.length) {
+      addBreadcrumb("ipfs_image", `gateway_fallback_${activeIndex + 1}`);
+      setGatewayState({ source: src, index: activeIndex + 1 });
       return;
     }
     addBreadcrumb("ipfs_image", "image_load_failed");
@@ -94,7 +99,7 @@ export function IpfsImage({
       action: `load_w${widthHint}`,
     });
     setErrorSrc(effectiveSrc);
-  }, [src, effectiveSrc, fallbackFromSrc, widthHint]);
+  }, [src, effectiveSrc, activeIndex, candidateUrls.length, widthHint]);
 
   if (!effectiveSrc || status === "error") {
     return (

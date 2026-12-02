@@ -61,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${activeSession.access_token}`,
           },
           body: "{}",
         });

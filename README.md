@@ -1,7 +1,7 @@
 # bald.dog ARCADE — Official Landing Webpage
 
 > **“El patio de recreo de los perros calvos.”**  
-> Official web portal and Android APK download center for **bald.dog ARCADE** (`dog.bald.arcade`), deployed to [bald.dog](https://bald.dog) on **Cloudflare Workers**.
+> Official web portal and Android APK download center for **bald.dog ARCADE** (`dog.bald.arcade`), deployed to [bald.dog](https://bald.dog) on **Cloudflare Pages**.
 
 ---
 
@@ -15,14 +15,14 @@ This repository contains the Next.js web application for **bald.dog ARCADE**, bu
 - **Direct APK Distribution & QR Code:** Direct download link to `app-release.apk` from GitHub Releases (`releases/latest/download/app-release.apk`), release notes link, and instant SVG QR code.
 - **Arcade Capabilities & Editorial Philosophy:** Details on Rust/FBNeo native emulation (NeoGeo, CPS1/2), 1CC RAM-probed leaderboards, P2P netplay, IPFS ROM distribution, and poster-first 3:4 aesthetics.
 - **Legal Pages:** `/privacy/` and `/terms/` routes plus `robots.txt` and `sitemap.xml`.
-- **Cloudflare Workers Ready:** Powered by `@opennextjs/cloudflare` and `wrangler` with automatic custom domain routing (`bald.dog` and `www.bald.dog`), plus Edge Image Caching & AVIF/WebP compression (`/api/img` + Cloudflare `IMAGES` binding, see [docs/IMAGE_CACHING_AND_COMPRESSION.md](docs/IMAGE_CACHING_AND_COMPRESSION.md)).
+- **Cloudflare Pages + Pages Functions Ready:** Static export (`output: "export"` in `out/`) served from Cloudflare CDN at 0ms CPU, paired with lightweight TypeScript Pages Functions (`functions/api/**`) for Flow Chile payments and Resend transactional emails, plus direct client-side IPFS image loading with gateway rotation (see [docs/IMAGE_CACHING_AND_COMPRESSION.md](docs/IMAGE_CACHING_AND_COMPRESSION.md)).
 
 ---
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, Turbopack)
-- **Adapter / Runtime:** `@opennextjs/cloudflare` on **Cloudflare Workers** (`wrangler`)
+- **Framework:** Next.js 16 (App Router, Turbopack, `output: "export"`)
+- **Hosting / Runtime:** **Cloudflare Pages** (`out/`) + **Cloudflare Pages Functions** (`functions/api/**` via `wrangler`)
 - **Language:** TypeScript 5
 - **Styling:** Tailwind CSS v4 with Brand Manual tokens (`ObsidianBlack`, `CarbonSurface`, `GraphiteSurface`, `CharcoalBorder`, `SteelBorder`)
 - **Typography:** `Space Grotesk` (Headings/Display), `Inter` (Body/UI), `JetBrains Mono` (Technical/Specs) via `next/font`
@@ -44,18 +44,18 @@ npm run dev
 # Build Next.js production bundle
 npm run build
 
-# Preview locally in Cloudflare workerd runtime
+# Preview locally in Cloudflare Pages runtime
 npm run preview
 
-# Build OpenNext bundle and deploy to Cloudflare Workers
+# Build static export and deploy to Cloudflare Pages
 npm run deploy
 ```
 
 ---
 
-## Production Deployment to Cloudflare Workers
+## Production Deployment to Cloudflare Pages
 
-Every push to `main` automatically triggers `.github/workflows/deploy.yml`, which builds the OpenNext bundle and deploys the Worker bound to `bald.dog` and `www.bald.dog` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from GitHub Repository Secrets.
+Every push to `main` automatically triggers `.github/workflows/deploy.yml`, which builds the static bundle (`out/`) and deploys it together with `functions/` to Cloudflare Pages (`balddog-main-webpage`) using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from GitHub Repository Secrets.
 
 For full architecture, DNS setup, commands, and troubleshooting, see [docs/CLOUDFLARE_AND_RELEASES.md](docs/CLOUDFLARE_AND_RELEASES.md).
 
@@ -76,7 +76,7 @@ GPL-3.0 License. Open source arcade preservation.
 
 ## Live Open Rooms & QR Magic Links
 
-- **`/rooms` & `/api/rooms`:** Live public board of open `waiting` netplay rooms with game filtering, real-time `searching` / `playing` metrics, DiceBear avatars, and scannable QR codes pointing to `https://bald.dog/room/<room_id>`.
+- **`/rooms`:** Live public board of open `waiting` netplay rooms querying Supabase directly from the client (`OpenRoomsBoard`), with game filtering, real-time `searching` / `playing` metrics, DiceBear avatars, and scannable QR codes pointing to `https://bald.dog/room/<room_id>`.
 - **`/room/[id]` & `/.well-known/assetlinks.json`:** Android App Link verification and web fallback landing page for users without the app installed.
 
 

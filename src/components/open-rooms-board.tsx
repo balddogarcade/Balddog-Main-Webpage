@@ -7,14 +7,28 @@ import { RefreshCw, Search, Smartphone, Users } from "lucide-react";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { Button } from "@/components/ui/button";
-import type { MatchmakingStats, PublicOpenRoom } from "@/lib/open-rooms";
+import {
+  getPublicMatchmakingStats,
+  getPublicOpenRooms,
+  type MatchmakingStats,
+  type PublicOpenRoom,
+} from "@/lib/open-rooms";
 
 interface OpenRoomsBoardProps {
-  initialRooms: PublicOpenRoom[];
-  initialStats: MatchmakingStats;
+  initialRooms?: PublicOpenRoom[];
+  initialStats?: MatchmakingStats;
 }
 
-export function OpenRoomsBoard({ initialRooms, initialStats }: OpenRoomsBoardProps) {
+const EMPTY_STATS: MatchmakingStats = {
+  total_searching: 0,
+  total_playing: 0,
+  by_game: [],
+};
+
+export function OpenRoomsBoard({
+  initialRooms = [],
+  initialStats = EMPTY_STATS,
+}: OpenRoomsBoardProps) {
   const [rooms, setRooms] = React.useState<PublicOpenRoom[]>(initialRooms);
   const [stats, setStats] = React.useState<MatchmakingStats>(initialStats);
   const [query, setQuery] = React.useState("");
@@ -23,12 +37,12 @@ export function OpenRoomsBoard({ initialRooms, initialStats }: OpenRoomsBoardPro
   const refresh = React.useCallback(async () => {
     setRefreshing(true);
     try {
-      const res = await fetch("/api/rooms", { cache: "no-store" });
-      if (res.ok) {
-        const data = (await res.json()) as { rooms?: PublicOpenRoom[]; stats?: MatchmakingStats };
-        if (Array.isArray(data.rooms)) setRooms(data.rooms);
-        if (data.stats) setStats(data.stats);
-      }
+      const [nextRooms, nextStats] = await Promise.all([
+        getPublicOpenRooms(),
+        getPublicMatchmakingStats(),
+      ]);
+      setRooms(nextRooms);
+      setStats(nextStats);
     } catch {
       // Silencioso en polling periódico
     } finally {
@@ -37,10 +51,29 @@ export function OpenRoomsBoard({ initialRooms, initialStats }: OpenRoomsBoardPro
   }, []);
 
   React.useEffect(() => {
+    let active = true;
+    async function loadInitial() {
+      try {
+        const [nextRooms, nextStats] = await Promise.all([
+          getPublicOpenRooms(),
+          getPublicMatchmakingStats(),
+        ]);
+        if (active) {
+          setRooms(nextRooms);
+          setStats(nextStats);
+        }
+      } catch {
+        // Silencioso en carga inicial
+      }
+    }
+    void loadInitial();
     const id = setInterval(() => {
       void refresh();
     }, 12000);
-    return () => clearInterval(id);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
   }, [refresh]);
 
   const statsBySlug = React.useMemo(() => {

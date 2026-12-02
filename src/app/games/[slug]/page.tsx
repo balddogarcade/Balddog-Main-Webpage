@@ -4,17 +4,30 @@ import { ArrowLeft, Gamepad2 } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { GameDetailView } from "@/components/games/game-detail-view";
-import { getPublicGameBySlug } from "@/lib/games";
-
-export const revalidate = 120;
+import { GameDetailLoader } from "@/components/games/game-detail-loader";
+import { getPublicCatalog, getPublicGameBySlug } from "@/lib/games";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const games = await getPublicCatalog();
+  const slugs = games
+    .map((g) => g.slug)
+    .filter((s): s is string => Boolean(s && s !== "_"));
+  return [{ slug: "_" }, ...slugs.map((slug) => ({ slug }))];
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
+  if (decoded === "_") {
+    return {
+      title: "Ficha Técnica — bald.dog ARCADE",
+      description: "Ficha técnica, galería e historia arcade en bald.dog ARCADE.",
+    };
+  }
   const game = await getPublicGameBySlug(decoded);
 
   if (!game) {
@@ -34,6 +47,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function GameDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
+
+  if (decoded === "_") {
+    return (
+      <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
+        <Navbar />
+        <div className="flex-1">
+          <GameDetailLoader />
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
   const game = await getPublicGameBySlug(decoded);
 
   if (!game) {
