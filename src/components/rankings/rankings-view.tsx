@@ -2,19 +2,27 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Gamepad2, Globe, Loader2, Trophy } from "lucide-react";
+import { Check, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
+import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { FollowButton } from "@/components/social/follow-button";
+import { trackModal, trackShare } from "@/lib/analytics";
 import { getArcadeRank, getGlobalPointsByUsernames } from "@/lib/arcade-profile";
+import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { recordNonFatal } from "@/lib/diagnostics";
 import {
   extractFollowingUserIds,
   isUserFollowed,
   updateFollowingSet,
 } from "@/lib/follow-utils";
+import {
+  buildLeaderboardReplayItem,
+  type LeaderboardReplayRow,
+} from "@/lib/replay-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import type { PublicGame } from "@/types/game";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { getSupporterUsernames } from "@/lib/supporters";
@@ -30,17 +38,9 @@ interface GlobalLeaderRow {
   is_supporter?: boolean;
 }
 
-interface GameLeaderRow {
-  user_id: string;
-  username: string;
-  avatar_seed: string | null;
-  country_code: string | null;
-  score: number;
-  verification_status: string;
+type GameLeaderRow = LeaderboardReplayRow & {
   is_following?: boolean;
-  is_supporter?: boolean;
-  global_points?: number | null;
-}
+};
 
 const EMPTY_FOLLOWING_IDS = new Set<string>();
 
@@ -58,7 +58,35 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
   const [gameRows, setGameRows] = React.useState<GameLeaderRow[]>([]);
   const [followingIds, setFollowingIds] = React.useState<Set<string>>(() => new Set());
   const [loading, setLoading] = React.useState(true);
+  const [activeReplay, setActiveReplay] = React.useState<LatestReplayItem | null>(null);
+  const [copiedReplayId, setCopiedReplayId] = React.useState<string | null>(null);
   const activeFollowingIds = user?.id ? followingIds : EMPTY_FOLLOWING_IDS;
+
+  const selectedGame = React.useMemo(
+    () => rankedGames.find((g) => g.id === selectedGameId),
+    [rankedGames, selectedGameId]
+  );
+  const supabaseUrl = React.useMemo(() => getSupabaseConfig().url, []);
+
+  const handleShareReplay = async (item: LatestReplayItem) => {
+    const url = `${window.location.origin}/replays/${encodeURIComponent(item.id)}`;
+    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES")} pts) en bald.dog ARCADE`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedReplayId(item.id);
+      setTimeout(() => setCopiedReplayId((prev) => (prev === item.id ? null : prev)), 2000);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
 
   React.useEffect(() => {
     const userId = user?.id;
@@ -113,17 +141,46 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           if (active && Array.isArray(data)) {
             const rows = data as GameLeaderRow[];
             const rowUsernames = rows.map((r) => r.username);
-            const [supporters, globalPointsMap] = await Promise.all([
+            const missingReplayPaths = rows.some((r) => !r.replay_path);
+
+            const [supporters, globalPointsMap, fallbackScores] = await Promise.all([
               getSupporterUsernames(rowUsernames),
               getGlobalPointsByUsernames(rowUsernames),
+              missingReplayPaths
+                ? supabase
+                    .from("high_scores")
+                    .select("user_id, replay_path, replay_size_bytes, achieved_at")
+                    .eq("game_id", selectedGameId)
+                    .then(({ data: hsData }) =>
+                      Array.isArray(hsData)
+                        ? new Map(
+                            hsData.map((h) => [
+                              h.user_id as string,
+                              h as {
+                                user_id: string;
+                                replay_path: string | null;
+                                replay_size_bytes: number | null;
+                                achieved_at: string | null;
+                              },
+                            ])
+                          )
+                        : new Map()
+                    )
+                : Promise.resolve(new Map()),
             ]);
             if (active) {
               setGameRows(
-                rows.map((r) => ({
-                  ...r,
-                  is_supporter: supporters.has(r.username),
-                  global_points: globalPointsMap.get(r.username) ?? null,
-                }))
+                rows.map((r) => {
+                  const hs = fallbackScores.get(r.user_id);
+                  return {
+                    ...r,
+                    replay_path: r.replay_path ?? hs?.replay_path ?? null,
+                    replay_size_bytes: r.replay_size_bytes ?? hs?.replay_size_bytes ?? null,
+                    achieved_at: r.achieved_at ?? hs?.achieved_at ?? null,
+                    is_supporter: supporters.has(r.username),
+                    global_points: globalPointsMap.get(r.username) ?? null,
+                  };
+                })
               );
             }
           }
@@ -252,7 +309,9 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
               Aún no hay puntajes 1CC registrados para este juego.
             </p>
           ) : (
-            gameRows.map((row, idx) => (
+            gameRows.map((row, idx) => {
+              const replayItem = buildLeaderboardReplayItem(row, selectedGame, supabaseUrl);
+              return (
               <div
                 key={row.user_id}
                 className="px-4 py-3 flex items-center justify-between gap-3 text-xs font-mono"
@@ -284,6 +343,37 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                     <Trophy className="h-3.5 w-3.5" />
                     {Number(row.score ?? 0).toLocaleString("es-ES")}
                   </span>
+                  {replayItem && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleShareReplay(replayItem);
+                          trackShare("replay", replayItem.id, "clipboard");
+                        }}
+                        title="Compartir repetición"
+                        aria-label="Compartir repetición"
+                        className="inline-flex items-center justify-center rounded-none border border-steel bg-obsidian px-2 py-1.5 text-[11px] font-mono text-silver-gray hover:text-pure-white hover:border-pure-white transition-colors cursor-pointer"
+                      >
+                        {copiedReplayId === replayItem.id ? (
+                          <Check className="h-3 w-3 text-arcade-emerald" />
+                        ) : (
+                          <Share2 className="h-3 w-3" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveReplay(replayItem);
+                          trackModal("replay_player", "open", replayItem.game_slug);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-none bg-arcade-magenta px-2.5 py-1.5 text-[11px] font-mono font-bold text-pure-white hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        <Play className="h-3 w-3 fill-current" />
+                        Ver
+                      </button>
+                    </div>
+                  )}
                   <FollowButton
                     targetUserId={row.user_id}
                     targetUsername={row.username}
@@ -299,9 +389,17 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                   />
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
+      )}
+
+      {activeReplay && (
+        <ReplayPlayerModal
+          replay={activeReplay}
+          onClose={() => setActiveReplay(null)}
+        />
       )}
     </div>
   );

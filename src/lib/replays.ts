@@ -1,8 +1,23 @@
-import { getPublicArcadeStats, type LatestReplayItem } from "@/lib/arcade-stats";
+import {
+  getPublicWebProfile,
+  toReplayModalItem,
+} from "@/lib/arcade-profile";
+import {
+  getPublicArcadeStats,
+  type LatestReplayItem,
+} from "@/lib/arcade-stats";
+export {
+  buildLeaderboardReplayItem,
+  type LeaderboardReplayRow,
+} from "@/lib/replay-utils";
+
+const USERNAME_GAME_ID_PATTERN =
+  /^(.+)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /**
  * Busca una repetición pública por su identificador único.
- * Actualmente consulta `latest_replays` de `getPublicArcadeStats()`.
+ * Primero consulta `latest_replays` de `getPublicArcadeStats()`, y si el ID tiene
+ * formato `<username>-<game_uuid>` hace fallback a `getPublicWebProfile()`.
  */
 export async function getPublicReplayById(
   id: string
@@ -14,9 +29,26 @@ export async function getPublicReplayById(
 
   const stats = await getPublicArcadeStats();
   const replays = stats?.latest_replays;
-  if (!replays || replays.length === 0) {
-    return null;
+  if (replays && replays.length > 0) {
+    const directMatch = replays.find((item) => item.id === normalizedId);
+    if (directMatch) {
+      return directMatch;
+    }
   }
 
-  return replays.find((item) => item.id === normalizedId) ?? null;
+  const compositeMatch = normalizedId.match(USERNAME_GAME_ID_PATTERN);
+  if (compositeMatch) {
+    const [, username, gameId] = compositeMatch;
+    const profile = await getPublicWebProfile(username);
+    if (profile && !profile.is_private) {
+      const scoreItem = profile.high_scores.find(
+        (item) => item.game_id.toLowerCase() === gameId.toLowerCase()
+      );
+      if (scoreItem) {
+        return toReplayModalItem(profile, scoreItem);
+      }
+    }
+  }
+
+  return null;
 }

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-02
+
+### Added
+- Added **Compartir repetición** (`Share2` / `Check`) and **Ver** (`ReplayPlayerModal`) action buttons to each 1CC record row in the **Por Juego (1CC)** tab of `RankingsView` (`src/components/rankings/rankings-view.tsx`), matching the UX and analytics tracking (`trackShare`, `trackModal`) of `LatestReplays`.
+- Added `buildLeaderboardReplayItem` (`src/lib/replay-utils.ts` + `src/lib/replays.test.ts`) and extended `getPublicReplayById` (`src/lib/replays.ts`) to resolve `<username>-<game_uuid>` shared replay links via `getPublicWebProfile` when a replay is outside the latest 12 global replays.
+
 ## [0.4.4] - 2026-12-02
 
 ### Fixed
@@ -206,7 +212,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.1...v0.4.2
