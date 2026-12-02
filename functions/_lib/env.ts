@@ -1,4 +1,7 @@
 export interface PagesEnv {
+  ASSETS?: {
+    fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  };
   SUPABASE_URL?: string;
   NEXT_PUBLIC_SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
