@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Added `overrides` in `package.json` for `ws` (`^8.23.0`), `terser` (`^5.51.3`), and `@grpc/grpc-js` (`^1.13.6`) to resolve Dependabot and Trivy security advisories (`CVE-2026-140009`, `CVE-2026-140012`, `CVE-2026-101915`, `CVE-2026-101916`).
+- Added explicit `permissions: {}` to `.github/workflows/flow-expire-cron.yml` to enforce least-privilege `GITHUB_TOKEN` permissions (`TokenPermissionsID`).
+
 ### Fixed
 - Forced consistent thousands grouping (`useGrouping: "always"`) on 4-digit replay scores in `LatestReplays` (`src/components/latest-replays.tsx`).
 

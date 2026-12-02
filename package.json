@@ -37,5 +37,10 @@
     "typescript": "^5",
     "wrangler": "^4.168.0"
   },
+  "overrides": {
+    "terser": "^5.51.3",
+    "ws": "^8.23.0",
+    "@grpc/grpc-js": "^1.13.6"
+  },
   "description": "Official landing page for bald.dog ARCADE"
 }

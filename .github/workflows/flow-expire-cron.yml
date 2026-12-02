@@ -5,6 +5,8 @@ on:
     - cron: "0 4 * * *"
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   expire-supporters:
     runs-on: ubuntu-latest
