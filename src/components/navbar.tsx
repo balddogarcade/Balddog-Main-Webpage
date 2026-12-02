@@ -165,13 +165,13 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                       trackNavigation(
                         "/profile?tab=supporter",
                         "navbar_user_menu",
-                        "Suscripción Supporter"
+                        "Hazte miembro"
                       );
                     }}
                     className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-arcade-amber hover:bg-graphite hover:text-amber-300"
                   >
                     <Crown className="h-3.5 w-3.5" />
-                    Suscripción Supporter
+                    Hazte miembro
                   </Link>
                   <Link
                     href="/rankings"
@@ -321,13 +321,13 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                   trackNavigation(
                     "/profile?tab=supporter",
                     "navbar_mobile",
-                    "Suscripción Supporter"
+                    "Hazte miembro"
                   );
                 }}
                 className="flex items-center gap-2 rounded-none px-3 py-2 text-sm font-medium text-arcade-amber hover:bg-graphite"
               >
                 <Crown className="h-4 w-4" />
-                <span>Suscripción Supporter</span>
+                <span>Hazte miembro</span>
               </Link>
               <button
                 type="button"
