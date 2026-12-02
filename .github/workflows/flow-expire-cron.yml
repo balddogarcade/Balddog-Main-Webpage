@@ -10,5 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Flow expiration endpoint
+        env:
+          FLOW_CRON_SECRET: ${{ secrets.FLOW_CRON_SECRET }}
         run: |
-          curl -fsS -X POST https://bald.dog/api/flow/expire-cron
+          curl -fsS -X POST https://bald.dog/api/flow/expire-cron \
+            -H "Authorization: Bearer ${FLOW_CRON_SECRET}"

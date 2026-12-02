@@ -6,15 +6,16 @@ Guía operativa y técnica de la membresía voluntaria **Supporter (`👑`)** de
 
 ## 1. Secrets en Cloudflare Pages (`wrangler pages secret bulk`) y GitHub Actions (`gh secret set`)
 
-### Sandbox (actualmente activo para pruebas)
-- `FLOW_API_URL`: `https://sandbox.flow.cl/api`
-- `FLOW_API_KEY` / `FLOW_API_SECRET`: credenciales de Flow Sandbox
+### Producción (activo)
+- `FLOW_API_URL`: `https://www.flow.cl/api`
+- `FLOW_API_KEY` / `FLOW_API_SECRET`: credenciales de Flow Producción
+- `FLOW_CRON_SECRET`: secreto compartido entre GitHub Actions y Cloudflare Pages para proteger `POST /api/flow/expire-cron`
 - `RESEND_API_KEY`: llave de Resend
 - `EMAIL_FROM`: `noreply@bald.dog`
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: credenciales Supabase
 
-### Producción (al habilitar `compliance-Flow@Flow.cl`)
-Reemplazar únicamente `FLOW_API_URL` (`https://www.flow.cl/api`), `FLOW_API_KEY` y `FLOW_API_SECRET` en Cloudflare Pages (`npx wrangler pages secret bulk --project-name=balddog-main-webpage`) y GitHub Actions (`gh secret set`).
+### Sandbox (para pruebas locales o staging)
+Reemplazar únicamente `FLOW_API_URL` (`https://sandbox.flow.cl/api`), `FLOW_API_KEY` y `FLOW_API_SECRET` en Cloudflare Pages (`npx wrangler pages secret bulk --project-name=balddog-main-webpage`) y GitHub Actions (`gh secret set`).
 
 ---
 
