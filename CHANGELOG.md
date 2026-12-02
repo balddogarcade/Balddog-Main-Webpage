@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.10] - 2026-12-02
+
+### Fixed
+- Fixed `flushPlaySessionTelemetry` in `src/lib/session-recorder.ts` (`src/lib/session-telemetry-utils.ts`) calling Supabase `record_play_session` with `p_play_seconds` instead of `p_seconds` and `p_is_new_session: true`, which caused silent HTTP 404 responses and left `profiles.total_plays`, `profiles.total_play_seconds`, and `user_game_stats` at `0` for Web play sessions.
+- Populated `p_started_at` and `p_ended_at` in `record_match_history` payloads and added HTTP status checking (`!res.ok`) with `recordNonFatal` reporting, covered by `src/lib/session-recorder.test.ts`.
+
 ## [0.4.9] - 2026-12-02
 
 ### Added
