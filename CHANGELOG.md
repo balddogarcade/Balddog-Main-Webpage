@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.19] - 2026-12-02
+
+### Fixed
+- Fixed `FollowButton` (`src/components/social/follow-button.tsx`) failing silently on public profile pages (`/u/[username]`) when `profiles` RLS blocked direct `id` lookup: added fallback resolution via `get_global_leaderboard` RPC, initial `following` state sync via `get_follow_list` RPC, diagnostic breadcrumbs, and visible error feedback.
+
 ### Changed
 - Converted `public/images/puristas_bg.png` to optimized WebP (`public/images/puristas_bg.webp`) and applied it as the background with a dark gradient overlay in `Features` (`src/components/features.tsx`).
 - Removed the bottom border (`border-b`) from `Navbar` (`src/components/navbar.tsx`).
@@ -161,7 +166,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.18...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...HEAD
+[0.3.19]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.18...v0.3.19
 [0.3.18]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.17...v0.3.18
 [0.3.17]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.16...v0.3.17
 [0.3.16]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.15...v0.3.16
