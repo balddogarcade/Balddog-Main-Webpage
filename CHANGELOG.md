@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-02
+
+### Added
+- Added a third **"Estadísticas"** tab in `/rankings` (`RankingsView`, `PlatformStatsTab`) right after **"Por Juego (1CC)"** with 3 global pie charts (players by country with `<CountryFlag />` flags, players by arcade rank tier, and catalog games by genre) and a full-width daily matches line chart (`ArcadePieChart`, `ArcadeLineChart`, `src/lib/ranking-stats-utils.ts` + unit tests).
+- Integrated `PlatformStatsTab` with the `get_platform_statistics` Supabase RPC (with automatic fallback to `get_global_leaderboard` for countries and ranks).
+
 ## [0.4.8] - 2026-12-02
 
 ### Changed
@@ -231,7 +237,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.7...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.9...HEAD
+[0.4.9]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.8...v0.4.9
+[0.4.8]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.4...v0.4.5

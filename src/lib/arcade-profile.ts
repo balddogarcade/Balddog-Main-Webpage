@@ -72,7 +72,7 @@ export interface ArcadeRank {
   emoji: string;
 }
 
-const ARCADE_RANKS: ArcadeRank[] = [
+export const ARCADE_RANKS: ArcadeRank[] = [
   { title: "NOVATO", minPoints: 0, emoji: "🍼" },
   { title: "RETADOR", minPoints: 150, emoji: "🏹" },
   { title: "LUCHADOR", minPoints: 450, emoji: "✊" },

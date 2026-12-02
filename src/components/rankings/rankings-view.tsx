@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
+import { BarChart3, Check, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
+import { PlatformStatsTab } from "@/components/rankings/platform-stats-tab";
 import { FollowButton } from "@/components/social/follow-button";
-import { trackModal, trackShare } from "@/lib/analytics";
+import { trackFilter, trackModal, trackShare } from "@/lib/analytics";
 import { getArcadeRank, getGlobalPointsByUsernames } from "@/lib/arcade-profile";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { recordNonFatal } from "@/lib/diagnostics";
@@ -50,7 +51,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
     () => games.filter((g) => Boolean(g.score_config?.lboard?.trim())),
     [games]
   );
-  const [mode, setMode] = React.useState<"global" | "game">("global");
+  const [mode, setMode] = React.useState<"global" | "game" | "stats">("global");
   const [selectedGameId, setSelectedGameId] = React.useState<string>(
     rankedGames[0]?.id ?? ""
   );
@@ -117,6 +118,9 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
   }, [user?.id]);
 
   React.useEffect(() => {
+    if (mode === "stats") {
+      return;
+    }
     let active = true;
     const supabase = getSupabaseBrowserClient();
 
@@ -201,11 +205,14 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-charcoal pb-3">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setMode("global")}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border ${
+            onClick={() => {
+              setMode("global");
+              trackFilter("rankings_tab", "global", "rankings");
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
               mode === "global"
                 ? "bg-pure-white text-pure-black border-pure-white font-bold"
                 : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
@@ -216,8 +223,11 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           </button>
           <button
             type="button"
-            onClick={() => setMode("game")}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border ${
+            onClick={() => {
+              setMode("game");
+              trackFilter("rankings_tab", "game", "rankings");
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
               mode === "game"
                 ? "bg-pure-white text-pure-black border-pure-white font-bold"
                 : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
@@ -225,6 +235,21 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           >
             <Gamepad2 className="h-3.5 w-3.5" />
             Por Juego (1CC)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("stats");
+              trackFilter("rankings_tab", "stats", "rankings");
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
+              mode === "stats"
+                ? "bg-pure-white text-pure-black border-pure-white font-bold"
+                : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            Estadísticas
           </button>
         </div>
 
@@ -243,7 +268,9 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
         )}
       </div>
 
-      {loading ? (
+      {mode === "stats" ? (
+        <PlatformStatsTab games={games} />
+      ) : loading ? (
         <div className="py-12 flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-arcade-magenta" />
         </div>
