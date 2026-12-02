@@ -10,8 +10,8 @@ interface ArcadeLineChartProps {
   emptyMessage?: string;
 }
 
-const CHART_WIDTH = 920;
-const CHART_HEIGHT = 260;
+const DEFAULT_WIDTH = 920;
+const DEFAULT_HEIGHT = 256;
 const PAD_LEFT = 48;
 const PAD_RIGHT = 20;
 const PAD_TOP = 20;
@@ -25,6 +25,40 @@ export function ArcadeLineChart({
 }: ArcadeLineChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const gradientId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const [size, setSize] = React.useState({
+    width: DEFAULT_WIDTH,
+    height: DEFAULT_HEIGHT,
+  });
+
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateSize = (width: number, height: number) => {
+      const nextW = Math.round(width);
+      const nextH = Math.round(height);
+      if (nextW > 0 && nextH > 0) {
+        setSize((prev) =>
+          prev.width === nextW && prev.height === nextH
+            ? prev
+            : { width: nextW, height: nextH }
+        );
+      }
+    };
+
+    const rect = el.getBoundingClientRect();
+    updateSize(rect.width, rect.height);
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        updateSize(entry.contentRect.width, entry.contentRect.height);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data.length]);
 
   const totalMatches = React.useMemo(
     () => data.reduce((sum, d) => sum + d.count, 0),
@@ -41,8 +75,8 @@ export function ArcadeLineChart({
     return Math.max(4, Math.ceil(rawMax * 1.15));
   }, [data]);
 
-  const plotWidth = CHART_WIDTH - PAD_LEFT - PAD_RIGHT;
-  const plotHeight = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
+  const plotWidth = Math.max(1, size.width - PAD_LEFT - PAD_RIGHT);
+  const plotHeight = Math.max(1, size.height - PAD_TOP - PAD_BOTTOM);
 
   const points = React.useMemo(() => {
     if (data.length === 0) return [];
@@ -82,8 +116,9 @@ export function ArcadeLineChart({
   }, [maxCount, plotHeight]);
 
   const xTickIndices = React.useMemo(() => {
-    if (points.length <= 7) return points.map((p) => p.idx);
-    const step = Math.ceil((points.length - 1) / 6);
+    const maxIntervals = size.width < 480 ? 4 : 6;
+    if (points.length <= maxIntervals + 1) return points.map((p) => p.idx);
+    const step = Math.ceil((points.length - 1) / maxIntervals);
     const indices: number[] = [];
     for (let i = 0; i < points.length; i += step) {
       indices.push(i);
@@ -92,7 +127,7 @@ export function ArcadeLineChart({
       indices.push(points.length - 1);
     }
     return indices;
-  }, [points]);
+  }, [points, size.width]);
 
   const activePoint = hoveredIdx !== null ? points[hoveredIdx] ?? null : null;
 
@@ -140,10 +175,13 @@ export function ArcadeLineChart({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="w-full overflow-hidden">
+          <div
+            ref={containerRef}
+            className="w-full h-56 sm:h-64 overflow-hidden"
+          >
             <svg
-              viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-              className="w-full h-56 sm:h-64 block"
+              viewBox={`0 0 ${size.width} ${size.height}`}
+              className="w-full h-full block"
               role="img"
               aria-label={title}
               onMouseLeave={() => setHoveredIdx(null)}
@@ -160,7 +198,7 @@ export function ArcadeLineChart({
                   <line
                     x1={PAD_LEFT}
                     y1={tick.y}
-                    x2={CHART_WIDTH - PAD_RIGHT}
+                    x2={size.width - PAD_RIGHT}
                     y2={tick.y}
                     stroke="#2A2A30"
                     strokeDasharray="3 3"
@@ -196,7 +234,7 @@ export function ArcadeLineChart({
                   <text
                     key={p.date}
                     x={p.x}
-                    y={CHART_HEIGHT - 10}
+                    y={size.height - 10}
                     textAnchor="middle"
                     fill="#8E8E98"
                     fontSize="11"
