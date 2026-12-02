@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { UserCheck, UserPlus } from "lucide-react";
+import { Loader2, UserCheck, UserPlus } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-context";
 import { trackSocialAction } from "@/lib/analytics";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
@@ -25,20 +25,12 @@ export function FollowButton({
   onFollowChange?: (following: boolean) => void;
 }) {
   const { user, profile, openAuthModal } = useAuth();
-  const [followingOverride, setFollowingOverride] = React.useState<{
-    base: boolean;
-    value: boolean;
-  } | null>(null);
-  const following =
-    followingOverride && followingOverride.base === initialFollowing
-      ? followingOverride.value
-      : initialFollowing;
-  const setFollowing = React.useCallback(
-    (value: boolean) => {
-      setFollowingOverride({ base: initialFollowing, value });
-    },
-    [initialFollowing]
-  );
+  const [following, setFollowing] = React.useState(initialFollowing);
+  const [prevInitialFollowing, setPrevInitialFollowing] = React.useState(initialFollowing);
+  if (initialFollowing !== prevInitialFollowing) {
+    setPrevInitialFollowing(initialFollowing);
+    setFollowing(initialFollowing);
+  }
   const [resolvedUserId, setResolvedUserId] = React.useState<string | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -62,7 +54,7 @@ export function FollowButton({
     return () => {
       cancelled = true;
     };
-  }, [user, targetUserId, targetUsername, setFollowing]);
+  }, [user, targetUserId, targetUsername]);
 
   if (targetUserId && user?.id === targetUserId) return null;
   if (targetUsername && profile?.username === targetUsername) return null;
@@ -123,6 +115,7 @@ export function FollowButton({
       onFollowChange?.(next);
       trackSocialAction(next ? "follow" : "unfollow", source);
     } catch (err) {
+      console.error("[FollowButton]", err);
       setFollowing(!next);
       setErrorMsg("No se pudo actualizar el seguimiento");
       recordNonFatal(err, { area: "social", action: "follow_toggle" });
@@ -139,7 +132,7 @@ export function FollowButton({
         onClick={() => void handleToggle()}
         title={following ? (followingLabel ? "Ya son amigos" : "Siguiendo") : "Seguir"}
         aria-label={following ? (followingLabel ? "Ya son amigos" : "Siguiendo") : "Seguir"}
-        className={`inline-flex items-center gap-1.5 border text-xs font-mono transition-colors rounded-none disabled:opacity-50 ${
+        className={`inline-flex items-center gap-1.5 border text-xs font-mono transition-colors rounded-none cursor-pointer disabled:opacity-50 disabled:cursor-wait ${
           compact ? "px-2 py-1" : "px-3 py-1.5"
         } ${
           following
@@ -147,7 +140,14 @@ export function FollowButton({
             : "bg-pure-white border-pure-white text-pure-black font-bold hover:bg-silver-gray"
         }`}
       >
-        {following ? (
+        {busy ? (
+          <>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {(followingLabel || !compact) && (
+              <span>{following ? (followingLabel ?? "Siguiendo") : "Seguir"}</span>
+            )}
+          </>
+        ) : following ? (
           <>
             <UserCheck className="h-3.5 w-3.5" />
             {(followingLabel || !compact) && <span>{followingLabel ?? "Siguiendo"}</span>}

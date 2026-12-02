@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-02
+
+### Fixed
+- Simplified `FollowButton` (`src/components/social/follow-button.tsx`) prop synchronization (`initialFollowing`), added `cursor-pointer` and a `Loader2` busy spinner for immediate click feedback, logged RPC errors to `console.error`, and passed `targetUsername={row.username}` as a fallback in `RankingsView` (`src/components/rankings/rankings-view.tsx`) for both Global and Per-Game (1CC) leaderboards.
+
 ## [0.4.3] - 2026-12-02
 
 ### Added
@@ -201,7 +206,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.0...v0.4.1

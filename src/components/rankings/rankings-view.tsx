@@ -228,6 +228,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                     </span>
                     <FollowButton
                       targetUserId={row.user_id}
+                      targetUsername={row.username}
                       initialFollowing={isUserFollowed(row.user_id, row.is_following, activeFollowingIds)}
                       followingLabel="Amigos"
                       source="rankings_global"
@@ -285,6 +286,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                   </span>
                   <FollowButton
                     targetUserId={row.user_id}
+                    targetUsername={row.username}
                     initialFollowing={isUserFollowed(row.user_id, row.is_following, activeFollowingIds)}
                     followingLabel="Amigos"
                     source="rankings_game"
