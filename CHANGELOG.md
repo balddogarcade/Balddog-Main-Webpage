@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.5] - 2026-12-02
+## [0.4.6] - 2026-12-02
 
 ### Changed
 - Redesigned the home replay cards in `LatestReplays` (`src/components/latest-replays.tsx`) by removing country codes (e.g. `(CL)`), replay size in KB, and the `"1CC"` score label, replacing the score area with a full-width calculator-style readout featuring a coin icon (`Coins`) and an adaptive right-aligned score (`ResizeObserver`) that scales dynamically to fit the container across viewports.
+
+## [0.4.5] - 2026-12-02
 
 ### Added
 - Added **Compartir repetición** (`Share2` / `Check`) and **Ver** (`ReplayPlayerModal`) action buttons to each 1CC record row in the **Por Juego (1CC)** tab of `RankingsView` (`src/components/rankings/rankings-view.tsx`), matching the UX and analytics tracking (`trackShare`, `trackModal`) of `LatestReplays`.
@@ -215,7 +217,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.5...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.6...HEAD
+[0.4.6]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.2...v0.4.3
