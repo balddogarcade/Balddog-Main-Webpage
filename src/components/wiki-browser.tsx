@@ -1,14 +1,35 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
-import { WIKI_ARTICLES, WIKI_CATEGORIES, type WikiCategoryId } from "@/data/wiki";
-import { trackEvent, trackFilter } from "@/lib/analytics";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
+import {
+  resolveWikiArticleId,
+  WIKI_ARTICLES,
+  WIKI_CATEGORIES,
+  type WikiCategoryId,
+} from "@/data/wiki";
+import { trackEvent, trackFilter, trackNavigation } from "@/lib/analytics";
 
 export function WikiBrowser() {
+  const searchParams = useSearchParams();
+  const articleParam = searchParams.get("article");
   const [selectedCategory, setSelectedCategory] = React.useState<WikiCategoryId | "all">("all");
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [activeArticleId, setActiveArticleId] = React.useState<string>(WIKI_ARTICLES[0]?.id ?? "");
+  const [activeArticleId, setActiveArticleId] = React.useState<string>(() =>
+    resolveWikiArticleId(articleParam)
+  );
+  const [prevArticleParam, setPrevArticleParam] = React.useState<string | null>(
+    articleParam
+  );
+
+  if (articleParam !== prevArticleParam) {
+    setPrevArticleParam(articleParam);
+    if (articleParam) {
+      setActiveArticleId(resolveWikiArticleId(articleParam));
+    }
+  }
 
   const filteredArticles = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -236,6 +257,25 @@ export function WikiBrowser() {
                           Nota:
                         </span>
                         {section.note}
+                      </div>
+                    )}
+
+                    {section.cta && (
+                      <div className="pt-1">
+                        <Link
+                          href={section.cta.href}
+                          onClick={() =>
+                            trackNavigation(
+                              section.cta!.href,
+                              "wiki_article_cta",
+                              section.cta!.label
+                            )
+                          }
+                          className="inline-flex items-center gap-2 bg-arcade-amber text-pure-black hover:bg-amber-400 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-none transition-colors"
+                        >
+                          <span>👑 {section.cta.label}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
                       </div>
                     )}
                   </section>

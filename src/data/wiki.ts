@@ -11,6 +11,10 @@ export interface WikiSection {
   paragraphs?: string[];
   steps?: string[];
   note?: string;
+  cta?: {
+    label: string;
+    href: string;
+  };
 }
 
 export interface WikiArticle {
@@ -158,4 +162,57 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       },
     ],
   },
+  {
+    id: "supporter",
+    slug: "rol-supporter",
+    category: "user-guides",
+    title: "Rol Supporter (👑)",
+    summary:
+      "Conoce qué significa la corona 👑 junto a los nombres de usuario, cómo ayuda a sostener bald.dog ARCADE y cómo activar tu membresía.",
+    readTime: "2 min",
+    updatedAt: "2026-12-02",
+    sections: [
+      {
+        heading: "¿Qué es ser Supporter en bald.dog ARCADE?",
+        paragraphs: [
+          "Los Supporters son miembros de la comunidad que deciden aportar económicamente para cubrir los costos de servidores, almacenamiento de replays, distribución y desarrollo continuo de bald.dog ARCADE.",
+          "Como agradecimiento, su nombre de usuario luce la insignia visual de corona 👑 en perfiles, rankings, repeticiones y en la barra de navegación.",
+        ],
+        note: "Ser Supporter no otorga ventajas jugables, puntos extra ni prioridad en rankings 1CC: es un reconocimiento puramente visual y comunitario.",
+      },
+      {
+        heading: "¿Cómo funciona la membresía?",
+        paragraphs: [
+          "El aporte funciona mediante abonos mensuales acumulables de $5.000 CLP / mes (30 días) procesados de forma segura con Flow Chile.",
+          "No existen cobros automáticos sorpresa: tú eliges cuántos meses abonar (de 1 a 24 meses) y, si ya tienes una membresía activa, los nuevos días se suman a tu tiempo restante.",
+        ],
+      },
+      {
+        heading: "Cómo activar o extender tu membresía",
+        steps: [
+          "Inicia sesión con tu cuenta de bald.dog ARCADE.",
+          "Abre tu perfil y dirígete a la pestaña Suscripción (Supporter).",
+          "Elige la cantidad de meses que deseas abonar y completa el pago en Flow Chile.",
+          "Tu corona 👑 se activará automáticamente en toda la plataforma apenas se confirme el abono.",
+        ],
+        cta: {
+          label: "Ir a mi Suscripción Supporter",
+          href: "/profile?tab=supporter",
+        },
+      },
+    ],
+  },
 ];
+
+export function resolveWikiArticleId(param: string | null | undefined): string {
+  const normalized = param?.trim().toLowerCase();
+  if (normalized) {
+    const match = WIKI_ARTICLES.find(
+      (article) =>
+        article.id.toLowerCase() === normalized ||
+        article.slug.toLowerCase() === normalized
+    );
+    if (match) return match.id;
+  }
+  return WIKI_ARTICLES[0]?.id ?? "";
+}

@@ -63,16 +63,24 @@ export function MyProfileView() {
 
   const searchParams = useSearchParams();
   const initialTabParam = searchParams.get("tab");
-  const validInitialTab =
+  const validTabParam =
     initialTabParam === "scores" ||
     initialTabParam === "history" ||
     initialTabParam === "social" ||
     initialTabParam === "supporter"
       ? initialTabParam
-      : "profile";
+      : null;
   const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social" | "supporter">(
-    validInitialTab
+    validTabParam ?? "profile"
   );
+  const [prevTabParam, setPrevTabParam] = React.useState<string | null>(validTabParam);
+
+  if (validTabParam !== prevTabParam) {
+    setPrevTabParam(validTabParam);
+    if (validTabParam) {
+      setTab(validTabParam);
+    }
+  }
   const [nowMs] = React.useState(() => Date.now());
 
   const [draft, setDraft] = React.useState<{

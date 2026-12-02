@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-02
+
+### Added
+- Added the **Rol Supporter (`👑`)** guide in the Wiki (`src/data/wiki.ts`, `src/components/wiki-browser.tsx`, `src/app/wiki/page.tsx`) with `?article=supporter` deep-linking and a direct CTA link to `/profile?tab=supporter`.
+- Added a direct **Suscripción Supporter** link (`/profile?tab=supporter`) to the desktop and mobile user menus in `Navbar` (`src/components/navbar.tsx`), and synchronized `?tab=` changes in `MyProfileView` (`src/components/profile/my-profile-view.tsx`).
+- Added a link from the profile **Supporter** tab (`src/components/profile/supporter-tab.tsx`) to `/wiki?article=supporter` so users can read more about the Supporter role.
+
+### Changed
+- Made the `👑` Supporter crown in `UsernameWithBadge` (`src/components/ui/username-with-badge.tsx`) interactive across public profiles, rankings, and replays to redirect curious users to `/wiki?article=supporter` (disabled in `Navbar` via `interactiveCrown={false}` so the user dropdown keeps working normally).
+
 ## [0.4.2] - 2026-12-02
 
 ### Fixed
@@ -191,7 +201,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...v0.4.0

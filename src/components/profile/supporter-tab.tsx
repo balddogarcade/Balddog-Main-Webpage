@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Crown, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
+import { BookOpen, Crown, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { measureAsync } from "@/lib/performance";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import type { FlowInvoiceTransactionRecord } from "@/types/flow";
@@ -232,7 +233,21 @@ export function SupporterTab({
             No otorga ningún beneficio extra ni ventajas en los juegos
           </strong>
           : únicamente agrega la medalla visual <strong>👑</strong> junto a tu
-          nombre de usuario en toda la plataforma.
+          nombre de usuario en toda la plataforma.{" "}
+          <Link
+            href="/wiki?article=supporter"
+            onClick={() =>
+              trackNavigation(
+                "/wiki?article=supporter",
+                "supporter_tab",
+                "Leer más sobre el rol Supporter en la Wiki"
+              )
+            }
+            className="inline-flex items-center gap-1 text-arcade-amber hover:text-amber-300 underline underline-offset-2"
+          >
+            <BookOpen className="h-3 w-3" />
+            <span>Leer más sobre el rol Supporter en la Wiki</span>
+          </Link>
         </p>
 
         {/* Live Countdown & Progress Bar */}

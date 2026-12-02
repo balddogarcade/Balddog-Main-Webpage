@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn, LogOut, Menu, Trophy, User, X } from "lucide-react";
+import { Crown, LogIn, LogOut, Menu, Trophy, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
@@ -140,6 +140,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                   @<UsernameWithBadge
                     username={displayUsername}
                     isSupporter={(profile as { is_supporter?: boolean } | null)?.is_supporter}
+                    interactiveCrown={false}
                   />
                 </span>
               </button>
@@ -156,6 +157,21 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                   >
                     <User className="h-3.5 w-3.5" />
                     Mi Perfil
+                  </Link>
+                  <Link
+                    href="/profile?tab=supporter"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      trackNavigation(
+                        "/profile?tab=supporter",
+                        "navbar_user_menu",
+                        "Suscripción Supporter"
+                      );
+                    }}
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-arcade-amber hover:bg-graphite hover:text-amber-300"
+                  >
+                    <Crown className="h-3.5 w-3.5" />
+                    Suscripción Supporter
                   </Link>
                   <Link
                     href="/rankings"
@@ -297,6 +313,21 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                 className={getMobileLinkClass(pathname === "/profile")}
               >
                 Mi Perfil (@{displayUsername})
+              </Link>
+              <Link
+                href="/profile?tab=supporter"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  trackNavigation(
+                    "/profile?tab=supporter",
+                    "navbar_mobile",
+                    "Suscripción Supporter"
+                  );
+                }}
+                className="flex items-center gap-2 rounded-none px-3 py-2 text-sm font-medium text-arcade-amber hover:bg-graphite"
+              >
+                <Crown className="h-4 w-4" />
+                <span>Suscripción Supporter</span>
               </Link>
               <button
                 type="button"
