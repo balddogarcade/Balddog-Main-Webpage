@@ -23,7 +23,10 @@ function estimateInitialScoreFontSize(length: number): number {
 }
 
 function CalculatorScore({ score }: { score: number }) {
-  const formattedScore = React.useMemo(() => score.toLocaleString("es-ES"), [score]);
+  const formattedScore = React.useMemo(
+    () => score.toLocaleString("es-ES", { useGrouping: "always" }),
+    [score],
+  );
   const containerRef = React.useRef<HTMLDivElement>(null);
   const textRef = React.useRef<HTMLSpanElement>(null);
   const [fontSize, setFontSize] = React.useState<number>(() =>
@@ -95,7 +98,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
 
   const handleShare = async (item: LatestReplayItem) => {
     const url = `${window.location.origin}/replays/${encodeURIComponent(item.id)}`;
-    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES")} pts) en bald.dog ARCADE`;
+    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES", { useGrouping: "always" })} pts) en bald.dog ARCADE`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
