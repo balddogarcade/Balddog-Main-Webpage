@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.14] - 2026-12-02
+
+### Changed
+- Redesigned `DownloadSection` (`src/components/download-section.tsx`) aligned to the right side (`lg:col-start-7 lg:col-span-6`) over optimized `public/images/descarga_web_bg.webp` (with right-aligned header, QR + download CTAs, and technical build specs), removing the `Features` section (`src/components/features.tsx`), sideload steps, and VirusTotal card.
+- Removed the **Insignias de Perfil** block from `Philosophy` (`src/components/philosophy.tsx`), keeping only **Niveles del Ranking Global** alongside the Supporter pitch.
+
 ## [0.4.13] - 2026-12-02
 
 ### Changed

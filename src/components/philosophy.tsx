@@ -1,7 +1,6 @@
 import * as React from "react";
 import Image from "next/image";
 import {
-  Award,
   BookOpen,
   CalendarClock,
   Crown,
@@ -17,33 +16,6 @@ import { getArcadeRank } from "@/lib/arcade-profile";
 const RANK_TIERS = [0, 150, 450, 900, 1500, 2000].map((pts) =>
   getArcadeRank(pts)
 );
-
-const PROFILE_BADGES = [
-  {
-    title: "REY DEL ARCADE",
-    criteria: "Ocupar el puesto #1 en el ranking 1CC de al menos 1 juego.",
-  },
-  {
-    title: "PODIO",
-    criteria: "Alcanzar el Top 3 (#1–#3) en al menos 1 juego.",
-  },
-  {
-    title: "1CC MASTER",
-    criteria: "Registrar al menos 1 récord 1CC validado (1 crédito).",
-  },
-  {
-    title: "REPLAY VERIFICADO",
-    criteria: "Contar con al menos 1 replay auditado y verificado.",
-  },
-  {
-    title: "VETERANO",
-    criteria: "Horas totales jugadas: Bronce (25h), Plata (100h), Oro (250h).",
-  },
-  {
-    title: "ANFITRIÓN NETPLAY",
-    criteria: "Partidas multijugador en sala: Bronce (25), Plata (100), Oro (250).",
-  },
-];
 
 const SUPPORTER_HIGHLIGHTS = [
   {
@@ -182,59 +154,33 @@ export function Philosophy() {
               </TrackedLink>
             </div>
 
-            {/* Preserved: Global Ranking Tiers & Profile Badges (inside left column) */}
-            <div className="w-full pt-8 mt-4 border-t border-charcoal/70 space-y-6">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Trophy className="h-4 w-4 text-arcade-amber" />
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
-                    Niveles del Ranking Global
-                  </h3>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {RANK_TIERS.map((rank) => (
-                    <div
-                      key={rank.title}
-                      className="p-3 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm flex items-center gap-2.5"
-                    >
-                      <span className="text-xl leading-none" aria-hidden="true">
-                        {rank.emoji}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="font-display text-xs font-bold text-pure-white block truncate">
-                          {rank.title}
-                        </span>
-                        <span className="font-mono text-[11px] text-muted-gray">
-                          {rank.minPoints.toLocaleString("es-ES")}+ PTS
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            {/* Preserved: Global Ranking Tiers (inside left column) */}
+            <div className="w-full pt-8 mt-4 border-t border-charcoal/70 space-y-3">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4 text-arcade-amber" />
+                <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+                  Niveles del Ranking Global
+                </h3>
               </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Award className="h-4 w-4 text-arcade-cyan" />
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
-                    Insignias de Perfil
-                  </h3>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {PROFILE_BADGES.map((badge) => (
-                    <div
-                      key={badge.title}
-                      className="p-3 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm"
-                    >
-                      <span className="font-display text-xs font-bold text-pure-white block mb-0.5">
-                        {badge.title}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {RANK_TIERS.map((rank) => (
+                  <div
+                    key={rank.title}
+                    className="p-3 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm flex items-center gap-2.5"
+                  >
+                    <span className="text-xl leading-none" aria-hidden="true">
+                      {rank.emoji}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="font-display text-xs font-bold text-pure-white block truncate">
+                        {rank.title}
                       </span>
-                      <p className="text-[11px] text-muted-gray leading-relaxed">
-                        {badge.criteria}
-                      </p>
+                      <span className="font-mono text-[11px] text-muted-gray">
+                        {rank.minPoints.toLocaleString("es-ES")}+ PTS
+                      </span>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
