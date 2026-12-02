@@ -14,14 +14,14 @@ function estimateInitialFontSize(length: number): number {
 }
 
 interface CalculatorReadoutProps {
-  value: number;
+  value: number | string;
   icon: React.ReactNode;
   valueClassName?: string;
   ariaLabel: string;
 }
 
 /**
- * Calculator-style numeric readout that dynamically scales its font size
+ * Calculator-style readout that dynamically scales its font size
  * between 10px and 22px to fit the available container width without overflowing.
  */
 export function CalculatorReadout({
@@ -31,7 +31,10 @@ export function CalculatorReadout({
   ariaLabel,
 }: CalculatorReadoutProps) {
   const formattedValue = React.useMemo(
-    () => Math.max(0, Math.floor(value)).toLocaleString("es-ES", { useGrouping: "always" }),
+    () =>
+      typeof value === "string"
+        ? value
+        : Math.max(0, Math.floor(value)).toLocaleString("es-ES", { useGrouping: "always" }),
     [value],
   );
   const containerRef = React.useRef<HTMLDivElement>(null);

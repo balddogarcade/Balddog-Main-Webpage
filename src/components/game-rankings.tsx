@@ -14,6 +14,20 @@ interface GameRankingsProps {
   topPlayed: ArcadeGameStat[];
 }
 
+function PlayActionButton({ slug, title }: { slug: string; title: string }) {
+  return (
+    <TrackedLink
+      href={`/games/${encodeURIComponent(slug)}`}
+      source="home_game_rankings_play"
+      label={title}
+      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none bg-arcade-magenta px-2.5 text-[11px] font-mono font-bold text-pure-white hover:opacity-90 transition-opacity"
+    >
+      <Play className="h-3 w-3 fill-current" />
+      Jugar
+    </TrackedLink>
+  );
+}
+
 function GamePosterCard({
   game,
   rank,
@@ -97,26 +111,18 @@ function GamePosterCard({
               valueClassName="text-pure-white"
               ariaLabel={`Descargas: ${Math.max(0, Math.floor(game.download_count)).toLocaleString("es-ES", { useGrouping: "always" })}`}
             />
-            <TrackedLink
-              href={`/games/${encodeURIComponent(game.slug)}`}
-              source="home_game_rankings_play"
-              label={game.title}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none bg-arcade-magenta px-2.5 text-[11px] font-mono font-bold text-pure-white hover:opacity-90 transition-opacity"
-            >
-              <Play className="h-3 w-3 fill-current" />
-              Jugar
-            </TrackedLink>
+            <PlayActionButton slug={game.slug} title={game.title} />
           </div>
         ) : (
-          <div className="pt-2 border-t border-charcoal/70 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-muted-gray inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-arcade-amber" />
-                Tiempo
-              </span>
-              <span className="font-bold text-pure-white">
-                {formatPlayDuration(game.total_play_seconds)}
-              </span>
+          <div className="pt-2 border-t border-charcoal/70 space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs font-mono">
+              <CalculatorReadout
+                value={formatPlayDuration(game.total_play_seconds)}
+                icon={<Clock className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />}
+                valueClassName="text-pure-white"
+                ariaLabel={`Tiempo jugado: ${formatPlayDuration(game.total_play_seconds)}`}
+              />
+              <PlayActionButton slug={game.slug} title={game.title} />
             </div>
             <div className="h-1 w-full rounded-none bg-graphite overflow-hidden">
               <div
