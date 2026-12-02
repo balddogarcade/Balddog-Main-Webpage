@@ -5,7 +5,6 @@ import Image from "next/image";
 import {
   Download,
   ExternalLink,
-  FileCode,
   QrCode,
   ShieldCheck,
   Terminal,
@@ -14,12 +13,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { trackDownload, trackNavigation } from "@/lib/analytics";
-
-const INSTALL_STEPS = [
-  "Descarga el archivo APK desde el botón o escaneando el QR.",
-  "Acepta “Instalar fuentes desconocidas” en tu navegador si te lo solicita.",
-  "Abre la app, inicia sesión y ¡a jugar!",
-];
 
 const BUILD_SPECS = [
   { label: "Application ID", value: "dog.bald.arcade", valueClass: "text-pure-white" },
@@ -37,8 +30,6 @@ export function DownloadSection() {
     "https://github.com/balddogarcade/Balddog-Android-App/releases/latest/download/app-release.apk";
   const releasePageUrl =
     "https://github.com/balddogarcade/Balddog-Android-App/releases/latest";
-  const sha256Url =
-    "https://github.com/balddogarcade/Balddog-Android-App/releases/latest/download/app-release.apk.sha256";
 
   return (
     <section
@@ -69,8 +60,8 @@ export function DownloadSection() {
 
       <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-          {/* Right Column Only: Header, QR + Download CTAs, Install Steps, Transparency & Specs */}
-          <div className="lg:col-start-6 lg:col-span-7 flex flex-col items-start space-y-6 text-left">
+          {/* Right Column Only: Header, QR + Download CTAs & Specs */}
+          <div className="lg:col-start-7 lg:col-span-6 flex flex-col items-start space-y-6 text-left">
             <div className="w-full flex flex-col items-start lg:items-end text-left lg:text-right space-y-4">
               <Badge
                 variant="arcade"
@@ -179,81 +170,10 @@ export function DownloadSection() {
                   </div>
                 </div>
               </div>
-
-              {/* Quick Sideload Steps */}
-              <div className="pt-5 border-t border-charcoal/80">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-gray block mb-2.5">
-                  ¿Cómo instalar en tu dispositivo Android?
-                </span>
-                <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-silver-gray">
-                  {INSTALL_STEPS.map((step, idx) => (
-                    <li
-                      key={step}
-                      className="flex items-start gap-2 bg-obsidian/70 p-3 rounded-none border border-charcoal"
-                    >
-                      <span className="font-mono text-arcade-magenta font-bold">
-                        {idx + 1}.
-                      </span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
             </div>
 
-            {/* VirusTotal Transparency & Technical Specs inside Right Column */}
-            <div className="w-full grid grid-cols-1 gap-4">
-              <div className="p-4 sm:p-5 rounded-none border border-emerald-500/30 bg-obsidian/80 backdrop-blur-sm space-y-2.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <span className="font-display text-xs font-bold uppercase tracking-wider text-pure-white">
-                      Transparencia y Análisis VirusTotal
-                    </span>
-                  </div>
-                  <Badge
-                    variant="mono"
-                    className="border-emerald-500/40 text-emerald-400"
-                  >
-                    SLSA + SHA-256
-                  </Badge>
-                </div>
-                <p className="text-xs text-silver-gray leading-relaxed">
-                  Cada release oficial se compila de forma reproducible en GitHub
-                  Actions, incluye atestación{" "}
-                  <span className="text-pure-white font-medium">
-                    SLSA Build Provenance
-                  </span>{" "}
-                  y se analiza con{" "}
-                  <span className="text-pure-white font-medium">
-                    VirusTotal API v3
-                  </span>
-                  . Revisa el reporte público y el checksum{" "}
-                  <code className="font-mono text-emerald-400">SHA-256</code>{" "}
-                  antes de instalar.
-                </p>
-                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono">
-                  <a
-                    href={releasePageUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:underline"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    <span>Ver reporte VirusTotal y notas del Release</span>
-                  </a>
-                  <a
-                    href={sha256Url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-silver-gray hover:text-pure-white hover:underline"
-                  >
-                    <FileCode className="h-3.5 w-3.5" />
-                    <span>app-release.apk.sha256</span>
-                  </a>
-                </div>
-              </div>
-
+            {/* Technical Specs inside Right Column */}
+            <div className="w-full">
               <div className="p-4 sm:p-5 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm space-y-3">
                 <div className="flex items-center justify-between pb-2.5 border-b border-charcoal">
                   <div className="flex items-center gap-2">
