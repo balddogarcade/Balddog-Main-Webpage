@@ -1,11 +1,11 @@
 import * as React from "react";
 import Image from "next/image";
 import { TrackedLink } from "@/components/tracked-link";
-import { Download, Clock, Users, Flame, Trophy } from "lucide-react";
+import { Download, Clock, Gamepad2, Flame, Trophy, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { CalculatorReadout } from "@/components/ui/calculator-readout";
 import {
   type ArcadeGameStat,
-  formatCompactNumber,
   formatPlayDuration,
 } from "@/lib/arcade-stats";
 
@@ -44,8 +44,8 @@ function GamePosterCard({
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 18vw"
         />
 
-        {/* Rank Badge */}
-        <div className="absolute top-2.5 left-2.5">
+        {/* Rank & Players/Mode Badges */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
           <span
             className={`inline-flex items-center justify-center rounded-none px-2.5 py-1 font-mono text-xs font-bold backdrop-blur-md border ${
               isFirst
@@ -57,6 +57,15 @@ function GamePosterCard({
           >
             #{rank}
           </span>
+          <span className="inline-flex items-center gap-1 rounded-none bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-medium text-pure-white backdrop-blur-md">
+            <Gamepad2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+            {game.max_players}P
+          </span>
+          {game.is_coop && (
+            <span className="inline-flex items-center rounded-none bg-obsidian/85 border border-steel px-2 py-0.5 text-xs font-mono font-medium text-pure-white backdrop-blur-md">
+              Co-op
+            </span>
+          )}
         </div>
 
         {/* System Badge */}
@@ -78,24 +87,25 @@ function GamePosterCard({
           >
             {game.title}
           </TrackedLink>
-          <div className="flex items-center gap-2 mt-1 text-[11px] font-mono text-muted-gray">
-            <span className="inline-flex items-center gap-1">
-              <Users className="h-3 w-3" />
-              {game.max_players}P
-            </span>
-            {game.is_coop && <span>• Co-op</span>}
-          </div>
         </div>
 
         {mode === "downloads" ? (
-          <div className="pt-2 border-t border-charcoal/70 flex items-center justify-between text-xs font-mono">
-            <span className="text-muted-gray inline-flex items-center gap-1">
-              <Download className="h-3.5 w-3.5 text-arcade-magenta" />
-              Descargas
-            </span>
-            <span className="font-bold text-pure-white">
-              {formatCompactNumber(game.download_count)}
-            </span>
+          <div className="pt-2 border-t border-charcoal/70 flex items-center justify-between gap-2 text-xs font-mono">
+            <CalculatorReadout
+              value={game.download_count}
+              icon={<Download className="h-4 w-4 shrink-0 text-arcade-magenta" aria-hidden="true" />}
+              valueClassName="text-pure-white"
+              ariaLabel={`Descargas: ${Math.max(0, Math.floor(game.download_count)).toLocaleString("es-ES", { useGrouping: "always" })}`}
+            />
+            <TrackedLink
+              href={`/games/${encodeURIComponent(game.slug)}`}
+              source="home_game_rankings_play"
+              label={game.title}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none bg-arcade-magenta px-2.5 text-[11px] font-mono font-bold text-pure-white hover:opacity-90 transition-opacity"
+            >
+              <Play className="h-3 w-3 fill-current" />
+              Jugar
+            </TrackedLink>
           </div>
         ) : (
           <div className="pt-2 border-t border-charcoal/70 space-y-1.5">

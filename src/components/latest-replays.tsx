@@ -10,86 +10,7 @@ import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { trackModal, trackNavigation, trackShare } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
-
-const SCORE_MAX_FONT_PX = 22;
-const SCORE_MIN_FONT_PX = 10;
-
-function estimateInitialScoreFontSize(length: number): number {
-  if (length <= 4) return SCORE_MAX_FONT_PX;
-  if (length <= 6) return 19;
-  if (length <= 8) return 16;
-  if (length <= 10) return 14;
-  return 12;
-}
-
-function CalculatorScore({ score }: { score: number }) {
-  const formattedScore = React.useMemo(
-    () => score.toLocaleString("es-ES", { useGrouping: "always" }),
-    [score],
-  );
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const textRef = React.useRef<HTMLSpanElement>(null);
-  const [fontSize, setFontSize] = React.useState<number>(() =>
-    estimateInitialScoreFontSize(formattedScore.length),
-  );
-
-  React.useLayoutEffect(() => {
-    const container = containerRef.current;
-    const text = textRef.current;
-    if (!container || !text) return;
-
-    const fitScore = () => {
-      const availableWidth = container.clientWidth;
-      if (availableWidth <= 0) return;
-
-      text.style.fontSize = `${SCORE_MAX_FONT_PX}px`;
-      const neededWidth = text.scrollWidth;
-
-      let nextSize = SCORE_MAX_FONT_PX;
-      if (neededWidth > availableWidth) {
-        nextSize = Math.max(
-          SCORE_MIN_FONT_PX,
-          Math.floor(((SCORE_MAX_FONT_PX * availableWidth) / neededWidth) * 2) / 2,
-        );
-        text.style.fontSize = `${nextSize}px`;
-        while (text.scrollWidth > availableWidth && nextSize > SCORE_MIN_FONT_PX) {
-          nextSize = Math.max(SCORE_MIN_FONT_PX, nextSize - 0.5);
-          text.style.fontSize = `${nextSize}px`;
-        }
-      }
-
-      setFontSize(nextSize);
-    };
-
-    fitScore();
-
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fitScore);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [formattedScore]);
-
-  return (
-    <div
-      className="flex-1 min-w-0 h-8 flex items-center justify-between gap-1.5 bg-obsidian/90 border border-charcoal/80 px-2 rounded-none"
-      aria-label={`Puntaje: ${formattedScore}`}
-    >
-      <Coins className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />
-      <div
-        ref={containerRef}
-        className="flex-1 min-w-0 overflow-hidden flex items-center justify-end"
-      >
-        <span
-          ref={textRef}
-          style={{ fontSize: `${fontSize}px` }}
-          className="font-mono font-bold tabular-nums leading-none whitespace-nowrap text-arcade-amber text-right"
-        >
-          {formattedScore}
-        </span>
-      </div>
-    </div>
-  );
-}
+import { CalculatorReadout } from "@/components/ui/calculator-readout";
 
 export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
   const [activeReplay, setActiveReplay] =
@@ -226,7 +147,11 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
                   </div>
 
                   <div className="pt-2 border-t border-charcoal/70 flex items-center justify-between gap-2 text-xs font-mono">
-                    <CalculatorScore score={item.score} />
+                    <CalculatorReadout
+                      value={item.score}
+                      icon={<Coins className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />}
+                      ariaLabel={`Puntaje: ${Math.max(0, Math.floor(item.score)).toLocaleString("es-ES", { useGrouping: "always" })}`}
+                    />
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
