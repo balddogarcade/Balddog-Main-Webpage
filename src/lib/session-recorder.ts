@@ -2,6 +2,11 @@ import { trackGameSessionEnd, trackLeaderboardSubmit } from "@/lib/analytics";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { computeSha256Hex } from "@/lib/ipfs-utils";
 import { measureAsync } from "@/lib/performance";
+import {
+  buildMatchHistoryRpcPayload,
+  buildPlaySessionRpcPayload,
+  postTelemetryRpc,
+} from "@/lib/session-telemetry-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
@@ -58,29 +63,32 @@ export async function flushPlaySessionTelemetry(params: {
       "Content-Type": "application/json",
     };
 
-    await Promise.allSettled([
-      fetch(`${base}/rest/v1/rpc/record_play_session`, {
-        method: "POST",
+    const endedAt = new Date();
+    await Promise.all([
+      postTelemetryRpc({
+        url: `${base}/rest/v1/rpc/record_play_session`,
+        rpcName: "record_play_session",
         headers,
-        keepalive: Boolean(params.keepalive),
-        body: JSON.stringify({
-          p_game_id: params.gameId,
-          p_play_seconds: playSec,
-        }),
+        keepalive: params.keepalive,
+        body: buildPlaySessionRpcPayload(params.gameId, playSec, true),
+        onError: (err) =>
+          recordNonFatal(err, { area: "session", action: "record_play_session" }),
       }),
-      fetch(`${base}/rest/v1/rpc/record_match_history`, {
-        method: "POST",
+      postTelemetryRpc({
+        url: `${base}/rest/v1/rpc/record_match_history`,
+        rpcName: "record_match_history",
         headers,
-        keepalive: Boolean(params.keepalive),
-        body: JSON.stringify({
-          p_game_id: params.gameId,
-          p_mode: "local",
-          p_is_private: false,
-          p_participant_ids: [params.uid],
-          p_duration_seconds: playSec,
-          p_score: params.score,
-          p_client_session_id: params.sessionUuid,
+        keepalive: params.keepalive,
+        body: buildMatchHistoryRpcPayload({
+          gameId: params.gameId,
+          uid: params.uid,
+          durationSeconds: playSec,
+          score: params.score,
+          sessionUuid: params.sessionUuid,
+          endedAt,
         }),
+        onError: (err) =>
+          recordNonFatal(err, { area: "session", action: "record_match_history" }),
       }),
     ]);
   } catch (err) {
