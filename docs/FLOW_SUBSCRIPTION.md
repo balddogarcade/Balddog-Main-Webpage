@@ -42,7 +42,7 @@ Un workflow programado en GitHub Actions (`0 4 * * *` UTC) ejecuta diariamente `
 
 ## 4. Esquema de Base de Datos
 
-Las migraciones SQL viven centralizadas en `Balddog-Android-App/supabase/migrations/`:
+Las migraciones SQL viven centralizadas en `Balddog-Database-Info/supabase/migrations/`:
 - `062_flow_subscriptions.sql`
 - `063_get_supporter_usernames_rpc.sql`
 - `064_supporter_prepaid_months.sql`
