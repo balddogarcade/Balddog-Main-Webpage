@@ -1,6 +1,5 @@
 import { Navbar } from "@/components/navbar";
 import { HomeLiveSections } from "@/components/home-live-sections";
-import { Features } from "@/components/features";
 import { DownloadSection } from "@/components/download-section";
 import { Philosophy } from "@/components/philosophy";
 import { Footer } from "@/components/footer";
@@ -15,7 +14,6 @@ export default async function Home() {
       <main className="flex-1">
         <HomeLiveSections initialStats={stats} />
         <DownloadSection />
-        <Features />
         <Philosophy />
       </main>
       <Footer />

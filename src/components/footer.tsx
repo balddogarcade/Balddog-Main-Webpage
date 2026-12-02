@@ -115,11 +115,6 @@ export function Footer() {
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href="/#features" className="hover:text-pure-white transition-colors">
-                  Características
-                </TrackedLink>
-              </li>
-              <li>
                 <TrackedLink source="footer" href="/#download" className="hover:text-pure-white transition-colors">
                   Centro de Descarga
                 </TrackedLink>
