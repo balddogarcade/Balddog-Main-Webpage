@@ -1,4 +1,4 @@
-import type { PublicGame } from "@/types/game";
+import type { GameScoreConfig, PublicGame } from "@/types/game";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -68,4 +68,32 @@ export async function getPublicGameBySlug(slug: string): Promise<PublicGame | nu
     `select=${PUBLIC_GAME_SELECT}&slug=eq.${encodeURIComponent(slug)}&limit=1`
   );
   return rows[0] ?? null;
+}
+
+/**
+ * Obtiene en tiempo de ejecución el `score_config` más reciente desde Supabase
+ * para evitar expresiones `lboard` desactualizadas en páginas estáticas.
+ */
+export async function getLiveGameScoreConfig(
+  slug: string
+): Promise<GameScoreConfig | null> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !slug) return null;
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/games?select=score_config&slug=eq.${encodeURIComponent(slug)}&limit=1`,
+      {
+        cache: "no-store",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ score_config?: GameScoreConfig | null }>;
+    return rows[0]?.score_config ?? null;
+  } catch {
+    return null;
+  }
 }

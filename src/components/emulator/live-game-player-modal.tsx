@@ -28,6 +28,7 @@ import {
 } from "@/components/emulator/touch-overlay";
 import { trackGameLaunch, trackModal } from "@/lib/analytics";
 import { parseCrc32Hex } from "@/lib/bsv-encoder";
+import { getLiveGameScoreConfig } from "@/lib/games";
 import {
   buildJoypadMaskFromGamepad,
   buildJoypadMaskFromKeyboard,
@@ -132,6 +133,9 @@ export function LiveGamePlayerModal({
   const prevSubmittedScoreRef = React.useRef(0);
   const prevLboardTriggeredRef = React.useRef(false);
   const prevLboardActiveRef = React.useRef(false);
+  const resolvedLboardExprRef = React.useRef<string | null>(
+    game.score_config?.lboard ?? null
+  );
   const pendingExportRef = React.useRef<{
     promise: Promise<void>;
     resolve: () => void;
@@ -395,14 +399,20 @@ export function LiveGamePlayerModal({
         setStage("downloading");
         inFlightStepRef.current = false;
 
-        const asset = await downloadStandaloneGameRom(
-          game,
-          (p) => {
-            if (!cancelled) setIpfsProgress(p);
-          },
-          abortController.signal
-        );
+        const [asset, liveScoreConfig] = await Promise.all([
+          downloadStandaloneGameRom(
+            game,
+            (p) => {
+              if (!cancelled) setIpfsProgress(p);
+            },
+            abortController.signal
+          ),
+          getLiveGameScoreConfig(game.slug),
+        ]);
         if (cancelled) return;
+        if (liveScoreConfig?.lboard?.trim()) {
+          resolvedLboardExprRef.current = liveScoreConfig.lboard;
+        }
 
         setStage("booting");
         const audioHandle = await createEmulatorAudio();
@@ -442,7 +452,7 @@ export function LiveGamePlayerModal({
                   mode: "live",
                   romFilename: asset.filename,
                   assets: [{ filename: asset.filename, data: romCopy.buffer }],
-                  lboardExpr: game.score_config?.lboard ?? null,
+                  lboardExpr: resolvedLboardExprRef.current,
                   romCrc32: parseCrc32Hex(game.crc32),
                 },
                 [romCopy.buffer]
@@ -791,7 +801,7 @@ export function LiveGamePlayerModal({
     setIsPaused(false);
     workerRef.current.postMessage({
       type: "reset",
-      lboardExpr: game.score_config?.lboard ?? null,
+      lboardExpr: resolvedLboardExprRef.current,
     });
     addBreadcrumb("live_player", `reset_1cc_${game.slug}`);
   };
