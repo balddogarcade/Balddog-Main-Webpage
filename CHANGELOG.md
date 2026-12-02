@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-02
+
 ### Security
 - Added `overrides` in `package.json` for `ws` (`^8.23.0`), `terser` (`^5.51.3`), and `@grpc/grpc-js` (`^1.13.6`) to resolve Dependabot and Trivy security advisories (`CVE-2026-140009`, `CVE-2026-140012`, `CVE-2026-101915`, `CVE-2026-101916`).
 - Added explicit `permissions: {}` to `.github/workflows/flow-expire-cron.yml` to enforce least-privilege `GITHUB_TOKEN` permissions (`TokenPermissionsID`).
@@ -224,7 +226,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.6...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.7...HEAD
+[0.4.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.3...v0.4.4
