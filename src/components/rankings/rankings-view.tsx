@@ -307,7 +307,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           <select
             value={selectedGameId}
             onChange={(e) => handleSelectGame(e.target.value)}
-            className="bg-carbon border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none focus:border-steel"
+            className="bg-carbon border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none focus:border-steel cursor-pointer"
           >
             {rankedGames.map((g) => (
               <option key={g.id} value={g.id}>

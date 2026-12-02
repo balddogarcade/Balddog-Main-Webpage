@@ -298,16 +298,21 @@ export function MyProfileView() {
         ).map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
+          const isSupporterTab = item.id === "supporter";
+          const tabColorClasses = isSupporterTab
+            ? active
+              ? "bg-amber-500/20 text-amber-100 border-amber-400/80 font-bold"
+              : "bg-amber-500/10 text-amber-200 border-amber-500/35 hover:bg-amber-500/15 hover:border-amber-400/60"
+            : active
+              ? "bg-pure-white text-pure-black border-pure-white font-bold"
+              : "bg-carbon text-silver-gray border-charcoal hover:border-steel";
+
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase border transition-colors ${
-                active
-                  ? "bg-pure-white text-pure-black border-pure-white font-bold"
-                  : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
-              }`}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ${tabColorClasses}`}
             >
               <Icon className="h-3.5 w-3.5" />
               {item.label}
