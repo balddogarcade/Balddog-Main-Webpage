@@ -12,7 +12,7 @@ La web está construida con **Next.js 16 (App Router + Turbopack)** usando expor
   - `next.config.ts` define `output: "export"` y `images: { unoptimized: true }`.
   - Todas las páginas (`/`, `/games/`, `/rankings/`, `/wiki/`, `/terms/`, `/privacy/`, `/rooms/`, `/profile/`, `/auth/callback/`) se sirven directo desde la CDN de Cloudflare Pages con **0 ms de CPU**, eliminando errores 1102 en el plan Free.
   - Los datos dinámicos (rankings en vivo, últimas repeticiones, salas abiertas, perfiles públicos) se hidratan y refrescan en el navegador contra Supabase usando `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-  - Las rutas dinámicas infinitas (`/u/*`, `/replays/*`, `/room/*`, y fallback `/games/*`) se resuelven mediante `public/_redirects` (`200` rewrite hacia sus shells estáticos `_`).
+  - Las rutas dinámicas infinitas (`/u/*`, `/replays/*`, `/room/*`, y fallback `/games/*`) se resuelven mediante fallbacks ligeros en `functions/{u,replays,room,games}/[[path]].ts` (`functions/_lib/spa-fallback.ts`, soportando `GET` y `HEAD`) hacia sus shells estáticos `_`.
 - **Backend Ligero (`functions/api/**`):**
   - Cloudflare Pages Functions escritas en TypeScript puro (sin Next.js/React/OpenNext, `< 2 ms` de CPU) manejan exclusivamente operaciones con secretos de servidor:
     - `functions/api/flow/*`: pagos, webhook (`callback.ts`), retornos, cancelación y cron de expiración con Flow Chile (`HMAC-SHA256` vía `crypto.subtle`).

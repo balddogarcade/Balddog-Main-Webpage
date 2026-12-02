@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-02
+
+### Fixed
+- Replaced `public/_redirects` with lightweight Cloudflare Pages Function fallbacks (`functions/{u,replays,room,games}/[[path]].ts` and `functions/_lib/spa-fallback.ts`) supporting both `GET` and `HEAD` requests so dynamic profile, replay, room, and catalog fallback URLs consistently return `HTTP 200` on `bald.dog`.
+
+### Security
+- Protected `POST /api/flow/expire-cron` with `FLOW_CRON_SECRET` (`Authorization: Bearer ...`) across Cloudflare Pages and `.github/workflows/flow-expire-cron.yml`, and completed Flow Production cutover documentation (`docs/FLOW_SUBSCRIPTION.md`, `docs/CLOUDFLARE_AND_RELEASES.md`, `AGENTS.md`, `README.md`).
+
 ## [0.4.0] - 2026-12-02
 
 ### Changed
@@ -179,7 +187,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
 [Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...HEAD
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...v0.4.0
 [0.3.19]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.18...v0.3.19
 [0.3.18]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.17...v0.3.18
