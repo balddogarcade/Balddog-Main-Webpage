@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.13] - 2026-12-02
+
+### Changed
+- Redesigned the home **Los favoritos del catálogo IPFS.** and **Donde se acumulan más horas de juego.** cards in `GameRankings` (`src/components/game-rankings.tsx`) by moving player count (`{max_players}P`) and `Co-op` into separate stacked badges inside the `3:4` poster image, adding a shared `PlayActionButton` (`Jugar`, `h-8`), and extracting `CalculatorReadout` (`src/components/ui/calculator-readout.tsx`) so download counts and play durations share the same dynamic calculator readout (`10px`–`22px` scaling) and `text-arcade-amber` color palette as `LatestReplays`.
+
 ## [0.4.12] - 2026-12-02
 
 ### Added
@@ -254,7 +259,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.9...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.13...HEAD
+[0.4.13]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.12...v0.4.13
+[0.4.12]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.11...v0.4.12
+[0.4.11]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.10...v0.4.11
+[0.4.10]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.9...v0.4.10
 [0.4.9]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.6...v0.4.7
