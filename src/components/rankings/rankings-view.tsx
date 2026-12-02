@@ -5,9 +5,15 @@ import Link from "next/link";
 import { Gamepad2, Globe, Loader2, Trophy } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { useAuth } from "@/components/auth/auth-context";
 import { FollowButton } from "@/components/social/follow-button";
-import { getArcadeRank } from "@/lib/arcade-profile";
+import { getArcadeRank, getGlobalPointsByUsernames } from "@/lib/arcade-profile";
 import { recordNonFatal } from "@/lib/diagnostics";
+import {
+  extractFollowingUserIds,
+  isUserFollowed,
+  updateFollowingSet,
+} from "@/lib/follow-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PublicGame } from "@/types/game";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
@@ -33,9 +39,13 @@ interface GameLeaderRow {
   verification_status: string;
   is_following?: boolean;
   is_supporter?: boolean;
+  global_points?: number | null;
 }
 
+const EMPTY_FOLLOWING_IDS = new Set<string>();
+
 export function RankingsView({ games }: { games: PublicGame[] }) {
+  const { user } = useAuth();
   const rankedGames = React.useMemo(
     () => games.filter((g) => Boolean(g.score_config?.lboard?.trim())),
     [games]
@@ -46,7 +56,37 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
   );
   const [globalRows, setGlobalRows] = React.useState<GlobalLeaderRow[]>([]);
   const [gameRows, setGameRows] = React.useState<GameLeaderRow[]>([]);
+  const [followingIds, setFollowingIds] = React.useState<Set<string>>(() => new Set());
   const [loading, setLoading] = React.useState(true);
+  const activeFollowingIds = user?.id ? followingIds : EMPTY_FOLLOWING_IDS;
+
+  React.useEffect(() => {
+    const userId = user?.id;
+    if (!userId) return;
+
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+
+    async function loadFollowing() {
+      try {
+        const { data, error } = await supabase.rpc("get_follow_list", {
+          p_user_id: userId,
+          p_kind: "following",
+        });
+        if (error) throw error;
+        if (active) {
+          setFollowingIds(extractFollowingUserIds(data));
+        }
+      } catch (err) {
+        recordNonFatal(err, { area: "rankings", action: "load_following" });
+      }
+    }
+
+    void loadFollowing();
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   React.useEffect(() => {
     let active = true;
@@ -72,10 +112,20 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           if (error) throw error;
           if (active && Array.isArray(data)) {
             const rows = data as GameLeaderRow[];
-            const supporters = await getSupporterUsernames(rows.map((r) => r.username));
-            setGameRows(
-              rows.map((r) => ({ ...r, is_supporter: supporters.has(r.username) }))
-            );
+            const rowUsernames = rows.map((r) => r.username);
+            const [supporters, globalPointsMap] = await Promise.all([
+              getSupporterUsernames(rowUsernames),
+              getGlobalPointsByUsernames(rowUsernames),
+            ]);
+            if (active) {
+              setGameRows(
+                rows.map((r) => ({
+                  ...r,
+                  is_supporter: supporters.has(r.username),
+                  global_points: globalPointsMap.get(r.username) ?? null,
+                }))
+              );
+            }
           }
         }
       } catch (err) {
@@ -178,9 +228,15 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                     </span>
                     <FollowButton
                       targetUserId={row.user_id}
-                      initialFollowing={Boolean(row.is_following)}
+                      initialFollowing={isUserFollowed(row.user_id, row.is_following, activeFollowingIds)}
+                      followingLabel="Amigos"
                       source="rankings_global"
                       compact
+                      onFollowChange={(isNowFollowing) =>
+                        setFollowingIds((prev) =>
+                          updateFollowingSet(prev, row.user_id, isNowFollowing)
+                        )
+                      }
                     />
                   </div>
                 </div>
@@ -211,7 +267,11 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                     href={`/u/${encodeURIComponent(row.username)}`}
                     className="text-pure-white font-bold hover:text-arcade-magenta truncate"
                   >
-                    @{row.username}
+                    @<UsernameWithBadge
+                      username={row.username}
+                      isSupporter={row.is_supporter}
+                      globalPoints={row.global_points}
+                    />
                   </Link>
                   <span className="hidden sm:inline-block text-[10px] uppercase text-muted-gray">
                     {row.verification_status}
@@ -225,9 +285,15 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
                   </span>
                   <FollowButton
                     targetUserId={row.user_id}
-                    initialFollowing={Boolean(row.is_following)}
+                    initialFollowing={isUserFollowed(row.user_id, row.is_following, activeFollowingIds)}
+                    followingLabel="Amigos"
                     source="rankings_game"
                     compact
+                    onFollowChange={(isNowFollowing) =>
+                      setFollowingIds((prev) =>
+                        updateFollowingSet(prev, row.user_id, isNowFollowing)
+                      )
+                    }
                   />
                 </div>
               </div>

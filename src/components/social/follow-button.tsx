@@ -11,6 +11,7 @@ export function FollowButton({
   targetUserId,
   targetUsername,
   initialFollowing = false,
+  followingLabel,
   source,
   compact = false,
   onFollowChange,
@@ -18,12 +19,26 @@ export function FollowButton({
   targetUserId?: string;
   targetUsername?: string;
   initialFollowing?: boolean;
+  followingLabel?: string;
   source: string;
   compact?: boolean;
   onFollowChange?: (following: boolean) => void;
 }) {
   const { user, profile, openAuthModal } = useAuth();
-  const [following, setFollowing] = React.useState(initialFollowing);
+  const [followingOverride, setFollowingOverride] = React.useState<{
+    base: boolean;
+    value: boolean;
+  } | null>(null);
+  const following =
+    followingOverride && followingOverride.base === initialFollowing
+      ? followingOverride.value
+      : initialFollowing;
+  const setFollowing = React.useCallback(
+    (value: boolean) => {
+      setFollowingOverride({ base: initialFollowing, value });
+    },
+    [initialFollowing]
+  );
   const [resolvedUserId, setResolvedUserId] = React.useState<string | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -47,7 +62,7 @@ export function FollowButton({
     return () => {
       cancelled = true;
     };
-  }, [user, targetUserId, targetUsername]);
+  }, [user, targetUserId, targetUsername, setFollowing]);
 
   if (targetUserId && user?.id === targetUserId) return null;
   if (targetUsername && profile?.username === targetUsername) return null;
@@ -122,6 +137,8 @@ export function FollowButton({
         type="button"
         disabled={busy}
         onClick={() => void handleToggle()}
+        title={following ? (followingLabel ? "Ya son amigos" : "Siguiendo") : "Seguir"}
+        aria-label={following ? (followingLabel ? "Ya son amigos" : "Siguiendo") : "Seguir"}
         className={`inline-flex items-center gap-1.5 border text-xs font-mono transition-colors rounded-none disabled:opacity-50 ${
           compact ? "px-2 py-1" : "px-3 py-1.5"
         } ${
@@ -133,7 +150,7 @@ export function FollowButton({
         {following ? (
           <>
             <UserCheck className="h-3.5 w-3.5" />
-            {!compact && <span>Siguiendo</span>}
+            {(followingLabel || !compact) && <span>{followingLabel ?? "Siguiendo"}</span>}
           </>
         ) : (
           <>

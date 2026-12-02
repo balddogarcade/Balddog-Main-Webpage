@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-02
+
+### Fixed
+- Validated the logged-in user's `following` list in `RankingsView` (`src/components/rankings/rankings-view.tsx`) via `get_follow_list` RPC for both **Ranking Global** and **Por Juego (1CC)**, displaying `"Amigos"` (`title="Ya son amigos"`) on `FollowButton` (`src/components/social/follow-button.tsx`) when a ranked player is already followed, and keeping `initialFollowing` synchronized across state updates and auth changes (`src/lib/follow-utils.ts`).
+
 ## [0.4.1] - 2026-12-02
 
 ### Fixed
@@ -186,8 +191,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...HEAD
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.19...v0.4.0
 [0.3.19]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.3.18...v0.3.19

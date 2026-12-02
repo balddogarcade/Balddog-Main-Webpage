@@ -264,6 +264,7 @@ export function toReplayModalItem(
     verification_status: scoreItem.verification_status,
     achieved_at: scoreItem.achieved_at,
     username: profile.username,
+    global_points: profile.global_points,
     country_code: profile.country_code,
     avatar_seed: profile.avatar_seed,
     game_slug: scoreItem.game_slug,
@@ -332,4 +333,83 @@ export async function getPublicWebProfile(
   } catch {
     return null;
   }
+}
+
+/**
+ * Resolves global_points for a list of usernames using the public
+ * `get_global_leaderboard` RPC, falling back to `getPublicWebProfile`
+ * for any username missing from the leaderboard response.
+ */
+export async function getGlobalPointsByUsernames(
+  usernames: Array<string | null | undefined>
+): Promise<Map<string, number>> {
+  const unique = Array.from(
+    new Set(usernames.filter((u): u is string => Boolean(u && u.trim())).map((u) => u.trim()))
+  );
+  const pointsMap = new Map<string, number>();
+  if (unique.length === 0) return pointsMap;
+
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return pointsMap;
+  }
+
+  const wanted = new Set(unique);
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/get_global_leaderboard`,
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+        signal: controller.signal,
+      }
+    );
+    clearTimeout(timeout);
+
+    if (response.ok) {
+      const rows = (await response.json()) as Array<{
+        username?: string;
+        global_points?: number | null;
+      }>;
+      if (Array.isArray(rows)) {
+        for (const row of rows) {
+          if (
+            row.username &&
+            wanted.has(row.username) &&
+            typeof row.global_points === "number"
+          ) {
+            pointsMap.set(row.username, row.global_points);
+          }
+        }
+      }
+    }
+  } catch {
+    // Continúa con fallback por perfil público para los usuarios faltantes
+  }
+
+  const missing = unique.filter((u) => !pointsMap.has(u));
+  if (missing.length > 0) {
+    const profiles = await Promise.all(
+      missing.map((u) => getPublicWebProfile(u))
+    );
+    for (const profile of profiles) {
+      if (profile && typeof profile.global_points === "number") {
+        pointsMap.set(profile.username, profile.global_points);
+      }
+    }
+  }
+
+  return pointsMap;
 }

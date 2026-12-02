@@ -117,7 +117,11 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
                       seed={replay.avatar_seed || replay.username}
                       size={22}
                     />
-                    <UsernameWithBadge username={replay.username} isSupporter={replay.is_supporter} />
+                    <UsernameWithBadge
+                      username={replay.username}
+                      isSupporter={replay.is_supporter}
+                      globalPoints={replay.global_points}
+                    />
                     {flag && <span aria-hidden="true">{flag}</span>}
                   </Link>
                 </div>

@@ -25,6 +25,7 @@ export interface ReplayAssetRef {
   size_bytes: number;
 }
 
+import { getGlobalPointsByUsernames } from "@/lib/arcade-profile";
 import { getSupporterUsernames } from "@/lib/supporters";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -38,6 +39,7 @@ export interface LatestReplayItem {
   achieved_at: string;
   username: string;
   is_supporter?: boolean;
+  global_points?: number | null;
   country_code: string | null;
   avatar_seed: string | null;
   game_slug: string;
@@ -96,12 +98,15 @@ export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> 
 
     const baseUrl = supabaseUrl.replace(/\/+$/, "");
     if (Array.isArray(data.latest_replays)) {
-      const supporters = await getSupporterUsernames(
-        data.latest_replays.map((r) => r.username)
-      );
+      const replayUsernames = data.latest_replays.map((r) => r.username);
+      const [supporters, globalPointsMap] = await Promise.all([
+        getSupporterUsernames(replayUsernames),
+        getGlobalPointsByUsernames(replayUsernames),
+      ]);
       data.latest_replays = data.latest_replays.map((item) => ({
         ...item,
         is_supporter: supporters.has(item.username),
+        global_points: globalPointsMap.get(item.username) ?? null,
         replay_url: `${baseUrl}/storage/v1/object/public/replays/${item.replay_path}`,
       }));
     } else {

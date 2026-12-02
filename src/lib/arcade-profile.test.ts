@@ -1,6 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { getArcadeRank, computeArcadeBadges, sanitizeSocialLinks, type PublicWebProfile } from "./arcade-profile.ts";
+import {
+  getArcadeRank,
+  computeArcadeBadges,
+  sanitizeSocialLinks,
+  toReplayModalItem,
+  type PublicWebProfile,
+} from "./arcade-profile.ts";
 
 describe("getArcadeRank", () => {
   it("returns correct rank thresholds", () => {
@@ -73,5 +79,54 @@ describe("sanitizeSocialLinks", () => {
       github: "cjbaezilla",
     });
     assert.deepEqual(sanitizeSocialLinks(null), {});
+  });
+});
+
+describe("toReplayModalItem", () => {
+  it("propagates global_points from the public profile", () => {
+    const profile: PublicWebProfile = {
+      username: "cjbaezilla",
+      avatar_seed: "seed",
+      bio: null,
+      country_code: "CL",
+      is_private: false,
+      social_links: {},
+      total_plays: 10,
+      total_play_seconds: 1200,
+      global_points: 1500,
+      global_rank: 2,
+      first_places: 0,
+      podiums: 1,
+      total_1cc: 2,
+      verified_replays: 1,
+      netplay_matches: 0,
+      followers_count: 1,
+      following_count: 1,
+      high_scores: [],
+      recent_matches: [],
+    };
+    const item = toReplayModalItem(profile, {
+      game_id: "g1",
+      game_slug: "mslug",
+      game_title: "Metal Slug",
+      system: "NEOGEO",
+      rom_filename: "mslug.zip",
+      ipfs_cid: "Qm123",
+      size_bytes: 1000,
+      sha256: "abc",
+      crc32: "def",
+      bios: null,
+      parent: null,
+      score: 50000,
+      achieved_at: "2026-01-01T00:00:00Z",
+      rank: 1,
+      total_players: 10,
+      replay_path: "g1/u1.bsv.zst",
+      replay_url: "https://example.com/u1.bsv.zst",
+      replay_size_bytes: 512,
+      verification_status: "verified",
+    });
+    assert.ok(item);
+    assert.equal(item.global_points, 1500);
   });
 });

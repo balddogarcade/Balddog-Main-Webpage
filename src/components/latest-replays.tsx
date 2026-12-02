@@ -139,7 +139,11 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
                         />
                         <span className="truncate">
                           <span className="text-pure-white font-semibold group-hover/user:underline">
-                            <UsernameWithBadge username={item.username} isSupporter={item.is_supporter} />
+                            <UsernameWithBadge
+                              username={item.username}
+                              isSupporter={item.is_supporter}
+                              globalPoints={item.global_points}
+                            />
                           </span>
                           {item.country_code ? ` (${item.country_code})` : ""}
                         </span>
