@@ -142,7 +142,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
               <span>REPLAYS DETERMINISTAS 1CC</span>
             </Badge>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
-              Últimas 12 Repeticiones
+              Últimos 18 Récords
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-gray font-mono">
@@ -151,7 +151,7 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {replays.slice(0, 12).map((item) => {
+          {replays.slice(0, 18).map((item) => {
             const isVerified = item.verification_status === "verified";
 
             return (

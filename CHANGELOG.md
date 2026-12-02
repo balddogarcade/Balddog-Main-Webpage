@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-02
+
+### Changed
+- Renamed the home replays section heading from **"Últimas 12 Repeticiones"** to **"Últimos 18 Récords"** and expanded the rendered limit from 12 to 18 items in `LatestReplays` (`src/components/latest-replays.tsx`), matching the updated `get_public_arcade_stats()` Supabase RPC limit.
+
 ## [0.4.7] - 2026-12-02
 
 ### Security
