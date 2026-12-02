@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.11] - 2026-12-02
+
+### Changed
+- Redesigned the `Philosophy` home section (`src/components/philosophy.tsx`) into a left-aligned **Supporter** showcase (`$5.000 CLP / mes`, `👑` visual badge, fair-play / no pay-to-win clarification, server & infrastructure funding details, and direct CTAs to `/profile?tab=supporter` and `/wiki?article=supporter`), preserving only **"Niveles del Ranking Global"** and **"Insignias de Perfil"**.
+- Converted `public/images/suscripcion_web_bg.png` to optimized `public/images/suscripcion_web_bg.webp` (`234 KB`) with hero-style minimal left-only gradient shading and removed the original PNG.
+
 ## [0.4.10] - 2026-12-02
 
 ### Fixed

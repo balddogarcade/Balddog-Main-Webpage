@@ -1,7 +1,17 @@
 import * as React from "react";
 import Image from "next/image";
-import { Sparkles, Layers, HeartHandshake, Trophy, Award } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  CalendarClock,
+  Crown,
+  Server,
+  ShieldCheck,
+  Trophy,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { TrackedLink } from "@/components/tracked-link";
 import { getArcadeRank } from "@/lib/arcade-profile";
 
 const RANK_TIERS = [0, 150, 450, 900, 1500, 2000].map((pts) =>
@@ -35,99 +45,146 @@ const PROFILE_BADGES = [
   },
 ];
 
+const SUPPORTER_HIGHLIGHTS = [
+  {
+    icon: Server,
+    iconColor: "text-arcade-cyan",
+    title: "Mantiene el proyecto en pie",
+    description:
+      "Tu aporte financia servidores, almacenamiento de replays, distribución de la app y gastos operativos.",
+  },
+  {
+    icon: Crown,
+    iconColor: "text-arcade-amber",
+    title: "Insignia visual 👑",
+    description:
+      "Luce la corona junto a tu nombre de usuario en perfiles, rankings, repeticiones y barra de navegación.",
+  },
+  {
+    icon: ShieldCheck,
+    iconColor: "text-emerald-400",
+    title: "Sin ventajas ni Pay-to-Win",
+    description:
+      "No otorga puntos extra, prioridad en rankings 1CC ni beneficios jugables. Competencia justa para todos.",
+  },
+  {
+    icon: CalendarClock,
+    iconColor: "text-arcade-magenta",
+    title: "Abonos flexibles de 30 días",
+    description:
+      "$5.000 CLP / mes acumulables vía Flow Chile, sin cobros automáticos sorpresa.",
+  },
+];
+
 export function Philosophy() {
   return (
-    <section id="philosophy" className="py-20 lg:py-28 border-b border-charcoal/60 bg-carbon/50 relative overflow-hidden">
-      {/* Reused community background image + dark overlay */}
+    <section
+      id="philosophy"
+      className="relative overflow-hidden border-b border-charcoal/60 bg-obsidian py-20 lg:py-28"
+    >
+      {/* Full-bleed Supporter artwork with minimal Hero-style shading */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 z-0 bg-[url('/images/bg_numeros.webp')] bg-cover bg-center bg-no-repeat"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 z-0 bg-obsidian/75"
-      />
+        className="pointer-events-none select-none absolute inset-0 z-0"
+      >
+        <Image
+          src="/images/suscripcion_web_bg.webp"
+          alt=""
+          fill
+          unoptimized
+          sizes="100vw"
+          className="object-cover object-right lg:object-center"
+        />
+        {/* Light mobile scrim for text legibility */}
+        <div className="absolute inset-0 bg-obsidian/35 lg:bg-transparent" />
+        {/* Left-only gradient behind copy (zero overlay on right 40%) */}
+        <div className="absolute inset-y-0 left-0 w-full lg:w-3/5 bg-gradient-to-r from-obsidian/75 via-obsidian/35 to-transparent" />
+        {/* Top and bottom edge fades */}
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-obsidian/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-obsidian/85 to-transparent" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
-          {/* Left Column: Mascot Portrait Stage */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-sm sm:max-w-md aspect-square rounded-none overflow-hidden border-2 border-charcoal bg-carbon p-2 shadow-2xl group hover:border-arcade-magenta/50 transition-colors">
-              <div className="relative w-full h-full rounded-none overflow-hidden bg-obsidian">
-                <Image
-                  src="/images/mascot-portrait.webp"
-                  alt="CHOPPER, Mascota Doberman Calvo - bald.dog ARCADE"
-                  fill
-                  unoptimized
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 768px) 100vw, 400px"
-                />
-                
-                <div className="absolute inset-x-3 bottom-3 rounded-none border border-charcoal bg-obsidian/90 p-3 backdrop-blur-md flex items-center justify-between">
-                  <div>
-                    <span className="font-display text-xs font-bold uppercase tracking-wider text-pure-white block">
-                      CHOPPER — Perro Calvo
-                    </span>
-                    <span className="text-[10px] text-muted-gray font-mono">
-                      Guardián del código y las partidas
-                    </span>
-                  </div>
-                  <Badge variant="mono" className="text-[10px]">
-                    OFFICIAL
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Editorial Philosophy */}
-          <div className="lg:col-span-7 flex flex-col items-start space-y-6">
-            <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
-              <Sparkles className="h-3 w-3 mr-1.5 text-arcade-amber" />
-              <span>DISEÑO EDITORIAL ARCADE</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+          {/* Left Column Only: Supporter Pitch, Benefits, Fair Play & CTAs */}
+          <div className="lg:col-span-7 flex flex-col items-start space-y-6 text-left">
+            <Badge
+              variant="mono"
+              className="border-arcade-amber/50 bg-arcade-amber/10 text-arcade-amber px-3 py-1 backdrop-blur-sm"
+            >
+              <Crown className="h-3 w-3 mr-1.5" />
+              <span>MEMBRESÍA SUPPORTER • $5.000 CLP / MES</span>
             </Badge>
 
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-pure-white leading-tight">
-              Sin ruido de luces de neón en la interfaz. El póster del juego manda.
+              Apoya el salón arcade. Mantén vivos los servidores.
             </h2>
 
-            <p className="font-sans text-base sm:text-lg text-silver-gray leading-relaxed">
-              La mayoría de frontends modernos saturan la vista con colores estridentes y menús sobrecargados. En <strong className="text-pure-white">bald.dog ARCADE</strong> apostamos por una estética editorial sobria en escala de grises sobre negros puros.
+            <p className="font-sans text-base sm:text-lg text-silver-gray leading-relaxed max-w-2xl">
+              <strong className="text-pure-white">bald.dog ARCADE</strong> se
+              sostiene gracias a su comunidad. Al convertirte en{" "}
+              <strong className="text-arcade-amber">Supporter</strong>, ayudas
+              directamente a cubrir el hosting, almacenamiento de replays y
+              costos de infraestructura sin publicidad ni paywalls.
             </p>
 
-            <p className="font-sans text-sm sm:text-base text-muted-gray leading-relaxed">
-              Al retirar el cromo decorativo, los auténticos flyers arcade en relación vertical 3:4 y el pixel art cobran el protagonismo que merecen. Una experiencia de galería concebida para deleitar a los entusiastas del arcade clásico en pantallas móviles de alta resolución.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full pt-4">
-              <div className="p-4 rounded-none border border-charcoal bg-graphite/40">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <Layers className="h-4 w-4 text-pure-white" />
-                  <span className="font-display text-sm font-bold text-pure-white">Poster-First 3:4</span>
-                </div>
-                <p className="text-xs text-muted-gray leading-relaxed">
-                  Flyers y afiches completos sin recortes arbitrarios, respetando el formato impreso histórico.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-none border border-charcoal bg-graphite/40">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <HeartHandshake className="h-4 w-4 text-arcade-magenta" />
-                  <span className="font-display text-sm font-bold text-pure-white">Comunidad & Código Libre</span>
-                </div>
-                <p className="text-xs text-muted-gray leading-relaxed">
-                  Desarrollado bajo licencia abierta GPL-3.0 con pasión colectiva por la preservación retro.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full pt-1">
+              {SUPPORTER_HIGHLIGHTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="p-4 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm"
+                  >
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <Icon className={`h-4 w-4 ${item.iconColor}`} />
+                      <span className="font-display text-sm font-bold text-pure-white">
+                        {item.title}
+                      </span>
+                    </div>
+                    <p className="text-xs text-silver-gray leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
-          </div>
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-2">
+              <TrackedLink
+                href="/profile?tab=supporter"
+                source="supporter_section_cta"
+                label="Convertirme en Supporter"
+              >
+                <Button
+                  variant="default"
+                  size="lg"
+                  className="gap-2.5 w-full sm:w-auto h-12 px-7 text-sm font-display font-bold uppercase tracking-wider bg-arcade-amber text-pure-black hover:bg-amber-400"
+                >
+                  <Crown className="h-4 w-4" />
+                  <span>Convertirme en Supporter</span>
+                </Button>
+              </TrackedLink>
 
+              <TrackedLink
+                href="/wiki?article=supporter"
+                source="supporter_section_cta"
+                label="Más info en la Wiki"
+              >
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="gap-2.5 w-full sm:w-auto h-12 px-6 text-sm"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>Más info en la Wiki</span>
+                </Button>
+              </TrackedLink>
+            </div>
+          </div>
         </div>
 
-        {/* Ranking Tiers & Profile Badges */}
+        {/* Preserved: Global Ranking Tiers & Profile Badges */}
         <div className="mt-16 pt-12 border-t border-charcoal/70 grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -140,7 +197,7 @@ export function Philosophy() {
               {RANK_TIERS.map((rank) => (
                 <div
                   key={rank.title}
-                  className="p-3 rounded-none border border-charcoal bg-graphite/40 flex items-center gap-2.5"
+                  className="p-3 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm flex items-center gap-2.5"
                 >
                   <span className="text-xl leading-none" aria-hidden="true">
                     {rank.emoji}
@@ -169,7 +226,7 @@ export function Philosophy() {
               {PROFILE_BADGES.map((badge) => (
                 <div
                   key={badge.title}
-                  className="p-3 rounded-none border border-charcoal bg-graphite/40"
+                  className="p-3 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm"
                 >
                   <span className="font-display text-xs font-bold text-pure-white block mb-0.5">
                     {badge.title}
@@ -182,7 +239,6 @@ export function Philosophy() {
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );
