@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.12] - 2026-12-02
+
+### Added
+- Added shareable URL query parameter support (`?tab=global|game|stats` and `?game=<slug>`) to `/rankings` (`src/app/rankings/page.tsx`, `src/components/rankings/rankings-view.tsx`, `src/lib/rankings-url-utils.ts` + unit tests), keeping the browser URL synced via `router.replace` when switching tabs or games.
+
 ## [0.4.11] - 2026-12-02
 
 ### Changed
