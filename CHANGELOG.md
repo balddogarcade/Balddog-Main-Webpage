@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-06
+
+### Added
+- Added `countup.js` and `AnimatedCounter` (`src/components/ui/animated-counter.tsx`) to animate the 6 Hero community telemetry metrics (`Jugadores`, `Tiempo en CRT`, `Partidas / Fichas`, `Descargas`, `Récords 1CC`, `Promedio / Partida`) rapidly from `0` to their totals with `tabular-nums`, live update transitions, and `prefers-reduced-motion` support.
+
 ## [0.5.0] - 2026-12-06
 
 ### Changed
@@ -271,7 +276,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.13...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.14...v0.5.0
+[0.4.14]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.13...v0.4.14
 [0.4.13]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.12...v0.4.13
 [0.4.12]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.11...v0.4.12
 [0.4.11]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.10...v0.4.11

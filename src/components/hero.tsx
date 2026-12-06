@@ -3,11 +3,11 @@ import Image from "next/image";
 import { Gamepad2, Trophy } from "lucide-react";
 import { AndroidIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { TrackedLink } from "@/components/tracked-link";
 import {
   type ArcadeSummaryStats,
   formatCompactNumber,
-  formatPlayDuration,
   estimateCoinsSavedUsd,
 } from "@/lib/arcade-stats";
 
@@ -27,7 +27,8 @@ export function Hero({ stats }: HeroProps) {
     ? [
         {
           label: "Jugadores",
-          value: formatCompactNumber(stats.total_users),
+          numericValue: stats.total_users,
+          format: "compact" as const,
           detail: `Activos en ${formatCompactNumber(Math.max(1, stats.active_countries))} ${
             stats.active_countries === 1 ? "país" : "países"
           }`,
@@ -35,31 +36,36 @@ export function Hero({ stats }: HeroProps) {
         },
         {
           label: "Tiempo en CRT",
-          value: formatPlayDuration(stats.total_play_seconds),
+          numericValue: stats.total_play_seconds,
+          format: "duration" as const,
           detail: `${crtDays} días continuos de juego`,
           accent: "text-arcade-amber",
         },
         {
           label: "Partidas / Fichas",
-          value: formatCompactNumber(stats.total_sessions),
+          numericValue: stats.total_sessions,
+          format: "compact" as const,
           detail: `~$${estimateCoinsSavedUsd(stats.total_sessions)} USD ahorrados`,
           accent: "text-pure-white",
         },
         {
           label: "Descargas",
-          value: formatCompactNumber(stats.total_downloads),
+          numericValue: stats.total_downloads,
+          format: "compact" as const,
           detail: `${formatCompactNumber(stats.total_games)} juegos en catálogo`,
           accent: "text-arcade-magenta",
         },
         {
           label: "Récords 1CC",
-          value: formatCompactNumber(stats.total_1cc_records),
+          numericValue: stats.total_1cc_records,
+          format: "compact" as const,
           detail: `${formatCompactNumber(stats.verified_replays)} replays verificados`,
           accent: "text-arcade-amber",
         },
         {
           label: "Promedio / Partida",
-          value: formatPlayDuration(avgSessionSeconds),
+          numericValue: avgSessionSeconds,
+          format: "duration" as const,
           detail: "Telemetría real en vivo",
           accent: "text-pure-white",
         },
@@ -148,9 +154,11 @@ export function Hero({ stats }: HeroProps) {
                     <span className="text-[10px] font-mono uppercase tracking-wider text-muted-gray block">
                       {item.label}
                     </span>
-                    <span className={`font-display text-lg font-bold block ${item.accent}`}>
-                      {item.value}
-                    </span>
+                    <AnimatedCounter
+                      value={item.numericValue}
+                      format={item.format}
+                      className={`font-display text-lg font-bold block ${item.accent}`}
+                    />
                     <span className="text-[11px] text-muted-gray block truncate">
                       {item.detail}
                     </span>
