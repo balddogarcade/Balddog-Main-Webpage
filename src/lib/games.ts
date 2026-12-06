@@ -42,6 +42,7 @@ const PUBLIC_GAME_SELECT = [
   "url_image_cabinet",
   "url_image_flyer",
   "url_icon",
+  "created_at",
 ].join(",");
 
 async function fetchGamesFromSupabase(query: string): Promise<PublicGame[]> {

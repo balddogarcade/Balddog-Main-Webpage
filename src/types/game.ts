@@ -42,4 +42,5 @@ export interface PublicGame {
   url_image_cabinet: string | null;
   url_image_flyer: string | null;
   url_icon: string | null;
+  created_at: string;
 }

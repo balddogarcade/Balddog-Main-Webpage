@@ -1,4 +1,5 @@
 import {
+  getGlobalPointsByUsernames,
   getPublicWebProfile,
   toReplayModalItem,
 } from "@/lib/arcade-profile";
@@ -6,6 +7,8 @@ import {
   getPublicArcadeStats,
   type LatestReplayItem,
 } from "@/lib/arcade-stats";
+import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSupporterUsernames } from "@/lib/supporters";
 export {
   buildLeaderboardReplayItem,
   type LeaderboardReplayRow,
@@ -51,4 +54,64 @@ export async function getPublicReplayById(
   }
 
   return null;
+}
+
+export interface PublicReplaysPage {
+  items: LatestReplayItem[];
+  hasMore: boolean;
+}
+
+/**
+ * Carga una página de repeticiones públicas ordenadas de más nueva a más antigua
+ * mediante la RPC `get_public_replays`.
+ */
+export async function getPublicReplaysPage(
+  limit = 24,
+  offset = 0
+): Promise<PublicReplaysPage> {
+  if (!isSupabaseConfigured()) {
+    return { items: [], hasMore: false };
+  }
+
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getSupabaseConfig();
+  const safeLimit = Math.max(1, Math.min(limit, 60));
+  const safeOffset = Math.max(0, offset);
+
+  const response = await fetch(`${supabaseUrl}/rest/v1/rpc/get_public_replays`, {
+    method: "POST",
+    headers: {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${supabaseAnonKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_limit: safeLimit, p_offset: safeOffset }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`get_public_replays failed with status ${response.status}`);
+  }
+
+  const raw = (await response.json()) as LatestReplayItem[];
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { items: [], hasMore: false };
+  }
+
+  const baseUrl = supabaseUrl.replace(/\/+$/, "");
+  const usernames = raw.map((item) => item.username);
+  const [supporters, globalPointsMap] = await Promise.all([
+    getSupporterUsernames(usernames),
+    getGlobalPointsByUsernames(usernames),
+  ]);
+
+  const items = raw.map((item) => ({
+    ...item,
+    is_supporter: supporters.has(item.username),
+    global_points: globalPointsMap.get(item.username) ?? null,
+    replay_url: `${baseUrl}/storage/v1/object/public/replays/${item.replay_path}`,
+  }));
+
+  return {
+    items,
+    hasMore: raw.length >= safeLimit,
+  };
 }

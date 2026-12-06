@@ -1,14 +1,86 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackEvent, trackFilter } from "@/lib/analytics";
+import {
+  buildCatalogUrl,
+  resolveCatalogSort,
+  sortCatalogGames,
+  type CatalogSort,
+} from "@/lib/catalog-url-utils";
 
 export function CatalogGrid({ games }: { games: PublicGame[] }) {
-  const [query, setQuery] = React.useState("");
-  const [selectedGenre, setSelectedGenre] = React.useState("ALL");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const sortParam = searchParams.get("sort");
+  const genreParam = searchParams.get("genre");
+  const queryParam = searchParams.get("q");
+
+  const genres = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const g of games) {
+      if (g.genre) set.add(g.genre);
+    }
+    return ["ALL", ...Array.from(set).sort()];
+  }, [games]);
+
+  const resolveGenre = React.useCallback(
+    (param: string | null) => {
+      if (!param) return "ALL";
+      const normalized = param.trim().toLowerCase();
+      const match = genres.find((g) => g.toLowerCase() === normalized);
+      return match ?? "ALL";
+    },
+    [genres]
+  );
+
+  const [query, setQuery] = React.useState(queryParam ?? "");
+  const [selectedSort, setSelectedSort] = React.useState<CatalogSort>(() =>
+    resolveCatalogSort(sortParam)
+  );
+  const [selectedGenre, setSelectedGenre] = React.useState(() =>
+    resolveGenre(genreParam)
+  );
+
+  const [prevSortParam, setPrevSortParam] = React.useState<string | null>(sortParam);
+  const [prevGenreParam, setPrevGenreParam] = React.useState<string | null>(genreParam);
+  const [prevQueryParam, setPrevQueryParam] = React.useState<string | null>(queryParam);
+
+  if (sortParam !== prevSortParam) {
+    setPrevSortParam(sortParam);
+    setSelectedSort(resolveCatalogSort(sortParam));
+  }
+  if (genreParam !== prevGenreParam) {
+    setPrevGenreParam(genreParam);
+    setSelectedGenre(resolveGenre(genreParam));
+  }
+  if (queryParam !== prevQueryParam) {
+    setPrevQueryParam(queryParam);
+    setQuery(queryParam ?? "");
+  }
+
+  const syncUrl = React.useCallback(
+    (next: { sort?: CatalogSort; genre?: string; query?: string }) => {
+      const nextSort = next.sort ?? selectedSort;
+      const nextGenre = next.genre ?? selectedGenre;
+      const nextQuery = next.query ?? query;
+      router.replace(
+        buildCatalogUrl(pathname, {
+          sort: nextSort,
+          genre: nextGenre,
+          query: nextQuery,
+        }),
+        { scroll: false }
+      );
+    },
+    [pathname, query, router, selectedGenre, selectedSort]
+  );
 
   React.useEffect(() => {
     const trimmed = query.trim();
@@ -22,17 +94,9 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
     return () => clearTimeout(timer);
   }, [query, games.length]);
 
-  const genres = React.useMemo(() => {
-    const set = new Set<string>();
-    for (const g of games) {
-      if (g.genre) set.add(g.genre);
-    }
-    return ["ALL", ...Array.from(set).sort()];
-  }, [games]);
-
-  const filtered = React.useMemo(() => {
+  const filteredAndSorted = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    return games.filter((g) => {
+    const filtered = games.filter((g) => {
       const matchesGenre = selectedGenre === "ALL" || g.genre === selectedGenre;
       if (!matchesGenre) return false;
       if (!q) return true;
@@ -43,7 +107,8 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
         (g.serie?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [games, query, selectedGenre]);
+    return sortCatalogGames(filtered, selectedSort);
+  }, [games, query, selectedGenre, selectedSort]);
 
   return (
     <div className="space-y-6">
@@ -53,18 +118,41 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const nextQuery = e.target.value;
+              setQuery(nextQuery);
+              syncUrl({ query: nextQuery });
+            }}
             placeholder="Buscar por título, fabricante, saga o ROM..."
             className="w-full bg-carbon border border-charcoal focus:border-steel outline-none pl-10 pr-4 py-2.5 text-sm font-mono text-pure-white placeholder:text-muted-gray rounded-none"
           />
         </div>
         <select
+          aria-label="Ordenar catálogo"
+          value={selectedSort}
+          onChange={(e) => {
+            const nextSort = resolveCatalogSort(e.target.value);
+            setSelectedSort(nextSort);
+            trackFilter("sort", nextSort, "games_catalog");
+            syncUrl({ sort: nextSort });
+          }}
+          className="bg-carbon border border-charcoal focus:border-steel outline-none px-4 py-2.5 text-sm font-mono text-silver-gray rounded-none cursor-pointer"
+        >
+          <option value="title">Ordenar: Alfabético (A-Z)</option>
+          <option value="newest">Ordenar: Más nuevos</option>
+          <option value="downloads">Ordenar: Más descargados</option>
+          <option value="playtime">Ordenar: Más tiempo jugado</option>
+        </select>
+        <select
+          aria-label="Filtrar por género"
           value={selectedGenre}
           onChange={(e) => {
-            setSelectedGenre(e.target.value);
-            trackFilter("genre", e.target.value, "games_catalog");
+            const nextGenre = e.target.value;
+            setSelectedGenre(nextGenre);
+            trackFilter("genre", nextGenre, "games_catalog");
+            syncUrl({ genre: nextGenre });
           }}
-          className="bg-carbon border border-charcoal focus:border-steel outline-none px-4 py-2.5 text-sm font-mono text-silver-gray rounded-none"
+          className="bg-carbon border border-charcoal focus:border-steel outline-none px-4 py-2.5 text-sm font-mono text-silver-gray rounded-none cursor-pointer"
         >
           <option value="ALL">Todos los géneros ({games.length})</option>
           {genres
@@ -77,13 +165,13 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
         </select>
       </div>
 
-      {filtered.length === 0 ? (
+      {filteredAndSorted.length === 0 ? (
         <div className="bg-carbon border border-charcoal p-10 text-center text-sm font-mono text-muted-gray rounded-none">
           No se encontraron juegos con esos filtros.
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {filtered.map((game) => (
+          {filteredAndSorted.map((game) => (
             <GameCard key={game.id} game={game} />
           ))}
         </div>

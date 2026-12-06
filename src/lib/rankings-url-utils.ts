@@ -1,4 +1,4 @@
-export const RANKINGS_TABS = ["global", "game", "stats"] as const;
+export const RANKINGS_TABS = ["global", "game", "replays", "stats"] as const;
 
 export type RankingsTab = (typeof RANKINGS_TABS)[number];
 
@@ -8,6 +8,8 @@ const TAB_ALIASES: Record<string, RankingsTab> = {
   game: "game",
   "por-juego": "game",
   "1cc": "game",
+  replays: "replays",
+  repeticiones: "replays",
   stats: "stats",
   estadisticas: "stats",
 };

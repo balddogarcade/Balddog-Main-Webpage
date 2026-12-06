@@ -3,12 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Check, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
+import { BarChart3, Check, Film, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { PlatformStatsTab } from "@/components/rankings/platform-stats-tab";
+import { ReplaysTab } from "@/components/rankings/replays-tab";
 import { FollowButton } from "@/components/social/follow-button";
 import { trackFilter, trackModal, trackShare } from "@/lib/analytics";
 import { getArcadeRank, getGlobalPointsByUsernames } from "@/lib/arcade-profile";
@@ -177,7 +178,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
   }, [user?.id]);
 
   React.useEffect(() => {
-    if (mode === "stats") {
+    if (mode === "stats" || mode === "replays") {
       return;
     }
     let active = true;
@@ -291,6 +292,18 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           </button>
           <button
             type="button"
+            onClick={() => handleSelectTab("replays")}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
+              mode === "replays"
+                ? "bg-pure-white text-pure-black border-pure-white font-bold"
+                : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
+            }`}
+          >
+            <Film className="h-3.5 w-3.5" />
+            Repeticiones
+          </button>
+          <button
+            type="button"
             onClick={() => handleSelectTab("stats")}
             className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
               mode === "stats"
@@ -320,6 +333,8 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
 
       {mode === "stats" ? (
         <PlatformStatsTab games={games} />
+      ) : mode === "replays" ? (
+        <ReplaysTab />
       ) : loading ? (
         <div className="py-12 flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-arcade-magenta" />

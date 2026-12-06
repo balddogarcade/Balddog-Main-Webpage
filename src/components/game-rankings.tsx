@@ -1,8 +1,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { TrackedLink } from "@/components/tracked-link";
-import { Download, Clock, Gamepad2, Flame, Trophy, Play } from "lucide-react";
+import { Download, Clock, Gamepad2, Flame, Trophy, Play, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CalculatorReadout } from "@/components/ui/calculator-readout";
 import {
   type ArcadeGameStat,
@@ -171,9 +172,16 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
                   Los favoritos del catálogo IPFS.
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-muted-gray font-mono">
-                Flyers originales 3:4 • Descarga directa en la app
-              </p>
+              <TrackedLink
+                href="/games/?sort=downloads"
+                source="home_top_downloads"
+                label="Ver por descargas"
+              >
+                <Button variant="secondary" size="sm" className="gap-2 font-mono text-xs uppercase tracking-wider">
+                  <span>Ver más descargados</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </TrackedLink>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
@@ -217,9 +225,16 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
                   Donde se acumulan más horas de juego.
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-muted-gray font-mono">
-                Tiempo acumulado por todos los jugadores
-              </p>
+              <TrackedLink
+                href="/games/?sort=playtime"
+                source="home_most_played"
+                label="Ver por tiempo jugado"
+              >
+                <Button variant="secondary" size="sm" className="gap-2 font-mono text-xs uppercase tracking-wider">
+                  <span>Ver más jugados</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </TrackedLink>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
