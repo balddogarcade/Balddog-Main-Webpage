@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+### Changed
+- Upgraded `@supabase/supabase-js` from `2.119.2` to `2.120.0` and updated transitive `npm_and_yarn` dependencies (`websocket-driver` security fixes).
+- Upgraded GitHub Actions workflows (`actions/setup-node` `v7.1.0`, `actions/attest-build-provenance` `v4.2.2`, `mymindstorm/setup-emsdk` `v16`, `softprops/action-gh-release` `3.0.5`).
+
 ## [0.4.14] - 2026-12-02
 
 ### Changed
