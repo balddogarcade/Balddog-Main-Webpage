@@ -15,6 +15,7 @@ interface HomeLiveSectionsProps {
 
 export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
   const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
+  const [isLoadingStats, setIsLoadingStats] = React.useState(true);
 
   React.useEffect(() => {
     let active = true;
@@ -26,6 +27,11 @@ export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
       })
       .catch(() => {
         // Mantener snapshot SSG inicial si falla la red
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoadingStats(false);
+        }
       });
     return () => {
       active = false;
@@ -34,7 +40,7 @@ export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
 
   return (
     <>
-      <Hero stats={stats?.summary ?? null} />
+      <Hero stats={stats?.summary ?? null} isLoadingStats={isLoadingStats} />
       <GameRankings
         topDownloaded={stats?.top_downloaded ?? []}
         topPlayed={stats?.top_played ?? []}

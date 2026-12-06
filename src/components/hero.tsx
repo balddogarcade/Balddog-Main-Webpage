@@ -1,6 +1,6 @@
 import * as React from "react";
 import Image from "next/image";
-import { Gamepad2, Trophy } from "lucide-react";
+import { Gamepad2, Loader2, Trophy } from "lucide-react";
 import { AndroidIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
@@ -13,64 +13,76 @@ import {
 
 interface HeroProps {
   stats?: ArcadeSummaryStats | null;
+  isLoadingStats?: boolean;
 }
 
-export function Hero({ stats }: HeroProps) {
+const EMPTY_SUMMARY_STATS: ArcadeSummaryStats = {
+  total_users: 0,
+  active_countries: 0,
+  total_play_seconds: 0,
+  total_sessions: 0,
+  total_downloads: 0,
+  total_games: 0,
+  total_1cc_records: 0,
+  verified_replays: 0,
+};
+
+export function Hero({ stats, isLoadingStats = false }: HeroProps) {
+  const resolvedStats = stats ?? EMPTY_SUMMARY_STATS;
+
   const avgSessionSeconds =
-    stats && stats.total_sessions > 0
-      ? Math.round(stats.total_play_seconds / stats.total_sessions)
+    resolvedStats.total_sessions > 0
+      ? Math.round(resolvedStats.total_play_seconds / resolvedStats.total_sessions)
       : 0;
 
-  const crtDays = stats ? (stats.total_play_seconds / 86400).toFixed(1) : "0.0";
+  const crtDays = (resolvedStats.total_play_seconds / 86400).toFixed(1);
 
-  const communityMetrics = stats
-    ? [
-        {
-          label: "Jugadores",
-          numericValue: stats.total_users,
-          format: "compact" as const,
-          detail: `Activos en ${formatCompactNumber(Math.max(1, stats.active_countries))} ${
-            stats.active_countries === 1 ? "país" : "países"
-          }`,
-          accent: "text-pure-white",
-        },
-        {
-          label: "Tiempo en CRT",
-          numericValue: stats.total_play_seconds,
-          format: "duration" as const,
-          detail: `${crtDays} días continuos de juego`,
-          accent: "text-arcade-amber",
-        },
-        {
-          label: "Partidas / Fichas",
-          numericValue: stats.total_sessions,
-          format: "compact" as const,
-          detail: `~$${estimateCoinsSavedUsd(stats.total_sessions)} USD ahorrados`,
-          accent: "text-pure-white",
-        },
-        {
-          label: "Descargas",
-          numericValue: stats.total_downloads,
-          format: "compact" as const,
-          detail: `${formatCompactNumber(stats.total_games)} juegos en catálogo`,
-          accent: "text-arcade-magenta",
-        },
-        {
-          label: "Récords 1CC",
-          numericValue: stats.total_1cc_records,
-          format: "compact" as const,
-          detail: `${formatCompactNumber(stats.verified_replays)} replays verificados`,
-          accent: "text-arcade-amber",
-        },
-        {
-          label: "Promedio / Partida",
-          numericValue: avgSessionSeconds,
-          format: "duration" as const,
-          detail: "Telemetría real en vivo",
-          accent: "text-pure-white",
-        },
-      ]
-    : [];
+  const communityMetrics = [
+    {
+      label: "Jugadores",
+      numericValue: resolvedStats.total_users,
+      format: "compact" as const,
+      detail: `Activos en ${formatCompactNumber(Math.max(1, resolvedStats.active_countries))} ${
+        resolvedStats.active_countries === 1 ? "país" : "países"
+      }`,
+      accent: "text-pure-white",
+    },
+    {
+      label: "Tiempo en CRT",
+      numericValue: resolvedStats.total_play_seconds,
+      format: "duration" as const,
+      detail: `${crtDays} días continuos de juego`,
+      accent: "text-arcade-amber",
+    },
+    {
+      label: "Partidas / Fichas",
+      numericValue: resolvedStats.total_sessions,
+      format: "compact" as const,
+      detail: `~$${estimateCoinsSavedUsd(resolvedStats.total_sessions)} USD ahorrados`,
+      accent: "text-pure-white",
+    },
+    {
+      label: "Descargas",
+      numericValue: resolvedStats.total_downloads,
+      format: "compact" as const,
+      detail: `${formatCompactNumber(resolvedStats.total_games)} juegos en catálogo`,
+      accent: "text-arcade-magenta",
+    },
+    {
+      label: "Récords 1CC",
+      numericValue: resolvedStats.total_1cc_records,
+      format: "compact" as const,
+      detail: `${formatCompactNumber(resolvedStats.verified_replays)} replays verificados`,
+      accent: "text-arcade-amber",
+    },
+    {
+      label: "Promedio / Partida",
+      numericValue: avgSessionSeconds,
+      format: "duration" as const,
+      detail: "Telemetría real en vivo",
+      accent: "text-pure-white",
+    },
+  ];
 
   return (
     <section className="relative overflow-hidden -mt-16 min-h-[90svh] lg:min-h-[calc(100svh+80px)] flex items-center pt-24 pb-14 lg:pt-32 lg:pb-20 border-b border-charcoal/60 bg-obsidian">
@@ -143,29 +155,35 @@ export function Hero({ stats }: HeroProps) {
               </TrackedLink>
             </div>
 
-            {/* Integrated Community Telemetry Strip (replaces ArcadePulse section) */}
-            {communityMetrics.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full pt-2">
-                {communityMetrics.map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-none border border-charcoal/90 bg-carbon/75 backdrop-blur-sm px-3.5 py-2.5"
-                  >
+            {/* Integrated Community Telemetry Strip (always visible; shows 0 + spinner while loading) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full pt-2">
+              {communityMetrics.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-none border border-charcoal/90 bg-carbon/75 backdrop-blur-sm px-3.5 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-1.5">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-muted-gray block">
                       {item.label}
                     </span>
-                    <AnimatedCounter
-                      value={item.numericValue}
-                      format={item.format}
-                      className={`font-display text-lg font-bold block ${item.accent}`}
-                    />
-                    <span className="text-[11px] text-muted-gray block truncate">
-                      {item.detail}
-                    </span>
+                    {isLoadingStats && (
+                      <Loader2
+                        className="h-3 w-3 shrink-0 animate-spin text-muted-gray"
+                        aria-label="Cargando estadísticas"
+                      />
+                    )}
                   </div>
-                ))}
-              </div>
-            )}
+                  <AnimatedCounter
+                    value={item.numericValue}
+                    format={item.format}
+                    className={`font-display text-lg font-bold block ${item.accent}`}
+                  />
+                  <span className="text-[11px] text-muted-gray block truncate">
+                    {item.detail}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
