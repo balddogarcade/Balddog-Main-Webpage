@@ -55,6 +55,11 @@ export function AnimatedCounter({
       return;
     }
 
+    if (safeValue === 0) {
+      el.textContent = formatter(0);
+      return;
+    }
+
     initializedFormatRef.current = format;
     const instance = new CountUp(el, safeValue, {
       startVal: 0,

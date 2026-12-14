@@ -28,7 +28,7 @@ const EMPTY_SUMMARY_STATS: ArcadeSummaryStats = {
 };
 
 export function Hero({ stats, isLoadingStats = false }: HeroProps) {
-  const resolvedStats = stats ?? EMPTY_SUMMARY_STATS;
+  const resolvedStats = !isLoadingStats && stats ? stats : EMPTY_SUMMARY_STATS;
 
   const avgSessionSeconds =
     resolvedStats.total_sessions > 0
@@ -140,7 +140,7 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
               <TrackedLink href="/games" source="hero_cta" label="Explorar Catálogo">
                 <Button variant="secondary" size="lg" className="gap-2.5 w-full sm:w-auto h-12 px-6 text-base">
                   <Gamepad2 className="h-5 w-5" />
-                  <span>Catálogo</span>
+                  <span>Jugar</span>
                 </Button>
               </TrackedLink>
               <TrackedLink href="/rankings" source="hero_cta" label="Rankings 1CC">
