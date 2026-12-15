@@ -67,8 +67,12 @@ export function injectOpenGraphMeta(
   return html
     .replace(/<title>[^<]*<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(
-      /<meta name="description" content="[^"]*"\s*\/?>/i,
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
       `<meta name="description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<meta\s+(?:property="og:(?:type|title|description|url|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")\s+content="[^"]*"\s*\/?>/gi,
+      ""
     )
     .replace("</head>", `${ogTags.join("")}</head>`);
 }
