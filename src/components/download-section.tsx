@@ -13,19 +13,21 @@ import { QRCodeSVG } from "qrcode.react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { trackDownload, trackNavigation } from "@/lib/analytics";
-
-const BUILD_SPECS = [
-  { label: "Application ID", value: "dog.bald.arcade", valueClass: "text-pure-white" },
-  { label: "Arquitectura", value: "arm64-v8a", valueClass: "text-pure-white" },
-  { label: "Tamaño del APK", value: "~88.6 MB", valueClass: "text-arcade-magenta font-bold" },
-  { label: "Android Mínimo", value: "Android 8.0 (API 26+)", valueClass: "text-pure-white" },
-  { label: "Core Nativo", value: "libbalddog_android.so", valueClass: "text-silver-gray" },
-  { label: "Motor Retro", value: "libfbneo_libretro.so", valueClass: "text-silver-gray" },
-  { label: "Distribución", value: "GitHub Releases + In-App Updater", valueClass: "text-pure-white" },
-  { label: "Licencia", value: "MIT / Open Source", valueClass: "text-emerald-400" },
-];
+import { useTranslation } from "@/components/i18n/locale-context";
 
 export function DownloadSection() {
+  const { t } = useTranslation();
+
+  const buildSpecs = [
+    { label: t.home.download.specAppId, value: "dog.bald.arcade", valueClass: "text-pure-white" },
+    { label: t.home.download.specArch, value: "arm64-v8a", valueClass: "text-pure-white" },
+    { label: t.home.download.specApkSize, value: "~88.6 MB", valueClass: "text-arcade-magenta font-bold" },
+    { label: t.home.download.specMinAndroid, value: "Android 8.0 (API 26+)", valueClass: "text-pure-white" },
+    { label: t.home.download.specNativeCore, value: "libbalddog_android.so", valueClass: "text-silver-gray" },
+    { label: t.home.download.specRetroEngine, value: "libfbneo_libretro.so", valueClass: "text-silver-gray" },
+    { label: t.home.download.specDistribution, value: "GitHub Releases + In-App Updater", valueClass: "text-pure-white" },
+    { label: t.home.download.specLicense, value: "MIT / Open Source", valueClass: "text-emerald-400" },
+  ];
   const directApkUrl =
     "https://github.com/balddogarcade/Balddog-Android-App/releases/latest/download/app-release.apk";
   const releasePageUrl =
@@ -67,18 +69,17 @@ export function DownloadSection() {
                 variant="arcade"
                 className="px-3.5 py-1 text-xs backdrop-blur-sm"
               >
-                DESCARGA DIRECTA ANDROID • RELEASE v0.6.1
+                {t.home.download.badge}
               </Badge>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-pure-white leading-tight">
-                Lleva el salón arcade en el bolsillo.
+                {t.home.download.heading}
               </h2>
 
               <p className="font-sans text-base sm:text-lg text-silver-gray leading-relaxed max-w-2xl">
-                Descarga directamente el paquete oficial{" "}
+                {t.home.download.descriptionPrefix}{" "}
                 <code className="font-mono text-pure-white">app-release.apk</code>{" "}
-                para Android (ARM 64-bit). Sin tiendas restrictivas ni registros
-                invasivos.
+                {t.home.download.descriptionSuffix}
               </p>
             </div>
 
@@ -99,7 +100,7 @@ export function DownloadSection() {
                   </div>
                   <span className="mt-2 text-[11px] font-mono text-muted-gray flex items-center gap-1">
                     <QrCode className="h-3.5 w-3.5 text-arcade-magenta" />
-                    <span>Escanear con tu celular</span>
+                    <span>{t.home.download.scanWithPhone}</span>
                   </span>
                 </div>
 
@@ -110,7 +111,7 @@ export function DownloadSection() {
                       app-release.apk
                     </h3>
                     <p className="text-xs sm:text-sm text-silver-gray mt-1">
-                      arm64-v8a • ~88.6 MB • Android 8.0 (API 26+)
+                      {t.home.download.apkSpecsLine}
                     </p>
                   </div>
 
@@ -134,7 +135,7 @@ export function DownloadSection() {
                         className="gap-2.5 w-full sm:w-auto h-13 px-7 text-sm font-display font-bold uppercase tracking-wider whitespace-nowrap"
                       >
                         <Download className="h-4 w-4 shrink-0" />
-                        <span>Descargar APK</span>
+                        <span>{t.home.download.downloadApk}</span>
                       </Button>
                     </a>
                     <a
@@ -145,7 +146,7 @@ export function DownloadSection() {
                         trackNavigation(
                           releasePageUrl,
                           "download_section",
-                          "Ver Release en GitHub",
+                          t.home.download.viewReleaseGithub,
                           true
                         )
                       }
@@ -157,7 +158,7 @@ export function DownloadSection() {
                         className="gap-2.5 w-full sm:w-auto h-13 px-6 text-sm whitespace-nowrap"
                       >
                         <ExternalLink className="h-4 w-4 shrink-0" />
-                        <span>Ver Release en GitHub</span>
+                        <span>{t.home.download.viewReleaseGithub}</span>
                       </Button>
                     </a>
                   </div>
@@ -165,7 +166,7 @@ export function DownloadSection() {
                   <div className="flex items-center gap-2 text-xs text-muted-gray">
                     <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
                     <span>
-                      R8 ProGuard • Binarios Rust (llvm-strip) • Soporte 16 KB
+                      {t.home.download.verificationLine}
                     </span>
                   </div>
                 </div>
@@ -179,7 +180,7 @@ export function DownloadSection() {
                   <div className="flex items-center gap-2">
                     <Terminal className="h-4 w-4 text-arcade-amber" />
                     <span className="font-display text-xs font-bold uppercase tracking-wider text-pure-white">
-                      Ficha Técnica del Build
+                      {t.home.download.buildSpecsTitle}
                     </span>
                   </div>
                   <a
@@ -188,13 +189,13 @@ export function DownloadSection() {
                     rel="noopener noreferrer"
                     className="text-[11px] font-mono text-silver-gray hover:text-pure-white inline-flex items-center gap-1 transition-colors"
                   >
-                    <span>Changelog</span>
+                    <span>{t.home.download.changelog}</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 font-mono text-xs">
-                  {BUILD_SPECS.map((spec) => (
+                  {buildSpecs.map((spec) => (
                     <div
                       key={spec.label}
                       className="flex justify-between items-center gap-2 py-1 border-b border-charcoal/40"

@@ -9,15 +9,25 @@ import { ReplayCard } from "@/components/replays/replay-card";
 import { trackModal, trackShare } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
+  const { locale, t } = useTranslation();
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
 
   const handleShare = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}/replays/${encodeURIComponent(item.id)}`;
-    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES", { useGrouping: "always" })} pts) en bald.dog ARCADE`;
+    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const formattedScore = item.score.toLocaleString(
+      locale === "en" ? "en-US" : "es-ES",
+      { useGrouping: "always" },
+    );
+    const text = t.home.latestReplays.shareTextTemplate
+      .replace("{username}", item.username)
+      .replace("{game}", item.game_title)
+      .replace("{score}", formattedScore);
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
@@ -58,19 +68,19 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
           <div className="space-y-2">
             <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
               <Film className="h-3 w-3 mr-1.5 text-arcade-magenta" />
-              <span>REPLAYS DETERMINISTAS 1CC</span>
+              <span>{t.home.latestReplays.badge}</span>
             </Badge>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
-              Últimos 18 Récords
+              {t.home.latestReplays.heading}
             </h2>
           </div>
           <TrackedLink
-            href="/rankings/?tab=replays"
+            href={localizePath("/rankings/?tab=replays", locale)}
             source="home_latest_replays"
-            label="Ver todas las repeticiones"
+            label={t.home.latestReplays.viewAll}
           >
             <Button variant="secondary" size="sm" className="gap-2 font-mono text-xs uppercase tracking-wider">
-              <span>Ver todas las repeticiones</span>
+              <span>{t.home.latestReplays.viewAll}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </TrackedLink>

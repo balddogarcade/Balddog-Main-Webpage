@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import Image from "next/image";
 import { Gamepad2, Loader2, Trophy } from "lucide-react";
@@ -5,6 +7,8 @@ import { AndroidIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { TrackedLink } from "@/components/tracked-link";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 import {
   type ArcadeSummaryStats,
   formatCompactNumber,
@@ -28,6 +32,7 @@ const EMPTY_SUMMARY_STATS: ArcadeSummaryStats = {
 };
 
 export function Hero({ stats, isLoadingStats = false }: HeroProps) {
+  const { locale, t } = useTranslation();
   const resolvedStats = !isLoadingStats && stats ? stats : EMPTY_SUMMARY_STATS;
 
   const avgSessionSeconds =
@@ -39,47 +44,49 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
 
   const communityMetrics = [
     {
-      label: "Jugadores",
+      label: t.home.hero.metricPlayers,
       numericValue: resolvedStats.total_users,
       format: "compact" as const,
-      detail: `Activos en ${formatCompactNumber(Math.max(1, resolvedStats.active_countries))} ${
-        resolvedStats.active_countries === 1 ? "país" : "países"
+      detail: `${t.home.hero.metricActiveIn} ${formatCompactNumber(Math.max(1, resolvedStats.active_countries))} ${
+        resolvedStats.active_countries === 1
+          ? t.home.hero.metricCountrySingular
+          : t.home.hero.metricCountryPlural
       }`,
       accent: "text-pure-white",
     },
     {
-      label: "Tiempo en CRT",
+      label: t.home.hero.metricCrtTime,
       numericValue: resolvedStats.total_play_seconds,
       format: "duration" as const,
-      detail: `${crtDays} días continuos de juego`,
+      detail: `${crtDays} ${t.home.hero.metricContinuousDays}`,
       accent: "text-arcade-amber",
     },
     {
-      label: "Partidas / Fichas",
+      label: t.home.hero.metricMatchesCoins,
       numericValue: resolvedStats.total_sessions,
       format: "compact" as const,
-      detail: `~$${estimateCoinsSavedUsd(resolvedStats.total_sessions)} USD ahorrados`,
+      detail: `~$${estimateCoinsSavedUsd(resolvedStats.total_sessions)} ${t.home.hero.metricUsdSaved}`,
       accent: "text-pure-white",
     },
     {
-      label: "Descargas",
+      label: t.home.hero.metricDownloads,
       numericValue: resolvedStats.total_downloads,
       format: "compact" as const,
-      detail: `${formatCompactNumber(resolvedStats.total_games)} juegos en catálogo`,
+      detail: `${formatCompactNumber(resolvedStats.total_games)} ${t.home.hero.metricGamesInCatalog}`,
       accent: "text-arcade-magenta",
     },
     {
-      label: "Récords 1CC",
+      label: t.home.hero.metric1ccRecords,
       numericValue: resolvedStats.total_1cc_records,
       format: "compact" as const,
-      detail: `${formatCompactNumber(resolvedStats.verified_replays)} replays verificados`,
+      detail: `${formatCompactNumber(resolvedStats.verified_replays)} ${t.home.hero.metricVerifiedReplays}`,
       accent: "text-arcade-amber",
     },
     {
-      label: "Promedio / Partida",
+      label: t.home.hero.metricAvgPerMatch,
       numericValue: avgSessionSeconds,
       format: "duration" as const,
-      detail: "Telemetría real en vivo",
+      detail: t.home.hero.metricLiveTelemetry,
       accent: "text-pure-white",
     },
   ];
@@ -115,42 +122,42 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
             <div className="inline-flex items-center gap-2 rounded-none border border-arcade-magenta/50 bg-arcade-magenta/10 px-4 py-1.5 backdrop-blur-sm">
               <span className="flex h-2 w-2 rounded-none bg-arcade-magenta animate-pulse" />
               <span className="font-display text-xs sm:text-sm font-semibold tracking-wide text-pure-white">
-                “El patio de recreo de los perros calvos.”
+                {t.home.hero.slogan}
               </span>
             </div>
 
             {/* Main Headline */}
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-pure-white leading-[1.08]">
-              Inserta tu ficha, juega en línea y domina el salón arcade.
+              {t.home.hero.headline}
             </h1>
 
             {/* Description */}
             <p className="font-sans text-base sm:text-lg text-silver-gray leading-relaxed max-w-2xl">
-              Lleva los clásicos de NeoGeo y CPS2 en tu celular con nuestra app Android. Disfruta partidas en solitario 100% offline, crea salas cooperativas en vivo con rollback netplay sin intermediarios o compite por la cima en rankings 1CC auditados contra trampas.
+              {t.home.hero.description}
             </p>
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
-              <TrackedLink href="#download" source="hero_cta" label="Descargar App Android">
+              <TrackedLink href="#download" source="hero_cta" label={t.home.hero.downloadApk}>
                 <Button variant="default" size="lg" className="gap-3 w-full sm:w-auto h-12 px-7 text-base">
                   <AndroidIcon className="h-5 w-5" />
-                  <span>Descargar App Android</span>
+                  <span>{t.home.hero.downloadApk}</span>
                 </Button>
               </TrackedLink>
-              <TrackedLink href="/games" source="hero_cta" label="Explorar Catálogo">
+              <TrackedLink href={localizePath("/games", locale)} source="hero_cta" label={t.home.hero.play}>
                 <Button variant="secondary" size="lg" className="gap-2.5 w-full sm:w-auto h-12 px-6 text-base">
                   <Gamepad2 className="h-5 w-5" />
-                  <span>Jugar</span>
+                  <span>{t.home.hero.play}</span>
                 </Button>
               </TrackedLink>
-              <TrackedLink href="/rankings" source="hero_cta" label="Rankings 1CC">
+              <TrackedLink href={localizePath("/rankings", locale)} source="hero_cta" label={t.home.hero.rankings1cc}>
                 <Button
                   variant="secondary"
                   size="lg"
                   className="gap-2.5 w-full sm:w-auto h-12 px-6 text-base border-arcade-amber/40 hover:border-arcade-amber"
                 >
                   <Trophy className="h-5 w-5 text-arcade-amber" />
-                  <span>Rankings 1CC</span>
+                  <span>{t.home.hero.rankings1cc}</span>
                 </Button>
               </TrackedLink>
             </div>
@@ -169,7 +176,7 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
                     {isLoadingStats && (
                       <Loader2
                         className="h-3 w-3 shrink-0 animate-spin text-muted-gray"
-                        aria-label="Cargando estadísticas"
+                        aria-label={t.home.hero.loadingStatsAria}
                       />
                     )}
                   </div>

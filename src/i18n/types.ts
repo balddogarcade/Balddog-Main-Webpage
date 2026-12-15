@@ -106,4 +106,74 @@ export interface Dictionary {
     errorAuthGeneric: string;
     errorResendGeneric: string;
   };
+  home: {
+    hero: {
+      slogan: string;
+      headline: string;
+      description: string;
+      downloadApk: string;
+      play: string;
+      rankings1cc: string;
+      loadingStatsAria: string;
+      metricPlayers: string;
+      metricActiveIn: string;
+      metricCountrySingular: string;
+      metricCountryPlural: string;
+      metricCrtTime: string;
+      metricContinuousDays: string;
+      metricMatchesCoins: string;
+      metricUsdSaved: string;
+      metricDownloads: string;
+      metricGamesInCatalog: string;
+      metric1ccRecords: string;
+      metricVerifiedReplays: string;
+      metricAvgPerMatch: string;
+      metricLiveTelemetry: string;
+    };
+    download: {
+      badge: string;
+      heading: string;
+      descriptionPrefix: string;
+      descriptionSuffix: string;
+      scanWithPhone: string;
+      apkSpecsLine: string;
+      downloadApk: string;
+      viewReleaseGithub: string;
+      verificationLine: string;
+      buildSpecsTitle: string;
+      changelog: string;
+      specAppId: string;
+      specArch: string;
+      specApkSize: string;
+      specMinAndroid: string;
+      specNativeCore: string;
+      specRetroEngine: string;
+      specDistribution: string;
+      specLicense: string;
+    };
+    philosophy: {
+      badge: string;
+      heading: string;
+      descriptionLead: string;
+      descriptionMid: string;
+      descriptionEnd: string;
+      highlightServerTitle: string;
+      highlightServerDesc: string;
+      highlightCrownTitle: string;
+      highlightCrownDesc: string;
+      highlightFairTitle: string;
+      highlightFairDesc: string;
+      highlightFlexTitle: string;
+      highlightFlexDesc: string;
+      ctaSupporter: string;
+      ctaWiki: string;
+      rankingTiersTitle: string;
+    };
+    latestReplays: {
+      badge: string;
+      heading: string;
+      viewAll: string;
+      shareTextTemplate: string;
+    };
+  };
 }
