@@ -302,6 +302,17 @@ export const es: Dictionary = {
     resumeMatch: "Reanudar Partida",
     secondCreditTitle: "¿Insertar 2.º Crédito?",
     secondCreditConfirm: "Insertar Crédito",
+    submitting1cc: "Comprimiendo y enviando récord 1CC...",
+    submitted1cc: "¡Récord 1CC enviado (pendiente de verificación)!",
+    tabConflictWarning:
+      "Se detectó otra pestaña jugando; esta sesión fue pausada automáticamente.",
+    secondCreditBodyPrefix:
+      "Insertar un 2.º crédito descalificará esta partida del ranking",
+    secondCreditBodySuffix:
+      ". Podrás seguir jugando por diversión, pero tu puntaje no se enviará al leaderboard.",
+    rotateTitle: "Gira tu teléfono a horizontal",
+    rotateDesc:
+      "Los controles táctiles arcade solo están disponibles en modo horizontal (Landscape) para darte la mejor visibilidad.",
   },
   rankings: {
     pageTitle: "Rankings y Récords 1CC Verificados",
@@ -416,6 +427,10 @@ export const es: Dictionary = {
     metaMagicTitle: "Unirse a Sala",
     metaMagicDescription:
       "Abre esta sala en bald.dog ARCADE para Android o descarga la app oficial.",
+    filterPlaceholder: "Filtrar por juego o código de sala...",
+    emptyHint:
+      "Abre bald.dog ARCADE en tu Android y usa Emparejamiento Rápido o crea una sala pública para que aparezca aquí con su código QR.",
+    scanQrHint: "Escanea el QR con tu teléfono",
   },
   profile: {
     pageTitle: "Mi Perfil",

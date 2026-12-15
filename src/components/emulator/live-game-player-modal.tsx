@@ -256,7 +256,7 @@ export function LiveGamePlayerModal({
       targetScore,
     };
 
-    setSubmitStatus("Comprimiendo y enviando récord 1CC...");
+    setSubmitStatus(t.emulator.submitting1cc);
     workerRef.current.postMessage({
       type: "exportReplay",
       romCrc32: parseCrc32Hex(game.crc32),
@@ -592,7 +592,7 @@ export function LiveGamePlayerModal({
                 }
                 setSubmitStatus(
                   res.submitted
-                    ? "¡Récord 1CC enviado (pendiente de verificación)!"
+                    ? t.emulator.submitted1cc
                     : res.reason ?? null
                 );
               })
@@ -978,7 +978,7 @@ export function LiveGamePlayerModal({
           )}
           {tabConflictWarning && (
             <span className="text-arcade-amber">
-              Se detectó otra pestaña jugando; esta sesión fue pausada automáticamente.
+              {t.emulator.tabConflictWarning}
             </span>
           )}
         </div>
@@ -1165,8 +1165,9 @@ export function LiveGamePlayerModal({
               {t.emulator.secondCreditTitle}
             </h3>
             <p className="text-xs font-mono text-silver-gray leading-relaxed">
-              Insertar un 2.º crédito descalificará esta partida del ranking{" "}
-              <span className="text-arcade-magenta font-bold">1CC</span>. Podrás seguir jugando por diversión, pero tu puntaje no se enviará al leaderboard.
+              {t.emulator.secondCreditBodyPrefix}{" "}
+              <span className="text-arcade-magenta font-bold">1CC</span>
+              {t.emulator.secondCreditBodySuffix}
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button

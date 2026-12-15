@@ -123,7 +123,7 @@ export function OpenRoomsBoard({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filtrar por juego o código de sala..."
+            placeholder={t.rooms.filterPlaceholder}
             className="w-full border border-charcoal bg-carbon pl-9 pr-3 py-2.5 text-sm text-pure-white placeholder:text-muted-gray focus:border-pure-white focus:outline-none"
           />
         </div>
@@ -150,7 +150,7 @@ export function OpenRoomsBoard({
             {t.rooms.emptyTitle}
           </h3>
           <p className="text-sm text-silver-gray max-w-md mx-auto">
-            Abre bald.dog ARCADE en tu Android y usa Emparejamiento Rápido o crea una sala pública para que aparezca aquí con su código QR.
+            {t.rooms.emptyHint}
           </p>
         </div>
       ) : (
@@ -203,7 +203,7 @@ export function OpenRoomsBoard({
 
                 <div className="flex items-center justify-between gap-3 border-t border-charcoal pt-4">
                   <span className="text-[11px] font-mono text-muted-gray">
-                    Escanea el QR con tu teléfono
+                    {t.rooms.scanQrHint}
                   </span>
                   <Link
                     href={`/room/${room.room_id}`}

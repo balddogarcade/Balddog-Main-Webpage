@@ -302,6 +302,17 @@ export const en: Dictionary = {
     resumeMatch: "Resume Match",
     secondCreditTitle: "Insert 2nd Credit?",
     secondCreditConfirm: "Insert Credit",
+    submitting1cc: "Compressing and submitting 1CC record...",
+    submitted1cc: "1CC record submitted (pending verification)!",
+    tabConflictWarning:
+      "Another active game tab was detected; this session was automatically paused.",
+    secondCreditBodyPrefix:
+      "Inserting a 2nd credit will disqualify this run from the",
+    secondCreditBodySuffix:
+      "leaderboard. You can keep playing for fun, but your score will not be submitted.",
+    rotateTitle: "Rotate your phone to landscape",
+    rotateDesc:
+      "Arcade touch controls are only available in landscape orientation for optimal visibility.",
   },
   rankings: {
     pageTitle: "Verified 1CC Rankings & Records",
@@ -416,6 +427,10 @@ export const en: Dictionary = {
     metaMagicTitle: "Join Room",
     metaMagicDescription:
       "Open this room in bald.dog ARCADE for Android or download the official app.",
+    filterPlaceholder: "Filter by game or room code...",
+    emptyHint:
+      "Open bald.dog ARCADE on your Android phone and use Quick Match or create a public room to show it here with its QR code.",
+    scanQrHint: "Scan the QR code with your phone",
   },
   profile: {
     pageTitle: "My Profile",

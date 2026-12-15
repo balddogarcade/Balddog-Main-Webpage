@@ -7,6 +7,7 @@ import {
   computeEightWayDpadMask,
   type TouchLayoutConfig,
 } from "@/lib/touch-layout-prefs";
+import { useTranslation } from "@/components/i18n/locale-context";
 
 export function useIsTouchDevice(): {
   isTouchDevice: boolean;
@@ -409,6 +410,7 @@ export function TouchOverlay({
   onOpenMenu,
   onFinishEditLayout,
 }: TouchOverlayProps) {
+  const { t } = useTranslation();
   const dpadMaskRef = React.useRef(0);
   const clusterMaskRef = React.useRef(0);
   const pillMaskRef = React.useRef(0);
@@ -458,17 +460,19 @@ export function TouchOverlay({
       <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-pure-black/95 p-6 text-center space-y-4">
         <RotateCw className="h-10 w-10 text-arcade-magenta animate-spin" />
         <h3 className="font-display text-lg font-bold uppercase text-pure-white">
-          Gira tu teléfono a horizontal
+          {t.emulator.rotateTitle}
         </h3>
         <p className="text-xs font-mono text-silver-gray max-w-xs">
-          Los controles táctiles arcade solo están disponibles en modo horizontal (Landscape) para darte la mejor visibilidad.
+          {t.emulator.rotateDesc}
         </p>
       </div>
     );
   }
 
   const coinLabel =
-    is1ccEligible && creditsUsed >= 1 ? "FICHA · 1CC" : "FICHA";
+    is1ccEligible && creditsUsed >= 1
+      ? `${t.emulator.coinLabel.toUpperCase()} · 1CC`
+      : t.emulator.coinLabel.toUpperCase();
 
   return (
     <div

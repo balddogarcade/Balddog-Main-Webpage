@@ -276,6 +276,13 @@ export interface Dictionary {
     resumeMatch: string;
     secondCreditTitle: string;
     secondCreditConfirm: string;
+    submitting1cc: string;
+    submitted1cc: string;
+    tabConflictWarning: string;
+    secondCreditBodyPrefix: string;
+    secondCreditBodySuffix: string;
+    rotateTitle: string;
+    rotateDesc: string;
   };
   rankings: {
     pageTitle: string;
@@ -364,6 +371,9 @@ export interface Dictionary {
     playersWaiting: string;
     metaMagicTitle: string;
     metaMagicDescription: string;
+    filterPlaceholder: string;
+    emptyHint: string;
+    scanQrHint: string;
   };
   profile: {
     pageTitle: string;

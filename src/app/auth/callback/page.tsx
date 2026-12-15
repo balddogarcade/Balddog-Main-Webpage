@@ -33,18 +33,24 @@ function readNextCookie(): string | null {
 
 export default function AuthCallbackPage() {
   const router = useRouter();
+  const [label, setLabel] = React.useState("bald.dog ARCADE...");
 
   React.useEffect(() => {
     let active = true;
 
     async function handleCallback() {
+      const savedLocale = detectBrowserLocale();
+      setLabel(
+        savedLocale === "en"
+          ? "Authenticating session on bald.dog ARCADE..."
+          : "Autenticando sesión en bald.dog ARCADE...",
+      );
       const params = new URLSearchParams(window.location.search);
       const code = params.get("code");
       const tokenHash = params.get("token_hash");
       const typeParam = params.get("type") as EmailOtpType | null;
       const rawNext = params.get("next") ?? readNextCookie();
       const sanitizedNext = sanitizeRedirectPath(rawNext);
-      const savedLocale = detectBrowserLocale();
       const nextLocale = extractLocaleFromPath(sanitizedNext) ?? savedLocale;
       const nextPath = localizePath(sanitizedNext, nextLocale);
 
@@ -104,7 +110,7 @@ export default function AuthCallbackPage() {
     <div className="min-h-screen flex items-center justify-center bg-obsidian text-pure-white px-4">
       <div className="flex items-center gap-3 border border-charcoal bg-carbon px-6 py-4 font-mono text-xs text-silver-gray">
         <Loader2 className="h-4 w-4 animate-spin text-arcade-magenta" />
-        <span>Autenticando sesión en bald.dog ARCADE...</span>
+        <span>{label}</span>
       </div>
     </div>
   );
