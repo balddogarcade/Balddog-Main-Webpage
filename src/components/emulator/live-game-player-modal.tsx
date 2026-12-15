@@ -32,6 +32,7 @@ import { getLiveGameScoreConfig } from "@/lib/games";
 import {
   buildJoypadMaskFromGamepad,
   buildJoypadMaskFromKeyboard,
+  formatKeyCodeLabel,
   loadControlBindings,
   RETRO_BIT,
   type ControlBindings,
@@ -829,13 +830,14 @@ export function LiveGamePlayerModal({
     >
       {/* Top HUD (Desktop o pantalla de carga) */}
       {showDesktopTopHud && (
+        <>
         <div className="z-10 flex min-h-[68px] sm:min-h-[76px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b-2 border-charcoal bg-carbon shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-wider truncate text-pure-white">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="inline-flex h-10 sm:h-11 items-center bg-obsidian border border-charcoal px-3.5 font-display text-base sm:text-lg font-bold uppercase tracking-wider truncate text-pure-white">
               {game.title}
             </span>
             <span
-              className={`px-2.5 py-1 text-xs font-mono font-bold uppercase border shrink-0 ${
+              className={`inline-flex h-10 sm:h-11 items-center px-3.5 text-xs font-mono font-bold uppercase border shrink-0 ${
                 !hasLboard
                   ? "bg-obsidian border-charcoal text-muted-gray"
                   : is1ccDisqualified
@@ -850,7 +852,7 @@ export function LiveGamePlayerModal({
                   : "1CC Activo"}
             </span>
             {hasLboard && (
-              <span className="hidden sm:inline-flex items-center gap-2 bg-obsidian border border-charcoal px-3 py-1.5 text-sm font-mono text-arcade-amber font-bold shrink-0">
+              <span className="hidden sm:inline-flex h-10 sm:h-11 items-center gap-2 bg-obsidian border border-charcoal px-3.5 text-sm font-mono text-arcade-amber font-bold shrink-0">
                 <Trophy className="h-4 w-4 shrink-0" />
                 {liveScore.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
               </span>
@@ -938,6 +940,102 @@ export function LiveGamePlayerModal({
             </button>
           </div>
         </div>
+
+        {/* Segunda barra de navegación: Referencia visual instantánea de controles */}
+        <div className="z-10 flex min-h-[68px] sm:min-h-[76px] flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-6 py-3 border-b-2 border-charcoal bg-obsidian">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {/* Flechas / Dirección */}
+            <button
+              type="button"
+              onClick={() => setShowRemap(true)}
+              className="inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3 transition-colors cursor-pointer"
+              title={t.emulator.remapTitle}
+            >
+              <span className="text-xs font-mono uppercase tracking-wider text-silver-gray">
+                {locale === "en" ? "Move" : "Mover"}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                {(["LEFT", "UP", "DOWN", "RIGHT"] as const).map((dir) => (
+                  <kbd
+                    key={dir}
+                    className="inline-flex min-w-[28px] h-7 items-center justify-center border border-charcoal bg-obsidian px-1.5 text-sm sm:text-base font-mono font-bold text-pure-white"
+                  >
+                    {formatKeyCodeLabel(bindings.keyboard[dir])}
+                  </kbd>
+                ))}
+              </span>
+            </button>
+
+            {/* Botones de acción (B, A, Y, X, L, R) */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {(
+                [
+                  { action: "B", label: "B1" },
+                  { action: "A", label: "B2" },
+                  { action: "Y", label: "B3" },
+                  { action: "X", label: "B4" },
+                  { action: "L", label: "B5" },
+                  { action: "R", label: "B6" },
+                ] as const
+              ).map(({ action, label }) => (
+                <button
+                  key={action}
+                  type="button"
+                  onClick={() => setShowRemap(true)}
+                  className="inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3 transition-colors cursor-pointer"
+                  title={t.emulator.remapTitle}
+                >
+                  <span className="text-xs font-mono font-semibold uppercase text-silver-gray">
+                    {label}
+                  </span>
+                  <kbd className="inline-flex min-w-[28px] h-7 items-center justify-center border border-charcoal bg-obsidian px-2 text-sm sm:text-base font-mono font-bold text-pure-white">
+                    {formatKeyCodeLabel(bindings.keyboard[action])}
+                  </kbd>
+                </button>
+              ))}
+            </div>
+
+            {/* Start y Ficha */}
+            <button
+              type="button"
+              onClick={() => setShowRemap(true)}
+              className="inline-flex h-10 sm:h-11 items-center gap-2 border border-arcade-magenta/60 bg-arcade-magenta/10 hover:bg-arcade-magenta/20 hover:border-arcade-magenta px-3 transition-colors cursor-pointer"
+              title={t.emulator.remapTitle}
+            >
+              <span className="text-xs font-mono font-bold uppercase text-arcade-magenta">
+                Start
+              </span>
+              <kbd className="inline-flex h-7 items-center justify-center border border-arcade-magenta/40 bg-obsidian px-2.5 text-sm sm:text-base font-mono font-bold text-pure-white">
+                {formatKeyCodeLabel(bindings.keyboard.START)}
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowRemap(true)}
+              className="inline-flex h-10 sm:h-11 items-center gap-2 border border-arcade-amber/60 bg-arcade-amber/10 hover:bg-arcade-amber/20 hover:border-arcade-amber px-3 transition-colors cursor-pointer"
+              title={t.emulator.remapTitle}
+            >
+              <span className="text-xs font-mono font-bold uppercase text-arcade-amber">
+                {t.emulator.coinLabel}
+              </span>
+              <kbd className="inline-flex h-7 items-center justify-center border border-arcade-amber/40 bg-obsidian px-2.5 text-sm sm:text-base font-mono font-bold text-pure-white">
+                {formatKeyCodeLabel(bindings.keyboard.SELECT)}
+              </kbd>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowRemap(true)}
+            className="inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
+            title={t.emulator.remapTitle}
+          >
+            <Settings2 className="h-4 w-4 text-arcade-amber shrink-0" />
+            <span>{t.emulator.remapTitle}</span>
+          </button>
+        </div>
+        </>
       )}
 
       {/* Status banner (Desktop) */}
