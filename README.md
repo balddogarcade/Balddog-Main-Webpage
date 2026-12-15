@@ -89,3 +89,12 @@ El visor web de replays soporta `.bsv.zst` (Zstandard vía `fzstd`) y `.bsv.gz` 
 
 - **Abonos acumulables:** Membresía voluntaria de `$5.000 CLP / mes` (`1` a `24` meses, `30 días` por mes) mediante `POST /payment/create` en Flow Chile (Producción), con acreditación idempotente (`/api/flow/payment-return` + `/api/flow/callback`), cron diario protegido con `FLOW_CRON_SECRET`, contador regresivo + barra de progreso en `/profile?tab=supporter` y medalla visual `👑` global (`UsernameWithBadge` + RPC `get_supporter_usernames`).
 - **Documentación:** [docs/FLOW_SUBSCRIPTION.md](docs/FLOW_SUBSCRIPTION.md).
+
+---
+
+## SEO, Wiki Indexable y Search Console
+
+- **Sitemap & Robots:** `sitemap.xml` dinámico en build (`force-static`) con `/`, `/games/`, `/rankings/`, `/rooms/`, `/wiki/`, todas las guías `/wiki/[slug]/` y todas las fichas `/games/[slug]/`; `robots.txt` excluye rutas privadas y shells placeholder (`_`).
+- **Datos estructurados (JSON-LD):** `MobileApplication` (global), `VideoGame` + `BreadcrumbList` + `VideoObject` (`/games/[slug]/`), y `FAQPage` + `HowTo` / `TechArticle` (`/wiki/` y `/wiki/[slug]/`).
+- **OpenGraph Dinámico en Replays:** `functions/replays/[[path]].ts` inyecta título, descripción y portada del juego al compartir enlaces `/replays/<username>-<game_uuid>/`.
+- **Documentación:** [docs/SEO_AND_SEARCH_CONSOLE.md](docs/SEO_AND_SEARCH_CONSOLE.md).

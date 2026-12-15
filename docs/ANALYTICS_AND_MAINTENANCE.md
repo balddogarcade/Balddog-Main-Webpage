@@ -45,3 +45,12 @@ La web está instrumentada con **Firebase Analytics** (`firebase/app` y `firebas
 | `catalog_search` | `search_term`, `results_count` | `CatalogGrid` |
 | `filter_change` | `filter_type`, `value`, `source` | `CatalogGrid` |
 | `rooms_refresh` | `rooms_count` | `OpenRoomsBoard` |
+| `game_launch` | `game_slug`, `mode` | `LiveGamePlayerModal` |
+| `leaderboard_score_submit` | `game_slug`, `score`, `is_new_record` | `LiveGamePlayerModal` |
+| `new_record_achieved` | `game_slug`, `score` | `LiveGamePlayerModal` |
+| `sign_up` | `method` | `AuthModal` |
+
+### Eventos Clave (Conversiones) y Search Console en GA4
+
+- En la propiedad GA4 **`balddog` (`565823188` / `G-9FEJSY8QNF`)** están marcados como **Eventos clave**: `apk_download_click`, `game_launch`, `leaderboard_score_submit`, `new_record_achieved` y `sign_up`.
+- La propiedad está vinculada con **Google Search Console (`sc-domain:bald.dog`)** para correlacionar consultas orgánicas con conversiones en el flujo `bald.dog Web`.

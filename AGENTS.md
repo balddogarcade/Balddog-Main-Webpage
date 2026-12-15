@@ -116,3 +116,13 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 - **Invariante de Seguridad:** **NUNCA** expongas `FLOW_API_SECRET`, `FLOW_CRON_SECRET` ni `SUPABASE_SERVICE_ROLE_KEY` en componentes cliente (`"use client"`) ni en commits; toda firma `HMAC-SHA256` (`crypto.subtle`) y escritura en `flow_*` se ejecuta en `functions/api/flow/*` y `functions/_lib/flow-sync.ts`.
 - **Rutas Dinámicas Estáticas:** Las rutas infinitas (`/u/*`, `/replays/*`, `/room/*`, y fallback `/games/*`) se sirven mediante `functions/{u,replays,room,games}/[[path]].ts` (`functions/_lib/spa-fallback.ts`) usando `env.ASSETS.fetch()`.
 - **Insignia `👑` Global:** Usa `<UsernameWithBadge />` (`src/components/ui/username-with-badge.tsx`) y `getSupporterUsernames()` (`src/lib/supporters.ts`, vía RPC `get_supporter_usernames`) en cualquier vista nueva que muestre nombres de usuario.
+
+---
+
+## 9. SEO, Wiki Estática y Datos Estructurados (JSON-LD)
+
+- **Documentación:** Consulta [docs/SEO_AND_SEARCH_CONSOLE.md](file:///media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage/docs/SEO_AND_SEARCH_CONSOLE.md).
+- **Canónicos y títulos:** Toda nueva ruta pública debe definir `alternates.canonical` (con *trailing slash*) y un `title` sin repetir `bald.dog ARCADE` (ya lo añade el `template` en `src/app/layout.tsx`).
+- **Rutas privadas/placeholder:** Cualquier shell `_` o ruta privada debe incluir `robots: { index: false, ... }` y estar excluida en `src/app/robots.ts`.
+- **Wiki (`/wiki/[slug]/`):** Al añadir guías en `src/data/wiki.ts`, se generan automáticamente rutas estáticas `/wiki/<slug>/` y entradas en `src/app/sitemap.ts`. Usa slugs reales de juegos en `links` para mantener el enlazado interno sin 404.
+- **Imágenes SEO:** Las portadas y capturas de juegos deben llevar atributos `alt` descriptivos con título, tipo de imagen y sistema.
