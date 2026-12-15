@@ -20,35 +20,29 @@ import {
   computeCountdownAndProgress,
   SupporterTab,
 } from "@/components/profile/supporter-tab";
+import { MyScoresTab } from "@/components/profile/my-scores-tab";
+import { MyHistoryTab } from "@/components/profile/my-history-tab";
+import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { useAuth } from "@/components/auth/auth-context";
 import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
-import { trackCacheCleanup, trackSocialAction } from "@/lib/analytics";
+import { trackCacheCleanup, trackModal, trackSocialAction } from "@/lib/analytics";
 import { sanitizeSocialLinks, type SocialLinks } from "@/lib/arcade-profile";
+import type { LatestReplayItem } from "@/lib/arcade-stats";
+import {
+  enrichHighScores,
+  enrichMatchHistory,
+  fetchGamesMapByIds,
+  type EnrichedHighScore,
+  type EnrichedMatch,
+  type RawMyHighScoreRow,
+  type RawMyMatchRow,
+} from "@/lib/profile-data";
 import { isValidUsername } from "@/lib/auth-utils";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { clearRomCache, getRomCacheUsage } from "@/lib/ipfs-loader";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-
-interface HighScoreRow {
-  id?: string;
-  game_slug?: string;
-  game_title?: string;
-  score: number;
-  verification_status?: string;
-  achieved_at?: string;
-}
-
-interface MatchRow {
-  id: string;
-  game_title?: string;
-  game_slug?: string;
-  mode: string;
-  duration_seconds: number;
-  score: number;
-  played_at: string;
-}
 
 interface FollowUserRow {
   user_id: string;
@@ -56,6 +50,8 @@ interface FollowUserRow {
   avatar_seed: string | null;
   country_code: string | null;
 }
+
+const HISTORY_PAGE_SIZE = 25;
 
 export function MyProfileView() {
   const { user, session, profile, isLoading, openAuthModal, refreshProfile, signOut } =
@@ -102,8 +98,17 @@ export function MyProfileView() {
   const [saveMsg, setSaveMsg] = React.useState<string | null>(null);
   const [saveErr, setSaveErr] = React.useState<string | null>(null);
 
-  const [scores, setScores] = React.useState<HighScoreRow[]>([]);
-  const [matches, setMatches] = React.useState<MatchRow[]>([]);
+  const [scores, setScores] = React.useState<EnrichedHighScore[]>([]);
+  const [scoresLoading, setScoresLoading] = React.useState(false);
+  const [scoresError, setScoresError] = React.useState<string | null>(null);
+  const [activeReplay, setActiveReplay] = React.useState<LatestReplayItem | null>(null);
+
+  const [matches, setMatches] = React.useState<EnrichedMatch[]>([]);
+  const [historyLoading, setHistoryLoading] = React.useState(false);
+  const [historyLoadingMore, setHistoryLoadingMore] = React.useState(false);
+  const [historyHasMore, setHistoryHasMore] = React.useState(false);
+  const [historyError, setHistoryError] = React.useState<string | null>(null);
+
   const [followers, setFollowers] = React.useState<FollowUserRow[]>([]);
   const [following, setFollowing] = React.useState<FollowUserRow[]>([]);
   const [socialLoading, setSocialLoading] = React.useState(false);
@@ -120,19 +125,76 @@ export function MyProfileView() {
     void getRomCacheUsage().then(setCacheUsage);
   }, []);
 
+  const loadScores = React.useCallback(async () => {
+    if (!user) return;
+    const supabase = getSupabaseBrowserClient();
+    setScoresLoading(true);
+    setScoresError(null);
+    try {
+      const { data, error } = await supabase.rpc("get_my_high_scores");
+      if (error) throw error;
+      const rows = Array.isArray(data) ? (data as RawMyHighScoreRow[]) : [];
+      const gamesMap = await fetchGamesMapByIds(
+        supabase,
+        rows.map((r) => r.game_id)
+      );
+      setScores(enrichHighScores(rows, gamesMap));
+    } catch (err) {
+      recordNonFatal(err, { area: "profile", action: "load_my_high_scores" });
+      setScoresError(
+        err instanceof Error ? err.message : "No se pudieron cargar tus récords 1CC."
+      );
+    } finally {
+      setScoresLoading(false);
+    }
+  }, [user]);
+
+  const loadHistory = React.useCallback(
+    async (offset: number, append: boolean) => {
+      if (!user) return;
+      const supabase = getSupabaseBrowserClient();
+      if (append) {
+        setHistoryLoadingMore(true);
+      } else {
+        setHistoryLoading(true);
+        setHistoryError(null);
+      }
+      try {
+        const { data, error } = await supabase.rpc("get_my_match_history", {
+          p_limit: HISTORY_PAGE_SIZE,
+          p_offset: offset,
+        });
+        if (error) throw error;
+        const rows = Array.isArray(data) ? (data as RawMyMatchRow[]) : [];
+        const gamesMap = await fetchGamesMapByIds(
+          supabase,
+          rows.map((r) => r.game_id)
+        );
+        const enriched = enrichMatchHistory(rows, gamesMap);
+        setHistoryHasMore(rows.length === HISTORY_PAGE_SIZE);
+        setMatches((prev) => (append ? [...prev, ...enriched] : enriched));
+      } catch (err) {
+        recordNonFatal(err, { area: "profile", action: "load_my_match_history" });
+        if (!append) {
+          setHistoryError(
+            err instanceof Error ? err.message : "No se pudo cargar el historial."
+          );
+        }
+      } finally {
+        setHistoryLoading(false);
+        setHistoryLoadingMore(false);
+      }
+    },
+    [user]
+  );
+
   React.useEffect(() => {
     if (!user) return;
     const supabase = getSupabaseBrowserClient();
     if (tab === "scores") {
-      void supabase.rpc("get_my_high_scores").then(({ data }) => {
-        if (Array.isArray(data)) setScores(data as HighScoreRow[]);
-      });
+      void Promise.resolve().then(() => loadScores());
     } else if (tab === "history") {
-      void supabase
-        .rpc("get_my_match_history", { p_limit: 25, p_offset: 0 })
-        .then(({ data }) => {
-          if (Array.isArray(data)) setMatches(data as MatchRow[]);
-        });
+      void Promise.resolve().then(() => loadHistory(0, false));
     } else if (tab === "social") {
       void Promise.resolve()
         .then(() => {
@@ -166,7 +228,7 @@ export function MyProfileView() {
           setSocialLoading(false);
         });
     }
-  }, [tab, user]);
+  }, [tab, user, loadScores, loadHistory]);
 
   if (isLoading) {
     return (
@@ -591,62 +653,34 @@ export function MyProfileView() {
       )}
 
       {tab === "scores" && (
-        <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
-          {scores.length === 0 ? (
-            <p className="p-6 text-xs font-mono text-muted-gray">
-              Aún no tienes récords 1CC registrados.
-            </p>
-          ) : (
-            scores.map((s, idx) => (
-              <div
-                key={s.id ?? idx}
-                className="px-4 py-3 flex items-center justify-between text-xs font-mono"
-              >
-                <div>
-                  <span className="text-pure-white font-bold">
-                    {s.game_title || s.game_slug || "Juego"}
-                  </span>
-                  <span className="ml-2 text-[10px] uppercase text-muted-gray">
-                    {s.verification_status ?? "pending"}
-                  </span>
-                </div>
-                <span className="text-arcade-amber font-bold">
-                  {Number(s.score).toLocaleString("es-ES")} PTS
-                </span>
-              </div>
-            ))
-          )}
-        </div>
+        <MyScoresTab
+          scores={scores}
+          loading={scoresLoading}
+          error={scoresError}
+          onRetry={() => void loadScores()}
+          userProfile={{
+            username: profile?.username || username || "jugador",
+            avatar_seed: profile?.avatar_seed,
+            country_code: profile?.country_code,
+          }}
+          supabaseUrl={getSupabaseConfig().url}
+          onPlayReplay={(replay) => {
+            setActiveReplay(replay);
+            trackModal("replay_player", "open", replay.game_slug);
+          }}
+        />
       )}
 
       {tab === "history" && (
-        <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
-          {matches.length === 0 ? (
-            <p className="p-6 text-xs font-mono text-muted-gray">
-              Aún no hay partidas registradas.
-            </p>
-          ) : (
-            matches.map((m) => (
-              <div
-                key={m.id}
-                className="px-4 py-3 flex items-center justify-between text-xs font-mono"
-              >
-                <div>
-                  <span className="text-pure-white font-bold">
-                    {m.game_title || m.game_slug || "Arcade"}
-                  </span>
-                  <span className="ml-2 text-muted-gray">
-                    {m.mode} • {Math.floor(m.duration_seconds / 60)}m{" "}
-                    {m.duration_seconds % 60}s
-                  </span>
-                </div>
-                <span className="text-silver-gray">
-                  {m.score > 0 ? `${m.score.toLocaleString("es-ES")} pts` : "—"}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
+        <MyHistoryTab
+          matches={matches}
+          loading={historyLoading}
+          loadingMore={historyLoadingMore}
+          hasMore={historyHasMore}
+          error={historyError}
+          onRetry={() => void loadHistory(0, false)}
+          onLoadMore={() => void loadHistory(matches.length, true)}
+        />
       )}
 
       {tab === "supporter" && user?.id && (
@@ -748,6 +782,13 @@ export function MyProfileView() {
             </div>
           )}
         </div>
+      )}
+
+      {activeReplay && (
+        <ReplayPlayerModal
+          replay={activeReplay}
+          onClose={() => setActiveReplay(null)}
+        />
       )}
     </div>
   );
