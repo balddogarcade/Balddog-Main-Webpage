@@ -114,8 +114,99 @@ export default async function GameDetailPage({ params }: PageProps) {
     );
   }
 
+  const canonicalUrl = `https://bald.dog/games/${encodeURIComponent(game.slug)}/`;
+  const coverImage =
+    game.cover_url ||
+    game.url_image_title ||
+    game.url_image_ingame ||
+    "https://bald.dog/images/brand-logo-arcade.webp";
+
+  const videoGameJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    name: game.title,
+    url: canonicalUrl,
+    image: coverImage,
+    description:
+      [game.manufacturer, game.year, game.genre].filter(Boolean).join(" • ") ||
+      `Juega ${game.title} gratis en Android o navegador en bald.dog ARCADE.`,
+    ...(game.genre ? { genre: game.genre } : {}),
+    ...(game.year ? { datePublished: String(game.year) } : {}),
+    ...(game.manufacturer
+      ? {
+          publisher: {
+            "@type": "Organization",
+            name: game.manufacturer,
+          },
+        }
+      : {}),
+    gamePlatform: ["Android", "WebAssembly", game.system].filter(Boolean),
+    applicationCategory: "Game",
+    operatingSystem: "Android 8.0+, Web",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Inicio",
+        item: "https://bald.dog/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Catálogo",
+        item: "https://bald.dog/games/",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: game.title,
+        item: canonicalUrl,
+      },
+    ],
+  };
+
+  const videoObjectJsonLd = game.youtube_video_id
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: `${game.title} — Gameplay Arcade (${game.system})`,
+        description: `Video gameplay de ${game.title} (${game.system}${game.year ? `, ${game.year}` : ""}) disponible en bald.dog ARCADE.`,
+        thumbnailUrl: `https://i.ytimg.com/vi/${game.youtube_video_id}/hqdefault.jpg`,
+        embedUrl: `https://www.youtube.com/embed/${game.youtube_video_id}`,
+        contentUrl: `https://www.youtube.com/watch?v=${game.youtube_video_id}`,
+        uploadDate: game.created_at
+          ? new Date(game.created_at).toISOString()
+          : "2026-11-28T00:00:00Z",
+      }
+    : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoGameJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      {videoObjectJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(videoObjectJsonLd) }}
+        />
+      )}
       <Navbar />
       <div className="flex-1">
         <GameDetailView game={game} />

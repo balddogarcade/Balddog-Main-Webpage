@@ -29,7 +29,7 @@ export function GameCard({ game }: { game: PublicGame }) {
       <div className="relative aspect-[3/4] w-full bg-obsidian overflow-hidden border-b border-charcoal p-1.5">
         <IpfsImage
           src={imageSrc}
-          alt={game.title}
+          alt={`${game.title} — portada arcade ${game.system}`}
           loading="lazy"
           widthHint={384}
           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"

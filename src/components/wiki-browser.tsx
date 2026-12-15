@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
 import {
   resolveWikiArticleId,
@@ -12,22 +12,25 @@ import {
 } from "@/data/wiki";
 import { trackEvent, trackFilter, trackNavigation } from "@/lib/analytics";
 
-export function WikiBrowser() {
+export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const articleParam = searchParams.get("article");
   const [selectedCategory, setSelectedCategory] = React.useState<WikiCategoryId | "all">("all");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [activeArticleId, setActiveArticleId] = React.useState<string>(() =>
-    resolveWikiArticleId(articleParam)
+    resolveWikiArticleId(articleParam ?? initialSlug)
   );
-  const [prevArticleParam, setPrevArticleParam] = React.useState<string | null>(
-    articleParam
+  const [prevParamKey, setPrevParamKey] = React.useState<string>(
+    `${articleParam ?? ""}|${initialSlug ?? ""}`
   );
 
-  if (articleParam !== prevArticleParam) {
-    setPrevArticleParam(articleParam);
-    if (articleParam) {
-      setActiveArticleId(resolveWikiArticleId(articleParam));
+  const currentParamKey = `${articleParam ?? ""}|${initialSlug ?? ""}`;
+  if (currentParamKey !== prevParamKey) {
+    setPrevParamKey(currentParamKey);
+    const target = articleParam ?? initialSlug;
+    if (target) {
+      setActiveArticleId(resolveWikiArticleId(target));
     }
   }
 
@@ -65,9 +68,10 @@ export function WikiBrowser() {
       ? filteredArticles[activeIndex + 1]
       : null;
 
-  const handleSelectArticle = (articleId: string, category: WikiCategoryId) => {
+  const handleSelectArticle = (articleId: string, category: WikiCategoryId, slug: string) => {
     setActiveArticleId(articleId);
     trackEvent("wiki_article_select", { article_id: articleId, category });
+    router.push(`/wiki/${slug}/`, { scroll: false });
   };
 
   const handleSearchChange = (value: string) => {
@@ -150,10 +154,13 @@ export function WikiBrowser() {
                 const isSelected = activeArticle?.id === article.id;
                 return (
                   <li key={article.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectArticle(article.id, article.category)}
-                      className={`w-full text-left px-4 py-3 transition-colors border-l-2 ${
+                    <Link
+                      href={`/wiki/${article.slug}/`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleSelectArticle(article.id, article.category, article.slug);
+                      }}
+                      className={`block w-full text-left px-4 py-3 transition-colors border-l-2 ${
                         isSelected
                           ? "bg-obsidian border-l-arcade-magenta text-pure-white"
                           : "bg-carbon border-l-transparent text-silver-gray hover:bg-obsidian/60 hover:text-pure-white"
@@ -177,7 +184,7 @@ export function WikiBrowser() {
                       <p className="mt-1 text-xs text-muted-gray line-clamp-2">
                         {article.summary}
                       </p>
-                    </button>
+                    </Link>
                   </li>
                 );
               })}
@@ -278,6 +285,28 @@ export function WikiBrowser() {
                         </Link>
                       </div>
                     )}
+
+                    {section.links && section.links.length > 0 && (
+                      <div className="pt-2 flex flex-wrap gap-2">
+                        {section.links.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() =>
+                              trackNavigation(
+                                item.href,
+                                "wiki_internal_link",
+                                item.label
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+                          >
+                            <span>{item.label}</span>
+                            <ArrowRight className="h-3 w-3 text-arcade-magenta" />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </section>
                 ))}
               </div>
@@ -285,27 +314,33 @@ export function WikiBrowser() {
               {/* Article Footer Navigation */}
               <footer className="p-4 sm:p-5 bg-pure-black flex items-center justify-between gap-3 flex-wrap">
                 {prevArticle ? (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectArticle(prevArticle.id, prevArticle.category)}
+                  <Link
+                    href={`/wiki/${prevArticle.slug}/`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSelectArticle(prevArticle.id, prevArticle.category, prevArticle.slug);
+                    }}
                     className="inline-flex items-center gap-2 bg-carbon border border-charcoal hover:border-steel px-3 py-2 text-xs font-display font-bold uppercase tracking-wider text-silver-gray hover:text-pure-white transition-colors rounded-none"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     {prevArticle.title}
-                  </button>
+                  </Link>
                 ) : (
                   <span />
                 )}
 
                 {nextArticle && (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectArticle(nextArticle.id, nextArticle.category)}
+                  <Link
+                    href={`/wiki/${nextArticle.slug}/`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSelectArticle(nextArticle.id, nextArticle.category, nextArticle.slug);
+                    }}
                     className="inline-flex items-center gap-2 bg-carbon border border-charcoal hover:border-steel px-3 py-2 text-xs font-display font-bold uppercase tracking-wider text-silver-gray hover:text-pure-white transition-colors rounded-none ml-auto"
                   >
                     {nextArticle.title}
                     <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
+                  </Link>
                 )}
               </footer>
             </div>

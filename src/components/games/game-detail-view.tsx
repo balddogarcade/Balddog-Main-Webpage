@@ -80,7 +80,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           <div className="w-full overflow-hidden border border-charcoal bg-obsidian">
             <IpfsImage
               src={game.url_image_marquee}
-              alt={`${game.title} marquee`}
+              alt={`${game.title} — marquee arcade ${game.system}`}
               widthHint={800}
               containerClassName="relative w-full min-h-24 max-h-32 overflow-hidden bg-obsidian flex items-center justify-center"
               className="w-full max-h-32 object-contain mx-auto"
@@ -93,7 +93,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           <div className="w-40 shrink-0 aspect-[3/4] bg-obsidian border border-charcoal overflow-hidden">
             <IpfsImage
               src={game.cover_url || game.url_image_title}
-              alt={game.title}
+              alt={`${game.title} — portada arcade ${game.system}`}
               widthHint={384}
               className="w-full h-full object-cover"
             />
@@ -184,7 +184,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                 <div className="aspect-video bg-obsidian overflow-hidden">
                   <IpfsImage
                     src={item.url}
-                    alt={`${game.title} ${item.label}`}
+                    alt={`${game.title} — captura ${item.label.toLowerCase()} (${game.system})`}
                     loading="lazy"
                     widthHint={640}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -247,6 +247,78 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               )}
             </section>
           )}
+
+          {/* Guía SEO y Detalles Técnicos de Preservación */}
+          <section className="bg-carbon border border-charcoal p-5 rounded-none space-y-4">
+            <h2 className="font-display text-base font-bold text-pure-white">
+              Jugar {game.title} en Android y Navegador
+            </h2>
+            <p className="text-sm text-silver-gray leading-relaxed">
+              {game.title}
+              {game.year ? ` (${game.year})` : ""}
+              {game.manufacturer ? `, desarrollado por ${game.manufacturer},` : ""} está disponible gratis en{" "}
+              <strong className="text-pure-white font-semibold">bald.dog ARCADE</strong> bajo emulación{" "}
+              <strong className="text-pure-white font-semibold">{game.system}</strong>
+              {game.genre ? ` en el género ${game.genre}` : ""}.{" "}
+              {game.is_coop || game.max_players > 1
+                ? `Soporta hasta ${game.max_players} jugadores con Netplay Rollback cooperativo en salas en vivo desde Android.`
+                : "Optimizado para partidas individuales en Android con mando Bluetooth, USB-C o controles táctiles personalizables."}
+            </p>
+            <p className="text-sm text-silver-gray leading-relaxed">
+              {game.score_config?.lboard?.trim()
+                ? `Este título cuenta con leaderboard 1CC (One Credit Clear) auditado por memoria RAM y repetición binaria: solo cuentan las puntuaciones logradas con 1 crédito.`
+                : `Disponible en modo libre para disfrutar en navegador o Android con guardado de repeticiones y telemetría de juego.`}
+              {game.input_controls
+                ? ` Controles originales: ${game.input_controls}${game.input_buttons != null ? ` (${game.input_buttons} botones)` : ""}.`
+                : ""}
+            </p>
+            {(game.rom_filename || game.crc32 || game.sha256) && (
+              <div className="bg-obsidian border border-charcoal p-3 text-[11px] font-mono text-muted-gray space-y-1">
+                {game.rom_filename && (
+                  <div>
+                    ROM: <span className="text-silver-gray">{game.rom_filename}</span>
+                    {game.size_bytes ? ` (${Math.max(1, Math.round(game.size_bytes / (1024 * 1024)))} MB)` : ""}
+                  </div>
+                )}
+                {game.crc32 && (
+                  <div>
+                    CRC32: <span className="text-silver-gray">{game.crc32}</span>
+                  </div>
+                )}
+                {game.sha256 && (
+                  <div className="truncate">
+                    SHA-256: <span className="text-silver-gray">{game.sha256}</span>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Link
+                href="/rankings/"
+                className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+              >
+                Rankings 1CC
+              </Link>
+              <Link
+                href="/rooms/"
+                className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+              >
+                Salas en Vivo
+              </Link>
+              <Link
+                href="/wiki/que-es-1cc-arcade-verificar-records/"
+                className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+              >
+                ¿Cómo funciona el 1CC?
+              </Link>
+              <Link
+                href="/games/"
+                className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+              >
+                Más juegos {game.system}
+              </Link>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -274,7 +346,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             </div>
             <IpfsImage
               src={lightbox.url}
-              alt={lightbox.label}
+              alt={`${game.title} — ${lightbox.label} (${game.system})`}
               widthHint={1080}
               containerClassName="relative w-full min-h-[40vh] max-h-[75vh] overflow-hidden bg-obsidian flex items-center justify-center"
               className="w-full max-h-[75vh] object-contain bg-obsidian"

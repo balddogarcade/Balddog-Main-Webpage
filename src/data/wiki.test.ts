@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { resolveWikiArticleId, WIKI_ARTICLES } from "./wiki.ts";
+import { getWikiArticleBySlug, resolveWikiArticleId, WIKI_ARTICLES } from "./wiki.ts";
 
 describe("wiki supporter article", () => {
   it("resolves supporter article by id and slug", () => {
@@ -22,5 +22,21 @@ describe("wiki supporter article", () => {
     const ctaSection = supporterArticle.sections.find((s) => Boolean(s.cta));
     assert.ok(ctaSection?.cta);
     assert.equal(ctaSection.cta.href, "/profile?tab=supporter");
+  });
+});
+
+describe("wiki long-tail SEO articles", () => {
+  it("resolves all 3 new long-tail guides by slug and includes internal links", () => {
+    const slugs = [
+      "arcade-cooperativo-android-rollback-netplay",
+      "que-es-1cc-arcade-verificar-records",
+      "mejores-juegos-neogeo-cps2-mando-bluetooth-android",
+    ];
+    for (const slug of slugs) {
+      const article = getWikiArticleBySlug(slug);
+      assert.ok(article, `Missing wiki article for slug ${slug}`);
+      const hasLinks = article.sections.some((s) => (s.links?.length ?? 0) > 0);
+      assert.ok(hasLinks, `Expected internal links in ${slug}`);
+    }
   });
 });

@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { getPublicCatalog } from "@/lib/games";
+import { WIKI_ARTICLES } from "@/data/wiki";
 
 export const dynamic = "force-static";
 
@@ -52,6 +53,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const wikiRoutes: MetadataRoute.Sitemap = WIKI_ARTICLES.map((article) => ({
+    url: `${baseUrl}/wiki/${encodeURIComponent(article.slug)}/`,
+    lastModified: new Date(article.updatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
   const games = await getPublicCatalog();
   const gameRoutes: MetadataRoute.Sitemap = games
     .filter((game) => Boolean(game.slug && game.slug !== "_"))
@@ -62,5 +70,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...gameRoutes];
+  return [...staticRoutes, ...wikiRoutes, ...gameRoutes];
 }
