@@ -39,12 +39,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const desc = [game.manufacturer, game.year, game.genre].filter(Boolean).join(" • ");
-  const fullDesc =
-    desc || `Ficha técnica, galería e historia de ${game.title} en bald.dog ARCADE.`;
+  const fullDesc = desc
+    ? `${desc}. Juega ${game.title} gratis en Android o navegador con Netplay Rollback y récords 1CC verificados en bald.dog ARCADE.`
+    : `Juega ${game.title} gratis en Android o navegador. Ficha técnica, galería, Netplay Rollback y récords 1CC verificados en bald.dog ARCADE.`;
   const canonicalPath = `/games/${encodeURIComponent(game.slug)}/`;
 
   return {
-    title: game.title,
+    title: `${game.title} — Jugar Gratis en Android y Récords 1CC`,
     description: fullDesc,
     alternates: {
       canonical: canonicalPath,

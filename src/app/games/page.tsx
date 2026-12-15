@@ -9,23 +9,23 @@ import { CatalogGrid } from "@/components/games/catalog-grid";
 import { getPublicCatalog } from "@/lib/games";
 
 export const metadata: Metadata = {
-  title: "Catálogo Arcade",
+  title: "Catálogo Arcade NeoGeo y CPS2 — Juega Gratis",
   description:
-    "Explora el catálogo completo de juegos arcade disponibles en bald.dog ARCADE con fichas técnicas, historia y galerías.",
+    "Explora el catálogo completo de clásicos arcade NeoGeo y CPS2 en bald.dog ARCADE. Juega gratis en Android o navegador con fichas técnicas, récords 1CC y netplay rollback.",
   alternates: {
     canonical: "/games/",
   },
   openGraph: {
-    title: "Catálogo Arcade | bald.dog ARCADE",
+    title: "Catálogo Arcade NeoGeo y CPS2 — Juega Gratis | bald.dog ARCADE",
     description:
-      "Explora el catálogo completo de juegos arcade disponibles en bald.dog ARCADE con fichas técnicas, historia y galerías.",
+      "Explora el catálogo completo de clásicos arcade NeoGeo y CPS2 en bald.dog ARCADE. Juega gratis en Android o navegador con fichas técnicas y netplay rollback.",
     url: "https://bald.dog/games/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Catálogo Arcade | bald.dog ARCADE",
+    title: "Catálogo Arcade NeoGeo y CPS2 — Juega Gratis | bald.dog ARCADE",
     description:
-      "Explora el catálogo completo de juegos arcade disponibles en bald.dog ARCADE con fichas técnicas, historia y galerías.",
+      "Explora el catálogo completo de clásicos arcade NeoGeo y CPS2 en bald.dog ARCADE. Juega gratis en Android o navegador.",
   },
 };
 

@@ -29,11 +29,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://bald.dog"),
   title: {
-    default: "bald.dog ARCADE — El patio de recreo de los perros calvos",
+    default: "bald.dog ARCADE — Emulador NeoGeo y CPS2 Gratis en Android | Netplay Rollback",
     template: "%s | bald.dog ARCADE",
   },
   description:
-    "El patio de recreo de los perros calvos. Preservación arcade de alto rendimiento en Android. Emulación NeoGeo y CPS2, leaderboards 1CC auditados por RAM y rollback netplay.",
+    "Juega arcade clásico gratis en Android o en tu navegador. Emulación fiel NeoGeo y CPS2, Netplay Rollback cooperativo, salas en vivo y récords 1CC verificados por RAM.",
   applicationName: "bald.dog ARCADE",
   keywords: [
     "arcade",

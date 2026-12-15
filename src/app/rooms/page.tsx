@@ -7,23 +7,23 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { OpenRoomsBoard } from "@/components/open-rooms-board";
 
 export const metadata: Metadata = {
-  title: "Salas Abiertas en Vivo",
+  title: "Salas Abiertas en Vivo — Netplay Rollback",
   description:
-    "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+    "Únete gratis a salas multijugador abiertas con Netplay Rollback en tiempo real. Escanea el código QR y juega cooperativo desde Android.",
   alternates: {
     canonical: "/rooms/",
   },
   openGraph: {
-    title: "Salas Abiertas en Vivo | bald.dog ARCADE",
+    title: "Salas Abiertas en Vivo — Netplay Rollback | bald.dog ARCADE",
     description:
-      "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+      "Únete gratis a salas multijugador abiertas con Netplay Rollback en tiempo real desde Android.",
     url: "https://bald.dog/rooms/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Salas Abiertas en Vivo | bald.dog ARCADE",
+    title: "Salas Abiertas en Vivo — Netplay Rollback | bald.dog ARCADE",
     description:
-      "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+      "Únete gratis a salas multijugador abiertas con Netplay Rollback en tiempo real desde Android.",
   },
 };
 

@@ -9,23 +9,23 @@ import { RankingsView } from "@/components/rankings/rankings-view";
 import { getPublicCatalog } from "@/lib/games";
 
 export const metadata: Metadata = {
-  title: "Rankings 1CC",
+  title: "Rankings y Récords 1CC Verificados",
   description:
-    "Clasificación global y récords 1CC verificados en bald.dog ARCADE.",
+    "Clasificación global y récords 1CC verificados por RAM y repetición en bald.dog ARCADE. Compite gratis desde Android o navegador.",
   alternates: {
     canonical: "/rankings/",
   },
   openGraph: {
-    title: "Rankings 1CC | bald.dog ARCADE",
+    title: "Rankings y Récords 1CC Verificados | bald.dog ARCADE",
     description:
-      "Clasificación global y récords 1CC verificados en bald.dog ARCADE.",
+      "Clasificación global y récords 1CC verificados por RAM y repetición en bald.dog ARCADE.",
     url: "https://bald.dog/rankings/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rankings 1CC | bald.dog ARCADE",
+    title: "Rankings y Récords 1CC Verificados | bald.dog ARCADE",
     description:
-      "Clasificación global y récords 1CC verificados en bald.dog ARCADE.",
+      "Clasificación global y récords 1CC verificados por RAM y repetición en bald.dog ARCADE.",
   },
 };
 

@@ -8,23 +8,23 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { WikiBrowser } from "@/components/wiki-browser";
 
 export const metadata: Metadata = {
-  title: "Wiki y Guías de Usuario",
+  title: "Wiki y Guías — Cómo Jugar Arcade Gratis en Android",
   description:
-    "Documentación oficial y guías de usuario de bald.dog ARCADE: instalación en Android, salas en vivo, controles y replays.",
+    "Guía oficial de bald.dog ARCADE: cómo instalar gratis en Android, configurar controles, jugar Netplay Rollback y verificar récords 1CC.",
   alternates: {
     canonical: "/wiki/",
   },
   openGraph: {
-    title: "Wiki y Guías de Usuario | bald.dog ARCADE",
+    title: "Wiki y Guías — Cómo Jugar Arcade Gratis en Android | bald.dog ARCADE",
     description:
-      "Documentación oficial y guías de usuario de bald.dog ARCADE: instalación en Android, salas en vivo, controles y replays.",
+      "Guía oficial de bald.dog ARCADE: instalación gratis en Android, Netplay Rollback, controles y récords 1CC verificados.",
     url: "https://bald.dog/wiki/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wiki y Guías de Usuario | bald.dog ARCADE",
+    title: "Wiki y Guías — Cómo Jugar Arcade Gratis en Android | bald.dog ARCADE",
     description:
-      "Documentación oficial y guías de usuario de bald.dog ARCADE: instalación en Android, salas en vivo, controles y replays.",
+      "Guía oficial de bald.dog ARCADE: instalación gratis en Android, Netplay Rollback, controles y récords 1CC verificados.",
   },
 };
 
