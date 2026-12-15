@@ -11,7 +11,6 @@ import {
   Maximize2,
   Pause,
   Play,
-  RotateCcw,
   Settings2,
   Trophy,
   Volume2,
@@ -78,7 +77,7 @@ export function LiveGamePlayerModal({
   game: PublicGame;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
   const { user } = useAuth();
   const userRef = React.useRef(user);
   React.useEffect(() => {
@@ -779,35 +778,6 @@ export function LiveGamePlayerModal({
     };
   }, [game, hasLboard, retryKey, t.emulator.submitted1cc]);
 
-  const handleRestart1cc = () => {
-    if (!workerRef.current) return;
-    audioRef.current?.clear();
-    peak1ccScoreRef.current = 0;
-    lastSubmittedScoreRef.current = 0;
-    prevSubmittedScoreRef.current = 0;
-    prevLboardTriggeredRef.current = false;
-    prevLboardActiveRef.current = false;
-    pendingExportRef.current?.resolve();
-    pendingExportRef.current = null;
-    pendingCoinFramesRef.current = 0;
-    prevCoinHeldRef.current = false;
-    awaitingCoinProbeRef.current = false;
-    frameCountRef.current = 0;
-    creditsUsedRef.current = 0;
-    is1ccDisqualifiedRef.current = !hasLboard;
-    liveScoreRef.current = 0;
-    setCreditsUsed(0);
-    setLiveScore(0);
-    setIs1ccDisqualified(!hasLboard);
-    setSubmitStatus(null);
-    setIsPaused(false);
-    workerRef.current.postMessage({
-      type: "reset",
-      lboardExpr: resolvedLboardExprRef.current,
-    });
-    addBreadcrumb("live_player", `reset_1cc_${game.slug}`);
-  };
-
   const handleExit = async () => {
     if (isExiting) return;
     setIsExiting(true);
@@ -859,111 +829,114 @@ export function LiveGamePlayerModal({
     >
       {/* Top HUD (Desktop o pantalla de carga) */}
       {showDesktopTopHud && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-charcoal bg-carbon">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="font-display text-sm font-bold uppercase tracking-wider truncate">
-            {game.title}
-          </span>
-          <span
-            className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase border ${
-              !hasLboard
-                ? "bg-obsidian border-charcoal text-muted-gray"
-                : is1ccDisqualified
-                  ? "bg-red-950/50 border-red-500/50 text-red-300"
-                  : "bg-obsidian border-arcade-magenta text-arcade-magenta"
-            }`}
-          >
-            {!hasLboard
-              ? "1CC no disponible"
-              : is1ccDisqualified
-                ? "1CC Descalificado"
-                : "1CC Activo"}
-          </span>
-          {hasLboard && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-arcade-amber font-bold">
-              <Trophy className="h-3.5 w-3.5" />
-              {liveScore.toLocaleString("es-ES")}
+        <div className="z-10 flex min-h-[68px] sm:min-h-[76px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b-2 border-charcoal bg-carbon shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <span className="font-display text-base sm:text-lg font-bold uppercase tracking-wider truncate text-pure-white">
+              {game.title}
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {stage === "ready" && (
-            <>
-              <button
-                type="button"
-                onClick={handleCoinRequest}
-                className="hidden sm:inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white"
-                title={t.emulator.insertCoinTitle}
-              >
-                <Coins className="h-3.5 w-3.5 text-arcade-amber" />
-                <span>{t.emulator.coinLabel} ({creditsUsed})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPaused((p) => !p)}
-                className="inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-pure-white"
-              >
-                {isPaused ? (
-                  <Play className="h-3.5 w-3.5" />
-                ) : (
-                  <Pause className="h-3.5 w-3.5" />
-                )}
-                <span className="hidden md:inline">{isPaused ? t.emulator.resume : t.emulator.pause}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart1cc}
-                className="inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-pure-white"
-                title={t.emulator.restart1ccTitle}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">{t.emulator.restart1cc}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowRemap(true)}
-                className="bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
-                title={t.emulator.remapTitle}
-              >
-                <Settings2 className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsMuted((m) => !m)}
-                className="bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
-                aria-label={isMuted ? t.emulator.unmuteAria : t.emulator.muteAria}
-              >
-                {isMuted ? (
-                  <VolumeX className="h-4 w-4" />
-                ) : (
-                  <Volume2 className="h-4 w-4" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={handleFullscreen}
-                className="hidden sm:block bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
-                aria-label={t.emulator.fullscreenAria}
-              >
-                <Maximize2 className="h-4 w-4" />
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            disabled={isExiting}
-            onClick={() => void handleExit()}
-            className="inline-flex items-center gap-1 bg-arcade-magenta px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
-          >
-            {isExiting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <X className="h-3.5 w-3.5" />
+            <span
+              className={`px-2.5 py-1 text-xs font-mono font-bold uppercase border shrink-0 ${
+                !hasLboard
+                  ? "bg-obsidian border-charcoal text-muted-gray"
+                  : is1ccDisqualified
+                    ? "bg-red-950/50 border-red-500/50 text-red-300"
+                    : "bg-obsidian border-arcade-magenta text-arcade-magenta"
+              }`}
+            >
+              {!hasLboard
+                ? "1CC no disponible"
+                : is1ccDisqualified
+                  ? "1CC Descalificado"
+                  : "1CC Activo"}
+            </span>
+            {hasLboard && (
+              <span className="hidden sm:inline-flex items-center gap-2 bg-obsidian border border-charcoal px-3 py-1.5 text-sm font-mono text-arcade-amber font-bold shrink-0">
+                <Trophy className="h-4 w-4 shrink-0" />
+                {liveScore.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
+              </span>
             )}
-            <span>{isExiting ? t.emulator.saving : t.emulator.exit}</span>
-          </button>
-        </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
+            {stage === "ready" && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleCoinRequest}
+                  className="inline-flex h-10 sm:h-11 items-center gap-2 border border-arcade-amber/60 bg-arcade-amber/10 hover:bg-arcade-amber/20 hover:border-arcade-amber px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
+                  title={t.emulator.insertCoinTitle}
+                >
+                  <Coins className="h-4 w-4 text-arcade-amber shrink-0" />
+                  <span>{t.emulator.coinLabel} ({creditsUsed})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((p) => !p)}
+                  className={`inline-flex h-10 sm:h-11 items-center gap-2 border px-3.5 text-xs font-mono font-semibold transition-colors cursor-pointer ${
+                    isPaused
+                      ? "border-arcade-amber bg-arcade-amber/20 text-arcade-amber hover:bg-arcade-amber/30"
+                      : "border-steel bg-graphite hover:bg-charcoal hover:border-pure-white text-pure-white"
+                  }`}
+                >
+                  {isPaused ? (
+                    <Play className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <Pause className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{isPaused ? t.emulator.resume : t.emulator.pause}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRemap(true)}
+                  className="inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
+                  title={t.emulator.remapTitle}
+                >
+                  <Settings2 className="h-4 w-4 text-silver-gray shrink-0" />
+                  <span>{t.emulator.controls}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMuted((m) => !m)}
+                  className={`inline-flex h-10 sm:h-11 items-center gap-2 border px-3.5 text-xs font-mono font-semibold transition-colors cursor-pointer ${
+                    isMuted
+                      ? "border-red-500/60 bg-red-950/40 hover:bg-red-950/60 text-red-200"
+                      : "border-steel bg-graphite hover:bg-charcoal hover:border-pure-white text-pure-white"
+                  }`}
+                  aria-label={isMuted ? t.emulator.unmuteAria : t.emulator.muteAria}
+                >
+                  {isMuted ? (
+                    <VolumeX className="h-4 w-4 text-red-400 shrink-0" />
+                  ) : (
+                    <Volume2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  )}
+                  <span>{isMuted ? t.emulator.muted : t.emulator.unmuted}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleFullscreen}
+                  className="hidden sm:inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
+                  aria-label={t.emulator.fullscreenAria}
+                >
+                  <Maximize2 className="h-4 w-4 text-silver-gray shrink-0" />
+                  <span>{t.emulator.fullscreen}</span>
+                </button>
+                <div className="hidden sm:block h-7 w-px bg-charcoal mx-0.5" />
+              </>
+            )}
+            <button
+              type="button"
+              disabled={isExiting}
+              onClick={() => void handleExit()}
+              className="inline-flex h-10 sm:h-11 items-center gap-2 bg-arcade-magenta border border-arcade-magenta px-4 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
+            >
+              {isExiting ? (
+                <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+              ) : (
+                <X className="h-4 w-4 shrink-0" />
+              )}
+              <span>{isExiting ? t.emulator.saving : t.emulator.exit}</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -1060,9 +1033,11 @@ export function LiveGamePlayerModal({
               style={{ imageRendering: "pixelated" }}
             />
             {isPaused && !isTouchDevice && !show2ndCreditConfirm && !showRemap && (
-              <div className="absolute inset-0 flex items-center justify-center bg-pure-black/75">
-                <div className="bg-carbon border border-charcoal p-6 text-center space-y-4">
-                  <p className="font-display text-lg font-bold uppercase">Pausa</p>
+              <div className="absolute inset-0 flex items-center justify-center bg-pure-black/80 backdrop-blur-[2px]">
+                <div className="bg-carbon/95 border-2 border-steel px-8 py-6 text-center space-y-4 shadow-2xl">
+                  <p className="font-display text-xl font-bold uppercase tracking-wider text-pure-white">
+                    {t.emulator.pause}
+                  </p>
                   <button
                     type="button"
                     onClick={() => {
@@ -1070,9 +1045,10 @@ export function LiveGamePlayerModal({
                       setIsPaused(false);
                       setTabConflictWarning(false);
                     }}
-                    className="bg-pure-white text-pure-black px-5 py-2 text-xs font-display font-bold uppercase tracking-wider"
+                    className="inline-flex items-center gap-2 bg-pure-white text-pure-black px-6 py-2.5 text-xs font-display font-bold uppercase tracking-wider hover:opacity-90 cursor-pointer"
                   >
-                    {t.emulator.resumeMatch}
+                    <Play className="h-4 w-4" />
+                    <span>{t.emulator.resumeMatch}</span>
                   </button>
                 </div>
               </div>
@@ -1135,10 +1111,6 @@ export function LiveGamePlayerModal({
                   setTouchConfig(resetTouchLayoutConfig());
                 }}
                 onToggleMute={() => setIsMuted((m) => !m)}
-                onRestart1cc={() => {
-                  handleRestart1cc();
-                  setShowQuickMenu(false);
-                }}
                 onOpenRemap={() => {
                   setShowQuickMenu(false);
                   setShowRemap(true);

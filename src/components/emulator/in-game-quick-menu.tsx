@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   Loader2,
   Maximize2,
-  RotateCcw,
   Settings2,
   Trophy,
   Volume2,
@@ -31,7 +30,6 @@ export interface InGameQuickMenuProps {
   onToggleEditLayout: () => void;
   onResetLayout: () => void;
   onToggleMute: () => void;
-  onRestart1cc: () => void;
   onOpenRemap: () => void;
   onFullscreen: () => void;
   onResume: () => void;
@@ -56,7 +54,6 @@ export function InGameQuickMenu({
   onToggleEditLayout,
   onResetLayout,
   onToggleMute,
-  onRestart1cc,
   onOpenRemap,
   onFullscreen,
   onResume,
@@ -151,14 +148,6 @@ export function InGameQuickMenu({
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={onRestart1cc}
-            className="inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-pure-white hover:border-pure-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>{t.emulator.restart1cc}</span>
-          </button>
-          <button
-            type="button"
             onClick={onToggleMute}
             className="inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-pure-white hover:border-pure-white"
           >
@@ -180,7 +169,7 @@ export function InGameQuickMenu({
           <button
             type="button"
             onClick={onOpenRemap}
-            className="inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-silver-gray hover:text-pure-white"
+            className="col-span-2 inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-silver-gray hover:text-pure-white"
           >
             <Settings2 className="h-3.5 w-3.5" />
             <span>{t.emulator.controls}</span>
