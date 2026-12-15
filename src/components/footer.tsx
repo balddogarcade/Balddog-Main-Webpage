@@ -215,6 +215,39 @@ export function Footer() {
               </li>
               <li>
                 <a
+                  href="https://www.reddit.com/user/balddogarcade/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>Reddit</span>
+                  <ArrowUpRight className="h-3 w-3 text-muted-gray" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://alternativeto.net/user/balddogarcade/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>AlternativeTo</span>
+                  <ArrowUpRight className="h-3 w-3 text-muted-gray" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://balddogarcade.itch.io/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>itch.io</span>
+                  <ArrowUpRight className="h-3 w-3 text-muted-gray" />
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://github.com/balddogarcade/Balddog-Android-App/releases"
                   target="_blank"
                   rel="noopener noreferrer"
