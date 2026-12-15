@@ -293,6 +293,7 @@ export const es: Dictionary = {
     pressKeyOrButton: "Presiona...",
     restoreDefaults: "Restaurar valores",
     insertCoinTitle: "Insertar Ficha (Shift)",
+    startTitle: "Presionar Start (Enter)",
     coinLabel: "Ficha",
     pause: "Pausa",
     restart1ccTitle: "Reiniciar 1CC (Cold Reset)",

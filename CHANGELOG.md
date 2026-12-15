@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-15
+
+### Fixed
+- Wired the desktop emulator HUD **Start** button (`src/components/emulator/live-game-player-modal.tsx`) to emit a 3-frame `RETRO_BIT.START` pulse when the emulator is ready (`stage === "ready"`), instead of opening the control remapping modal, and added localized `startTitle` tooltips (`src/i18n/types.ts`, `src/i18n/es.ts`, `src/i18n/en.ts`).
+
 ## [0.6.7] - 2026-12-15
 
 ### Fixed
@@ -281,7 +286,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.8...HEAD
+[0.6.8]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.7...v0.6.8
 [0.6.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.6...v0.6.7
 [0.5.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.14...v0.5.0

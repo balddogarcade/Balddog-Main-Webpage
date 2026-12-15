@@ -146,6 +146,7 @@ export function LiveGamePlayerModal({
     targetScore: number;
   } | null>(null);
   const pendingCoinFramesRef = React.useRef(0);
+  const pendingStartFramesRef = React.useRef(0);
   const prevCoinHeldRef = React.useRef(false);
   const awaitingCoinProbeRef = React.useRef(false);
   const frameCountRef = React.useRef(0);
@@ -390,6 +391,11 @@ export function LiveGamePlayerModal({
     }
     pendingCoinFramesRef.current = 3;
   }, [hasLboard, triggerReplayExportAndSubmit]);
+
+  const handleStartRequest = React.useCallback(() => {
+    if (pendingStartFramesRef.current > 0) return;
+    pendingStartFramesRef.current = 3;
+  }, []);
 
   // Main boot & 60fps Worker loop
   React.useEffect(() => {
@@ -678,6 +684,10 @@ export function LiveGamePlayerModal({
             }
 
             const rawCoinBit = (p0 & (1 << RETRO_BIT.SELECT)) !== 0;
+            if (pendingStartFramesRef.current > 0) {
+              p0 |= 1 << RETRO_BIT.START;
+              pendingStartFramesRef.current--;
+            }
             const fromPendingPulse = pendingCoinFramesRef.current > 0;
             if (fromPendingPulse) {
               p0 |= 1 << RETRO_BIT.SELECT;
@@ -1027,9 +1037,15 @@ export function LiveGamePlayerModal({
             {/* Start y Ficha */}
             <button
               type="button"
-              onClick={() => setShowRemap(true)}
+              onClick={() => {
+                if (stage === "ready") {
+                  handleStartRequest();
+                } else {
+                  setShowRemap(true);
+                }
+              }}
               className="inline-flex h-10 sm:h-11 items-center gap-2 border border-arcade-magenta/60 bg-arcade-magenta/10 hover:bg-arcade-magenta/20 hover:border-arcade-magenta px-3 transition-colors cursor-pointer"
-              title={t.emulator.remapTitle}
+              title={stage === "ready" ? t.emulator.startTitle : t.emulator.remapTitle}
             >
               <span className="text-xs font-mono font-bold uppercase text-arcade-magenta">
                 Start

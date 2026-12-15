@@ -267,6 +267,7 @@ export interface Dictionary {
     pressKeyOrButton: string;
     restoreDefaults: string;
     insertCoinTitle: string;
+    startTitle: string;
     coinLabel: string;
     pause: string;
     restart1ccTitle: string;
