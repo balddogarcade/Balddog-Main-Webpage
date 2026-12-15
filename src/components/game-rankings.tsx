@@ -176,7 +176,7 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
                   <span>{t.rankings.homeTopDownloaded.toUpperCase()}</span>
                 </Badge>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
-                  {locale === "en" ? "IPFS catalog favorites." : "Los favoritos del catálogo IPFS."}
+                  {locale === "en" ? "Community favorites." : "Los favoritos de la comunidad."}
                 </h2>
               </div>
               <TrackedLink

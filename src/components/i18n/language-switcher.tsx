@@ -137,7 +137,7 @@ export function LanguageSwitcher({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={t.languageSwitcher.ariaLabel}
-        className="inline-flex items-center gap-2 h-9 px-2.5 border border-charcoal bg-carbon/90 hover:border-steel text-silver-gray hover:text-pure-white text-xs font-display font-bold uppercase tracking-wider transition-colors rounded-none cursor-pointer"
+        className="inline-flex items-center gap-2 h-9 px-3 border border-charcoal bg-carbon/90 hover:border-steel text-silver-gray hover:text-pure-white text-xs font-display font-bold uppercase tracking-wider transition-colors rounded-none cursor-pointer"
       >
         <CountryFlag code={currentMeta.flagCode} className="h-3.5 w-5 border border-charcoal" />
         <span>{currentMeta.shortLabel}</span>
