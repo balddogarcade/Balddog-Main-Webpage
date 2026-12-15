@@ -8,8 +8,9 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { MyProfileView } from "@/components/profile/my-profile-view";
 
 export const metadata: Metadata = {
-  title: "Mi Perfil — bald.dog ARCADE",
+  title: "Mi Perfil",
   description: "Gestiona tu perfil, récords 1CC, historial y caché local.",
+  robots: { index: false, follow: false },
 };
 
 export default function ProfilePage() {

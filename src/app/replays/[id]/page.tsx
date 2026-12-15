@@ -8,9 +8,10 @@ export function generateStaticParams(): Array<{ id: string }> {
 }
 
 export const metadata: Metadata = {
-  title: "Repetición Arcade — bald.dog ARCADE",
+  title: "Repetición Arcade",
   description:
     "Reproduce repeticiones verificadas 1CC de bald.dog ARCADE directamente en tu navegador.",
+  robots: { index: false, follow: true },
 };
 
 export default function ReplayDetailPage() {

@@ -1,12 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata = {
-  title: "Términos de Servicio — bald.dog ARCADE",
+export const metadata: Metadata = {
+  title: "Términos de Servicio",
   description: "Términos de uso y aviso legal de preservación arcade para bald.dog ARCADE.",
+  alternates: {
+    canonical: "/terms/",
+  },
 };
 
 export default function TermsPage() {

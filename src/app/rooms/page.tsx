@@ -7,9 +7,24 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { OpenRoomsBoard } from "@/components/open-rooms-board";
 
 export const metadata: Metadata = {
-  title: "Salas Abiertas en Vivo | bald.dog ARCADE",
+  title: "Salas Abiertas en Vivo",
   description:
     "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+  alternates: {
+    canonical: "/rooms/",
+  },
+  openGraph: {
+    title: "Salas Abiertas en Vivo | bald.dog ARCADE",
+    description:
+      "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+    url: "https://bald.dog/rooms/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Salas Abiertas en Vivo | bald.dog ARCADE",
+    description:
+      "Explora salas multijugador abiertas, métricas en tiempo real y escanea el código QR para unirte directo desde Android.",
+  },
 };
 
 export default function RoomsPage() {

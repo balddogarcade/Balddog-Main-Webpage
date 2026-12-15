@@ -7,7 +7,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/profile/", "/auth/", "/api/"],
+      disallow: [
+        "/profile/",
+        "/auth/",
+        "/api/",
+        "/games/_/",
+        "/replays/_/",
+        "/room/_/",
+        "/u/_/",
+      ],
     },
     sitemap: "https://bald.dog/sitemap.xml",
   };

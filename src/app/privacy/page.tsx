@@ -1,12 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata = {
-  title: "Política de Privacidad — bald.dog ARCADE",
+export const metadata: Metadata = {
+  title: "Política de Privacidad",
   description: "Política de privacidad y compromiso offline-first de bald.dog ARCADE.",
+  alternates: {
+    canonical: "/privacy/",
+  },
 };
 
 export default function PrivacyPage() {

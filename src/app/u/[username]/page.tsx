@@ -8,9 +8,10 @@ export function generateStaticParams(): Array<{ username: string }> {
 }
 
 export const metadata: Metadata = {
-  title: "Perfil Arcade — bald.dog ARCADE",
+  title: "Perfil Arcade",
   description:
     "Perfil público de jugador en bald.dog ARCADE: puntos globales, récords 1CC y repeticiones verificadas.",
+  robots: { index: false, follow: true },
 };
 
 export default function UserProfilePage() {

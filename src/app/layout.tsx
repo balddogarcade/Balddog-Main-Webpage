@@ -49,6 +49,17 @@ export const metadata: Metadata = {
   authors: [{ name: "cjbaezilla", url: "https://github.com/balddogarcade" }],
   creator: "cjbaezilla",
   publisher: "bald.dog ARCADE",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   manifest: "/site.webmanifest",
   icons: {
     icon: [

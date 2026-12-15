@@ -9,9 +9,24 @@ import { CatalogGrid } from "@/components/games/catalog-grid";
 import { getPublicCatalog } from "@/lib/games";
 
 export const metadata: Metadata = {
-  title: "Catálogo Arcade — bald.dog ARCADE",
+  title: "Catálogo Arcade",
   description:
     "Explora el catálogo completo de juegos arcade disponibles en bald.dog ARCADE con fichas técnicas, historia y galerías.",
+  alternates: {
+    canonical: "/games/",
+  },
+  openGraph: {
+    title: "Catálogo Arcade | bald.dog ARCADE",
+    description:
+      "Explora el catálogo completo de juegos arcade disponibles en bald.dog ARCADE con fichas técnicas, historia y galerías.",
+    url: "https://bald.dog/games/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Catálogo Arcade | bald.dog ARCADE",
+    description:
+      "Explora el catálogo completo de juegos arcade disponibles en bald.dog ARCADE con fichas técnicas, historia y galerías.",
+  },
 };
 
 export default async function GamesCatalogPage() {

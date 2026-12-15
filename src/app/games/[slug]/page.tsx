@@ -24,23 +24,43 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const decoded = decodeURIComponent(slug);
   if (decoded === "_") {
     return {
-      title: "Ficha Técnica — bald.dog ARCADE",
+      title: "Ficha Técnica",
       description: "Ficha técnica, galería e historia arcade en bald.dog ARCADE.",
+      robots: { index: false, follow: false },
     };
   }
   const game = await getPublicGameBySlug(decoded);
 
   if (!game) {
-    return { title: "Juego no encontrado — bald.dog ARCADE" };
+    return {
+      title: "Juego no encontrado",
+      robots: { index: false, follow: false },
+    };
   }
 
   const desc = [game.manufacturer, game.year, game.genre].filter(Boolean).join(" • ");
+  const fullDesc =
+    desc || `Ficha técnica, galería e historia de ${game.title} en bald.dog ARCADE.`;
+  const canonicalPath = `/games/${encodeURIComponent(game.slug)}/`;
+
   return {
-    title: `${game.title} — bald.dog ARCADE`,
-    description: desc || `Ficha técnica, galería e historia de ${game.title} en bald.dog ARCADE.`,
-    openGraph: game.cover_url
-      ? { images: [{ url: game.cover_url, alt: game.title }] }
-      : undefined,
+    title: game.title,
+    description: fullDesc,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title: `${game.title} | bald.dog ARCADE`,
+      description: fullDesc,
+      url: `https://bald.dog${canonicalPath}`,
+      ...(game.cover_url ? { images: [{ url: game.cover_url, alt: game.title }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${game.title} | bald.dog ARCADE`,
+      description: fullDesc,
+      ...(game.cover_url ? { images: [game.cover_url] } : {}),
+    },
   };
 }
 

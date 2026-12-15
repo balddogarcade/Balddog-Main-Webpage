@@ -8,9 +8,10 @@ export function generateStaticParams(): Array<{ id: string }> {
 }
 
 export const metadata: Metadata = {
-  title: "Unirse a Sala | bald.dog ARCADE",
+  title: "Unirse a Sala",
   description:
     "Abre esta sala en bald.dog ARCADE para Android o descarga la app oficial.",
+  robots: { index: false, follow: true },
 };
 
 export default function RoomMagicLinkPage() {

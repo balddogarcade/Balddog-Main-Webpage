@@ -8,9 +8,24 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { WikiBrowser } from "@/components/wiki-browser";
 
 export const metadata: Metadata = {
-  title: "Wiki y Guías de Usuario | bald.dog ARCADE",
+  title: "Wiki y Guías de Usuario",
   description:
     "Documentación oficial y guías de usuario de bald.dog ARCADE: instalación en Android, salas en vivo, controles y replays.",
+  alternates: {
+    canonical: "/wiki/",
+  },
+  openGraph: {
+    title: "Wiki y Guías de Usuario | bald.dog ARCADE",
+    description:
+      "Documentación oficial y guías de usuario de bald.dog ARCADE: instalación en Android, salas en vivo, controles y replays.",
+    url: "https://bald.dog/wiki/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wiki y Guías de Usuario | bald.dog ARCADE",
+    description:
+      "Documentación oficial y guías de usuario de bald.dog ARCADE: instalación en Android, salas en vivo, controles y replays.",
+  },
 };
 
 export default function WikiPage() {
