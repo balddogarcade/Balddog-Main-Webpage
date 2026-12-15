@@ -11,6 +11,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { TouchLayoutConfig } from "@/lib/touch-layout-prefs";
+import { useTranslation } from "@/components/i18n/locale-context";
 
 export interface InGameQuickMenuProps {
   gameTitle: string;
@@ -61,13 +62,14 @@ export function InGameQuickMenu({
   onResume,
   onExit,
 }: InGameQuickMenuProps) {
+  const { locale, t } = useTranslation();
   const scoreStatusLabel = !hasLboard
-    ? "Ranking: Sin configuración para este juego"
+    ? t.emulator.noRankingConfig
     : is1ccDisqualified
-      ? `Ranking 1CC descalificado (${creditsUsed} créditos)`
+      ? t.emulator.disqualified1cc.replace("{credits}", String(creditsUsed))
       : creditsUsed === 1
-        ? "1CC Activo · 1 Crédito"
-        : "1CC Listo · Inserta 1 Ficha";
+        ? t.emulator.active1cc
+        : t.emulator.ready1cc;
 
   return (
     <div
@@ -84,7 +86,7 @@ export function InGameQuickMenu({
             {gameTitle}
           </h2>
           <p className="text-xs font-mono text-muted-gray mt-0.5">
-            FPS: {fps.toFixed(1)} · {hasGamepad ? "Mando BT conectado" : "Modo Táctil"}
+            FPS: {fps.toFixed(1)} · {hasGamepad ? t.emulator.btConnected : t.emulator.touchMode}
           </p>
         </div>
 
@@ -106,14 +108,14 @@ export function InGameQuickMenu({
           {hasLboard && (
             <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-charcoal/70">
               <span className="text-silver-gray">
-                Puntaje actual{" "}
+                {t.emulator.currentScore}{" "}
                 <span className="text-[10px] text-muted-gray">
-                  ({lboardActive ? "Detectando" : "En espera"})
+                  ({lboardActive ? t.emulator.detecting : t.emulator.waiting})
                 </span>
               </span>
               <span className="inline-flex items-center gap-1 text-arcade-amber font-bold">
                 <Trophy className="h-3.5 w-3.5" />
-                {liveScore.toLocaleString("es-ES")}
+                {liveScore.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
               </span>
             </div>
           )}
@@ -132,7 +134,7 @@ export function InGameQuickMenu({
             onClick={onResume}
             className="bg-pure-white text-pure-black py-2.5 px-3 text-xs font-display font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-50"
           >
-            Reanudar
+            {t.emulator.resume}
           </button>
           <button
             type="button"
@@ -141,7 +143,7 @@ export function InGameQuickMenu({
             className="border border-arcade-magenta bg-arcade-magenta/90 text-pure-white py-2.5 px-3 text-xs font-display font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60"
           >
             {isExiting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            <span>{isExiting ? "Guardando..." : "Salir"}</span>
+            <span>{isExiting ? t.emulator.saving : t.emulator.exit}</span>
           </button>
         </div>
 
@@ -153,7 +155,7 @@ export function InGameQuickMenu({
             className="inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-pure-white hover:border-pure-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reiniciar 1CC</span>
+            <span>{t.emulator.restart1cc}</span>
           </button>
           <button
             type="button"
@@ -165,7 +167,7 @@ export function InGameQuickMenu({
             ) : (
               <Volume2 className="h-3.5 w-3.5 text-emerald-400" />
             )}
-            <span>{isMuted ? "Sin Audio" : "Con Audio"}</span>
+            <span>{isMuted ? t.emulator.muted : t.emulator.unmuted}</span>
           </button>
           <button
             type="button"
@@ -173,7 +175,7 @@ export function InGameQuickMenu({
             className="inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-silver-gray hover:text-pure-white"
           >
             <Maximize2 className="h-3.5 w-3.5" />
-            <span>Pantalla Comp.</span>
+            <span>{t.emulator.fullscreen}</span>
           </button>
           <button
             type="button"
@@ -181,7 +183,7 @@ export function InGameQuickMenu({
             className="inline-flex items-center justify-center gap-1.5 border border-steel bg-obsidian py-2 px-2.5 text-[11px] font-mono text-silver-gray hover:text-pure-white"
           >
             <Settings2 className="h-3.5 w-3.5" />
-            <span>Controles</span>
+            <span>{t.emulator.controls}</span>
           </button>
         </div>
 
@@ -189,7 +191,7 @@ export function InGameQuickMenu({
         <div className="border-t border-charcoal pt-3 space-y-3">
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-mono">
-              <span>Opacidad Táctil</span>
+              <span>{t.emulator.touchOpacity}</span>
               <span className="text-silver-gray">
                 {Math.round(touchConfig.opacity * 100)}%
               </span>
@@ -212,7 +214,7 @@ export function InGameQuickMenu({
 
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-mono">
-              <span>Escala Botones</span>
+              <span>{t.emulator.buttonScale}</span>
               <span className="text-silver-gray">
                 {touchConfig.scale.toFixed(2)}x
               </span>
@@ -234,7 +236,7 @@ export function InGameQuickMenu({
           </div>
 
           <label className="flex items-center justify-between gap-2 text-xs font-mono cursor-pointer">
-            <span>Mostrar táctil con mando</span>
+            <span>{t.emulator.showTouchWithGamepad}</span>
             <input
               type="checkbox"
               checked={touchConfig.forceShowTouch}
@@ -258,14 +260,14 @@ export function InGameQuickMenu({
                   : "border-steel bg-obsidian text-pure-white"
               }`}
             >
-              {editLayoutMode ? "Listo" : "Reubicar"}
+              {editLayoutMode ? t.emulator.done : t.emulator.relocate}
             </button>
             <button
               type="button"
               onClick={onResetLayout}
               className="border border-charcoal bg-obsidian py-2 text-[11px] font-mono uppercase text-muted-gray hover:text-pure-white"
             >
-              Reset
+              {t.emulator.reset}
             </button>
           </div>
         </div>

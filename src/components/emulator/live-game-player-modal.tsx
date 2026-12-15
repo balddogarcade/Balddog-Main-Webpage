@@ -22,6 +22,7 @@ import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { ControlRemapModal } from "@/components/emulator/control-remap-modal";
 import { InGameQuickMenu } from "@/components/emulator/in-game-quick-menu";
+import { useTranslation } from "@/components/i18n/locale-context";
 import {
   TouchOverlay,
   useIsTouchDevice,
@@ -77,6 +78,7 @@ export function LiveGamePlayerModal({
   game: PublicGame;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userRef = React.useRef(user);
   React.useEffect(() => {
@@ -892,10 +894,10 @@ export function LiveGamePlayerModal({
                 type="button"
                 onClick={handleCoinRequest}
                 className="hidden sm:inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white"
-                title="Insertar Ficha (Shift)"
+                title={t.emulator.insertCoinTitle}
               >
                 <Coins className="h-3.5 w-3.5 text-arcade-amber" />
-                <span>Ficha ({creditsUsed})</span>
+                <span>{t.emulator.coinLabel} ({creditsUsed})</span>
               </button>
               <button
                 type="button"
@@ -907,22 +909,22 @@ export function LiveGamePlayerModal({
                 ) : (
                   <Pause className="h-3.5 w-3.5" />
                 )}
-                <span className="hidden md:inline">{isPaused ? "Reanudar" : "Pausa"}</span>
+                <span className="hidden md:inline">{isPaused ? t.emulator.resume : t.emulator.pause}</span>
               </button>
               <button
                 type="button"
                 onClick={handleRestart1cc}
                 className="inline-flex items-center gap-1 bg-obsidian border border-charcoal hover:border-steel px-2.5 py-1.5 text-xs font-mono text-pure-white"
-                title="Reiniciar 1CC (Cold Reset)"
+                title={t.emulator.restart1ccTitle}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Reiniciar 1CC</span>
+                <span className="hidden md:inline">{t.emulator.restart1cc}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowRemap(true)}
                 className="bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
-                title="Configurar Controles"
+                title={t.emulator.remapTitle}
               >
                 <Settings2 className="h-4 w-4" />
               </button>
@@ -930,7 +932,7 @@ export function LiveGamePlayerModal({
                 type="button"
                 onClick={() => setIsMuted((m) => !m)}
                 className="bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
-                aria-label={isMuted ? "Activar audio" : "Silenciar"}
+                aria-label={isMuted ? t.emulator.unmuteAria : t.emulator.muteAria}
               >
                 {isMuted ? (
                   <VolumeX className="h-4 w-4" />
@@ -942,7 +944,7 @@ export function LiveGamePlayerModal({
                 type="button"
                 onClick={handleFullscreen}
                 className="hidden sm:block bg-obsidian border border-charcoal hover:border-steel p-1.5 text-silver-gray hover:text-pure-white"
-                aria-label="Pantalla completa"
+                aria-label={t.emulator.fullscreenAria}
               >
                 <Maximize2 className="h-4 w-4" />
               </button>
@@ -959,7 +961,7 @@ export function LiveGamePlayerModal({
             ) : (
               <X className="h-3.5 w-3.5" />
             )}
-            <span>{isExiting ? "Guardando..." : "Salir"}</span>
+            <span>{isExiting ? t.emulator.saving : t.emulator.exit}</span>
           </button>
         </div>
         </div>
@@ -1070,7 +1072,7 @@ export function LiveGamePlayerModal({
                     }}
                     className="bg-pure-white text-pure-black px-5 py-2 text-xs font-display font-bold uppercase tracking-wider"
                   >
-                    Reanudar Partida
+                    {t.emulator.resumeMatch}
                   </button>
                 </div>
               </div>
@@ -1160,7 +1162,7 @@ export function LiveGamePlayerModal({
         <div className="fixed inset-0 z-[105] flex items-center justify-center bg-pure-black/85 p-4">
           <div className="w-full max-w-md bg-carbon border border-arcade-magenta p-6 space-y-4">
             <h3 className="font-display text-base font-bold uppercase text-pure-white">
-              ¿Insertar 2.º Crédito?
+              {t.emulator.secondCreditTitle}
             </h3>
             <p className="text-xs font-mono text-silver-gray leading-relaxed">
               Insertar un 2.º crédito descalificará esta partida del ranking{" "}
@@ -1183,7 +1185,7 @@ export function LiveGamePlayerModal({
                 }}
                 className="bg-arcade-magenta px-4 py-2 text-xs font-display font-bold uppercase text-pure-white"
               >
-                Insertar Crédito
+                {t.emulator.secondCreditConfirm}
               </button>
             </div>
           </div>

@@ -11,6 +11,7 @@ import {
   type ControlBindings,
 } from "@/lib/controls";
 import { trackControlRemap } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
 
 const ACTIONS_ORDER: ArcadeAction[] = [
   "UP",
@@ -36,6 +37,7 @@ export function ControlRemapModal({
   onChange: (next: ControlBindings) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [tab, setTab] = React.useState<"keyboard" | "gamepad">("keyboard");
   const [listeningAction, setListeningAction] = React.useState<ArcadeAction | null>(
     null
@@ -100,18 +102,18 @@ export function ControlRemapModal({
       className="fixed inset-0 z-[110] flex items-center justify-center bg-pure-black/90 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Configurar Controles"
+      aria-label={t.emulator.remapTitle}
     >
       <div className="w-full max-w-lg bg-carbon border border-charcoal p-5 space-y-4 rounded-none max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-charcoal pb-3">
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
-            Configurar Controles
+            {t.emulator.remapTitle}
           </h3>
           <button
             type="button"
             onClick={onClose}
             className="text-muted-gray hover:text-pure-white p-1"
-            aria-label="Cerrar"
+            aria-label={t.common.close}
           >
             <X className="h-4 w-4" />
           </button>
@@ -131,7 +133,7 @@ export function ControlRemapModal({
             }`}
           >
             <Keyboard className="h-3.5 w-3.5" />
-            Teclado
+            {t.emulator.keyboardTab}
           </button>
           <button
             type="button"
@@ -146,7 +148,7 @@ export function ControlRemapModal({
             }`}
           >
             <Gamepad2 className="h-3.5 w-3.5" />
-            Mando / Arcade Stick
+            {t.emulator.gamepadTab}
           </button>
         </div>
 
@@ -156,7 +158,7 @@ export function ControlRemapModal({
             const currentLabel =
               tab === "keyboard"
                 ? formatKeyCodeLabel(bindings.keyboard[action])
-                : `Botón ${bindings.gamepad[action]}`;
+                : `${t.emulator.buttonPrefix} ${bindings.gamepad[action]}`;
             return (
               <div
                 key={action}
@@ -172,7 +174,7 @@ export function ControlRemapModal({
                       : "bg-carbon text-pure-white border-steel hover:border-pure-white"
                   }`}
                 >
-                  {isListening ? "Presiona..." : currentLabel}
+                  {isListening ? t.emulator.pressKeyOrButton : currentLabel}
                 </button>
               </div>
             );
@@ -186,14 +188,14 @@ export function ControlRemapModal({
             className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-gray hover:text-pure-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Restaurar valores
+            {t.emulator.restoreDefaults}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="bg-pure-white text-pure-black px-4 py-2 text-xs font-display font-bold uppercase tracking-wider hover:bg-silver-gray"
           >
-            Listo
+            {t.emulator.done}
           </button>
         </div>
       </div>
