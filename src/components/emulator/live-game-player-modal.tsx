@@ -9,6 +9,7 @@ import {
   HardDriveDownload,
   Loader2,
   Maximize2,
+  Minimize2,
   Pause,
   Play,
   Settings2,
@@ -92,6 +93,7 @@ export function LiveGamePlayerModal({
   const [ipfsProgress, setIpfsProgress] =
     React.useState<IpfsDownloadProgress | null>(null);
   const [retryKey, setRetryKey] = React.useState(0);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
 
   const [isPaused, setIsPaused] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(false);
@@ -805,12 +807,48 @@ export function LiveGamePlayerModal({
     }
   };
 
-  const handleFullscreen = () => {
-    if (!containerRef.current) return;
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void containerRef.current.requestFullscreen();
+  React.useEffect(() => {
+    const syncFullscreenState = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenState);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreenState);
+    };
+  }, []);
+
+  const handleFullscreen = async () => {
+    const el = containerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    if (!el) return;
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+        setIsFullscreen(false);
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+        setIsFullscreen(true);
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        setIsFullscreen((prev) => !prev);
+      }
+    } catch {
+      // Fallback visual toggle if browser/iframe blocks native Fullscreen API
+      setIsFullscreen((prev) => !prev);
     }
   };
 
@@ -864,15 +902,6 @@ export function LiveGamePlayerModal({
               <>
                 <button
                   type="button"
-                  onClick={handleCoinRequest}
-                  className="inline-flex h-10 sm:h-11 items-center gap-2 border border-arcade-amber/60 bg-arcade-amber/10 hover:bg-arcade-amber/20 hover:border-arcade-amber px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
-                  title={t.emulator.insertCoinTitle}
-                >
-                  <Coins className="h-4 w-4 text-arcade-amber shrink-0" />
-                  <span>{t.emulator.coinLabel} ({creditsUsed})</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => setIsPaused((p) => !p)}
                   className={`inline-flex h-10 sm:h-11 items-center gap-2 border px-3.5 text-xs font-mono font-semibold transition-colors cursor-pointer ${
                     isPaused
@@ -886,15 +915,6 @@ export function LiveGamePlayerModal({
                     <Pause className="h-4 w-4 shrink-0" />
                   )}
                   <span>{isPaused ? t.emulator.resume : t.emulator.pause}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowRemap(true)}
-                  className="inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
-                  title={t.emulator.remapTitle}
-                >
-                  <Settings2 className="h-4 w-4 text-silver-gray shrink-0" />
-                  <span>{t.emulator.controls}</span>
                 </button>
                 <button
                   type="button"
@@ -915,11 +935,19 @@ export function LiveGamePlayerModal({
                 </button>
                 <button
                   type="button"
-                  onClick={handleFullscreen}
-                  className="hidden sm:inline-flex h-10 sm:h-11 items-center gap-2 border border-steel bg-graphite hover:bg-charcoal hover:border-pure-white px-3.5 text-xs font-mono font-semibold text-pure-white transition-colors cursor-pointer"
+                  onClick={() => void handleFullscreen()}
+                  className={`hidden sm:inline-flex h-10 sm:h-11 items-center gap-2 border px-3.5 text-xs font-mono font-semibold transition-colors cursor-pointer ${
+                    isFullscreen
+                      ? "border-arcade-magenta bg-arcade-magenta/20 text-pure-white hover:bg-arcade-magenta/30"
+                      : "border-steel bg-graphite hover:bg-charcoal hover:border-pure-white text-pure-white"
+                  }`}
                   aria-label={t.emulator.fullscreenAria}
                 >
-                  <Maximize2 className="h-4 w-4 text-silver-gray shrink-0" />
+                  {isFullscreen ? (
+                    <Minimize2 className="h-4 w-4 text-arcade-magenta shrink-0" />
+                  ) : (
+                    <Maximize2 className="h-4 w-4 text-silver-gray shrink-0" />
+                  )}
                   <span>{t.emulator.fullscreen}</span>
                 </button>
                 <div className="hidden sm:block h-7 w-px bg-charcoal mx-0.5" />
@@ -942,6 +970,7 @@ export function LiveGamePlayerModal({
         </div>
 
         {/* Segunda barra de navegación: Referencia visual instantánea de controles */}
+        {!isFullscreen && (
         <div className="z-10 flex min-h-[68px] sm:min-h-[76px] flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-6 py-3 border-b-2 border-charcoal bg-obsidian">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {/* Flechas / Dirección */}
@@ -1012,12 +1041,19 @@ export function LiveGamePlayerModal({
 
             <button
               type="button"
-              onClick={() => setShowRemap(true)}
+              onClick={() => {
+                if (stage === "ready") {
+                  handleCoinRequest();
+                } else {
+                  setShowRemap(true);
+                }
+              }}
               className="inline-flex h-10 sm:h-11 items-center gap-2 border border-arcade-amber/60 bg-arcade-amber/10 hover:bg-arcade-amber/20 hover:border-arcade-amber px-3 transition-colors cursor-pointer"
-              title={t.emulator.remapTitle}
+              title={stage === "ready" ? t.emulator.insertCoinTitle : t.emulator.remapTitle}
             >
+              <Coins className="h-4 w-4 text-arcade-amber shrink-0" />
               <span className="text-xs font-mono font-bold uppercase text-arcade-amber">
-                {t.emulator.coinLabel}
+                {t.emulator.coinLabel} ({creditsUsed})
               </span>
               <kbd className="inline-flex h-7 items-center justify-center border border-arcade-amber/40 bg-obsidian px-2.5 text-sm sm:text-base font-mono font-bold text-pure-white">
                 {formatKeyCodeLabel(bindings.keyboard.SELECT)}
@@ -1035,6 +1071,7 @@ export function LiveGamePlayerModal({
             <span>{t.emulator.remapTitle}</span>
           </button>
         </div>
+        )}
         </>
       )}
 
