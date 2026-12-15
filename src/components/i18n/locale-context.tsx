@@ -6,6 +6,7 @@ import {
   LOCALE_STORAGE_KEY,
   type Locale,
 } from "@/i18n/config";
+import { es } from "@/i18n/es";
 import type { Dictionary } from "@/i18n/types";
 
 interface LocaleContextValue {
@@ -66,7 +67,11 @@ export function useTranslation(): {
 } {
   const ctx = React.useContext(LocaleContext);
   if (!ctx) {
-    throw new Error("useTranslation must be used within a LocaleProvider");
+    return {
+      locale: DEFAULT_LOCALE,
+      t: es,
+      persistLocale: () => {},
+    };
   }
   return {
     locale: ctx.locale,

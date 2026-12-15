@@ -1,29 +1,13 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/navbar";
-import { HomeLiveSections } from "@/components/home-live-sections";
-import { DownloadSection } from "@/components/download-section";
-import { Philosophy } from "@/components/philosophy";
-import { Footer } from "@/components/footer";
-import { getPublicArcadeStats } from "@/lib/arcade-stats";
+import { LocaleRedirect } from "@/components/i18n/locale-redirect";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   alternates: {
-    canonical: "/",
+    canonical: "/es/",
   },
 };
 
-export default async function Home() {
-  const stats = await getPublicArcadeStats();
-
-  return (
-    <div className="flex min-h-screen flex-col bg-obsidian">
-      <Navbar transparentOnTop />
-      <main className="flex-1">
-        <HomeLiveSections initialStats={stats} />
-        <DownloadSection />
-        <Philosophy />
-      </main>
-      <Footer />
-    </div>
-  );
+export default function RootRedirectPage() {
+  return <LocaleRedirect targetPath="/" />;
 }
