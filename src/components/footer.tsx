@@ -215,6 +215,17 @@ export function Footer() {
               </li>
               <li>
                 <a
+                  href="https://www.instagram.com/balddogarcade/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>Instagram</span>
+                  <ArrowUpRight className="h-3 w-3 text-muted-gray" />
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://www.reddit.com/user/balddogarcade/"
                   target="_blank"
                   rel="noopener noreferrer"
