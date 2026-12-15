@@ -7,6 +7,8 @@ import { Loader2 } from "lucide-react";
 import { sanitizeRedirectPath } from "@/lib/auth-utils";
 import { recordNonFatal } from "@/lib/diagnostics";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { detectBrowserLocale } from "@/i18n/config";
+import { extractLocaleFromPath, localizePath } from "@/i18n/routing";
 
 const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   "signup",
@@ -41,7 +43,10 @@ export default function AuthCallbackPage() {
       const tokenHash = params.get("token_hash");
       const typeParam = params.get("type") as EmailOtpType | null;
       const rawNext = params.get("next") ?? readNextCookie();
-      const nextPath = sanitizeRedirectPath(rawNext);
+      const sanitizedNext = sanitizeRedirectPath(rawNext);
+      const savedLocale = detectBrowserLocale();
+      const nextLocale = extractLocaleFromPath(sanitizedNext) ?? savedLocale;
+      const nextPath = localizePath(sanitizedNext, nextLocale);
 
       try {
         const supabase = getSupabaseBrowserClient();
@@ -50,7 +55,7 @@ export default function AuthCallbackPage() {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) {
             recordNonFatal(error, { area: "auth_callback", action: "exchange_code" });
-            if (active) router.replace("/?auth_error=oauth_failed");
+            if (active) router.replace(localizePath("/?auth_error=oauth_failed", savedLocale));
             return;
           }
           if (active) router.replace(nextPath);
@@ -64,11 +69,11 @@ export default function AuthCallbackPage() {
           });
           if (error) {
             recordNonFatal(error, { area: "auth_callback", action: "verify_otp" });
-            if (active) router.replace("/?auth_error=otp_failed");
+            if (active) router.replace(localizePath("/?auth_error=otp_failed", savedLocale));
             return;
           }
           if (typeParam === "recovery") {
-            if (active) router.replace("/profile?reset=1");
+            if (active) router.replace(localizePath("/profile?reset=1", savedLocale));
             return;
           }
           if (active) router.replace(nextPath);
@@ -82,10 +87,10 @@ export default function AuthCallbackPage() {
           return;
         }
 
-        if (active) router.replace("/?auth_error=missing_code");
+        if (active) router.replace(localizePath("/?auth_error=missing_code", savedLocale));
       } catch (err) {
         recordNonFatal(err, { area: "auth_callback", action: "unexpected" });
-        if (active) router.replace("/?auth_error=callback_error");
+        if (active) router.replace(localizePath("/?auth_error=callback_error", savedLocale));
       }
     }
 
