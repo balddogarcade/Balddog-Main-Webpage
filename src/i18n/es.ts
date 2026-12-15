@@ -366,4 +366,18 @@ export const es: Dictionary = {
     replaysAllGames: "Todos los juegos",
     replaysEmpty: "No hay repeticiones para mostrar.",
   },
+  replays: {
+    pageTitle: "Repetición Arcade",
+    pageDescription:
+      "Reproduce repeticiones verificadas 1CC de bald.dog ARCADE directamente en tu navegador.",
+    loadingReplay: "Cargando repetición...",
+    notFoundTitle: "Repetición no encontrada",
+    notFoundDescriptionPrefix:
+      "No existe una repetición pública con el identificador",
+    backToHome: "Volver al inicio",
+    verifiedBadge: "VERIFICADO",
+    watchButton: "Ver Replay",
+    shareAria: "Compartir repetición",
+    copied: "Copiado",
+  },
 };

@@ -319,4 +319,16 @@ export interface Dictionary {
     replaysAllGames: string;
     replaysEmpty: string;
   };
+  replays: {
+    pageTitle: string;
+    pageDescription: string;
+    loadingReplay: string;
+    notFoundTitle: string;
+    notFoundDescriptionPrefix: string;
+    backToHome: string;
+    verifiedBadge: string;
+    watchButton: string;
+    shareAria: string;
+    copied: string;
+  };
 }

@@ -366,4 +366,18 @@ export const en: Dictionary = {
     replaysAllGames: "All games",
     replaysEmpty: "No replays to display.",
   },
+  replays: {
+    pageTitle: "Arcade Replay",
+    pageDescription:
+      "Watch verified 1CC replays from bald.dog ARCADE directly in your browser.",
+    loadingReplay: "Loading replay...",
+    notFoundTitle: "Replay not found",
+    notFoundDescriptionPrefix:
+      "There is no public replay with identifier",
+    backToHome: "Back to home",
+    verifiedBadge: "VERIFIED",
+    watchButton: "Watch Replay",
+    shareAria: "Share replay",
+    copied: "Copied",
+  },
 };

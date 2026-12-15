@@ -9,6 +9,8 @@ import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { CalculatorReadout } from "@/components/ui/calculator-readout";
 import { trackNavigation } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 interface ReplayCardProps {
   item: LatestReplayItem;
@@ -25,7 +27,10 @@ export function ReplayCard({
   onWatch,
   trackingSource = "home_latest_replays",
 }: ReplayCardProps) {
+  const { locale, t } = useTranslation();
   const isVerified = item.verification_status === "verified";
+  const gameHref = localizePath(`/games/${encodeURIComponent(item.game_slug)}`, locale);
+  const userHref = localizePath(`/u/${encodeURIComponent(item.username)}`, locale);
 
   return (
     <div className="group flex flex-col rounded-none border border-charcoal bg-carbon/90 overflow-hidden hover:border-steel hover:-translate-y-1 transition-all duration-300">
@@ -43,7 +48,7 @@ export function ReplayCard({
           {isVerified ? (
             <span className="inline-flex items-center gap-1 rounded-none bg-emerald-500/20 border border-emerald-500/40 px-2 py-1 text-[10px] font-mono font-bold text-emerald-300 backdrop-blur-md">
               <ShieldCheck className="h-3 w-3" />
-              VERIFICADO
+              {t.replays.verifiedBadge}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-none bg-arcade-amber/20 border border-arcade-amber/40 px-2 py-1 text-[10px] font-mono font-bold text-arcade-amber backdrop-blur-md">
@@ -66,9 +71,9 @@ export function ReplayCard({
       <div className="p-3.5 flex flex-col justify-between flex-1 space-y-2.5">
         <div className="space-y-1">
           <Link
-            href={`/games/${encodeURIComponent(item.game_slug)}`}
+            href={gameHref}
             onClick={() =>
-              trackNavigation(`/games/${item.game_slug}`, trackingSource, item.game_title)
+              trackNavigation(gameHref, trackingSource, item.game_title)
             }
             className="font-display text-sm font-bold text-pure-white hover:text-arcade-magenta transition-colors line-clamp-1 block"
           >
@@ -76,10 +81,10 @@ export function ReplayCard({
           </Link>
           <div className="flex items-center text-[11px] font-mono text-muted-gray">
             <Link
-              href={`/u/${encodeURIComponent(item.username)}`}
+              href={userHref}
               onClick={() =>
                 trackNavigation(
-                  `/u/${item.username}`,
+                  userHref,
                   `${trackingSource}_player`,
                   item.username
                 )

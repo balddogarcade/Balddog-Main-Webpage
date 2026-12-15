@@ -6,14 +6,18 @@ import { ArrowLeft, Film, Loader2 } from "lucide-react";
 import { ReplayDetailView } from "@/components/replays/replay-detail-view";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { getPublicReplayById } from "@/lib/replays";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath, stripLocalePrefix } from "@/i18n/routing";
 
 function extractReplayIdFromPath(): string {
   if (typeof window === "undefined") return "";
-  const match = window.location.pathname.match(/^\/replays\/([^/]+)/);
+  const cleanPath = stripLocalePrefix(window.location.pathname);
+  const match = cleanPath.match(/^\/replays\/([^/]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : "";
 }
 
 export function ReplayDetailLoader() {
+  const { locale, t } = useTranslation();
   const [replayId, setReplayId] = React.useState("");
   const [replay, setReplay] = React.useState<LatestReplayItem | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -46,7 +50,7 @@ export function ReplayDetailLoader() {
       <main className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="flex items-center gap-3 border border-charcoal bg-carbon px-5 py-3 font-mono text-xs text-silver-gray">
           <Loader2 className="h-4 w-4 animate-spin text-arcade-magenta" />
-          <span>Cargando repetición...</span>
+          <span>{t.replays.loadingReplay}</span>
         </div>
       </main>
     );
@@ -61,18 +65,18 @@ export function ReplayDetailLoader() {
           </div>
           <div className="space-y-1">
             <h1 className="font-display text-xl font-bold text-pure-white">
-              Repetición no encontrada
+              {t.replays.notFoundTitle}
             </h1>
             <p className="text-xs font-mono text-muted-gray">
-              No existe una repetición pública con el identificador &ldquo;{replayId || "_"}&rdquo;.
+              {t.replays.notFoundDescriptionPrefix} &ldquo;{replayId || "_"}&rdquo;.
             </p>
           </div>
           <Link
-            href="/"
+            href={localizePath("/", locale)}
             className="inline-flex items-center gap-2 bg-pure-white text-pure-black px-4 py-2 font-display text-xs font-bold uppercase tracking-wider hover:bg-silver-gray transition-colors rounded-none"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al inicio
+            {t.replays.backToHome}
           </Link>
         </div>
       </main>
