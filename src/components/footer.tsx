@@ -1,7 +1,16 @@
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
-import { GithubIcon, DiscordIcon, XIcon, YoutubeIcon } from "@/components/icons";
+import { ArrowUpRight, Package } from "lucide-react";
+import {
+  AlternativeToIcon,
+  DiscordIcon,
+  GithubIcon,
+  InstagramIcon,
+  ItchIoIcon,
+  RedditIcon,
+  XIcon,
+  YoutubeIcon,
+} from "@/components/icons";
 import { TrackedLink } from "@/components/tracked-link";
 
 export function Footer() {
@@ -220,6 +229,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
                 >
+                  <InstagramIcon className="h-3.5 w-3.5" />
                   <span>Instagram</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
@@ -231,6 +241,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
                 >
+                  <RedditIcon className="h-3.5 w-3.5" />
                   <span>Reddit</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
@@ -242,6 +253,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
                 >
+                  <AlternativeToIcon className="h-3.5 w-3.5" />
                   <span>AlternativeTo</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
@@ -253,6 +265,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
                 >
+                  <ItchIoIcon className="h-3.5 w-3.5" />
                   <span>itch.io</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
@@ -264,6 +277,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
                 >
+                  <Package className="h-3.5 w-3.5" />
                   <span>Releases & APKs</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
