@@ -2,6 +2,39 @@ export const RANKINGS_TABS = ["global", "game", "replays", "stats"] as const;
 
 export type RankingsTab = (typeof RANKINGS_TABS)[number];
 
+export interface RankingsTabMeta {
+  label: string;
+  title: string;
+  description: string;
+}
+
+export const RANKINGS_TAB_META: Record<RankingsTab, RankingsTabMeta> = {
+  global: {
+    label: "Ranking Global",
+    title: "Ranking Global 1CC — Mejores Jugadores Arcade",
+    description:
+      "Clasificación global de jugadores en bald.dog ARCADE ordenada por puntos totales y récords 1CC verificados por RAM.",
+  },
+  game: {
+    label: "Récords por Juego",
+    title: "Récords 1CC por Juego — NeoGeo y CPS2",
+    description:
+      "Explora las tablas de récords 1CC verificados juego por juego en bald.dog ARCADE y reproduce sus partidas en el navegador.",
+  },
+  replays: {
+    label: "Repeticiones",
+    title: "Repeticiones Arcade Verificadas — Replays 1CC",
+    description:
+      "Mira repeticiones reales de partidas 1CC auditadas cuadro a cuadro directamente desde tu navegador en bald.dog ARCADE.",
+  },
+  stats: {
+    label: "Estadísticas",
+    title: "Estadísticas de Comunidad y Telemetría Arcade",
+    description:
+      "Métricas en vivo de bald.dog ARCADE: países activos, rangos de jugadores, géneros más jugados y partidas diarias.",
+  },
+};
+
 const TAB_ALIASES: Record<string, RankingsTab> = {
   global: "global",
   "ranking-global": "global",
@@ -43,17 +76,18 @@ export function resolveRankingsGameId(
 }
 
 /**
- * Builds the shareable `/rankings` URL with `?tab=` (and `&game=` when on the game tab).
+ * Builds the canonical static `/rankings/<tab>/` URL (plus `?game=` when on the game tab).
  */
 export function buildRankingsUrl(
-  pathname: string,
+  _pathname: string,
   tab: RankingsTab,
   gameSlug?: string | null
 ): string {
-  const params = new URLSearchParams();
-  params.set("tab", tab);
+  const base = `/rankings/${tab}/`;
   if (tab === "game" && gameSlug?.trim()) {
+    const params = new URLSearchParams();
     params.set("game", gameSlug.trim());
+    return `${base}?${params.toString()}`;
   }
-  return `${pathname}?${params.toString()}`;
+  return base;
 }

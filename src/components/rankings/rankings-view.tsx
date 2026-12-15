@@ -53,7 +53,13 @@ type GameLeaderRow = LeaderboardReplayRow & {
 
 const EMPTY_FOLLOWING_IDS = new Set<string>();
 
-export function RankingsView({ games }: { games: PublicGame[] }) {
+export function RankingsView({
+  games,
+  initialTab,
+}: {
+  games: PublicGame[];
+  initialTab?: RankingsTab;
+}) {
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -65,7 +71,9 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
 
   const tabParam = searchParams.get("tab");
   const gameParam = searchParams.get("game");
-  const resolvedTab = resolveRankingsTab(tabParam);
+  const resolvedTab = tabParam
+    ? resolveRankingsTab(tabParam)
+    : initialTab ?? "global";
   const resolvedGameId = React.useMemo(
     () => resolveRankingsGameId(rankedGames, gameParam),
     [rankedGames, gameParam]
@@ -73,13 +81,18 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
 
   const [mode, setMode] = React.useState<RankingsTab>(resolvedTab);
   const [selectedGameId, setSelectedGameId] = React.useState<string>(resolvedGameId);
-  const [prevTabParam, setPrevTabParam] = React.useState<string | null>(tabParam);
+  const [prevTabKey, setPrevTabKey] = React.useState<string>(
+    `${tabParam ?? ""}|${initialTab ?? ""}`
+  );
   const [prevGameParam, setPrevGameParam] = React.useState<string | null>(gameParam);
 
-  if (tabParam !== prevTabParam) {
-    setPrevTabParam(tabParam);
+  const currentTabKey = `${tabParam ?? ""}|${initialTab ?? ""}`;
+  if (currentTabKey !== prevTabKey) {
+    setPrevTabKey(currentTabKey);
     if (tabParam !== null) {
       setMode(resolveRankingsTab(tabParam));
+    } else if (initialTab) {
+      setMode(initialTab);
     }
   }
 
@@ -90,31 +103,25 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
     }
   }
 
-  const handleSelectTab = React.useCallback(
-    (nextTab: RankingsTab) => {
-      setMode(nextTab);
-      trackFilter("rankings_tab", nextTab, "rankings");
-      const currentGameSlug =
-        nextTab === "game"
-          ? rankedGames.find((g) => g.id === selectedGameId)?.slug
-          : null;
-      router.replace(buildRankingsUrl(pathname, nextTab, currentGameSlug), {
-        scroll: false,
-      });
-    },
-    [pathname, rankedGames, router, selectedGameId]
-  );
+  const handleSelectTab = (nextTab: RankingsTab) => {
+    setMode(nextTab);
+    trackFilter("rankings_tab", nextTab, "rankings");
+    const currentGameSlug =
+      nextTab === "game"
+        ? rankedGames.find((g) => g.id === selectedGameId)?.slug
+        : null;
+    router.push(buildRankingsUrl(pathname, nextTab, currentGameSlug), {
+      scroll: false,
+    });
+  };
 
-  const handleSelectGame = React.useCallback(
-    (nextGameId: string) => {
-      setSelectedGameId(nextGameId);
-      const nextGameSlug = rankedGames.find((g) => g.id === nextGameId)?.slug;
-      router.replace(buildRankingsUrl(pathname, "game", nextGameSlug), {
-        scroll: false,
-      });
-    },
-    [pathname, rankedGames, router]
-  );
+  const handleSelectGame = (nextGameId: string) => {
+    setSelectedGameId(nextGameId);
+    const nextGameSlug = rankedGames.find((g) => g.id === nextGameId)?.slug;
+    router.replace(buildRankingsUrl(pathname, "game", nextGameSlug), {
+      scroll: false,
+    });
+  };
   const [globalRows, setGlobalRows] = React.useState<GlobalLeaderRow[]>([]);
   const [gameRows, setGameRows] = React.useState<GameLeaderRow[]>([]);
   const [followingIds, setFollowingIds] = React.useState<Set<string>>(() => new Set());

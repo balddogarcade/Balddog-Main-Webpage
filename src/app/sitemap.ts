@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getPublicCatalog } from "@/lib/games";
 import { WIKI_ARTICLES } from "@/data/wiki";
+import { RANKINGS_TABS } from "@/lib/rankings-url-utils";
 
 export const dynamic = "force-static";
 
@@ -53,6 +54,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const rankingsRoutes: MetadataRoute.Sitemap = RANKINGS_TABS.map((tab) => ({
+    url: `${baseUrl}/rankings/${tab}/`,
+    lastModified: currentDate,
+    changeFrequency: "daily" as const,
+    priority: 0.9,
+  }));
+
   const wikiRoutes: MetadataRoute.Sitemap = WIKI_ARTICLES.map((article) => ({
     url: `${baseUrl}/wiki/${encodeURIComponent(article.slug)}/`,
     lastModified: new Date(article.updatedAt),
@@ -70,5 +78,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...wikiRoutes, ...gameRoutes];
+  return [...staticRoutes, ...rankingsRoutes, ...wikiRoutes, ...gameRoutes];
 }

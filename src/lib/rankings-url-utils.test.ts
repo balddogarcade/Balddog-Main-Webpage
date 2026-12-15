@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildRankingsUrl,
+  RANKINGS_TAB_META,
+  RANKINGS_TABS,
   resolveRankingsGameId,
   resolveRankingsTab,
 } from "./rankings-url-utils.ts";
@@ -35,14 +37,22 @@ describe("rankings-url-utils", () => {
     assert.equal(resolveRankingsGameId([], "mslug3"), "");
   });
 
-  it("builds shareable URLs for each tab", () => {
-    assert.equal(buildRankingsUrl("/rankings/", "global"), "/rankings/?tab=global");
-    assert.equal(buildRankingsUrl("/rankings/", "replays"), "/rankings/?tab=replays");
-    assert.equal(buildRankingsUrl("/rankings/", "stats"), "/rankings/?tab=stats");
-    assert.equal(buildRankingsUrl("/rankings/", "game"), "/rankings/?tab=game");
+  it("builds shareable static URLs for each tab", () => {
+    assert.equal(buildRankingsUrl("/rankings/", "global"), "/rankings/global/");
+    assert.equal(buildRankingsUrl("/rankings/", "replays"), "/rankings/replays/");
+    assert.equal(buildRankingsUrl("/rankings/", "stats"), "/rankings/stats/");
+    assert.equal(buildRankingsUrl("/rankings/", "game"), "/rankings/game/");
     assert.equal(
       buildRankingsUrl("/rankings/", "game", "kof98"),
-      "/rankings/?tab=game&game=kof98"
+      "/rankings/game/?game=kof98"
     );
+  });
+
+  it("provides SEO metadata for every rankings tab", () => {
+    for (const tab of RANKINGS_TABS) {
+      assert.ok(RANKINGS_TAB_META[tab].label);
+      assert.ok(RANKINGS_TAB_META[tab].title);
+      assert.ok(RANKINGS_TAB_META[tab].description);
+    }
   });
 });
