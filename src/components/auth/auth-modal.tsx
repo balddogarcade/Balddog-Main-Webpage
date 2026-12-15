@@ -8,8 +8,11 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { trackAuth } from "@/lib/analytics";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { measureAsync } from "@/lib/performance";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 export function AuthModal() {
+  const { locale, t } = useTranslation();
   const {
     isAuthModalOpen,
     authModalMode,
@@ -63,7 +66,7 @@ export function AuthModal() {
       trackAuth("login", "google");
     } catch (err) {
       recordNonFatal(err, { area: "auth_modal", action: "google_oauth" });
-      setErrorMsg(err instanceof Error ? err.message : "No se pudo iniciar con Google.");
+      setErrorMsg(err instanceof Error ? err.message : t.auth.errorGoogle);
       setSubmitting(false);
     }
   };
@@ -75,7 +78,7 @@ export function AuthModal() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMsg("Ingresa un correo electrónico válido.");
+      setErrorMsg(t.auth.errorInvalidEmail);
       return;
     }
 
@@ -84,13 +87,14 @@ export function AuthModal() {
       const supabase = getSupabaseBrowserClient();
 
       if (authModalMode === "recovery") {
-        const redirectTo = `${window.location.origin}/auth/callback?next=/profile`;
+        const localizedProfile = localizePath("/profile", locale);
+        const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(localizedProfile)}`;
         const { error } = await measureAsync("auth_password_reset", () =>
           supabase.auth.resetPasswordForEmail(trimmedEmail, { redirectTo })
         );
         if (error) throw error;
         trackAuth("password_reset", "email");
-        setInfoMsg("Te enviamos un enlace de recuperación a tu correo.");
+        setInfoMsg(t.auth.recoverySent);
         setSubmitting(false);
         return;
       }
@@ -98,14 +102,12 @@ export function AuthModal() {
       if (authModalMode === "register") {
         const cleanUser = username.trim();
         if (!isValidUsername(cleanUser)) {
-          setErrorMsg(
-            "El username debe tener entre 3 y 20 caracteres (letras, números o _)."
-          );
+          setErrorMsg(t.auth.errorInvalidUsername);
           setSubmitting(false);
           return;
         }
         if (password.length < 6) {
-          setErrorMsg("La contraseña debe tener al menos 6 caracteres.");
+          setErrorMsg(t.auth.errorPasswordMin);
           setSubmitting(false);
           return;
         }
@@ -145,7 +147,7 @@ export function AuthModal() {
       closeAuthModal();
     } catch (err) {
       recordNonFatal(err, { area: "auth_modal", action: authModalMode });
-      setErrorMsg(err instanceof Error ? err.message : "Error de autenticación.");
+      setErrorMsg(err instanceof Error ? err.message : t.auth.errorAuthGeneric);
     } finally {
       setSubmitting(false);
     }
@@ -165,10 +167,10 @@ export function AuthModal() {
         },
       });
       if (error) throw error;
-      setInfoMsg("Correo de confirmación reenviado.");
+      setInfoMsg(t.auth.confirmationResent);
     } catch (err) {
       recordNonFatal(err, { area: "auth_modal", action: "resend_signup" });
-      setErrorMsg(err instanceof Error ? err.message : "No se pudo reenviar el correo.");
+      setErrorMsg(err instanceof Error ? err.message : t.auth.errorResendGeneric);
     } finally {
       setSubmitting(false);
     }
@@ -179,14 +181,14 @@ export function AuthModal() {
       className="fixed inset-0 z-[100] flex items-center justify-center bg-pure-black/85 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Autenticación bald.dog ARCADE"
+      aria-label={t.auth.dialogAriaLabel}
     >
       <div className="w-full max-w-md bg-carbon border border-charcoal rounded-none p-6 space-y-5 relative">
         <button
           type="button"
           onClick={handleClose}
           className="absolute top-4 right-4 text-muted-gray hover:text-pure-white p-1"
-          aria-label="Cerrar"
+          aria-label={t.common.close}
         >
           <X className="h-4 w-4" />
         </button>
@@ -198,12 +200,12 @@ export function AuthModal() {
             </div>
             <div className="space-y-1.5">
               <h2 className="font-display text-lg font-bold text-pure-white uppercase">
-                Revisa tu correo
+                {t.auth.checkEmailTitle}
               </h2>
               <p className="text-xs font-mono text-silver-gray leading-relaxed">
-                Enviamos un enlace de confirmación a{" "}
-                <span className="text-pure-white font-bold">{pendingConfirmEmail}</span>.
-                Confirma tu cuenta para jugar y registrar récords 1CC.
+                {t.auth.checkEmailBodyPrefix}{" "}
+                <span className="text-pure-white font-bold">{pendingConfirmEmail}</span>
+                {t.auth.checkEmailBodySuffix}
               </p>
             </div>
             {infoMsg && (
@@ -219,14 +221,14 @@ export function AuthModal() {
                 onClick={handleResendConfirmation}
                 className="w-full bg-obsidian border border-charcoal hover:border-steel px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-pure-white transition-colors"
               >
-                Reenviar correo
+                {t.auth.resendEmail}
               </button>
               <button
                 type="button"
                 onClick={handleClose}
                 className="w-full bg-pure-white text-pure-black px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider hover:bg-silver-gray transition-colors"
               >
-                Entendido
+                {t.auth.understood}
               </button>
             </div>
           </div>
@@ -234,17 +236,17 @@ export function AuthModal() {
           <>
             <div className="space-y-1 pr-6">
               <p className="text-[11px] font-mono uppercase tracking-widest text-arcade-magenta">
-                bald.dog ARCADE
+                {t.common.brandName}
               </p>
               <h2 className="font-display text-xl font-bold text-pure-white uppercase">
                 {authModalMode === "login"
-                  ? "Iniciar Sesión"
+                  ? t.auth.titleLogin
                   : authModalMode === "register"
-                    ? "Crear Cuenta"
-                    : "Recuperar Contraseña"}
+                    ? t.auth.titleRegister
+                    : t.auth.titleRecovery}
               </h2>
               <p className="text-xs font-mono text-muted-gray">
-                Cuenta única compartida con Android para rankings 1CC y replays.
+                {t.auth.subtitle}
               </p>
             </div>
 
@@ -282,14 +284,14 @@ export function AuthModal() {
                           d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
                         />
                       </svg>
-                      <span>Continuar con Google</span>
+                      <span>{t.auth.continueWithGoogle}</span>
                     </>
                   )}
                 </button>
 
                 <div className="flex items-center gap-3 text-[11px] font-mono text-muted-gray">
                   <div className="h-px flex-1 bg-charcoal" />
-                  <span>O CON EMAIL</span>
+                  <span>{t.auth.orWithEmail}</span>
                   <div className="h-px flex-1 bg-charcoal" />
                 </div>
               </>
@@ -299,14 +301,14 @@ export function AuthModal() {
               {authModalMode === "register" && (
                 <div className="space-y-1">
                   <label className="block text-[11px] font-mono uppercase text-silver-gray">
-                    Username (3-20 caracteres, sin espacios)
+                    {t.auth.usernameLabel}
                   </label>
                   <input
                     type="text"
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="perro_calvo"
+                    placeholder={t.auth.usernamePlaceholder}
                     className="w-full bg-obsidian border border-charcoal focus:border-steel px-3 py-2 text-sm font-mono text-pure-white outline-none rounded-none"
                   />
                 </div>
@@ -314,14 +316,14 @@ export function AuthModal() {
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-mono uppercase text-silver-gray">
-                  Correo electrónico
+                  {t.auth.emailLabel}
                 </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="jugador@bald.dog"
+                  placeholder={t.auth.emailPlaceholder}
                   className="w-full bg-obsidian border border-charcoal focus:border-steel px-3 py-2 text-sm font-mono text-pure-white outline-none rounded-none"
                 />
               </div>
@@ -329,7 +331,7 @@ export function AuthModal() {
               {authModalMode !== "recovery" && (
                 <div className="space-y-1">
                   <label className="block text-[11px] font-mono uppercase text-silver-gray">
-                    Contraseña
+                    {t.auth.passwordLabel}
                   </label>
                   <input
                     type="password"
@@ -362,10 +364,10 @@ export function AuthModal() {
                 {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>
                   {authModalMode === "login"
-                    ? "Entrar"
+                    ? t.auth.submitLogin
                     : authModalMode === "register"
-                      ? "Registrarme"
-                      : "Enviar enlace"}
+                      ? t.auth.submitRegister
+                      : t.auth.submitRecovery}
                 </span>
               </button>
             </form>
@@ -378,14 +380,14 @@ export function AuthModal() {
                     onClick={() => switchMode("register")}
                     className="hover:text-pure-white underline"
                   >
-                    Crear cuenta nueva
+                    {t.auth.createNewAccount}
                   </button>
                   <button
                     type="button"
                     onClick={() => switchMode("recovery")}
                     className="hover:text-pure-white underline"
                   >
-                    Olvidé mi contraseña
+                    {t.auth.forgotPassword}
                   </button>
                 </>
               ) : (
@@ -394,7 +396,7 @@ export function AuthModal() {
                   onClick={() => switchMode("login")}
                   className="hover:text-pure-white underline"
                 >
-                  Volver a Iniciar Sesión
+                  {t.auth.backToLogin}
                 </button>
               )}
             </div>

@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import Image from "next/image";
 import { ArrowUpRight, Package } from "lucide-react";
@@ -12,8 +14,18 @@ import {
   YoutubeIcon,
 } from "@/components/icons";
 import { TrackedLink } from "@/components/tracked-link";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 export function Footer() {
+  const { locale, t } = useTranslation();
+  const homeHref = localizePath("/", locale);
+  const statsHref = localizePath("/#stats", locale);
+  const topDownloadsHref = localizePath("/#top-downloads", locale);
+  const downloadHref = localizePath("/#download", locale);
+  const philosophyHref = localizePath("/#philosophy", locale);
+  const privacyHref = localizePath("/privacy", locale);
+  const termsHref = localizePath("/terms", locale);
   return (
     <footer className="relative overflow-hidden border-t border-charcoal/80 bg-carbon text-silver-gray font-sans">
       {/* Background image + dark overlay */}
@@ -33,13 +45,13 @@ export function Footer() {
           <div className="space-y-1.5 max-w-xl">
             <div className="inline-flex items-center gap-2 text-[11px] font-display font-bold uppercase tracking-widest text-arcade-magenta">
               <span className="h-1.5 w-1.5 bg-arcade-magenta" />
-              <span>Comunidad Arcade</span>
+              <span>{t.footer.communityBadge}</span>
             </div>
             <h3 className="font-display text-lg sm:text-xl font-bold text-pure-white tracking-tight">
-              Únete al patio de recreo de los perros calvos
+              {t.footer.communityHeading}
             </h3>
             <p className="text-xs sm:text-sm text-muted-gray leading-relaxed">
-              Coordina partidas netplay en vivo, comparte tus récords 1CC, reporta bugs y participa en la preservación del arcade clásico.
+              {t.footer.communityDescription}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -51,7 +63,7 @@ export function Footer() {
               className="inline-flex items-center gap-2 bg-arcade-magenta hover:bg-arcade-magenta/90 text-pure-white px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors rounded-none"
             >
               <DiscordIcon className="h-4 w-4" />
-              <span>Entrar a Discord</span>
+              <span>{t.footer.joinDiscord}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </TrackedLink>
             <TrackedLink
@@ -91,10 +103,10 @@ export function Footer() {
           
           {/* Brand Info (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
-            <TrackedLink href="/" source="footer_brand" label="bald.dog ARCADE" className="inline-flex items-center group">
+            <TrackedLink href={homeHref} source="footer_brand" label={t.common.brandName} className="inline-flex items-center group">
               <Image
                 src="/images/logo-neogeo.webp"
-                alt="bald.dog ARCADE"
+                alt={t.common.brandName}
                 width={220}
                 height={36}
                 unoptimized
@@ -103,7 +115,7 @@ export function Footer() {
             </TrackedLink>
 
             <p className="text-xs sm:text-sm text-muted-gray leading-relaxed max-w-sm">
-              &ldquo;El patio de recreo de los perros calvos.&rdquo; — Preservación de salones recreativos, competición 1CC auditada por RAM y netplay libre en Android.
+              {t.footer.brandDescription}
             </p>
 
             <div className="pt-2 text-[11px] font-mono text-muted-gray">
@@ -115,32 +127,32 @@ export function Footer() {
           {/* Column: Navegación */}
           <div className="space-y-3">
             <h4 className="font-display text-xs font-bold uppercase tracking-wider text-pure-white">
-              Navegación
+              {t.footer.navigationTitle}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <TrackedLink href="/" source="footer_nav" label="Inicio" className="hover:text-pure-white transition-colors">
-                  Inicio
+                <TrackedLink href={homeHref} source="footer_nav" label={t.footer.navHome} className="hover:text-pure-white transition-colors">
+                  {t.footer.navHome}
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href="/#stats" className="hover:text-pure-white transition-colors">
-                  Estadísticas
+                <TrackedLink source="footer" href={statsHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.navStats}
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href="/#top-downloads" className="hover:text-pure-white transition-colors">
-                  Rankings
+                <TrackedLink source="footer" href={topDownloadsHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.navRankings}
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href="/#download" className="hover:text-pure-white transition-colors">
-                  Centro de Descarga
+                <TrackedLink source="footer" href={downloadHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.navDownload}
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href="/#philosophy" className="hover:text-pure-white transition-colors">
-                  Filosofía Editorial
+                <TrackedLink source="footer" href={philosophyHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.navPhilosophy}
                 </TrackedLink>
               </li>
             </ul>
@@ -149,21 +161,21 @@ export function Footer() {
           {/* Column: Legal & Políticas */}
           <div className="space-y-3">
             <h4 className="font-display text-xs font-bold uppercase tracking-wider text-pure-white">
-              Legal & Políticas
+              {t.footer.legalTitle}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <TrackedLink source="footer" href="/privacy" className="hover:text-pure-white transition-colors">
-                  Política de Privacidad
+                <TrackedLink source="footer" href={privacyHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.privacyPolicy}
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href="/terms" className="hover:text-pure-white transition-colors">
-                  Términos de Servicio
+                <TrackedLink source="footer" href={termsHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.termsOfService}
                 </TrackedLink>
               </li>
               <li>
-                <span className="text-muted-gray">Licencia GPL-3.0</span>
+                <span className="text-muted-gray">{t.footer.gplLicense}</span>
               </li>
             </ul>
           </div>
@@ -171,7 +183,7 @@ export function Footer() {
           {/* Column: Enlaces Oficiales */}
           <div className="space-y-3">
             <h4 className="font-display text-xs font-bold uppercase tracking-wider text-pure-white">
-              Ecosistema
+              {t.footer.ecosystemTitle}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -278,7 +290,7 @@ export function Footer() {
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
                 >
                   <Package className="h-3.5 w-3.5" />
-                  <span>Releases & APKs</span>
+                  <span>{t.footer.releasesApks}</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
               </li>
@@ -290,10 +302,10 @@ export function Footer() {
         {/* Bottom Bar: Preservation Declaration & Author */}
         <div className="mt-12 pt-8 border-t border-charcoal/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-gray">
           <p className="text-center sm:text-left">
-            bald.dog ARCADE es un proyecto gratuito, sin fines de lucro y de código abierto dedicado a la preservación histórica del arcade.
+            {t.footer.preservationDeclaration}
           </p>
           <p className="shrink-0 font-mono text-center sm:text-right">
-            © 2026 bald.dog ARCADE · Por{" "}
+            {t.footer.copyrightBy}{" "}
             <TrackedLink
               href="https://cbaeza.com"
               external

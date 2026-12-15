@@ -10,6 +10,9 @@ import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { localizePath, stripLocalePrefix } from "@/i18n/routing";
 
 interface NavbarProps {
   transparentOnTop?: boolean;
@@ -19,7 +22,9 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [userMenuOpen, setUserMenuOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
+  const cleanPathname = stripLocalePrefix(pathname);
+  const { locale, t } = useTranslation();
   const { user, profile, isLoading, openAuthModal, signOut } = useAuth();
 
   React.useEffect(() => {
@@ -36,14 +41,19 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
 
   const isTransparent = transparentOnTop && !isScrolled && !mobileMenuOpen;
 
-  const isHomeActive = pathname === "/";
-  const isCatalogActive = pathname === "/games" || pathname.startsWith("/games/");
-  const isRankingsActive = pathname === "/rankings" || pathname.startsWith("/rankings/");
+  const isHomeActive = cleanPathname === "/";
+  const isCatalogActive =
+    cleanPathname === "/games" || cleanPathname.startsWith("/games/");
+  const isRankingsActive =
+    cleanPathname === "/rankings" || cleanPathname.startsWith("/rankings/");
   const isRoomsActive =
-    pathname === "/rooms" ||
-    pathname.startsWith("/rooms/") ||
-    pathname.startsWith("/room/");
-  const isWikiActive = pathname === "/wiki" || pathname.startsWith("/wiki/");
+    cleanPathname === "/rooms" ||
+    cleanPathname.startsWith("/rooms/") ||
+    cleanPathname.startsWith("/room/");
+  const isWikiActive =
+    cleanPathname === "/wiki" || cleanPathname.startsWith("/wiki/");
+  const isProfileActive =
+    cleanPathname === "/profile" || cleanPathname.startsWith("/profile/");
 
   const getDesktopLinkClass = (active: boolean) =>
     `text-base font-medium transition-colors ${active
@@ -55,7 +65,16 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
     `block rounded-none px-3 py-2 text-sm font-medium hover:bg-graphite hover:text-pure-white ${active ? "text-arcade-magenta" : "text-silver-gray"
     }`;
 
-  const displayUsername = profile?.username ?? user?.email?.split("@")[0] ?? "jugador";
+  const displayUsername =
+    profile?.username ?? user?.email?.split("@")[0] ?? t.navbar.defaultUsername;
+
+  const homeHref = localizePath("/", locale);
+  const gamesHref = localizePath("/games", locale);
+  const rankingsHref = localizePath("/rankings", locale);
+  const roomsHref = localizePath("/rooms", locale);
+  const wikiHref = localizePath("/wiki", locale);
+  const profileHref = localizePath("/profile", locale);
+  const supporterHref = localizePath("/profile?tab=supporter", locale);
 
   return (
     <header
@@ -68,13 +87,13 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
       <div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4 sm:px-5 lg:px-6">
         {/* Brand Logo */}
         <Link
-          href="/"
-          onClick={() => trackNavigation("/", "navbar_logo", "bald.dog ARCADE")}
+          href={homeHref}
+          onClick={() => trackNavigation(homeHref, "navbar_logo", t.common.brandName)}
           className="flex items-center group"
         >
           <Image
             src="/images/logo-neogeo.webp"
-            alt="bald.dog ARCADE"
+            alt={t.common.brandName}
             width={196}
             height={32}
             unoptimized
@@ -86,44 +105,45 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-7">
           <Link
-            href="/"
-            onClick={() => trackNavigation("/", "navbar_desktop", "Inicio")}
+            href={homeHref}
+            onClick={() => trackNavigation(homeHref, "navbar_desktop", t.navbar.home)}
             className={getDesktopLinkClass(isHomeActive)}
           >
-            Inicio
+            {t.navbar.home}
           </Link>
           <Link
-            href="/games"
-            onClick={() => trackNavigation("/games", "navbar_desktop", "Catálogo")}
+            href={gamesHref}
+            onClick={() => trackNavigation(gamesHref, "navbar_desktop", t.navbar.catalog)}
             className={getDesktopLinkClass(isCatalogActive)}
           >
-            Catálogo
+            {t.navbar.catalog}
           </Link>
           <Link
-            href="/rankings"
-            onClick={() => trackNavigation("/rankings", "navbar_desktop", "Rankings")}
+            href={rankingsHref}
+            onClick={() => trackNavigation(rankingsHref, "navbar_desktop", t.navbar.rankings)}
             className={getDesktopLinkClass(isRankingsActive)}
           >
-            Rankings
+            {t.navbar.rankings}
           </Link>
           <Link
-            href="/rooms"
-            onClick={() => trackNavigation("/rooms", "navbar_desktop", "Salas en Vivo")}
+            href={roomsHref}
+            onClick={() => trackNavigation(roomsHref, "navbar_desktop", t.navbar.rooms)}
             className={getDesktopLinkClass(isRoomsActive)}
           >
-            Salas
+            {t.navbar.rooms}
           </Link>
           <Link
-            href="/wiki"
-            onClick={() => trackNavigation("/wiki", "navbar_desktop", "Wiki")}
+            href={wikiHref}
+            onClick={() => trackNavigation(wikiHref, "navbar_desktop", t.navbar.wiki)}
             className={getDesktopLinkClass(isWikiActive)}
           >
-            Wiki
+            {t.navbar.wiki}
           </Link>
         </nav>
 
         {/* Auth Action / User Menu (Desktop) */}
         <div className="hidden sm:flex items-center gap-3 relative">
+          <LanguageSwitcher variant="desktop" />
           {!isLoading && user ? (
             <div className="relative">
               <button
@@ -148,41 +168,41 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-carbon border border-charcoal shadow-xl z-50 py-1">
                   <Link
-                    href="/profile"
+                    href={profileHref}
                     onClick={() => {
                       setUserMenuOpen(false);
-                      trackNavigation("/profile", "navbar_user_menu", "Mi Perfil");
+                      trackNavigation(profileHref, "navbar_user_menu", t.navbar.myProfile);
                     }}
                     className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-silver-gray hover:bg-graphite hover:text-pure-white"
                   >
                     <User className="h-3.5 w-3.5" />
-                    Mi Perfil
+                    {t.navbar.myProfile}
                   </Link>
                   <Link
-                    href="/profile?tab=supporter"
+                    href={supporterHref}
                     onClick={() => {
                       setUserMenuOpen(false);
                       trackNavigation(
-                        "/profile?tab=supporter",
+                        supporterHref,
                         "navbar_user_menu",
-                        "Hazte miembro"
+                        t.navbar.becomeSupporter
                       );
                     }}
                     className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-arcade-amber hover:bg-graphite hover:text-amber-300"
                   >
                     <Crown className="h-3.5 w-3.5" />
-                    Hazte miembro
+                    {t.navbar.becomeSupporter}
                   </Link>
                   <Link
-                    href="/rankings"
+                    href={rankingsHref}
                     onClick={() => {
                       setUserMenuOpen(false);
-                      trackNavigation("/rankings", "navbar_user_menu", "Rankings");
+                      trackNavigation(rankingsHref, "navbar_user_menu", t.navbar.rankings1cc);
                     }}
                     className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-silver-gray hover:bg-graphite hover:text-pure-white"
                   >
                     <Trophy className="h-3.5 w-3.5" />
-                    Rankings 1CC
+                    {t.navbar.rankings1cc}
                   </Link>
                   <button
                     type="button"
@@ -193,7 +213,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                     className="w-full flex items-center gap-2 px-3 py-2 text-xs font-mono text-arcade-magenta hover:bg-graphite text-left border-t border-charcoal"
                   >
                     <LogOut className="h-3.5 w-3.5" />
-                    Cerrar Sesión
+                    {t.navbar.logout}
                   </button>
                 </div>
               )}
@@ -206,7 +226,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
               onClick={() => openAuthModal("login", "navbar_desktop")}
             >
               <LogIn className="h-4 w-4" />
-              <span>Iniciar Sesión</span>
+              <span>{t.navbar.login}</span>
             </Button>
           )}
         </div>
@@ -215,8 +235,8 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         <div className="flex md:hidden items-center gap-2">
           {!isLoading && user ? (
             <Link
-              href="/profile"
-              onClick={() => trackNavigation("/profile", "navbar_mobile_avatar", "Perfil")}
+              href={profileHref}
+              onClick={() => trackNavigation(profileHref, "navbar_mobile_avatar", t.navbar.myProfile)}
               className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal px-2 py-1 text-xs font-mono text-pure-white"
             >
               <DiceBearAvatar
@@ -232,7 +252,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
               onClick={() => openAuthModal("login", "navbar_mobile")}
             >
               <LogIn className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline">Entrar</span>
+              <span className="hidden xs:inline">{t.navbar.loginShort}</span>
             </Button>
           )}
           <button
@@ -242,7 +262,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
               trackEvent("mobile_menu_toggle", { open: nextState });
             }}
             className="rounded-none border border-charcoal bg-carbon p-2 text-silver-gray hover:text-pure-white hover:bg-graphite transition-colors"
-            aria-label="Abrir menú"
+            aria-label={mobileMenuOpen ? t.navbar.closeMenu : t.navbar.openMenu}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -253,81 +273,81 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-charcoal bg-carbon px-4 pt-3 pb-6 space-y-3">
           <Link
-            href="/"
+            href={homeHref}
             onClick={() => {
               setMobileMenuOpen(false);
-              trackNavigation("/", "navbar_mobile", "Inicio");
+              trackNavigation(homeHref, "navbar_mobile", t.navbar.home);
             }}
             className={getMobileLinkClass(isHomeActive)}
           >
-            Inicio
+            {t.navbar.home}
           </Link>
           <Link
-            href="/games"
+            href={gamesHref}
             onClick={() => {
               setMobileMenuOpen(false);
-              trackNavigation("/games", "navbar_mobile", "Catálogo");
+              trackNavigation(gamesHref, "navbar_mobile", t.navbar.catalog);
             }}
             className={getMobileLinkClass(isCatalogActive)}
           >
-            Catálogo
+            {t.navbar.catalog}
           </Link>
           <Link
-            href="/rankings"
+            href={rankingsHref}
             onClick={() => {
               setMobileMenuOpen(false);
-              trackNavigation("/rankings", "navbar_mobile", "Rankings");
+              trackNavigation(rankingsHref, "navbar_mobile", t.navbar.rankings);
             }}
             className={getMobileLinkClass(isRankingsActive)}
           >
-            Rankings
+            {t.navbar.rankings}
           </Link>
           <Link
-            href="/rooms"
+            href={roomsHref}
             onClick={() => {
               setMobileMenuOpen(false);
-              trackNavigation("/rooms", "navbar_mobile", "Salas en Vivo");
+              trackNavigation(roomsHref, "navbar_mobile", t.navbar.rooms);
             }}
             className={getMobileLinkClass(isRoomsActive)}
           >
-            Salas
+            {t.navbar.rooms}
           </Link>
           <Link
-            href="/wiki"
+            href={wikiHref}
             onClick={() => {
               setMobileMenuOpen(false);
-              trackNavigation("/wiki", "navbar_mobile", "Wiki");
+              trackNavigation(wikiHref, "navbar_mobile", t.navbar.wiki);
             }}
             className={getMobileLinkClass(isWikiActive)}
           >
-            Wiki
+            {t.navbar.wiki}
           </Link>
           {user && (
             <>
               <Link
-                href="/profile"
+                href={profileHref}
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  trackNavigation("/profile", "navbar_mobile", "Mi Perfil");
+                  trackNavigation(profileHref, "navbar_mobile", t.navbar.myProfile);
                 }}
-                className={getMobileLinkClass(pathname === "/profile")}
+                className={getMobileLinkClass(isProfileActive)}
               >
-                Mi Perfil (@{displayUsername})
+                {t.navbar.myProfile} (@{displayUsername})
               </Link>
               <Link
-                href="/profile?tab=supporter"
+                href={supporterHref}
                 onClick={() => {
                   setMobileMenuOpen(false);
                   trackNavigation(
-                    "/profile?tab=supporter",
+                    supporterHref,
                     "navbar_mobile",
-                    "Hazte miembro"
+                    t.navbar.becomeSupporter
                   );
                 }}
                 className="flex items-center gap-2 rounded-none px-3 py-2 text-sm font-medium text-arcade-amber hover:bg-graphite"
               >
                 <Crown className="h-4 w-4" />
-                <span>Hazte miembro</span>
+                <span>{t.navbar.becomeSupporter}</span>
               </Link>
               <button
                 type="button"
@@ -337,10 +357,16 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                 }}
                 className="block w-full text-left rounded-none px-3 py-2 text-sm font-medium text-arcade-magenta hover:bg-graphite"
               >
-                Cerrar Sesión
+                {t.navbar.logout}
               </button>
             </>
           )}
+          <div className="pt-2 border-t border-charcoal/70">
+            <LanguageSwitcher
+              variant="mobile"
+              onSelect={() => setMobileMenuOpen(false)}
+            />
+          </div>
         </div>
       )}
     </header>
