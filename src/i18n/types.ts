@@ -456,6 +456,18 @@ export interface Dictionary {
       noFilteredResults: string;
       loadMore: string;
     };
+    publicView: {
+      badge: string;
+      privateNotice: string;
+      recordsTitle: string;
+      noRecordsYet: string;
+    };
+  };
+  social: {
+    follow: string;
+    following: string;
+    friendsTitle: string;
+    supporterTooltip: string;
   };
   wiki: {
     pageTitle: string;

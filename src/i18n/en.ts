@@ -516,6 +516,18 @@ export const en: Dictionary = {
       noFilteredResults: "No matches match your search.",
       loadMore: "Load more matches",
     },
+    publicView: {
+      badge: "PUBLIC PROFILE",
+      privateNotice: "This player hid their social links, playtime, and match history.",
+      recordsTitle: "1CC RECORDS",
+      noRecordsYet: "No 1CC records registered yet.",
+    },
+  },
+  social: {
+    follow: "Follow",
+    following: "Following",
+    friendsTitle: "Friends",
+    supporterTooltip: "bald.dog Supporter — Learn more in the Wiki",
   },
   wiki: {
     pageTitle: "Wiki & Guides — How to Play Free Arcade on Android",

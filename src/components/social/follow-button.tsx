@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslation } from "@/components/i18n/locale-context";
 import { Loader2, UserCheck, UserPlus } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-context";
 import { trackSocialAction } from "@/lib/analytics";
@@ -25,6 +26,7 @@ export function FollowButton({
   onFollowChange?: (following: boolean) => void;
 }) {
   const { user, profile, openAuthModal } = useAuth();
+  const { t } = useTranslation();
   const [following, setFollowing] = React.useState(initialFollowing);
   const [prevInitialFollowing, setPrevInitialFollowing] = React.useState(initialFollowing);
   if (initialFollowing !== prevInitialFollowing) {
@@ -117,7 +119,7 @@ export function FollowButton({
     } catch (err) {
       console.error("[FollowButton]", err);
       setFollowing(!next);
-      setErrorMsg("No se pudo actualizar el seguimiento");
+      setErrorMsg(t.common.error);
       recordNonFatal(err, { area: "social", action: "follow_toggle" });
     } finally {
       setBusy(false);
@@ -130,8 +132,8 @@ export function FollowButton({
         type="button"
         disabled={busy}
         onClick={() => void handleToggle()}
-        title={following ? (followingLabel ? "Ya son amigos" : "Siguiendo") : "Seguir"}
-        aria-label={following ? (followingLabel ? "Ya son amigos" : "Siguiendo") : "Seguir"}
+        title={following ? (followingLabel ? t.social.friendsTitle : t.social.following) : t.social.follow}
+        aria-label={following ? (followingLabel ? t.social.friendsTitle : t.social.following) : t.social.follow}
         className={`inline-flex items-center gap-1.5 border text-xs font-mono transition-colors rounded-none cursor-pointer disabled:opacity-50 disabled:cursor-wait ${
           compact ? "px-2 py-1" : "px-3 py-1.5"
         } ${
@@ -144,18 +146,18 @@ export function FollowButton({
           <>
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             {(followingLabel || !compact) && (
-              <span>{following ? (followingLabel ?? "Siguiendo") : "Seguir"}</span>
+              <span>{following ? (followingLabel ?? t.social.following) : t.social.follow}</span>
             )}
           </>
         ) : following ? (
           <>
             <UserCheck className="h-3.5 w-3.5" />
-            {(followingLabel || !compact) && <span>{followingLabel ?? "Siguiendo"}</span>}
+            {(followingLabel || !compact) && <span>{followingLabel ?? t.social.following}</span>}
           </>
         ) : (
           <>
             <UserPlus className="h-3.5 w-3.5" />
-            {!compact && <span>Seguir</span>}
+            {!compact && <span>{t.social.follow}</span>}
           </>
         )}
       </button>

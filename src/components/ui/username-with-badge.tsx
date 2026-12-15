@@ -4,6 +4,8 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { trackNavigation } from "@/lib/analytics";
 import { getArcadeRank } from "@/lib/arcade-profile";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 interface UsernameWithBadgeProps {
   username: string;
@@ -13,8 +15,6 @@ interface UsernameWithBadgeProps {
   className?: string;
 }
 
-const SUPPORTER_WIKI_HREF = "/wiki?article=supporter";
-
 export function UsernameWithBadge({
   username,
   isSupporter,
@@ -22,7 +22,9 @@ export function UsernameWithBadge({
   interactiveCrown = true,
   className = "",
 }: UsernameWithBadgeProps) {
+  const { locale, t } = useTranslation();
   const router = useRouter();
+  const supporterWikiHref = localizePath("/wiki?article=supporter", locale);
   const rank =
     globalPoints !== undefined && globalPoints !== null
       ? getArcadeRank(globalPoints)
@@ -33,8 +35,8 @@ export function UsernameWithBadge({
   ) => {
     e.preventDefault();
     e.stopPropagation();
-    trackNavigation(SUPPORTER_WIKI_HREF, "supporter_crown", username);
-    router.push(SUPPORTER_WIKI_HREF);
+    trackNavigation(supporterWikiHref, "supporter_crown", username);
+    router.push(supporterWikiHref);
   };
 
   return (
@@ -45,8 +47,8 @@ export function UsernameWithBadge({
           <span
             role="link"
             tabIndex={0}
-            title="Supporter de bald.dog — Ver más en la Wiki"
-            aria-label="Supporter de bald.dog, ir a la Wiki"
+            title={t.social.supporterTooltip}
+            aria-label={t.social.supporterTooltip}
             onClick={navigateToSupporterWiki}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -59,7 +61,7 @@ export function UsernameWithBadge({
           </span>
         ) : (
           <span
-            title="Supporter de bald.dog"
+            title={t.social.supporterTooltip}
             aria-label="Supporter"
             className="inline-block leading-none"
           >

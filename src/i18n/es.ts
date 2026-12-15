@@ -516,6 +516,18 @@ export const es: Dictionary = {
       noFilteredResults: "No hay partidas que coincidan con tu búsqueda.",
       loadMore: "Cargar más partidas",
     },
+    publicView: {
+      badge: "PERFIL PÚBLICO",
+      privateNotice: "Este jugador ocultó sus redes sociales, tiempo e historial.",
+      recordsTitle: "RÉCORDS 1CC",
+      noRecordsYet: "Sin récords 1CC registrados aún.",
+    },
+  },
+  social: {
+    follow: "Seguir",
+    following: "Siguiendo",
+    friendsTitle: "Ya son amigos",
+    supporterTooltip: "Supporter de bald.dog — Ver más en la Wiki",
   },
   wiki: {
     pageTitle: "Wiki y Guías — Cómo Jugar Arcade Gratis en Android",

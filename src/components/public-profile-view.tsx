@@ -29,6 +29,8 @@ import {
   resolveSocialLinks,
   toReplayModalItem,
 } from "@/lib/arcade-profile";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 export function PublicProfileView({
   profile,
@@ -37,13 +39,17 @@ export function PublicProfileView({
   profile: PublicWebProfile;
   isSupporter?: boolean;
 }) {
+  const { locale, t } = useTranslation();
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedReplayId, setCopiedReplayId] = React.useState<string | null>(null);
 
   const handleShareReplay = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}/replays/${encodeURIComponent(item.id)}`;
-    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES")} pts) en bald.dog ARCADE`;
+    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const text = t.home.latestReplays.shareTextTemplate
+      .replace("{username}", item.username)
+      .replace("{game}", item.game_title)
+      .replace("{score}", item.score.toLocaleString(locale === "en" ? "en-US" : "es-ES"));
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
@@ -84,7 +90,7 @@ export function PublicProfileView({
               VOLVER
             </Link>
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-pure-white uppercase">
-              PERFIL PÚBLICO
+              {t.profile.publicView.badge}
             </span>
           </div>
           <Breadcrumb
@@ -178,7 +184,7 @@ export function PublicProfileView({
             <div className="flex items-center gap-2.5 bg-obsidian border border-charcoal p-3 rounded-none">
               <Lock className="h-4 w-4 text-muted-gray shrink-0" />
               <p className="text-xs text-muted-gray">
-                Este jugador ocultó sus redes sociales, tiempo e historial.
+                {t.profile.publicView.privateNotice}
               </p>
             </div>
           ) : (
@@ -270,13 +276,13 @@ export function PublicProfileView({
         {/* Récords 1CC */}
         <section className="space-y-3">
           <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-pure-white">
-            RÉCORDS 1CC ({profile.high_scores.length})
+            {t.profile.publicView.recordsTitle} ({profile.high_scores.length})
           </h2>
 
           {profile.high_scores.length === 0 ? (
             <div className="bg-carbon border border-charcoal p-5 rounded-none">
               <p className="text-xs text-muted-gray">
-                Sin récords 1CC registrados aún.
+                {t.profile.publicView.noRecordsYet}
               </p>
             </div>
           ) : (
@@ -341,8 +347,8 @@ export function PublicProfileView({
                               handleShareReplay(replayItem);
                               trackShare("replay", replayItem.id, "clipboard");
                             }}
-                            title="Compartir repetición"
-                            aria-label="Compartir repetición"
+                            title={t.replays.shareAria}
+                            aria-label={t.replays.shareAria}
                             className="inline-flex items-center justify-center border border-steel bg-obsidian text-silver-gray hover:text-pure-white hover:border-pure-white px-2 py-1.5 font-mono text-[11px] transition-colors cursor-pointer rounded-none"
                           >
                             {copiedReplayId === replayItem.id ? (
