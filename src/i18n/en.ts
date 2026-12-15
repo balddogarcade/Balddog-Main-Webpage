@@ -1,0 +1,111 @@
+import type { Dictionary } from "./types";
+
+export const en: Dictionary = {
+  common: {
+    brandName: "bald.dog ARCADE",
+    loading: "Loading...",
+    error: "An error occurred",
+    retry: "Retry",
+    back: "Back",
+    close: "Close",
+    save: "Save",
+    cancel: "Cancel",
+    search: "Search",
+    noResults: "No results",
+    viewAll: "View all",
+    playNow: "Play now",
+    downloadApp: "Download App",
+    comingSoon: "Coming soon",
+    free: "Free",
+    verified1cc: "1CC Verified",
+    all: "All",
+  },
+  languageSwitcher: {
+    ariaLabel: "Switch language",
+    selectLanguage: "Language",
+  },
+  metadata: {
+    siteTitleDefault:
+      "bald.dog ARCADE — Free NeoGeo & CPS2 Emulator on Android | Rollback Netplay",
+    siteTitleTemplate: "%s | bald.dog ARCADE",
+    siteDescription:
+      "Play classic arcade games for free on Android or in your browser. Faithful NeoGeo and CPS2 emulation, cooperative Rollback Netplay, live rooms, and RAM-verified 1CC records.",
+    ogTitle: "bald.dog ARCADE — The Bald Dogs' Playground",
+    ogDescription:
+      "The bald dogs' playground. Arcade preservation on Android with NeoGeo and CPS2 emulation, RAM-audited 1CC leaderboards, and monochromatic editorial design.",
+    ogLogoAlt: "bald.dog ARCADE Official Logo",
+    twitterTitle: "bald.dog ARCADE — The Bald Dogs' Playground",
+    twitterDescription:
+      "The bald dogs' playground. Pure arcade preservation on Android. Faithful emulation, real 1CC leaderboards, and cooperative netplay.",
+    jsonLdDescription:
+      "The bald dogs' playground. Pure arcade preservation on Android with RAM-audited 1CC leaderboards and rollback netplay.",
+  },
+  navbar: {
+    home: "Home",
+    catalog: "Catalog",
+    rankings: "Rankings",
+    rooms: "Rooms",
+    wiki: "Wiki",
+    myProfile: "My Profile",
+    login: "Sign In",
+    logout: "Sign Out",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    defaultUsername: "player",
+    roleSupporter: "Supporter",
+    rolePlayer: "Player",
+  },
+  footer: {
+    communityBadge: "Arcade Community",
+    communityHeading: "Join the bald dogs' playground",
+    communityDescription:
+      "Coordinate live netplay matches, share your 1CC records, report bugs, and take part in classic arcade preservation.",
+    joinDiscord: "Join Discord",
+    github: "GitHub",
+    twitter: "X / Twitter",
+    youtube: "YouTube",
+    brandDescription:
+      "Pure arcade preservation on Android and browser. Faithful NeoGeo and CPS2 emulation, cooperative rollback netplay, and RAM-audited 1CC leaderboards.",
+    navigationTitle: "Navigation",
+    navHome: "Home",
+    navCatalog: "Game Catalog",
+    navRankings: "1CC Rankings",
+    navRooms: "Live Rooms",
+    navWiki: "Wiki & Guides",
+    legalTitle: "Legal & Downloads",
+    privacyPolicy: "Privacy Policy",
+    termsOfService: "Terms of Service",
+    downloadApk: "Download APK (GitHub)",
+    platformsTitle: "Platforms",
+    copyright: "© {year} bald.dog ARCADE. Independent arcade preservation.",
+    madeWithLove: "Built for 1CC players.",
+  },
+  auth: {
+    titleLogin: "Sign In",
+    titleRegister: "Create Account",
+    subtitleLogin:
+      "Access your 1CC records, saved replays, and profile on bald.dog ARCADE.",
+    subtitleRegister:
+      "Join the arcade community, save your records, and compete in 1CC.",
+    continueWithGoogle: "Continue with Google",
+    orWithEmail: "or with email",
+    emailLabel: "Email address",
+    emailPlaceholder: "player@bald.dog",
+    passwordLabel: "Password",
+    passwordPlaceholder: "At least 6 characters",
+    usernameLabel: "Username",
+    usernamePlaceholder: "e.g. kof_master98",
+    submitLogin: "Sign in",
+    submitRegister: "Create account",
+    submitting: "Processing...",
+    noAccount: "Don't have an account?",
+    hasAccount: "Already have an account?",
+    switchToRegister: "Sign up",
+    switchToLogin: "Sign in",
+    checkEmailSuccess:
+      "Account created! Check your email inbox to confirm your registration.",
+    genericError: "Could not complete authentication. Please try again.",
+    invalidUsername:
+      "Username must be 3 to 24 characters long (letters, numbers, or _).",
+  },
+};

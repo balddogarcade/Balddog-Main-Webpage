@@ -1,0 +1,111 @@
+import type { Dictionary } from "./types";
+
+export const es: Dictionary = {
+  common: {
+    brandName: "bald.dog ARCADE",
+    loading: "Cargando...",
+    error: "Ocurrió un error",
+    retry: "Reintentar",
+    back: "Volver",
+    close: "Cerrar",
+    save: "Guardar",
+    cancel: "Cancelar",
+    search: "Buscar",
+    noResults: "Sin resultados",
+    viewAll: "Ver todo",
+    playNow: "Jugar ahora",
+    downloadApp: "Descargar App",
+    comingSoon: "Próximamente",
+    free: "Gratis",
+    verified1cc: "1CC Verificado",
+    all: "Todos",
+  },
+  languageSwitcher: {
+    ariaLabel: "Cambiar idioma",
+    selectLanguage: "Idioma",
+  },
+  metadata: {
+    siteTitleDefault:
+      "bald.dog ARCADE — Emulador NeoGeo y CPS2 Gratis en Android | Netplay Rollback",
+    siteTitleTemplate: "%s | bald.dog ARCADE",
+    siteDescription:
+      "Juega arcade clásico gratis en Android o en tu navegador. Emulación fiel NeoGeo y CPS2, Netplay Rollback cooperativo, salas en vivo y récords 1CC verificados por RAM.",
+    ogTitle: "bald.dog ARCADE — El patio de recreo de los perros calvos",
+    ogDescription:
+      "El patio de recreo de los perros calvos. Preservación arcade en Android con emulación NeoGeo y CPS2, 1CC auditado y diseño editorial monocromático.",
+    ogLogoAlt: "bald.dog ARCADE Logo Oficial",
+    twitterTitle: "bald.dog ARCADE — El patio de recreo de los perros calvos",
+    twitterDescription:
+      "El patio de recreo de los perros calvos. Preservación arcade pura en Android. Emulación fiel, leaderboards 1CC reales y netplay cooperativo.",
+    jsonLdDescription:
+      "El patio de recreo de los perros calvos. Preservación arcade pura en Android con leaderboards 1CC auditados por RAM y rollback netplay.",
+  },
+  navbar: {
+    home: "Inicio",
+    catalog: "Catálogo",
+    rankings: "Rankings",
+    rooms: "Salas",
+    wiki: "Wiki",
+    myProfile: "Mi Perfil",
+    login: "Iniciar Sesión",
+    logout: "Cerrar Sesión",
+    openMenu: "Abrir menú",
+    closeMenu: "Cerrar menú",
+    defaultUsername: "jugador",
+    roleSupporter: "Supporter",
+    rolePlayer: "Jugador",
+  },
+  footer: {
+    communityBadge: "Comunidad Arcade",
+    communityHeading: "Únete al patio de recreo de los perros calvos",
+    communityDescription:
+      "Coordina partidas netplay en vivo, comparte tus récords 1CC, reporta bugs y participa en la preservación del arcade clásico.",
+    joinDiscord: "Entrar a Discord",
+    github: "GitHub",
+    twitter: "X / Twitter",
+    youtube: "YouTube",
+    brandDescription:
+      "Preservación arcade pura en Android y navegador. Emulación fiel NeoGeo y CPS2, netplay rollback cooperativo y leaderboards 1CC auditados por RAM.",
+    navigationTitle: "Navegación",
+    navHome: "Inicio",
+    navCatalog: "Catálogo de Juegos",
+    navRankings: "Rankings 1CC",
+    navRooms: "Salas en Vivo",
+    navWiki: "Wiki y Guías",
+    legalTitle: "Legal y Descargas",
+    privacyPolicy: "Política de Privacidad",
+    termsOfService: "Términos de Servicio",
+    downloadApk: "Descargar APK (GitHub)",
+    platformsTitle: "Plataformas",
+    copyright: "© {year} bald.dog ARCADE. Preservación arcade independiente.",
+    madeWithLove: "Hecho para jugadores 1CC.",
+  },
+  auth: {
+    titleLogin: "Iniciar Sesión",
+    titleRegister: "Crear Cuenta",
+    subtitleLogin:
+      "Accede a tus récords 1CC, replays guardados y perfil en bald.dog ARCADE.",
+    subtitleRegister:
+      "Únete a la comunidad arcade, guarda tus récords y compite en 1CC.",
+    continueWithGoogle: "Continuar con Google",
+    orWithEmail: "o con tu correo",
+    emailLabel: "Correo electrónico",
+    emailPlaceholder: "jugador@bald.dog",
+    passwordLabel: "Contraseña",
+    passwordPlaceholder: "Mínimo 6 caracteres",
+    usernameLabel: "Nombre de usuario",
+    usernamePlaceholder: "ej. kof_master98",
+    submitLogin: "Entrar",
+    submitRegister: "Crear cuenta",
+    submitting: "Procesando...",
+    noAccount: "¿No tienes cuenta?",
+    hasAccount: "¿Ya tienes cuenta?",
+    switchToRegister: "Regístrate",
+    switchToLogin: "Inicia sesión",
+    checkEmailSuccess:
+      "¡Cuenta creada! Revisa tu correo electrónico para confirmar tu registro.",
+    genericError: "No se pudo completar la autenticación. Inténtalo nuevamente.",
+    invalidUsername:
+      "El nombre de usuario debe tener entre 3 y 24 caracteres (letras, números o _).",
+  },
+};

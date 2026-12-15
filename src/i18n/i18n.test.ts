@@ -7,6 +7,30 @@ import {
   stripLocalePrefix,
   switchLocalePath,
 } from "./routing.ts";
+import { es } from "./es.ts";
+import { en } from "./en.ts";
+
+function collectLeafKeys(obj: Record<string, unknown>, prefix = ""): string[] {
+  const keys: string[] = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const path = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      keys.push(...collectLeafKeys(v as Record<string, unknown>, path));
+    } else {
+      keys.push(path);
+    }
+  }
+  return keys.sort();
+}
+
+function getByPath(obj: Record<string, unknown>, path: string): unknown {
+  return path.split(".").reduce<unknown>((acc, key) => {
+    if (acc && typeof acc === "object") {
+      return (acc as Record<string, unknown>)[key];
+    }
+    return undefined;
+  }, obj);
+}
 
 describe("i18n config", () => {
   it("validates supported locales", () => {
@@ -51,5 +75,22 @@ describe("i18n routing", () => {
       "/en/replays/123/?t=10#player",
     );
     assert.equal(switchLocalePath("/", "en"), "/en/");
+  });
+});
+
+describe("i18n dictionaries", () => {
+  it("es and en dictionaries have identical keys and non-empty strings", () => {
+    const esKeys = collectLeafKeys(es as unknown as Record<string, unknown>);
+    const enKeys = collectLeafKeys(en as unknown as Record<string, unknown>);
+    assert.deepEqual(enKeys, esKeys);
+
+    for (const key of esKeys) {
+      const esVal = getByPath(es as unknown as Record<string, unknown>, key);
+      const enVal = getByPath(en as unknown as Record<string, unknown>, key);
+      assert.equal(typeof esVal, "string", `es.${key} must be a string`);
+      assert.equal(typeof enVal, "string", `en.${key} must be a string`);
+      assert.ok((esVal as string).trim().length > 0, `es.${key} must be non-empty`);
+      assert.ok((enVal as string).trim().length > 0, `en.${key} must be non-empty`);
+    }
   });
 });
