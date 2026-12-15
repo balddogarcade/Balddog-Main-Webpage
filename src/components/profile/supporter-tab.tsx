@@ -9,6 +9,8 @@ import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { measureAsync } from "@/lib/performance";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import type { FlowInvoiceTransactionRecord } from "@/types/flow";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 interface SupporterTabProps {
   userId: string;
@@ -68,6 +70,7 @@ export function SupporterTab({
   supporterExpiresAt,
   onStatusRefresh,
 }: SupporterTabProps) {
+  const { locale, t } = useTranslation();
   const searchParams = useSearchParams();
   const flowStatus = searchParams.get("flow_status");
 
@@ -80,12 +83,12 @@ export function SupporterTab({
     flowStatus === "cancelled"
       ? "El pago fue cancelado."
       : flowStatus === "error"
-        ? "Ocurrió un problema al procesar el retorno desde Flow."
+        ? t.profile.supporter.flowReturnError
         : null
   );
   const [infoMsg, setInfoMsg] = useState<string | null>(
     flowStatus === "paid"
-      ? "¡Abono acreditado! Tu membresía Supporter 👑 fue extendida."
+      ? t.profile.supporter.flowReturnSuccess
       : null
   );
 
@@ -193,7 +196,7 @@ export function SupporterTab({
     return (
       <div className="bg-carbon border border-charcoal p-6 flex items-center gap-2 text-xs font-mono text-silver-gray">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Cargando información de membresía...
+        {t.profile.supporter.loadingInfo}
       </div>
     );
   }
@@ -213,49 +216,48 @@ export function SupporterTab({
           <div className="flex items-center gap-2">
             <Crown className="h-5 w-5 text-arcade-amber" />
             <h2 className="font-display text-base font-bold uppercase tracking-wider text-pure-white">
-              Membresía Supporter ($5.000 CLP / mes)
+              {t.profile.supporter.heading}
             </h2>
           </div>
           {(isSupporter || countdown.active) && (
             <span className="px-2.5 py-1 text-xs font-mono font-bold bg-arcade-amber/15 border border-arcade-amber/40 text-arcade-amber">
-              👑 Supporter Activo
+              {t.profile.supporter.activeBadge}
             </span>
           )}
         </div>
 
         <p className="text-xs font-mono text-silver-gray leading-relaxed">
-          Apoya el proyecto mediante{" "}
-          <strong className="text-pure-white">abonos mensuales acumulables</strong>{" "}
-          de <strong className="text-pure-white">$5.000 CLP / mes (30 días)</strong>{" "}
-          sin cobros automáticos sorpresa. Si ya eres Supporter, los nuevos meses se{" "}
-          <strong className="text-pure-white">suman a tu tiempo restante</strong>.{" "}
+          {t.profile.supporter.introLead}{" "}
+          <strong className="text-pure-white">{t.profile.supporter.introStackable}</strong>{" "}
+          <strong className="text-pure-white">{t.profile.supporter.introPrice}</strong>{" "}
+          {t.profile.supporter.introNoAuto}{" "}
+          <strong className="text-pure-white">{t.profile.supporter.introAddToRemaining}</strong>.{" "}
           <strong className="text-arcade-amber">
-            No otorga ningún beneficio extra ni ventajas en los juegos
+            {t.profile.supporter.introNoPerks}
           </strong>
-          : únicamente agrega la medalla visual <strong>👑</strong> junto a tu
-          nombre de usuario en toda la plataforma.{" "}
+          : {t.profile.supporter.introOnlyCrown}{" "}
           <Link
-            href="/wiki?article=supporter"
+            href={localizePath("/wiki?article=supporter", locale)}
             onClick={() =>
               trackNavigation(
-                "/wiki?article=supporter",
+                localizePath("/wiki?article=supporter", locale),
                 "supporter_tab",
-                "Leer más sobre el rol Supporter en la Wiki"
+                t.profile.supporter.wikiLink
               )
             }
             className="inline-flex items-center gap-1 text-arcade-amber hover:text-amber-300 underline underline-offset-2"
           >
             <BookOpen className="h-3 w-3" />
-            <span>Leer más sobre el rol Supporter en la Wiki</span>
+            <span>{t.profile.supporter.wikiLink}</span>
           </Link>
         </p>
 
         {/* Live Countdown & Progress Bar */}
         <div className="bg-obsidian border border-charcoal p-4 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-mono">
-            <span className="text-steel uppercase">Tiempo restante de membresía</span>
+            <span className="text-steel uppercase">{t.profile.supporter.remainingTime}</span>
             <span className="text-pure-white font-bold tabular-nums">
-              {countdown.label}
+              {countdown.active ? countdown.label : t.profile.supporter.noActiveMembership}
             </span>
           </div>
           <div className="w-full h-2.5 bg-carbon border border-charcoal overflow-hidden">
@@ -265,8 +267,8 @@ export function SupporterTab({
             />
           </div>
           <div className="flex items-center justify-between text-[11px] font-mono text-muted-gray">
-            <span>Inicio: {formatChileDate(supporterPeriodStart)}</span>
-            <span>Vence: {formatChileDate(supporterExpiresAt)}</span>
+            <span>{t.profile.supporter.startLabel} {formatChileDate(supporterPeriodStart)}</span>
+            <span>{t.profile.supporter.expiresLabel} {formatChileDate(supporterExpiresAt)}</span>
           </div>
         </div>
 
@@ -274,7 +276,7 @@ export function SupporterTab({
           <div className="flex items-center justify-between gap-3 bg-obsidian border border-arcade-amber/40 p-3 text-xs font-mono text-arcade-amber">
             <span className="flex items-center gap-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Confirmando abono con Flow...
+              {t.profile.supporter.confirmingFlow}
             </span>
             <button
               type="button"
@@ -282,7 +284,7 @@ export function SupporterTab({
               className="inline-flex items-center gap-1 border border-arcade-amber/50 px-2 py-1 hover:bg-arcade-amber/10"
             >
               <RefreshCw className="h-3 w-3" />
-              Actualizar estado
+              {t.profile.supporter.refreshStatus}
             </button>
           </div>
         )}
@@ -297,7 +299,7 @@ export function SupporterTab({
         {/* Month Selector */}
         <div className="space-y-3 pt-1">
           <div className="text-xs font-mono uppercase text-silver-gray">
-            Elige cuántos meses abonar (se suman a tu cuenta)
+            {t.profile.supporter.chooseMonths}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {MONTH_PRESETS.map((preset) => (
@@ -311,25 +313,25 @@ export function SupporterTab({
                     : "bg-obsidian text-silver-gray border-charcoal hover:border-steel"
                 }`}
               >
-                {preset} {preset === 1 ? "mes" : "meses"}
+                {preset} {preset === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural}
               </button>
             ))}
 
             <div className="inline-flex items-center border border-charcoal bg-obsidian ml-auto">
               <button
                 type="button"
-                aria-label="Restar un mes"
+                aria-label={t.profile.supporter.subMonthAria}
                 onClick={() => setMonths((m) => Math.max(1, m - 1))}
                 className="px-2.5 py-1.5 text-silver-gray hover:text-pure-white"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
               <span className="px-3 py-1.5 text-xs font-mono font-bold text-pure-white tabular-nums">
-                {months} {months === 1 ? "mes" : "meses"} (+{totalDays} días)
+                {months} {months === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural} (+{totalDays} {t.profile.supporter.daysSuffix})
               </span>
               <button
                 type="button"
-                aria-label="Sumar un mes"
+                aria-label={t.profile.supporter.addMonthAria}
                 onClick={() => setMonths((m) => Math.min(24, m + 1))}
                 className="px-2.5 py-1.5 text-silver-gray hover:text-pure-white"
               >
@@ -346,9 +348,10 @@ export function SupporterTab({
           >
             {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             👑{" "}
-            {countdown.active
-              ? `Extender membresía +${months} ${months === 1 ? "mes" : "meses"} ($${totalClp.toLocaleString("es-CL")} CLP)`
-              : `Abonar ${months} ${months === 1 ? "mes" : "meses"} ($${totalClp.toLocaleString("es-CL")} CLP)`}
+            {(countdown.active ? t.profile.supporter.extendCta : t.profile.supporter.payCta)
+              .replace("{months}", String(months))
+              .replace("{unit}", months === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural)
+              .replace("{total}", totalClp.toLocaleString("es-CL"))}
           </button>
         </div>
       </div>
@@ -356,21 +359,21 @@ export function SupporterTab({
       {/* Invoices / Payments History */}
       <div className="bg-carbon border border-charcoal p-6 space-y-3">
         <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
-          Historial de abonos
+          {t.profile.supporter.invoicesTitle}
         </h3>
         {invoices.length === 0 ? (
           <p className="text-xs font-mono text-silver-gray">
-            Aún no hay abonos registrados.
+            {t.profile.supporter.noInvoices}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead className="border-b border-charcoal text-steel">
                 <tr>
-                  <th className="py-2 pr-4">Fecha</th>
-                  <th className="py-2 pr-4">Duración</th>
-                  <th className="py-2 pr-4">Monto</th>
-                  <th className="py-2">Estado</th>
+                  <th className="py-2 pr-4">{t.profile.supporter.colDate}</th>
+                  <th className="py-2 pr-4">{t.profile.supporter.colDuration}</th>
+                  <th className="py-2 pr-4">{t.profile.supporter.colAmount}</th>
+                  <th className="py-2">{t.profile.supporter.colStatus}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal/60">
@@ -380,7 +383,7 @@ export function SupporterTab({
                       {formatChileDate(inv.paid_at || inv.created_at)}
                     </td>
                     <td className="py-2 pr-4 text-silver-gray">
-                      {inv.months ?? 1} {(inv.months ?? 1) === 1 ? "mes" : "meses"}
+                      {inv.months ?? 1} {(inv.months ?? 1) === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural}
                     </td>
                     <td className="py-2 pr-4 text-pure-white">
                       ${Number(inv.amount).toLocaleString("es-CL")} {inv.currency}

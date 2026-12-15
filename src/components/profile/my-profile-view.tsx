@@ -25,10 +25,11 @@ import { MyHistoryTab } from "@/components/profile/my-history-tab";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
-import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
+import { getCommonCountries, CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { trackCacheCleanup, trackModal, trackSocialAction } from "@/lib/analytics";
 import { sanitizeSocialLinks, type SocialLinks } from "@/lib/arcade-profile";
+import { localizePath } from "@/i18n/routing";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import {
   enrichHighScores,
@@ -144,7 +145,7 @@ export function MyProfileView() {
     } catch (err) {
       recordNonFatal(err, { area: "profile", action: "load_my_high_scores" });
       setScoresError(
-        err instanceof Error ? err.message : "No se pudieron cargar tus récords 1CC."
+        err instanceof Error ? err.message : t.profile.scoresLoadErr
       );
     } finally {
       setScoresLoading(false);
@@ -244,17 +245,17 @@ export function MyProfileView() {
     return (
       <div className="bg-carbon border border-charcoal p-8 text-center space-y-4">
         <h2 className="font-display text-lg font-bold uppercase">
-          Inicia sesión para ver tu perfil
+          {t.profile.gateTitle}
         </h2>
         <p className="text-xs font-mono text-silver-gray max-w-md mx-auto">
-          Gestiona tu username, récords 1CC, historial de partidas, seguidores y caché local de ROMs.
+          {t.profile.gateDescription}
         </p>
         <button
           type="button"
           onClick={() => openAuthModal("login", "profile_gate")}
           className="bg-pure-white text-pure-black px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider"
         >
-          Iniciar Sesión
+          {t.navbar.login}
         </button>
       </div>
     );
@@ -266,7 +267,7 @@ export function MyProfileView() {
     setSaveMsg(null);
 
     if (!isValidUsername(username)) {
-      setSaveErr("Username inválido: 3-20 caracteres alfanuméricos o '_'.");
+      setSaveErr(t.profile.invalidUsernameErr);
       return;
     }
 
@@ -413,9 +414,9 @@ export function MyProfileView() {
                 </button>
                 {profile?.username && (
                   <p className="text-[11px] font-mono text-muted-gray">
-                    Perfil público:{" "}
+                    {t.profile.publicProfileLabel}{" "}
                     <Link
-                      href={`/u/${encodeURIComponent(profile.username)}`}
+                      href={localizePath(`/u/${encodeURIComponent(profile.username)}`, locale)}
                       className="text-arcade-magenta underline"
                     >
                       /u/{profile.username}
@@ -442,7 +443,7 @@ export function MyProfileView() {
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-mono uppercase text-silver-gray">
-                  País
+                  {t.profile.countryLabel}
                 </label>
                 <div className="flex items-center gap-2">
                   <CountryFlag code={countryCode} />
@@ -453,7 +454,7 @@ export function MyProfileView() {
                     }
                     className="flex-1 bg-obsidian border border-charcoal px-3 py-2 text-sm font-mono text-pure-white outline-none focus:border-steel"
                   >
-                    {COMMON_COUNTRIES.map((c) => (
+                    {getCommonCountries(locale).map((c) => (
                       <option key={c.code || "none"} value={c.code}>
                         {c.label}
                       </option>
@@ -465,7 +466,7 @@ export function MyProfileView() {
 
             <div className="space-y-1">
               <label className="block text-[11px] font-mono uppercase text-silver-gray">
-                Biografía
+                {t.profile.bioLabel}
               </label>
               <textarea
                 rows={3}
@@ -490,7 +491,7 @@ export function MyProfileView() {
                     { key: "instagram", label: "Instagram", placeholder: "@usuario o URL" },
                     { key: "youtube", label: "YouTube", placeholder: "@canal o URL" },
                     { key: "twitch", label: "Twitch", placeholder: "usuario o URL" },
-                    { key: "discord", label: "Discord", placeholder: "usuario o invitación" },
+                    { key: "discord", label: "Discord", placeholder: t.profile.discordPlaceholder },
                     { key: "github", label: "GitHub", placeholder: "usuario o URL" },
                     { key: "website", label: "Sitio Web", placeholder: "https://..." },
                   ] as const
@@ -532,10 +533,10 @@ export function MyProfileView() {
               <div className="space-y-0.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-pure-white">
                   <Lock className="h-3.5 w-3.5 text-arcade-magenta" />
-                  Perfil privado
+                  {t.profile.privateProfileLabel}
                 </span>
                 <p className="text-[11px] font-mono text-muted-gray">
-                  Oculta tu historial reciente y estadísticas detalladas en /u/{username || "tu-perfil"}, manteniendo tus récords 1CC en rankings globales.
+                  {t.profile.privateProfileDesc.replace("{username}", username || "tu-perfil")}
                 </p>
               </div>
             </label>
@@ -549,7 +550,7 @@ export function MyProfileView() {
               className="inline-flex items-center gap-2 bg-pure-white text-pure-black hover:bg-silver-gray px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider disabled:opacity-50"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Guardar Cambios
+              {t.profile.saveChanges}
             </button>
           </form>
 
@@ -569,12 +570,12 @@ export function MyProfileView() {
                 <div className="bg-carbon border border-arcade-amber/50 p-5 space-y-2.5">
                   <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-arcade-amber">
                     <Crown className="h-4 w-4" />
-                    <span>👑 Supporter Activo</span>
+                    <span>{t.profile.supporterActiveTitle}</span>
                   </div>
                   <p className="text-xs font-mono text-silver-gray">
                     {stats.active
-                      ? `Tiempo restante: ${stats.label}`
-                      : "Gracias por apoyar a bald.dog ARCADE. Tu medalla 👑 está activa."}
+                      ? `${t.profile.supporterTimeRemaining} ${stats.label}`
+                      : t.profile.supporterActiveThanks}
                   </p>
                   {stats.active && (
                     <div className="w-full h-2 bg-obsidian border border-charcoal overflow-hidden">
@@ -589,7 +590,7 @@ export function MyProfileView() {
                     onClick={() => setTab("supporter")}
                     className="w-full border border-arcade-amber/60 bg-obsidian hover:bg-arcade-amber/10 px-3 py-2 text-xs font-mono text-arcade-amber"
                   >
-                    Extender membresía
+                    {t.profile.extendMembership}
                   </button>
                 </div>
               );
@@ -598,10 +599,10 @@ export function MyProfileView() {
             <div className="bg-carbon border border-charcoal p-5 space-y-3">
               <div className="flex items-center gap-2 font-display text-sm font-bold uppercase">
                 <HardDrive className="h-4 w-4 text-arcade-amber" />
-                <span>Caché Local de ROMs</span>
+                <span>{t.profile.localRomCacheTitle}</span>
               </div>
               <p className="text-xs font-mono text-silver-gray">
-                {cacheUsage.count} ROM(s) en IndexedDB (
+                {cacheUsage.count} ROM(s) in IndexedDB (
                 {(cacheUsage.totalBytes / (1024 * 1024)).toFixed(1)} MB)
               </p>
               <button
@@ -610,17 +611,17 @@ export function MyProfileView() {
                 disabled={cacheUsage.count === 0}
                 className="w-full border border-steel bg-obsidian hover:border-pure-white px-3 py-2 text-xs font-mono text-pure-white disabled:opacity-40"
               >
-                Limpiar caché de ROMs
+                {t.profile.clearRomCache}
               </button>
             </div>
 
             <div className="bg-carbon border border-red-900/50 p-5 space-y-3">
               <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-red-400">
                 <Trash2 className="h-4 w-4" />
-                <span>Eliminar Cuenta</span>
+                <span>{t.profile.deleteAccountTitle}</span>
               </div>
               <p className="text-[11px] font-mono text-muted-gray">
-                Elimina permanentemente tu cuenta, perfil y replays en Storage.
+                {t.profile.deleteAccountDesc}
               </p>
               {!confirmDelete ? (
                 <button
@@ -628,7 +629,7 @@ export function MyProfileView() {
                   onClick={() => setConfirmDelete(true)}
                   className="w-full border border-red-500/50 text-red-300 hover:bg-red-950/40 px-3 py-2 text-xs font-mono uppercase"
                 >
-                  Solicitar eliminación
+                  {t.profile.requestDeletion}
                 </button>
               ) : (
                 <div className="space-y-2">
@@ -638,14 +639,14 @@ export function MyProfileView() {
                     onClick={() => void handleDeleteAccount()}
                     className="w-full bg-red-600 text-pure-white px-3 py-2 text-xs font-mono font-bold uppercase"
                   >
-                    {deleting ? "Eliminando..." : "Confirmar eliminación definitiva"}
+                    {deleting ? t.profile.deleting : t.profile.confirmDeletion}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
                     className="w-full border border-charcoal px-3 py-1.5 text-xs font-mono text-silver-gray"
                   >
-                    Cancelar
+                    {t.common.cancel}
                   </button>
                 </div>
               )}
@@ -720,7 +721,7 @@ export function MyProfileView() {
               Seguidores ({followers.length})
             </h3>
             {followers.length === 0 ? (
-              <p className="text-xs font-mono text-muted-gray">Sin seguidores aún.</p>
+              <p className="text-xs font-mono text-muted-gray">{t.profile.noFollowersYet}</p>
             ) : (
               followers.map((f) => (
                 <div
@@ -754,7 +755,7 @@ export function MyProfileView() {
             </h3>
             {following.length === 0 ? (
               <p className="text-xs font-mono text-muted-gray">
-                No sigues a ningún jugador aún.
+                {t.profile.notFollowingAnyone}
               </p>
             ) : (
               following.map((f) => (

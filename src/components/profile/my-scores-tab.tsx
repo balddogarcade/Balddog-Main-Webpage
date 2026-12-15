@@ -25,6 +25,8 @@ import {
   type ScoreSortOption,
   type ScoreStatusFilter,
 } from "@/lib/profile-data";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 interface MyScoresTabProps {
   scores: EnrichedHighScore[];
@@ -84,6 +86,7 @@ export function MyScoresTab({
   supabaseUrl,
   onPlayReplay,
 }: MyScoresTabProps) {
+  const { locale, t } = useTranslation();
   const [query, setQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<ScoreStatusFilter>("all");
   const [sortBy, setSortBy] = React.useState<ScoreSortOption>("recent");
@@ -101,8 +104,10 @@ export function MyScoresTab({
   );
 
   const handleShare = async (replay: LatestReplayItem) => {
-    const url = `${window.location.origin}/replays/${encodeURIComponent(replay.id)}`;
-    const text = `Mira mi récord 1CC en ${replay.game_title} (${replay.score.toLocaleString("es-ES")} pts) en bald.dog ARCADE`;
+    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(replay.id)}`, locale)}`;
+    const text = t.profile.scores.shareTemplate
+      .replace("{game}", replay.game_title)
+      .replace("{score}", replay.score.toLocaleString(locale === "en" ? "en-US" : "es-ES"));
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -149,7 +154,7 @@ export function MyScoresTab({
       <div className="bg-carbon border border-arcade-magenta/60 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="font-display text-sm font-bold uppercase text-arcade-magenta">
-            Error cargando tus récords 1CC
+            {t.profile.scores.loadErrorTitle}
           </p>
           <p className="text-xs font-mono text-silver-gray">{error}</p>
         </div>
@@ -159,7 +164,7 @@ export function MyScoresTab({
           className="inline-flex items-center gap-2 border border-steel bg-obsidian hover:border-pure-white px-3 py-2 text-xs font-mono uppercase text-pure-white cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Reintentar
+          {t.common.retry}
         </button>
       </div>
     );
@@ -173,18 +178,18 @@ export function MyScoresTab({
         </div>
         <div className="space-y-1">
           <h3 className="font-display text-base font-bold uppercase text-pure-white">
-            Aún no tienes récords 1CC registrados
+            {t.profile.scores.emptyTitle}
           </h3>
           <p className="text-xs font-mono text-muted-gray max-w-md mx-auto">
-            Completa una partida con 1 solo crédito en modo Hardcore para registrar tu marca en los rankings globales.
+            {t.profile.scores.emptyDesc}
           </p>
         </div>
         <Link
-          href="/games"
+          href={localizePath("/games", locale)}
           className="inline-flex items-center gap-2 bg-pure-white text-pure-black hover:bg-silver-gray px-4 py-2 text-xs font-display font-bold uppercase tracking-wider transition-colors"
         >
           <Gamepad2 className="h-3.5 w-3.5" />
-          Explorar Catálogo
+          {t.profile.scores.exploreCatalog}
         </Link>
       </div>
     );
@@ -196,7 +201,7 @@ export function MyScoresTab({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Récords 1CC
+            {t.profile.scores.kpiRecords}
           </div>
           <div className="font-display text-xl font-bold text-pure-white">
             {summary.totalRecords}
@@ -205,7 +210,7 @@ export function MyScoresTab({
 
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Verificados
+            {t.profile.scores.kpiVerified}
           </div>
           <div className="font-display text-xl font-bold text-emerald-400">
             {summary.verifiedCount}
@@ -214,7 +219,7 @@ export function MyScoresTab({
 
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Podios / #1
+            {t.profile.scores.kpiPodiums}
           </div>
           <div className="font-display text-xl font-bold text-arcade-amber">
             {summary.podiumCount}
@@ -226,10 +231,10 @@ export function MyScoresTab({
 
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Mejor Puntuación
+            {t.profile.scores.kpiBestScore}
           </div>
           <div className="font-mono text-lg sm:text-xl font-bold text-pure-white truncate">
-            {summary.bestScore.toLocaleString("es-ES")}
+            {summary.bestScore.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
           </div>
         </div>
       </div>
@@ -242,7 +247,7 @@ export function MyScoresTab({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar juego o sistema..."
+            placeholder={t.profile.scores.searchPlaceholder}
             className="w-full bg-obsidian border border-charcoal pl-8 pr-3 py-1.5 text-xs font-mono text-pure-white placeholder:text-muted-gray outline-none focus:border-steel"
           />
         </div>
@@ -251,9 +256,9 @@ export function MyScoresTab({
           <div className="inline-flex border border-charcoal bg-obsidian">
             {(
               [
-                { id: "all", label: "Todos" },
-                { id: "verified", label: "Verificados" },
-                { id: "pending", label: "En revisión" },
+                { id: "all", label: t.profile.scores.filterAll },
+                { id: "verified", label: t.profile.scores.filterVerified },
+                { id: "pending", label: t.profile.scores.filterPending },
               ] as const
             ).map((opt) => (
               <button
@@ -274,12 +279,12 @@ export function MyScoresTab({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as ScoreSortOption)}
-            aria-label="Ordenar récords"
+            aria-label={t.profile.scores.sortAria}
             className="bg-obsidian border border-charcoal px-2.5 py-1.5 text-[11px] font-mono uppercase text-silver-gray outline-none focus:border-steel"
           >
-            <option value="recent">Más recientes</option>
-            <option value="score_desc">Mayor puntuación</option>
-            <option value="rank_asc">Mejor ranking</option>
+            <option value="recent">{t.profile.scores.sortRecent}</option>
+            <option value="score_desc">{t.profile.scores.sortScoreDesc}</option>
+            <option value="rank_asc">Best Rank</option>
           </select>
         </div>
       </div>
@@ -287,7 +292,7 @@ export function MyScoresTab({
       {/* Records List */}
       {filtered.length === 0 ? (
         <div className="bg-carbon border border-charcoal p-6 text-center text-xs font-mono text-muted-gray">
-          No hay récords que coincidan con los filtros actuales.
+          {t.profile.scores.noFilteredResults}
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -369,8 +374,8 @@ export function MyScoresTab({
                       <button
                         type="button"
                         onClick={() => void handleShare(replayItem)}
-                        title="Compartir repetición"
-                        aria-label="Compartir repetición"
+                        title={t.profile.scores.shareReplayAria}
+                        aria-label={t.profile.scores.shareReplayAria}
                         className="inline-flex items-center justify-center border border-steel bg-obsidian text-silver-gray hover:text-pure-white hover:border-pure-white px-2.5 py-1.5 text-[11px] font-mono transition-colors cursor-pointer"
                       >
                         {copiedId === replayItem.id ? (

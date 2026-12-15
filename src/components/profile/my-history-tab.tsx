@@ -15,6 +15,8 @@ import {
   Wifi,
 } from "lucide-react";
 import { formatPlayDuration } from "@/lib/arcade-stats";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 import {
   computeHistorySummary,
   filterMatches,
@@ -42,6 +44,7 @@ export function MyHistoryTab({
   onRetry,
   onLoadMore,
 }: MyHistoryTabProps) {
+  const { locale, t } = useTranslation();
   const [query, setQuery] = React.useState("");
   const [modeFilter, setModeFilter] = React.useState<HistoryModeFilter>("all");
 
@@ -103,18 +106,18 @@ export function MyHistoryTab({
         </div>
         <div className="space-y-1">
           <h3 className="font-display text-base font-bold uppercase text-pure-white">
-            Aún no hay partidas registradas
+            {t.profile.history.emptyTitle}
           </h3>
           <p className="text-xs font-mono text-muted-gray max-w-md mx-auto">
-            Inicia una sesión en modo Local o únete a una sala Netplay para ver tu actividad reciente aquí.
+            {t.profile.history.emptyDesc}
           </p>
         </div>
         <Link
-          href="/games"
+          href={localizePath("/games", locale)}
           className="inline-flex items-center gap-2 bg-pure-white text-pure-black hover:bg-silver-gray px-4 py-2 text-xs font-display font-bold uppercase tracking-wider transition-colors"
         >
           <Gamepad2 className="h-3.5 w-3.5" />
-          Ir al Catálogo
+          {t.profile.history.goToCatalog}
         </Link>
       </div>
     );
@@ -126,7 +129,7 @@ export function MyHistoryTab({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Partidas Cargadas
+            {t.profile.history.kpiLoaded}
           </div>
           <div className="font-display text-xl font-bold text-pure-white">
             {summary.totalMatches}
@@ -138,7 +141,7 @@ export function MyHistoryTab({
 
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Tiempo Jugado
+            {t.profile.history.kpiPlaytime}
           </div>
           <div className="font-display text-xl font-bold text-pure-white">
             {formatPlayDuration(summary.totalDurationSeconds)}
@@ -147,7 +150,7 @@ export function MyHistoryTab({
 
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Juegos Distintos
+            {t.profile.history.kpiUniqueGames}
           </div>
           <div className="font-display text-xl font-bold text-arcade-amber">
             {summary.uniqueGamesCount}
@@ -156,7 +159,7 @@ export function MyHistoryTab({
 
         <div className="bg-carbon border border-charcoal p-3.5 space-y-1">
           <div className="text-[10px] font-mono uppercase text-muted-gray">
-            Sesiones Netplay
+            {t.profile.history.kpiNetplay}
           </div>
           <div className="font-display text-xl font-bold text-arcade-magenta">
             {summary.netplayCount}
@@ -172,7 +175,7 @@ export function MyHistoryTab({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filtrar por juego o sistema..."
+            placeholder={t.profile.history.filterPlaceholder}
             className="w-full bg-obsidian border border-charcoal pl-8 pr-3 py-1.5 text-xs font-mono text-pure-white placeholder:text-muted-gray outline-none focus:border-steel"
           />
         </div>
@@ -180,9 +183,9 @@ export function MyHistoryTab({
         <div className="inline-flex border border-charcoal bg-obsidian self-start sm:self-auto">
           {(
             [
-              { id: "all", label: "Todas" },
-              { id: "local", label: "Local" },
-              { id: "netplay", label: "Netplay" },
+              { id: "all", label: t.profile.history.filterAll },
+              { id: "local", label: t.profile.history.filterLocal },
+              { id: "netplay", label: t.profile.history.filterNetplay },
             ] as const
           ).map((opt) => (
             <button
@@ -204,7 +207,7 @@ export function MyHistoryTab({
       {/* Match Rows */}
       {filtered.length === 0 ? (
         <div className="bg-carbon border border-charcoal p-6 text-center text-xs font-mono text-muted-gray">
-          No hay partidas que coincidan con tu búsqueda.
+          {t.profile.history.noFilteredResults}
         </div>
       ) : (
         <div className="space-y-2">
@@ -316,7 +319,7 @@ export function MyHistoryTab({
             className="inline-flex items-center gap-2 border border-steel bg-carbon hover:border-pure-white px-4 py-2 text-xs font-mono uppercase text-pure-white disabled:opacity-50 cursor-pointer"
           >
             {loadingMore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {loadingMore ? "Cargando..." : "Cargar más partidas"}
+            {loadingMore ? t.common.loading : t.profile.history.loadMore}
           </button>
         </div>
       )}
