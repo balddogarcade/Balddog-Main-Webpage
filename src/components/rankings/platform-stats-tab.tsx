@@ -114,7 +114,7 @@ export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [countryLabels]);
 
   if (loading) {
     return (

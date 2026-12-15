@@ -150,7 +150,7 @@ export function MyProfileView() {
     } finally {
       setScoresLoading(false);
     }
-  }, [user]);
+  }, [user, t.profile.scoresLoadErr]);
 
   const loadHistory = React.useCallback(
     async (offset: number, append: boolean) => {

@@ -263,7 +263,7 @@ export function LiveGamePlayerModal({
     });
 
     await promise;
-  }, [game.crc32, game.max_valid_score, hasLboard]);
+  }, [game.crc32, game.max_valid_score, hasLboard, t.emulator.submitting1cc]);
 
   const triggerReplayExportAndSubmitRef = React.useRef(
     triggerReplayExportAndSubmit
@@ -777,7 +777,7 @@ export function LiveGamePlayerModal({
         audioRef.current = null;
       }
     };
-  }, [game, hasLboard, retryKey]);
+  }, [game, hasLboard, retryKey, t.emulator.submitted1cc]);
 
   const handleRestart1cc = () => {
     if (!workerRef.current) return;
