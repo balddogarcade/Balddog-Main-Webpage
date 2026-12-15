@@ -347,4 +347,20 @@ export interface Dictionary {
     metaMagicTitle: string;
     metaMagicDescription: string;
   };
+  profile: {
+    pageTitle: string;
+    pageDescription: string;
+    publicMetaTitle: string;
+    publicMetaDescription: string;
+    loadingProfile: string;
+    notFoundTitle: string;
+    notFoundDescriptionPrefix: string;
+    backToHome: string;
+    tabAccount: string;
+    tabScores: string;
+    tabHistory: string;
+    tabSupporter: string;
+    tabCache: string;
+    signInPrompt: string;
+  };
 }

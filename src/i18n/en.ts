@@ -399,4 +399,22 @@ export const en: Dictionary = {
     metaMagicDescription:
       "Open this room in bald.dog ARCADE for Android or download the official app.",
   },
+  profile: {
+    pageTitle: "My Profile",
+    pageDescription: "Manage your profile, 1CC records, match history, and local cache.",
+    publicMetaTitle: "Arcade Profile",
+    publicMetaDescription:
+      "Public player profile on bald.dog ARCADE: global points, 1CC records, and verified replays.",
+    loadingProfile: "Loading profile...",
+    notFoundTitle: "Profile not found",
+    notFoundDescriptionPrefix:
+      "There is no registered player with username",
+    backToHome: "Back to home",
+    tabAccount: "Account",
+    tabScores: "My Records",
+    tabHistory: "History",
+    tabSupporter: "Supporter",
+    tabCache: "Cache",
+    signInPrompt: "Sign in to manage your arcade profile.",
+  },
 };

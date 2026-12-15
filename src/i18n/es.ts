@@ -399,4 +399,22 @@ export const es: Dictionary = {
     metaMagicDescription:
       "Abre esta sala en bald.dog ARCADE para Android o descarga la app oficial.",
   },
+  profile: {
+    pageTitle: "Mi Perfil",
+    pageDescription: "Gestiona tu perfil, récords 1CC, historial y caché local.",
+    publicMetaTitle: "Perfil Arcade",
+    publicMetaDescription:
+      "Perfil público de jugador en bald.dog ARCADE: puntos globales, récords 1CC y repeticiones verificadas.",
+    loadingProfile: "Cargando perfil...",
+    notFoundTitle: "Perfil no encontrado",
+    notFoundDescriptionPrefix:
+      "No existe un jugador registrado con el nombre",
+    backToHome: "Volver al inicio",
+    tabAccount: "Cuenta",
+    tabScores: "Mis Récords",
+    tabHistory: "Historial",
+    tabSupporter: "Supporter",
+    tabCache: "Caché",
+    signInPrompt: "Inicia sesión para gestionar tu perfil arcade.",
+  },
 };

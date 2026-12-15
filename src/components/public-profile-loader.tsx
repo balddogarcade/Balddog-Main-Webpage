@@ -9,14 +9,18 @@ import {
   type PublicWebProfile,
 } from "@/lib/arcade-profile";
 import { getSupporterUsernames } from "@/lib/supporters";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath, stripLocalePrefix } from "@/i18n/routing";
 
 function extractUsernameFromPath(): string {
   if (typeof window === "undefined") return "";
-  const match = window.location.pathname.match(/^\/u\/([^/]+)/);
+  const cleanPath = stripLocalePrefix(window.location.pathname);
+  const match = cleanPath.match(/^\/u\/([^/]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : "";
 }
 
 export function PublicProfileLoader() {
+  const { locale, t } = useTranslation();
   const [username, setUsername] = React.useState("");
   const [profile, setProfile] = React.useState<PublicWebProfile | null>(null);
   const [isSupporter, setIsSupporter] = React.useState(false);
@@ -56,7 +60,7 @@ export function PublicProfileLoader() {
       <main className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="flex items-center gap-3 border border-charcoal bg-carbon px-5 py-3 font-mono text-xs text-silver-gray">
           <Loader2 className="h-4 w-4 animate-spin text-arcade-magenta" />
-          <span>Cargando perfil...</span>
+          <span>{t.profile.loadingProfile}</span>
         </div>
       </main>
     );
@@ -71,18 +75,18 @@ export function PublicProfileLoader() {
           </div>
           <div className="space-y-1">
             <h1 className="font-display text-xl font-bold text-pure-white">
-              Perfil no encontrado
+              {t.profile.notFoundTitle}
             </h1>
             <p className="text-xs font-mono text-muted-gray">
-              No existe un jugador registrado con el nombre &ldquo;{username || "_"}&rdquo;.
+              {t.profile.notFoundDescriptionPrefix} &ldquo;{username || "_"}&rdquo;.
             </p>
           </div>
           <Link
-            href="/"
+            href={localizePath("/", locale)}
             className="inline-flex items-center gap-2 bg-pure-white text-pure-black px-4 py-2 font-display text-xs font-bold uppercase tracking-wider hover:bg-silver-gray transition-colors rounded-none"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al inicio
+            {t.profile.backToHome}
           </Link>
         </div>
       </main>

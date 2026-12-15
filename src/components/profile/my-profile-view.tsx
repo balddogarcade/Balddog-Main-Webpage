@@ -24,6 +24,7 @@ import { MyScoresTab } from "@/components/profile/my-scores-tab";
 import { MyHistoryTab } from "@/components/profile/my-history-tab";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { useAuth } from "@/components/auth/auth-context";
+import { useTranslation } from "@/components/i18n/locale-context";
 import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { trackCacheCleanup, trackModal, trackSocialAction } from "@/lib/analytics";
@@ -54,6 +55,7 @@ interface FollowUserRow {
 const HISTORY_PAGE_SIZE = 25;
 
 export function MyProfileView() {
+  const { locale, t } = useTranslation();
   const { user, session, profile, isLoading, openAuthModal, refreshProfile, signOut } =
     useAuth();
 
@@ -351,11 +353,11 @@ export function MyProfileView() {
       <div className="flex flex-wrap gap-2 border-b border-charcoal pb-3">
         {(
           [
-            { id: "profile", label: "Editar Perfil", icon: Save },
-            { id: "scores", label: "Mis Récords 1CC", icon: Trophy },
-            { id: "history", label: "Historial", icon: History },
-            { id: "social", label: "Seguidores", icon: Users },
-            { id: "supporter", label: "Suscripción", icon: Crown },
+            { id: "profile", label: t.profile.tabAccount, icon: Save },
+            { id: "scores", label: t.profile.tabScores, icon: Trophy },
+            { id: "history", label: t.profile.tabHistory, icon: History },
+            { id: "social", label: locale === "en" ? "Followers" : "Seguidores", icon: Users },
+            { id: "supporter", label: t.profile.tabSupporter, icon: Crown },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
