@@ -5,21 +5,26 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
 import {
+  getWikiArticles,
+  getWikiCategories,
   resolveWikiArticleId,
-  WIKI_ARTICLES,
-  WIKI_CATEGORIES,
   type WikiCategoryId,
 } from "@/data/wiki";
 import { trackEvent, trackFilter, trackNavigation } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
+  const { locale, t } = useTranslation();
+  const wikiArticles = React.useMemo(() => getWikiArticles(locale), [locale]);
+  const wikiCategories = React.useMemo(() => getWikiCategories(locale), [locale]);
   const router = useRouter();
   const searchParams = useSearchParams();
   const articleParam = searchParams.get("article");
   const [selectedCategory, setSelectedCategory] = React.useState<WikiCategoryId | "all">("all");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [activeArticleId, setActiveArticleId] = React.useState<string>(() =>
-    resolveWikiArticleId(articleParam ?? initialSlug)
+    resolveWikiArticleId(articleParam ?? initialSlug, locale)
   );
   const [prevParamKey, setPrevParamKey] = React.useState<string>(
     `${articleParam ?? ""}|${initialSlug ?? ""}`
@@ -30,13 +35,13 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
     setPrevParamKey(currentParamKey);
     const target = articleParam ?? initialSlug;
     if (target) {
-      setActiveArticleId(resolveWikiArticleId(target));
+      setActiveArticleId(resolveWikiArticleId(target, locale));
     }
   }
 
   const filteredArticles = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return WIKI_ARTICLES.filter((article) => {
+    return wikiArticles.filter((article) => {
       const matchesCategory =
         selectedCategory === "all" || article.category === selectedCategory;
       if (!matchesCategory) return false;
@@ -51,7 +56,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
       );
       return inTitle || inSummary || inSections;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [wikiArticles, selectedCategory, searchQuery]);
 
   const activeArticle =
     filteredArticles.find((a) => a.id === activeArticleId) ??
@@ -71,7 +76,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
   const handleSelectArticle = (articleId: string, category: WikiCategoryId, slug: string) => {
     setActiveArticleId(articleId);
     trackEvent("wiki_article_select", { article_id: articleId, category });
-    router.push(`/wiki/${slug}/`, { scroll: false });
+    router.push(localizePath(`/wiki/${slug}/`, locale), { scroll: false });
   };
 
   const handleSearchChange = (value: string) => {
@@ -94,8 +99,8 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
             type="search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Buscar en guías de usuario..."
-            aria-label="Buscar en guías de usuario"
+            placeholder={t.wiki.searchPlaceholder}
+            aria-label={t.wiki.searchPlaceholder}
             className="w-full bg-obsidian border border-charcoal focus:border-steel pl-9 pr-3 py-2 text-sm text-pure-white placeholder:text-muted-gray outline-none rounded-none transition-colors"
           />
         </div>
@@ -110,10 +115,10 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
                 : "bg-obsidian border-charcoal text-silver-gray hover:text-pure-white hover:border-steel"
             }`}
           >
-            Todas ({WIKI_ARTICLES.length})
+            {t.wiki.allCategories} ({wikiArticles.length})
           </button>
-          {WIKI_CATEGORIES.map((cat) => {
-            const count = WIKI_ARTICLES.filter((a) => a.category === cat.id).length;
+          {wikiCategories.map((cat) => {
+            const count = wikiArticles.filter((a) => a.category === cat.id).length;
             const isActive = selectedCategory === cat.id;
             return (
               <button
@@ -140,13 +145,13 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
           <div className="px-4 py-3 bg-pure-black flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-arcade-magenta" />
             <h2 className="font-display text-xs font-bold uppercase tracking-wider text-pure-white">
-              Índice de Guías
+              {t.wiki.headerTitle}
             </h2>
           </div>
 
           {filteredArticles.length === 0 ? (
             <div className="p-4 text-sm text-muted-gray">
-              No se encontraron guías para &ldquo;{searchQuery}&rdquo;.
+              {t.wiki.emptySearch}
             </div>
           ) : (
             <ul className="divide-y divide-charcoal">
@@ -155,7 +160,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
                 return (
                   <li key={article.id}>
                     <Link
-                      href={`/wiki/${article.slug}/`}
+                      href={localizePath(`/wiki/${article.slug}/`, locale)}
                       onClick={(e) => {
                         e.preventDefault();
                         handleSelectArticle(article.id, article.category, article.slug);
@@ -197,10 +202,10 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
           {!activeArticle ? (
             <div className="p-8 text-center space-y-2">
               <p className="font-display text-base font-bold text-pure-white">
-                Sin resultados
+                {t.common.noResults}
               </p>
               <p className="text-sm text-muted-gray">
-                Prueba limpiando el filtro de búsqueda para ver todas las guías disponibles.
+                {t.wiki.emptySearch}
               </p>
             </div>
           ) : (
@@ -209,15 +214,15 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
               <header className="p-5 sm:p-6 bg-pure-black space-y-3">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <span className="inline-block px-2.5 py-1 bg-arcade-magenta/15 border border-arcade-magenta/50 text-[11px] font-display font-bold uppercase tracking-wider text-arcade-magenta rounded-none">
-                    {WIKI_CATEGORIES.find((c) => c.id === activeArticle.category)?.label ??
-                      "Guía"}
+                    {wikiCategories.find((c) => c.id === activeArticle.category)?.label ??
+                      t.navbar.wiki}
                   </span>
                   <div className="flex items-center gap-3 text-xs font-mono text-muted-gray">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" />
                       {activeArticle.readTime}
                     </span>
-                    <span>Actualizado: {activeArticle.updatedAt}</span>
+                    <span>{t.wiki.updatedLabel} {activeArticle.updatedAt}</span>
                   </div>
                 </div>
                 <h1 className="font-display text-xl sm:text-2xl font-bold text-pure-white">
@@ -261,7 +266,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
                     {section.note && (
                       <div className="bg-pure-black border-l-2 border-arcade-magenta border-y border-r border-y-charcoal border-r-charcoal p-3 text-xs sm:text-sm text-silver-gray">
                         <span className="font-display font-bold uppercase tracking-wider text-arcade-magenta mr-2">
-                          Nota:
+                          {locale === "en" ? "Note:" : "Nota:"}
                         </span>
                         {section.note}
                       </div>
@@ -270,10 +275,10 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
                     {section.cta && (
                       <div className="pt-1">
                         <Link
-                          href={section.cta.href}
+                          href={localizePath(section.cta.href, locale)}
                           onClick={() =>
                             trackNavigation(
-                              section.cta!.href,
+                              localizePath(section.cta!.href, locale),
                               "wiki_article_cta",
                               section.cta!.label
                             )
@@ -291,10 +296,10 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
                         {section.links.map((item) => (
                           <Link
                             key={item.href}
-                            href={item.href}
+                            href={localizePath(item.href, locale)}
                             onClick={() =>
                               trackNavigation(
-                                item.href,
+                                localizePath(item.href, locale),
                                 "wiki_internal_link",
                                 item.label
                               )
@@ -315,7 +320,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
               <footer className="p-4 sm:p-5 bg-pure-black flex items-center justify-between gap-3 flex-wrap">
                 {prevArticle ? (
                   <Link
-                    href={`/wiki/${prevArticle.slug}/`}
+                    href={localizePath(`/wiki/${prevArticle.slug}/`, locale)}
                     onClick={(e) => {
                       e.preventDefault();
                       handleSelectArticle(prevArticle.id, prevArticle.category, prevArticle.slug);
@@ -331,7 +336,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
 
                 {nextArticle && (
                   <Link
-                    href={`/wiki/${nextArticle.slug}/`}
+                    href={localizePath(`/wiki/${nextArticle.slug}/`, locale)}
                     onClick={(e) => {
                       e.preventDefault();
                       handleSelectArticle(nextArticle.id, nextArticle.category, nextArticle.slug);

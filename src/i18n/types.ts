@@ -363,4 +363,19 @@ export interface Dictionary {
     tabCache: string;
     signInPrompt: string;
   };
+  wiki: {
+    pageTitle: string;
+    pageDescription: string;
+    headerTitle: string;
+    notFoundTitle: string;
+    searchPlaceholder: string;
+    allCategories: string;
+    emptySearch: string;
+    readTimeSuffix: string;
+    updatedLabel: string;
+    faqTitle: string;
+    relatedLinksTitle: string;
+    previousGuide: string;
+    nextGuide: string;
+  };
 }

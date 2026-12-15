@@ -417,4 +417,20 @@ export const es: Dictionary = {
     tabCache: "Caché",
     signInPrompt: "Inicia sesión para gestionar tu perfil arcade.",
   },
+  wiki: {
+    pageTitle: "Wiki y Guías — Cómo Jugar Arcade Gratis en Android",
+    pageDescription:
+      "Guía oficial de bald.dog ARCADE: cómo instalar gratis en Android, configurar controles, jugar Netplay Rollback y verificar récords 1CC.",
+    headerTitle: "Wiki y Guías",
+    notFoundTitle: "Guía no encontrada",
+    searchPlaceholder: "Buscar en la wiki...",
+    allCategories: "Todas",
+    emptySearch: "No se encontraron guías con esa búsqueda.",
+    readTimeSuffix: "lectura",
+    updatedLabel: "Actualizado:",
+    faqTitle: "Preguntas Frecuentes",
+    relatedLinksTitle: "Enlaces relacionados",
+    previousGuide: "Guía anterior",
+    nextGuide: "Siguiente guía",
+  },
 };

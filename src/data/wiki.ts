@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export type WikiCategoryId = "user-guides" | "arcade-guides";
 
 export interface WikiCategory {
@@ -380,18 +382,372 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
 ];
 
-export function getWikiArticleBySlug(slug: string | null | undefined): WikiArticle | undefined {
+export function getWikiCategories(locale: Locale = "es"): WikiCategory[] {
+  return locale === "en" ? WIKI_CATEGORIES_EN : WIKI_CATEGORIES;
+}
+
+export function getWikiArticles(locale: Locale = "es"): WikiArticle[] {
+  return locale === "en" ? WIKI_ARTICLES_EN : WIKI_ARTICLES;
+}
+
+export function getWikiArticleBySlug(
+  slug: string | null | undefined,
+  locale: Locale = "es"
+): WikiArticle | undefined {
   const normalized = slug?.trim().toLowerCase();
   if (!normalized) return undefined;
-  return WIKI_ARTICLES.find(
+  return getWikiArticles(locale).find(
     (article) =>
       article.slug.toLowerCase() === normalized ||
       article.id.toLowerCase() === normalized
   );
 }
 
-export function resolveWikiArticleId(param: string | null | undefined): string {
-  const match = getWikiArticleBySlug(param);
+export function resolveWikiArticleId(
+  param: string | null | undefined,
+  locale: Locale = "es"
+): string {
+  const articles = getWikiArticles(locale);
+  const match = getWikiArticleBySlug(param, locale);
   if (match) return match.id;
-  return WIKI_ARTICLES[0]?.id ?? "";
+  return articles[0]?.id ?? "";
 }
+export const WIKI_CATEGORIES_EN: WikiCategory[] = [
+  {
+    id: "user-guides",
+    label: "User Guides",
+    description:
+      "Getting started, multiplayer rooms, controller setup, and replays on bald.dog ARCADE.",
+  },
+  {
+    id: "arcade-guides",
+    label: "Arcade & 1CC Guides",
+    description:
+      "Rollback Netplay on Android, RAM-audited 1CC records, and NeoGeo & CPS2 picks.",
+  },
+];
+
+export const WIKI_ARTICLES_EN: WikiArticle[] = [
+  {
+    id: "getting-started",
+    slug: "primeros-pasos",
+    category: "user-guides",
+    title: "Getting Started & Installation",
+    summary:
+      "How to download and install bald.dog ARCADE on your Android device and get ready to play.",
+    readTime: "3 min",
+    updatedAt: "2026-11-27",
+    sections: [
+      {
+        heading: "System requirements",
+        paragraphs: [
+          "bald.dog ARCADE is optimized for Android devices with arcade emulation support and low-latency P2P networking.",
+        ],
+        steps: [
+          "Android 8.0 (Oreo) or higher.",
+          "At least 150 MB of free storage for the app and game cache.",
+          "Stable Wi-Fi or mobile data connection for live multiplayer rooms.",
+        ],
+      },
+      {
+        heading: "Installing the APK",
+        steps: [
+          "Download the latest APK file from the Install App section on the home page.",
+          "Open the downloaded file from your file manager or notification shade.",
+          "If Android prompts for permission to install from unknown sources, allow it for your browser.",
+          "Finish installation and launch bald.dog ARCADE.",
+        ],
+        note: "You can check your installed version anytime from the Settings menu inside the app.",
+      },
+    ],
+  },
+  {
+    id: "live-rooms",
+    slug: "salas-en-vivo",
+    category: "user-guides",
+    title: "Joining & Hosting Live Rooms",
+    summary:
+      "Learn how to browse open rooms on the web, scan QR codes, and play real-time multiplayer matches.",
+    readTime: "4 min",
+    updatedAt: "2026-11-27",
+    sections: [
+      {
+        heading: "Joining from the web with a QR code",
+        paragraphs: [
+          "The Live Rooms section shows open matches in real time along with their game, status, and connected players.",
+        ],
+        steps: [
+          "Open Live Rooms from the top navigation bar.",
+          "Pick an open room and click it to reveal its direct-access QR code.",
+          "Open bald.dog ARCADE on your phone and use the QR scanner to jump in instantly.",
+        ],
+      },
+      {
+        heading: "Hosting your own room",
+        steps: [
+          "Select any supported title from your in-app library.",
+          "Choose Create Room and set it as public (listed on Live Rooms) or private.",
+          "Share the link or QR code with your friends so they can join as Player 2.",
+        ],
+        note: "For the lowest latency, we recommend both players use a stable Wi-Fi connection.",
+        links: [
+          { label: "View Live Open Rooms", href: "/rooms/" },
+          { label: "Rollback Netplay Guide on Android", href: "/wiki/arcade-cooperativo-android-rollback-netplay/" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "controls-gamepad",
+    slug: "controles-y-mandos",
+    category: "user-guides",
+    title: "Controls & Gamepads (Controller / Touch)",
+    summary:
+      "Customize on-screen touch controls or connect a Bluetooth/USB controller for a full arcade experience.",
+    readTime: "3 min",
+    updatedAt: "2026-11-27",
+    sections: [
+      {
+        heading: "Using a Bluetooth or USB controller",
+        paragraphs: [
+          "bald.dog ARCADE automatically detects most standard controllers (Xbox, PlayStation, 8BitDo, and generic HID gamepads).",
+        ],
+        steps: [
+          "Pair your controller in Android Bluetooth settings or plug it in via USB-C.",
+          "Open the app and go to Settings > Controls.",
+          "Verify your controller is active and test directional and action buttons.",
+        ],
+      },
+      {
+        heading: "Customizing touch controls",
+        steps: [
+          "During a match, open the quick menu and select Edit Overlay.",
+          "Drag buttons or adjust their scale and opacity to match your screen.",
+          "Save your layout to apply it automatically in future sessions.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "replays-rankings",
+    slug: "replays-y-rankings",
+    category: "user-guides",
+    title: "Replays & Rankings",
+    summary:
+      "Learn how your best runs are saved, how to watch replays on the web, and how leaderboards work.",
+    readTime: "2 min",
+    updatedAt: "2026-11-27",
+    sections: [
+      {
+        heading: "Watching replays in the browser",
+        paragraphs: [
+          "Featured runs are published in the Replays section so you can watch them directly in your browser.",
+        ],
+        steps: [
+          "Open the Replays tab or pick a recent run from the home page.",
+          "Use the player controls to pause, seek, or review key moments.",
+        ],
+      },
+      {
+        heading: "Per-game leaderboards",
+        paragraphs: [
+          "Each title in the Catalog tracks community activity and high scores. Stay signed in on the app so your runs count toward the leaderboard.",
+        ],
+        links: [
+          { label: "Browse 1CC Rankings", href: "/rankings/" },
+          { label: "Arcade Game Catalog", href: "/games/" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "supporter",
+    slug: "rol-supporter",
+    category: "user-guides",
+    title: "Supporter Role (👑)",
+    summary:
+      "Learn what the 👑 crown badge next to usernames means, how it sustains bald.dog ARCADE, and how to activate your pass.",
+    readTime: "2 min",
+    updatedAt: "2026-12-02",
+    sections: [
+      {
+        heading: "What does being a Supporter mean?",
+        paragraphs: [
+          "Supporters are community members who choose to contribute financially to cover server hosting, replay storage, app distribution, and ongoing development of bald.dog ARCADE.",
+          "As a thank-you, their username displays the visual crown badge 👑 across profiles, rankings, replays, and the navigation bar.",
+        ],
+        note: "Being a Supporter grants zero gameplay advantages, zero extra points, and no 1CC leaderboard priority—it is purely a visual community recognition.",
+      },
+      {
+        heading: "How the membership works",
+        paragraphs: [
+          "Contributions work via stackable 30-day passes ($5.000 CLP / month) processed securely through Flow Chile.",
+          "There are no surprise auto-renewals: you choose how many months to add (1 to 24), and any new days stack on top of your active time.",
+        ],
+      },
+      {
+        heading: "How to activate or extend your pass",
+        steps: [
+          "Sign in with your bald.dog ARCADE account.",
+          "Open your profile and go to the Supporter tab.",
+          "Choose the number of months you want to add and complete checkout on Flow Chile.",
+          "Your 👑 crown activates automatically across the platform as soon as payment confirms.",
+        ],
+        cta: {
+          label: "Go to my Supporter Pass",
+          href: "/profile?tab=supporter",
+        },
+      },
+    ],
+  },
+  {
+    id: "rollback-netplay-coop-android",
+    slug: "arcade-cooperativo-android-rollback-netplay",
+    category: "arcade-guides",
+    title: "How to play online co-op arcade on Android with rollback netplay",
+    summary:
+      "Step-by-step guide to playing classic beat 'em ups and run-and-gun titles in online co-op on Android with minimal lag thanks to rollback netplay.",
+    readTime: "4 min",
+    updatedAt: "2026-12-14",
+    sections: [
+      {
+        heading: "Why rollback netplay matters for mobile arcade",
+        paragraphs: [
+          "Unlike traditional delay-based netplay (where every button press waits for the other player's confirmation and freezes on micro-stutters), rollback netplay executes your inputs locally in real time and synchronizes emulator memory state.",
+          "In fast-paced NeoGeo and CPS2 titles, this lets you dodge projectiles, chain combos, and coordinate co-op attacks on Android with crisp responsiveness.",
+        ],
+      },
+      {
+        heading: "How to host or join an online co-op room",
+        steps: [
+          "Install bald.dog ARCADE on your Android phone (via official APK) and download the game ROM from the built-in catalog.",
+          "Open Live Rooms on bald.dog or inside the app to browse public lobbies waiting for Player 2.",
+          "Scan the room's QR code in the app or tap the invite magic link to connect automatically.",
+          "If you prefer to host, open the game, tap Create Room, and share your QR code or link with your teammate.",
+        ],
+        links: [
+          { label: "View Live Open Rooms", href: "/rooms/" },
+          { label: "Play Cadillacs and Dinosaurs", href: "/games/dino/" },
+          { label: "Play Metal Slug 3", href: "/games/mslug3/" },
+          { label: "Play Final Fight", href: "/games/ffight/" },
+        ],
+      },
+      {
+        heading: "Tips to reduce ping in P2P matches",
+        steps: [
+          "Play over 5 GHz Wi-Fi whenever possible to minimize jitter.",
+          "Join rooms hosted by players in your region to keep ping below 60–80 ms.",
+          "Connect a Bluetooth or USB-C controller for comfort during longer co-op runs.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Is online co-op arcade free on bald.dog ARCADE?",
+        answer:
+          "Yes, access to rollback netplay multiplayer rooms, the game catalog, and leaderboards is completely free on Android.",
+      },
+      {
+        question: "Do I need to configure router port forwarding?",
+        answer:
+          "No, bald.dog ARCADE handles live room connections via QR codes and direct links without manual network setup.",
+      },
+    ],
+  },
+  {
+    id: "1cc-arcade-verificacion",
+    slug: "que-es-1cc-arcade-verificar-records",
+    category: "arcade-guides",
+    title: "What is a 1CC in arcade and how records are verified without cheats",
+    summary:
+      "Learn what clearing an arcade game on One Credit Clear (1CC) means and how bald.dog ARCADE audits every score via RAM and replay.",
+    readTime: "4 min",
+    updatedAt: "2026-12-14",
+    sections: [
+      {
+        heading: "What does 1CC (One Credit Clear) mean?",
+        paragraphs: [
+          "1CC stands for 'One Credit Clear': progressing through or beating an arcade game using a single coin/credit, with zero continues. In arcade culture, it is the true competitive standard because it prevents inflating scores by feeding infinite credits.",
+          "On bald.dog ARCADE, official leaderboards only accept runs played under strict 1-credit rules.",
+        ],
+      },
+      {
+        heading: "How we verify records via RAM and replay (anti-cheat)",
+        paragraphs: [
+          "Instead of trusting editable screenshots, our emulation core inspects exact in-game RAM addresses in real time and records frame-by-frame inputs into a binary replay (.bsv).",
+        ],
+        steps: [
+          "When you start a run while signed in, the auditor monitors the credit counter and score in RAM.",
+          "If you insert a second credit during a ranked run, the system immediately flags 1CC disqualification.",
+          "When the run ends, your score is submitted alongside the verifiable replay file anyone can watch in the browser.",
+        ],
+        links: [
+          { label: "View Global 1CC Rankings", href: "/rankings/" },
+          { label: "Practice 1CC on Metal Slug", href: "/games/mslug/" },
+          { label: "Practice 1CC on Captain Commando", href: "/games/captcomm/" },
+          { label: "Practice 1CC on Ghouls'n Ghosts", href: "/games/ghouls/" },
+        ],
+      },
+      {
+        heading: "Tips for getting your first 1CC",
+        steps: [
+          "Start with approachable titles and memorize boss patterns and health pickup locations.",
+          "Watch top players' replays in Rankings to learn safe routes.",
+          "Use a physical controller or tune your touch overlay to avoid missed jumps or dodges.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "What happens if I insert a second credit during a run?",
+        answer:
+          "You can keep playing freely, but that session will no longer count toward the official 1CC leaderboard for that game.",
+      },
+      {
+        question: "Can I watch other players' replays in my browser?",
+        answer:
+          "Yes, all verified replays can be played back directly on the web from the Rankings section.",
+      },
+    ],
+  },
+  {
+    id: "mejores-juegos-mando-bluetooth",
+    slug: "mejores-juegos-neogeo-cps2-mando-bluetooth-android",
+    category: "arcade-guides",
+    title: "Best NeoGeo & CPS2 games to play with a Bluetooth controller on Android",
+    summary:
+      "A curated pick of the best NeoGeo and Capcom CPS2 classics on bald.dog ARCADE to enjoy with a Bluetooth or USB-C controller on Android.",
+    readTime: "5 min",
+    updatedAt: "2026-12-14",
+    sections: [
+      {
+        heading: "Essential NeoGeo & CPS2 classics on Android",
+        paragraphs: [
+          "While the customizable touch overlay lets you play anywhere, pairing a Bluetooth controller (Xbox, DualSense, 8BitDo, Razer Kishi, or Backbone) turns your phone into a low-latency portable arcade cabinet.",
+        ],
+        steps: [
+          "Metal Slug 3 (NeoGeo): The pinnacle of run-and-gun action with branching paths, vehicles, and 2-player co-op.",
+          "Cadillacs and Dinosaurs (CPS1/Arcade): Fast-paced beat 'em up ideal for online co-op sessions.",
+          "Dungeons & Dragons: Tower of Doom (CPS2): 4-player co-op action RPG with spells, branching paths, and memorable bosses.",
+          "The Punisher (Arcade): Non-stop melee and firearm brawler pacing.",
+          "Sunset Riders & TMNT: Turtles in Time: Arcade classics built for live co-op rooms with friends.",
+        ],
+        links: [
+          { label: "Browse Full Catalog", href: "/games/" },
+          { label: "Metal Slug 3", href: "/games/mslug3/" },
+          { label: "Cadillacs and Dinosaurs", href: "/games/dino/" },
+          { label: "D&D: Tower of Doom", href: "/games/ddtod/" },
+          { label: "The Punisher", href: "/games/punisher/" },
+          { label: "Set Up Bluetooth Controllers", href: "/wiki/controles-y-mandos/" },
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Which Bluetooth controllers work with bald.dog ARCADE?",
+        answer:
+          "Most standard Android controllers work out of the box, including Xbox Series/One, PlayStation DualSense/DualShock 4, 8BitDo, and USB-C telescopic controllers.",
+      },
+    ],
+  },
+];
