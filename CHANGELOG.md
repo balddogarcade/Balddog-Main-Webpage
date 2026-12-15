@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-15
+
+### Fixed
+- Added `cursor-pointer` to the navbar user card button (`src/components/navbar.tsx`) so hovering over the user card displays a pointer cursor.
+
 ## [0.5.1] - 2026-12-06
 
 ### Added
@@ -277,6 +282,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
 [Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.1...HEAD
+[0.6.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.6...v0.6.7
 [0.5.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.14...v0.5.0
 [0.4.14]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.4.13...v0.4.14

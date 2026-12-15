@@ -149,7 +149,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 h-9 bg-carbon border border-charcoal hover:border-steel px-3 text-xs font-mono text-pure-white transition-colors rounded-none"
+                className="inline-flex items-center gap-2 h-9 bg-carbon border border-charcoal hover:border-steel px-3 text-xs font-mono text-pure-white transition-colors rounded-none cursor-pointer"
               >
                 <DiceBearAvatar
                   seed={profile?.avatar_seed || displayUsername}
