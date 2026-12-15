@@ -20,7 +20,7 @@ import {
   buildMyReplayModalItem,
   computeScoresSummary,
   filterAndSortScores,
-  formatRelativeDateEs,
+  formatRelativeDate,
   type EnrichedHighScore,
   type ScoreSortOption,
   type ScoreStatusFilter,
@@ -298,7 +298,7 @@ export function MyScoresTab({
         <div className="space-y-2.5">
           {filtered.map((item) => {
             const replayItem = buildMyReplayModalItem(item, userProfile, supabaseUrl);
-            const dateLabel = formatRelativeDateEs(item.updated_at || item.achieved_at);
+            const dateLabel = formatRelativeDate(item.updated_at || item.achieved_at, locale);
 
             return (
               <div

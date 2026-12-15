@@ -262,31 +262,40 @@ export function computeHistorySummary(matches: EnrichedMatch[]): {
   };
 }
 
-export function formatRelativeDateEs(
+export function formatRelativeDate(
   isoDate: string | null | undefined,
+  locale: "es" | "en" = "es",
   nowMs: number = Date.now()
 ): string {
   if (!isoDate) return "";
   const ts = new Date(isoDate).getTime();
   if (Number.isNaN(ts)) return "";
 
+  const isEn = locale === "en";
   const diffMs = nowMs - ts;
   const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "Hace un momento";
-  if (diffMin < 60) return `Hace ${diffMin}m`;
+  if (diffMin < 1) return isEn ? "Just now" : "Hace un momento";
+  if (diffMin < 60) return isEn ? `${diffMin}m ago` : `Hace ${diffMin}m`;
 
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `Hace ${diffHours}h`;
+  if (diffHours < 24) return isEn ? `${diffHours}h ago` : `Hace ${diffHours}h`;
 
   const diffDays = Math.floor(diffHours / 24);
-  if (diffDays === 1) return "Ayer";
-  if (diffDays < 7) return `Hace ${diffDays}d`;
+  if (diffDays === 1) return isEn ? "Yesterday" : "Ayer";
+  if (diffDays < 7) return isEn ? `${diffDays}d ago` : `Hace ${diffDays}d`;
 
-  return new Intl.DateTimeFormat("es-ES", {
+  return new Intl.DateTimeFormat(isEn ? "en-US" : "es-ES", {
     day: "2-digit",
     month: "short",
     year: diffDays > 300 ? "numeric" : undefined,
   }).format(new Date(ts));
+}
+
+export function formatRelativeDateEs(
+  isoDate: string | null | undefined,
+  nowMs: number = Date.now()
+): string {
+  return formatRelativeDate(isoDate, "es", nowMs);
 }
 
 export function buildMyReplayModalItem(

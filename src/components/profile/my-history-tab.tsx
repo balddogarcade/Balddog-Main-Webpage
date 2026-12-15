@@ -20,7 +20,7 @@ import { localizePath } from "@/i18n/routing";
 import {
   computeHistorySummary,
   filterMatches,
-  formatRelativeDateEs,
+  formatRelativeDate,
   type EnrichedMatch,
   type HistoryModeFilter,
 } from "@/lib/profile-data";
@@ -213,7 +213,7 @@ export function MyHistoryTab({
         <div className="space-y-2">
           {filtered.map((m) => {
             const isNetplay = (m.mode || "").toLowerCase() !== "local";
-            const dateLabel = formatRelativeDateEs(m.played_at);
+            const dateLabel = formatRelativeDate(m.played_at, locale);
             const hasScore = m.score !== null && m.score > 0;
 
             return (

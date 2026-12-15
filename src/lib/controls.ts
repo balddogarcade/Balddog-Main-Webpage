@@ -30,6 +30,30 @@ export const ARCADE_ACTION_LABELS: Record<ArcadeAction, string> = {
   SELECT: "Ficha (Coin)",
 };
 
+export const ARCADE_ACTION_LABELS_EN: Record<ArcadeAction, string> = {
+  UP: "Up",
+  DOWN: "Down",
+  LEFT: "Left",
+  RIGHT: "Right",
+  B: "Button 1 (B / Punch)",
+  A: "Button 2 (A / Jump)",
+  Y: "Button 3 (Y / Special)",
+  X: "Button 4 (X)",
+  L: "Button 5 (L)",
+  R: "Button 6 (R)",
+  START: "Start",
+  SELECT: "Coin (Select)",
+};
+
+export function getArcadeActionLabel(
+  action: ArcadeAction,
+  locale: "es" | "en" = "es"
+): string {
+  return locale === "en"
+    ? ARCADE_ACTION_LABELS_EN[action]
+    : ARCADE_ACTION_LABELS[action];
+}
+
 export interface ControlBindings {
   keyboard: Record<ArcadeAction, string>;
   gamepad: Record<ArcadeAction, number>;

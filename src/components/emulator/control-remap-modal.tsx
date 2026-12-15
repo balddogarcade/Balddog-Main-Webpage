@@ -3,8 +3,8 @@
 import * as React from "react";
 import { Gamepad2, Keyboard, RotateCcw, X } from "lucide-react";
 import {
-  ARCADE_ACTION_LABELS,
   formatKeyCodeLabel,
+  getArcadeActionLabel,
   resetControlBindings,
   saveControlBindings,
   type ArcadeAction,
@@ -37,7 +37,7 @@ export function ControlRemapModal({
   onChange: (next: ControlBindings) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
   const [tab, setTab] = React.useState<"keyboard" | "gamepad">("keyboard");
   const [listeningAction, setListeningAction] = React.useState<ArcadeAction | null>(
     null
@@ -164,7 +164,7 @@ export function ControlRemapModal({
                 key={action}
                 className="flex items-center justify-between bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono"
               >
-                <span className="text-silver-gray">{ARCADE_ACTION_LABELS[action]}</span>
+                <span className="text-silver-gray">{getArcadeActionLabel(action, locale)}</span>
                 <button
                   type="button"
                   onClick={() => setListeningAction(isListening ? null : action)}
