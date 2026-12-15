@@ -31,3 +31,32 @@ export function extractDynamicSegment(
     return rawSegment.trim();
   }
 }
+
+const LEGACY_UNLOCALIZED_PREFIX =
+  /^\/(games|rankings|rooms|wiki|privacy|terms)(\/|$)/;
+
+export function isEnglishPathname(pathname: string): boolean {
+  return pathname === "/en" || pathname.startsWith("/en/");
+}
+
+export function resolveAcceptLanguageLocale(
+  acceptLanguage: string | null
+): SupportedLocale {
+  if (!acceptLanguage) {
+    return "es";
+  }
+  const primary = acceptLanguage.split(",")[0]?.trim().toLowerCase() ?? "";
+  return primary.startsWith("en") ? "en" : "es";
+}
+
+export function resolveLegacyRedirectPath(
+  pathname: string,
+  acceptLanguage: string | null
+): string | null {
+  if (!LEGACY_UNLOCALIZED_PREFIX.test(pathname)) {
+    return null;
+  }
+  const locale = resolveAcceptLanguageLocale(acceptLanguage);
+  const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return `/${locale}${normalized}`;
+}

@@ -68,9 +68,34 @@ export default async function LocaleLayout({
   }
 
   const dictionary = getDictionary(locale);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    name: dictionary.common.brandName,
+    inLanguage: locale,
+    operatingSystem: "Android 8.0+",
+    applicationCategory: "GameApplication",
+    description: dictionary.metadata.jsonLdDescription,
+    downloadUrl:
+      "https://github.com/balddogarcade/Balddog-Android-App/releases/latest",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    author: {
+      "@type": "Organization",
+      name: dictionary.common.brandName,
+      url: "https://bald.dog",
+    },
+  };
 
   return (
     <LocaleProvider locale={locale} dictionary={dictionary}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {children}
     </LocaleProvider>
   );

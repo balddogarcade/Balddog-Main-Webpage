@@ -237,10 +237,10 @@ export function SupporterTab({
           </strong>
           : {t.profile.supporter.introOnlyCrown}{" "}
           <Link
-            href={localizePath("/wiki?article=supporter", locale)}
+            href={localizePath("/wiki/rol-supporter", locale)}
             onClick={() =>
               trackNavigation(
-                localizePath("/wiki?article=supporter", locale),
+                localizePath("/wiki/rol-supporter", locale),
                 "supporter_tab",
                 t.profile.supporter.wikiLink
               )

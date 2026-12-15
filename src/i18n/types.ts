@@ -355,6 +355,16 @@ export interface Dictionary {
     shareAria: string;
     copied: string;
     officialReplayLabel: string;
+    playerLabel: string;
+    gameLabel: string;
+    systemLabel: string;
+    scoreLabel: string;
+    pause: string;
+    play: string;
+    restart: string;
+    unmuteAria: string;
+    muteAria: string;
+    fullscreenAria: string;
   };
   rooms: {
     pageTitle: string;

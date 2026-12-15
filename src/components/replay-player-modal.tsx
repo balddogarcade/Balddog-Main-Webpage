@@ -30,6 +30,7 @@ import {
   type IpfsDownloadProgress,
 } from "@/lib/ipfs-loader";
 import { WebGL2VideoRenderer } from "@/lib/webgl-renderer";
+import { useTranslation } from "@/components/i18n/locale-context";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -53,6 +54,7 @@ export function ReplayPlayer({
   replay: LatestReplayItem;
   onClose?: () => void;
 }) {
+  const { locale, t } = useTranslation();
   const [stage, setStage] = React.useState<LoadStage>("bsv");
   const [errorStage, setErrorStage] = React.useState<"bsv" | "ipfs" | "wasm">(
     "bsv"
@@ -350,10 +352,10 @@ export function ReplayPlayer({
               {replay.game_title}
             </h3>
             <p className="font-mono text-xs text-muted-gray truncate">
-              Jugador: <span className="text-pure-white">{replay.username}</span> •{" "}
-              Score:{" "}
+              {t.replays.playerLabel}: <span className="text-pure-white">{replay.username}</span> •{" "}
+              {t.replays.scoreLabel}:{" "}
               <span className="text-arcade-amber font-bold">
-                {replay.score.toLocaleString("es-ES")}
+                {replay.score.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
               </span>{" "}
               • {replay.system}
             </p>
@@ -512,11 +514,11 @@ export function ReplayPlayer({
               >
                 {isPlaying ? (
                   <>
-                    <Pause className="h-3.5 w-3.5" /> Pausa
+                    <Pause className="h-3.5 w-3.5" /> {t.replays.pause}
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5" /> Reproducir
+                    <Play className="h-3.5 w-3.5" /> {t.replays.play}
                   </>
                 )}
               </button>
@@ -529,7 +531,7 @@ export function ReplayPlayer({
                 }}
                 className="inline-flex items-center gap-1.5 rounded-none border border-charcoal bg-obsidian px-2.5 py-1.5 text-xs font-mono text-pure-white hover:border-steel"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Reiniciar
+                <RotateCcw className="h-3.5 w-3.5" /> {t.replays.restart}
               </button>
 
               <div className="flex items-center rounded-none border border-charcoal bg-obsidian p-0.5">
@@ -562,7 +564,7 @@ export function ReplayPlayer({
                   trackEvent("replay_control", { action: next ? "mute" : "unmute" });
                 }}
                 className="rounded-none border border-charcoal bg-obsidian p-1.5 text-muted-gray hover:text-pure-white"
-                aria-label={isMuted ? "Activar audio" : "Silenciar"}
+                aria-label={isMuted ? t.replays.unmuteAria : t.replays.muteAria}
               >
                 {isMuted ? (
                   <VolumeX className="h-4 w-4" />
@@ -577,7 +579,7 @@ export function ReplayPlayer({
                   trackEvent("replay_control", { action: "fullscreen" });
                 }}
                 className="rounded-none border border-charcoal bg-obsidian p-1.5 text-muted-gray hover:text-pure-white"
-                aria-label="Pantalla completa"
+                aria-label={t.replays.fullscreenAria}
               >
                 <Maximize2 className="h-4 w-4" />
               </button>

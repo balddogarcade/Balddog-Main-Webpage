@@ -96,28 +96,6 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "MobileApplication",
-  "name": "bald.dog ARCADE",
-  "operatingSystem": "Android 8.0+",
-  "applicationCategory": "GameApplication",
-  "description":
-    "El patio de recreo de los perros calvos. Preservación arcade pura en Android con leaderboards 1CC auditados por RAM y rollback netplay.",
-  "downloadUrl":
-    "https://github.com/balddogarcade/Balddog-Android-App/releases/latest",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-  },
-  "author": {
-    "@type": "Organization",
-    "name": "bald.dog ARCADE",
-    "url": "https://bald.dog",
-  },
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -133,10 +111,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `try{if(location.pathname.startsWith('/en/'))document.documentElement.lang='en';}catch(e){}`,
           }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-obsidian text-pure-white font-sans selection:bg-arcade-magenta/30 selection:text-pure-white">

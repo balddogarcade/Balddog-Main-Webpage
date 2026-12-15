@@ -83,11 +83,11 @@ export function PublicProfileView({
         <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
+              href={localizePath("/", locale)}
               className="inline-flex items-center gap-1.5 bg-carbon border border-steel px-2.5 py-1.5 font-mono text-[11px] font-bold text-pure-white hover:bg-graphite transition-colors rounded-none"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              VOLVER
+              {t.common.back.toUpperCase()}
             </Link>
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-pure-white uppercase">
               {t.profile.publicView.badge}
@@ -95,7 +95,7 @@ export function PublicProfileView({
           </div>
           <Breadcrumb
             items={[
-              { label: "Inicio", href: "/" },
+              { label: t.navbar.home, href: localizePath("/", locale) },
               { label: profile.username },
             ]}
           />

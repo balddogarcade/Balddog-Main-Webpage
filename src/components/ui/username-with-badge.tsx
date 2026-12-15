@@ -24,7 +24,7 @@ export function UsernameWithBadge({
 }: UsernameWithBadgeProps) {
   const { locale, t } = useTranslation();
   const router = useRouter();
-  const supporterWikiHref = localizePath("/wiki?article=supporter", locale);
+  const supporterWikiHref = localizePath("/wiki/rol-supporter", locale);
   const rank =
     globalPoints !== undefined && globalPoints !== null
       ? getArcadeRank(globalPoints)

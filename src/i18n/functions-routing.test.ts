@@ -3,6 +3,9 @@ import test from "node:test";
 import {
   buildLocalizedShellPath,
   extractDynamicSegment,
+  isEnglishPathname,
+  resolveAcceptLanguageLocale,
+  resolveLegacyRedirectPath,
   resolveSupportedLocale,
 } from "../../functions/_lib/locale.ts";
 
@@ -43,4 +46,28 @@ test("extractDynamicSegment resolves replay and profile IDs with or without loca
   assert.equal(extractDynamicSegment("/es/u/juan%20perez/", true), "juan perez");
   assert.equal(extractDynamicSegment("/u/juan%20perez/", false), "juan perez");
   assert.equal(extractDynamicSegment("/es/replays/", true), "");
+});
+
+test("isEnglishPathname detects /en and /en/* without false positives", () => {
+  assert.equal(isEnglishPathname("/en"), true);
+  assert.equal(isEnglishPathname("/en/"), true);
+  assert.equal(isEnglishPathname("/en/games/"), true);
+  assert.equal(isEnglishPathname("/es/games/"), false);
+  assert.equal(isEnglishPathname("/english/"), false);
+});
+
+test("resolveAcceptLanguageLocale and resolveLegacyRedirectPath handle legacy routes", () => {
+  assert.equal(resolveAcceptLanguageLocale("en-US,en;q=0.9"), "en");
+  assert.equal(resolveAcceptLanguageLocale("es-CL,es;q=0.9,en;q=0.8"), "es");
+  assert.equal(resolveAcceptLanguageLocale(null), "es");
+
+  assert.equal(resolveLegacyRedirectPath("/games", "en-US"), "/en/games/");
+  assert.equal(resolveLegacyRedirectPath("/games/", "es-ES"), "/es/games/");
+  assert.equal(
+    resolveLegacyRedirectPath("/wiki/primeros-pasos/", "en"),
+    "/en/wiki/primeros-pasos/"
+  );
+  assert.equal(resolveLegacyRedirectPath("/es/games/", "en"), null);
+  assert.equal(resolveLegacyRedirectPath("/api/flow/subscribe", "en"), null);
+  assert.equal(resolveLegacyRedirectPath("/", "en"), null);
 });

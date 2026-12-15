@@ -101,7 +101,7 @@ function GamePosterCard({
       <div className="p-3.5 flex flex-col justify-between flex-1 space-y-2.5">
         <div>
           <TrackedLink
-            href={`/games/${encodeURIComponent(game.slug)}`}
+            href={localizePath(`/games/${encodeURIComponent(game.slug)}`, locale)}
             source="home_game_rankings"
             label={game.title}
             className="font-display text-sm font-bold text-pure-white hover:text-arcade-magenta transition-colors line-clamp-1 block"

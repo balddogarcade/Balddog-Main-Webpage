@@ -141,7 +141,7 @@ export function Philosophy() {
               </TrackedLink>
 
               <TrackedLink
-                href={localizePath("/wiki?article=supporter", locale)}
+                href={localizePath("/wiki/rol-supporter", locale)}
                 source="supporter_section_cta"
                 label={t.home.philosophy.ctaWiki}
               >

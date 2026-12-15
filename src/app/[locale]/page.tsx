@@ -5,7 +5,7 @@ import { DownloadSection } from "@/components/download-section";
 import { Philosophy } from "@/components/philosophy";
 import { Footer } from "@/components/footer";
 import { getPublicArcadeStats } from "@/lib/arcade-stats";
-import { isValidLocale, DEFAULT_LOCALE } from "@/i18n";
+import { isValidLocale, DEFAULT_LOCALE, getDictionary } from "@/i18n";
 
 export async function generateMetadata({
   params,
@@ -14,9 +14,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
   return {
+    title: {
+      absolute: dict.metadata.siteTitleDefault,
+    },
     alternates: {
       canonical: `/${locale}/`,
+      languages: {
+        es: "/es/",
+        en: "/en/",
+        "x-default": "/es/",
+      },
     },
   };
 }

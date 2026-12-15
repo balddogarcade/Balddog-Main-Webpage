@@ -110,10 +110,10 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
 
               <div className="border-t border-charcoal pt-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs text-muted-gray">Jugador</span>
+                  <span className="font-mono text-xs text-muted-gray">{t.replays.playerLabel}</span>
                   <Link
-                    href={`/u/${encodeURIComponent(replay.username)}`}
-                    onClick={() => trackNavigation(`/u/${replay.username}`, "replay_detail_player", replay.username)}
+                    href={localizePath(`/u/${encodeURIComponent(replay.username)}`, locale)}
+                    onClick={() => trackNavigation(localizePath(`/u/${replay.username}`, locale), "replay_detail_player", replay.username)}
                     className="inline-flex items-center gap-2 font-display text-sm font-bold text-pure-white hover:text-arcade-cyan transition-colors"
                   >
                     <DiceBearAvatar
@@ -132,11 +132,11 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-xs text-muted-gray flex items-center gap-1.5">
                     <Gamepad2 className="h-3.5 w-3.5" />
-                    Juego
+                    {t.replays.gameLabel}
                   </span>
                   <Link
-                    href={`/games/${encodeURIComponent(replay.game_slug)}`}
-                    onClick={() => trackNavigation(`/games/${replay.game_slug}`, "replay_detail_game", replay.game_title)}
+                    href={localizePath(`/games/${encodeURIComponent(replay.game_slug)}`, locale)}
+                    onClick={() => trackNavigation(localizePath(`/games/${replay.game_slug}`, locale), "replay_detail_game", replay.game_title)}
                     className="font-mono text-xs text-pure-white hover:text-arcade-cyan transition-colors text-right truncate max-w-[200px]"
                   >
                     {replay.game_title}
@@ -146,7 +146,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-xs text-muted-gray flex items-center gap-1.5">
                     <Cpu className="h-3.5 w-3.5" />
-                    Sistema
+                    {t.replays.systemLabel}
                   </span>
                   <span className="font-mono text-xs text-silver-gray">
                     {replay.system}
