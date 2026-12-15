@@ -1,7 +1,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { GithubIcon, DiscordIcon, XIcon } from "@/components/icons";
+import { GithubIcon, DiscordIcon, XIcon, YoutubeIcon } from "@/components/icons";
 import { TrackedLink } from "@/components/tracked-link";
 
 export function Footer() {
@@ -64,6 +64,16 @@ export function Footer() {
             >
               <XIcon className="h-4 w-4" />
               <span>X / Twitter</span>
+            </TrackedLink>
+            <TrackedLink
+              href="https://www.youtube.com/@BaldDogArcade"
+              external
+              source="footer_community"
+              label="YouTube"
+              className="inline-flex items-center gap-2 bg-carbon border border-charcoal hover:border-steel text-silver-gray hover:text-pure-white px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors rounded-none"
+            >
+              <YoutubeIcon className="h-4 w-4" />
+              <span>YouTube</span>
             </TrackedLink>
           </div>
         </div>
@@ -188,6 +198,18 @@ export function Footer() {
                 >
                   <XIcon className="h-3.5 w-3.5" />
                   <span>X / Twitter</span>
+                  <ArrowUpRight className="h-3 w-3 text-muted-gray" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.youtube.com/@BaldDogArcade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <YoutubeIcon className="h-3.5 w-3.5" />
+                  <span>YouTube</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-gray" />
                 </a>
               </li>
