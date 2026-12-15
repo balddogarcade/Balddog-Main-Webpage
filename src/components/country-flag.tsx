@@ -1,6 +1,7 @@
 "use client";
 
 import * as Flags from "country-flag-icons/react/3x2";
+import type { Locale } from "@/i18n/config";
 
 export const COMMON_COUNTRIES = [
   { code: "", label: "Sin país" },
@@ -33,6 +34,31 @@ export const COMMON_COUNTRIES = [
   { code: "UY", label: "Uruguay" },
   { code: "VE", label: "Venezuela" },
 ] as const;
+
+const COUNTRY_LABELS_EN: Record<string, string> = {
+  "": "No country",
+  BR: "Brazil",
+  CA: "Canada",
+  DE: "Germany",
+  DO: "Dominican Republic",
+  ES: "Spain",
+  FR: "France",
+  GB: "United Kingdom",
+  IT: "Italy",
+  JP: "Japan",
+  MX: "Mexico",
+  PE: "Peru",
+  PR: "Puerto Rico",
+  US: "United States",
+};
+
+export function getCommonCountries(locale: Locale = "es") {
+  if (locale === "es") return COMMON_COUNTRIES;
+  return COMMON_COUNTRIES.map((c) => ({
+    code: c.code,
+    label: COUNTRY_LABELS_EN[c.code] ?? c.label,
+  }));
+}
 
 export function CountryFlag({
   code,
