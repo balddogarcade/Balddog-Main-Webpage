@@ -6,8 +6,13 @@ import {
   setUserProperties,
   type Analytics,
 } from "firebase/analytics";
-import { getFirebaseApp } from "./firebase";
-import { sanitizeAnalyticsParams, type AnalyticsParams } from "./analytics-utils";
+import { getFirebaseApp, getFirebaseMeasurementId } from "./firebase";
+import {
+  dispatchGtagEvent,
+  dispatchGtagUser,
+  sanitizeAnalyticsParams,
+  type AnalyticsParams,
+} from "./analytics-utils";
 
 export { sanitizeAnalyticsParams, type AnalyticsParams };
 
@@ -55,30 +60,43 @@ export function setAnalyticsUser(
 ): void {
   if (typeof window === "undefined") return;
 
+  let stringProps: Record<string, string> | undefined;
+  if (properties) {
+    const cleaned = sanitizeAnalyticsParams(properties);
+    if (cleaned) {
+      stringProps = {};
+      for (const [k, v] of Object.entries(cleaned)) {
+        stringProps[k] = String(v);
+      }
+    }
+  }
+
+  const measurementId = getFirebaseMeasurementId();
+  if (measurementId && dispatchGtagUser(measurementId, uid, stringProps)) {
+    return;
+  }
+
   void getFirebaseAnalytics().then((analytics) => {
     if (!analytics) return;
     setUserId(analytics, uid);
-    if (properties) {
-      const cleaned = sanitizeAnalyticsParams(properties);
-      if (cleaned) {
-        const stringProps: Record<string, string> = {};
-        for (const [k, v] of Object.entries(cleaned)) {
-          stringProps[k] = String(v);
-        }
-        setUserProperties(analytics, stringProps);
-      }
+    if (stringProps) {
+      setUserProperties(analytics, stringProps);
     }
   });
 }
 
 /**
- * Logs a custom or recommended event to Firebase Analytics.
+ * Logs a custom or recommended event to Firebase Analytics / GA4.
  * Safe to call in SSR or when Firebase is not configured.
  */
 export function trackEvent(eventName: string, params?: AnalyticsParams): void {
   if (typeof window === "undefined") return;
 
   const sanitized = sanitizeAnalyticsParams(params);
+  const measurementId = getFirebaseMeasurementId();
+  if (measurementId && dispatchGtagEvent(measurementId, eventName, sanitized)) {
+    return;
+  }
 
   void getFirebaseAnalytics().then((analytics) => {
     if (!analytics) return;

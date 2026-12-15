@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  dispatchGtagEvent,
+  dispatchGtagUser,
+  ensureGtagInitialized,
+  resetGtagStateForTests,
   sanitizeAnalyticsParams,
   sanitizeDiagnosticString,
   sanitizeTraceAttributes,
@@ -49,5 +53,97 @@ describe("analytics helpers", () => {
       empty: undefined,
     });
     assert.deepEqual(result, { game_slug: "mslug3" });
+  });
+
+  it("ensureGtagInitialized injects script once and configures send_page_view: false", () => {
+    resetGtagStateForTests();
+    const appendedScripts: Array<{ async: boolean; src: string }> = [];
+    const mockWindow: { dataLayer?: unknown[]; gtag?: unknown } = {};
+    const mockDocument = {
+      head: {
+        appendChild(el: { async: boolean; src: string }) {
+          appendedScripts.push(el);
+        },
+      },
+      querySelector(selector: string) {
+        if (selector.includes("googletagmanager.com/gtag/js")) {
+          return appendedScripts[0] ?? null;
+        }
+        return null;
+      },
+      createElement() {
+        return { async: false, src: "" };
+      },
+    };
+
+    const prevWindow = (globalThis as Record<string, unknown>).window;
+    const prevDocument = (globalThis as Record<string, unknown>).document;
+    (globalThis as Record<string, unknown>).window = mockWindow;
+    (globalThis as Record<string, unknown>).document = mockDocument;
+
+    try {
+      const gtag1 = ensureGtagInitialized("G-9FEJSY8QNF");
+      const gtag2 = ensureGtagInitialized("G-9FEJSY8QNF");
+
+      assert.ok(gtag1);
+      assert.equal(gtag1, gtag2);
+      assert.equal(appendedScripts.length, 1);
+      assert.equal(
+        appendedScripts[0].src,
+        "https://www.googletagmanager.com/gtag/js?id=G-9FEJSY8QNF"
+      );
+
+      const entries = (mockWindow.dataLayer ?? []).map((args) =>
+        Array.from(args as ArrayLike<unknown>)
+      );
+      assert.equal(entries.length, 2);
+      assert.equal(entries[0][0], "js");
+      assert.deepEqual(entries[1], [
+        "config",
+        "G-9FEJSY8QNF",
+        { send_page_view: false },
+      ]);
+
+      const sent = dispatchGtagEvent("G-9FEJSY8QNF", "page_view", {
+        page_path: "/",
+      });
+      assert.equal(sent, true);
+
+      const userSet = dispatchGtagUser("G-9FEJSY8QNF", "user_123", {
+        auth_provider: "google",
+      });
+      assert.equal(userSet, true);
+
+      const allEntries = (mockWindow.dataLayer ?? []).map((args) =>
+        Array.from(args as ArrayLike<unknown>)
+      );
+      assert.deepEqual(allEntries[2], [
+        "event",
+        "page_view",
+        { page_path: "/", send_to: "G-9FEJSY8QNF" },
+      ]);
+      assert.deepEqual(allEntries[3], [
+        "config",
+        "G-9FEJSY8QNF",
+        { send_page_view: false, user_id: "user_123" },
+      ]);
+      assert.deepEqual(allEntries[4], [
+        "set",
+        "user_properties",
+        { auth_provider: "google" },
+      ]);
+    } finally {
+      if (prevWindow === undefined) {
+        delete (globalThis as Record<string, unknown>).window;
+      } else {
+        (globalThis as Record<string, unknown>).window = prevWindow;
+      }
+      if (prevDocument === undefined) {
+        delete (globalThis as Record<string, unknown>).document;
+      } else {
+        (globalThis as Record<string, unknown>).document = prevDocument;
+      }
+      resetGtagStateForTests();
+    }
   });
 });

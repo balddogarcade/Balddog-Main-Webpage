@@ -11,6 +11,14 @@ const firebaseConfig = {
 };
 
 /**
+ * Returns the configured GA4 Measurement ID (e.g. G-XXXXXXXXXX) if present.
+ */
+export function getFirebaseMeasurementId(): string | undefined {
+  const id = firebaseConfig.measurementId?.trim();
+  return id ? id : undefined;
+}
+
+/**
  * Returns true if the minimum required Firebase Web config is present.
  */
 export function isFirebaseConfigured(): boolean {
