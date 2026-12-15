@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import Image from "next/image";
 import { TrackedLink } from "@/components/tracked-link";
@@ -9,6 +11,8 @@ import {
   type ArcadeGameStat,
   formatPlayDuration,
 } from "@/lib/arcade-stats";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 interface GameRankingsProps {
   topDownloaded: ArcadeGameStat[];
@@ -16,15 +20,16 @@ interface GameRankingsProps {
 }
 
 function PlayActionButton({ slug, title }: { slug: string; title: string }) {
+  const { locale, t } = useTranslation();
   return (
     <TrackedLink
-      href={`/games/${encodeURIComponent(slug)}`}
+      href={localizePath(`/games/${encodeURIComponent(slug)}`, locale)}
       source="home_game_rankings_play"
       label={title}
       className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none bg-arcade-magenta px-2.5 text-[11px] font-mono font-bold text-pure-white hover:opacity-90 transition-opacity"
     >
       <Play className="h-3 w-3 fill-current" />
-      Jugar
+      {t.rankings.homePlay}
     </TrackedLink>
   );
 }
@@ -40,6 +45,7 @@ function GamePosterCard({
   mode: "downloads" | "playtime";
   maxSeconds: number;
 }) {
+  const { locale, t } = useTranslation();
   const isFirst = rank === 1;
   const progressPct =
     mode === "playtime" && maxSeconds > 0
@@ -109,7 +115,7 @@ function GamePosterCard({
             <CalculatorReadout
               value={game.download_count}
               icon={<Download className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />}
-              ariaLabel={`Descargas: ${Math.max(0, Math.floor(game.download_count)).toLocaleString("es-ES", { useGrouping: "always" })}`}
+              ariaLabel={`${t.rankings.homeDownloadsAria}: ${Math.max(0, Math.floor(game.download_count)).toLocaleString(locale === "en" ? "en-US" : "es-ES", { useGrouping: "always" })}`}
             />
             <PlayActionButton slug={game.slug} title={game.title} />
           </div>
@@ -119,7 +125,7 @@ function GamePosterCard({
               <CalculatorReadout
                 value={formatPlayDuration(game.total_play_seconds)}
                 icon={<Clock className="h-4 w-4 shrink-0 text-arcade-amber" aria-hidden="true" />}
-                ariaLabel={`Tiempo jugado: ${formatPlayDuration(game.total_play_seconds)}`}
+                ariaLabel={`${t.rankings.homePlaytimeAria}: ${formatPlayDuration(game.total_play_seconds)}`}
               />
               <PlayActionButton slug={game.slug} title={game.title} />
             </div>
@@ -137,6 +143,7 @@ function GamePosterCard({
 }
 
 export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
+  const { locale, t } = useTranslation();
   if (topDownloaded.length === 0 && topPlayed.length === 0) {
     return null;
   }
@@ -166,19 +173,19 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
               <div className="space-y-2">
                 <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
                   <Flame className="h-3 w-3 mr-1.5 text-arcade-magenta" />
-                  <span>TOP 12 MÁS DESCARGADOS</span>
+                  <span>{t.rankings.homeTopDownloaded.toUpperCase()}</span>
                 </Badge>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
-                  Los favoritos del catálogo IPFS.
+                  {locale === "en" ? "IPFS catalog favorites." : "Los favoritos del catálogo IPFS."}
                 </h2>
               </div>
               <TrackedLink
-                href="/games/?sort=downloads"
+                href={localizePath("/games/?sort=downloads", locale)}
                 source="home_top_downloads"
-                label="Ver por descargas"
+                label={t.rankings.homeViewMoreDownloaded}
               >
                 <Button variant="secondary" size="sm" className="gap-2 font-mono text-xs uppercase tracking-wider">
-                  <span>Ver más descargados</span>
+                  <span>{t.rankings.homeViewMoreDownloaded}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </TrackedLink>
@@ -219,19 +226,19 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
               <div className="space-y-2">
                 <Badge variant="mono" className="border-steel text-silver-gray px-3 py-1">
                   <Trophy className="h-3 w-3 mr-1.5 text-arcade-amber" />
-                  <span>TOP 12 MÁS JUGADOS EN TIEMPO</span>
+                  <span>{t.rankings.homeTopPlayed.toUpperCase()}</span>
                 </Badge>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pure-white">
-                  Donde se acumulan más horas de juego.
+                  {locale === "en" ? "Where the most playtime is logged." : "Donde se acumulan más horas de juego."}
                 </h2>
               </div>
               <TrackedLink
-                href="/games/?sort=playtime"
+                href={localizePath("/games/?sort=playtime", locale)}
                 source="home_most_played"
-                label="Ver por tiempo jugado"
+                label={t.rankings.homeViewMorePlayed}
               >
                 <Button variant="secondary" size="sm" className="gap-2 font-mono text-xs uppercase tracking-wider">
-                  <span>Ver más jugados</span>
+                  <span>{t.rankings.homeViewMorePlayed}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </TrackedLink>

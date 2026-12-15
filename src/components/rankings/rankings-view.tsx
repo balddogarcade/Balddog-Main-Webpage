@@ -35,6 +35,8 @@ import {
   resolveRankingsTab,
   type RankingsTab,
 } from "@/lib/rankings-url-utils";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 interface GlobalLeaderRow {
   user_id: string;
@@ -60,6 +62,7 @@ export function RankingsView({
   games: PublicGame[];
   initialTab?: RankingsTab;
 }) {
+  const { locale, t } = useTranslation();
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -110,7 +113,7 @@ export function RankingsView({
       nextTab === "game"
         ? rankedGames.find((g) => g.id === selectedGameId)?.slug
         : null;
-    router.push(buildRankingsUrl(pathname, nextTab, currentGameSlug), {
+    router.push(buildRankingsUrl(pathname, nextTab, currentGameSlug, locale), {
       scroll: false,
     });
   };
@@ -118,7 +121,7 @@ export function RankingsView({
   const handleSelectGame = (nextGameId: string) => {
     setSelectedGameId(nextGameId);
     const nextGameSlug = rankedGames.find((g) => g.id === nextGameId)?.slug;
-    router.replace(buildRankingsUrl(pathname, "game", nextGameSlug), {
+    router.replace(buildRankingsUrl(pathname, "game", nextGameSlug, locale), {
       scroll: false,
     });
   };
@@ -294,7 +297,7 @@ export function RankingsView({
             }`}
           >
             <Globe className="h-3.5 w-3.5" />
-            Ranking Global
+            {t.rankings.tabs.global.label}
           </button>
           <button
             type="button"
@@ -306,7 +309,7 @@ export function RankingsView({
             }`}
           >
             <Gamepad2 className="h-3.5 w-3.5" />
-            Por Juego (1CC)
+            {t.rankings.tabs.game.label}
           </button>
           <button
             type="button"
@@ -318,7 +321,7 @@ export function RankingsView({
             }`}
           >
             <Film className="h-3.5 w-3.5" />
-            Repeticiones
+            {t.rankings.tabs.replays.label}
           </button>
           <button
             type="button"
@@ -330,7 +333,7 @@ export function RankingsView({
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
-            Estadísticas
+            {t.rankings.tabs.stats.label}
           </button>
         </div>
 
@@ -365,7 +368,7 @@ export function RankingsView({
         <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
           {globalRows.length === 0 ? (
             <p className="p-6 text-xs font-mono text-muted-gray">
-              No hay jugadores en el ranking global todavía.
+              {t.rankings.noDataYet}
             </p>
           ) : (
             globalRows.map((row, idx) => {
@@ -383,7 +386,7 @@ export function RankingsView({
                     />
                     <CountryFlag code={row.country_code} />
                     <Link
-                      href={`/u/${encodeURIComponent(row.username)}`}
+                      href={localizePath(`/u/${encodeURIComponent(row.username)}`, locale)}
                       className="text-pure-white font-bold hover:text-arcade-magenta truncate"
                     >
                       @<UsernameWithBadge username={row.username} isSupporter={row.is_supporter} globalPoints={row.global_points} />

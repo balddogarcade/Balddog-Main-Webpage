@@ -277,4 +277,46 @@ export interface Dictionary {
     secondCreditTitle: string;
     secondCreditConfirm: string;
   };
+  rankings: {
+    pageTitle: string;
+    pageDescription: string;
+    headerTitle: string;
+    notFoundTitle: string;
+    tabs: {
+      global: { label: string; title: string; description: string };
+      game: { label: string; title: string; description: string };
+      replays: { label: string; title: string; description: string };
+      stats: { label: string; title: string; description: string };
+    };
+    homeTopDownloaded: string;
+    homeTopPlayed: string;
+    homeViewMoreDownloaded: string;
+    homeViewMorePlayed: string;
+    homePlay: string;
+    homeDownloadsAria: string;
+    homePlaytimeAria: string;
+    shareTable: string;
+    copiedLink: string;
+    loadingRankings: string;
+    noDataYet: string;
+    colRank: string;
+    colPlayer: string;
+    colRankTier: string;
+    colPoints: string;
+    col1cc: string;
+    colScore: string;
+    colDate: string;
+    colReplay: string;
+    watchReplay: string;
+    selectGameLabel: string;
+    statsLoading: string;
+    statsError: string;
+    statsDailyMatches: string;
+    statsCountries: string;
+    statsRanks: string;
+    statsGenres: string;
+    replaysSearchPlaceholder: string;
+    replaysAllGames: string;
+    replaysEmpty: string;
+  };
 }

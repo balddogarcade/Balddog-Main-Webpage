@@ -303,4 +303,67 @@ export const es: Dictionary = {
     secondCreditTitle: "¿Insertar 2.º Crédito?",
     secondCreditConfirm: "Insertar Crédito",
   },
+  rankings: {
+    pageTitle: "Rankings y Récords 1CC Verificados",
+    pageDescription:
+      "Clasificación global y récords 1CC verificados por RAM y repetición en bald.dog ARCADE. Compite gratis desde Android o navegador.",
+    headerTitle: "Rankings 1CC",
+    notFoundTitle: "Rankings no encontrados",
+    tabs: {
+      global: {
+        label: "Ranking Global",
+        title: "Ranking Global 1CC — Mejores Jugadores Arcade",
+        description:
+          "Clasificación global de jugadores en bald.dog ARCADE ordenada por puntos totales y récords 1CC verificados por RAM.",
+      },
+      game: {
+        label: "Récords por Juego",
+        title: "Récords 1CC por Juego — NeoGeo y CPS2",
+        description:
+          "Explora las tablas de récords 1CC verificados juego por juego en bald.dog ARCADE y reproduce sus partidas en el navegador.",
+      },
+      replays: {
+        label: "Repeticiones",
+        title: "Repeticiones Arcade Verificadas — Replays 1CC",
+        description:
+          "Mira repeticiones reales de partidas 1CC auditadas cuadro a cuadro directamente desde tu navegador en bald.dog ARCADE.",
+      },
+      stats: {
+        label: "Estadísticas",
+        title: "Estadísticas de Comunidad y Telemetría Arcade",
+        description:
+          "Métricas en vivo de bald.dog ARCADE: países activos, rangos de jugadores, géneros más jugados y partidas diarias.",
+      },
+    },
+    homeTopDownloaded: "Top 12 Más Descargados",
+    homeTopPlayed: "Top 12 Más Jugados",
+    homeViewMoreDownloaded: "Ver más descargados",
+    homeViewMorePlayed: "Ver más jugados",
+    homePlay: "Jugar",
+    homeDownloadsAria: "Descargas",
+    homePlaytimeAria: "Tiempo jugado",
+    shareTable: "Compartir tabla",
+    copiedLink: "Enlace copiado",
+    loadingRankings: "Cargando clasificación...",
+    noDataYet: "Aún no hay récords registrados.",
+    colRank: "#",
+    colPlayer: "Jugador",
+    colRankTier: "Rango",
+    colPoints: "Puntos",
+    col1cc: "1CC",
+    colScore: "Puntaje",
+    colDate: "Fecha",
+    colReplay: "Replay",
+    watchReplay: "Ver replay",
+    selectGameLabel: "Juego:",
+    statsLoading: "Cargando estadísticas de la plataforma...",
+    statsError: "No se pudieron cargar las estadísticas.",
+    statsDailyMatches: "Partidas diarias",
+    statsCountries: "Países activos",
+    statsRanks: "Rangos de jugadores",
+    statsGenres: "Géneros más jugados",
+    replaysSearchPlaceholder: "Buscar por jugador o juego...",
+    replaysAllGames: "Todos los juegos",
+    replaysEmpty: "No hay repeticiones para mostrar.",
+  },
 };

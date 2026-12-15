@@ -303,4 +303,67 @@ export const en: Dictionary = {
     secondCreditTitle: "Insert 2nd Credit?",
     secondCreditConfirm: "Insert Credit",
   },
+  rankings: {
+    pageTitle: "Verified 1CC Rankings & Records",
+    pageDescription:
+      "Global leaderboard and RAM-verified 1CC records with binary replays on bald.dog ARCADE. Compete for free on Android or browser.",
+    headerTitle: "1CC Rankings",
+    notFoundTitle: "Rankings not found",
+    tabs: {
+      global: {
+        label: "Global Ranking",
+        title: "Global 1CC Ranking — Top Arcade Players",
+        description:
+          "Global player leaderboard on bald.dog ARCADE ordered by total points and RAM-verified 1CC records.",
+      },
+      game: {
+        label: "Game Records",
+        title: "1CC Records by Game — NeoGeo & CPS2",
+        description:
+          "Browse verified 1CC leaderboard tables game by game on bald.dog ARCADE and watch replays in your browser.",
+      },
+      replays: {
+        label: "Replays",
+        title: "Verified Arcade Replays — 1CC Runs",
+        description:
+          "Watch real frame-audited 1CC arcade replays directly in your browser on bald.dog ARCADE.",
+      },
+      stats: {
+        label: "Statistics",
+        title: "Community Statistics & Arcade Telemetry",
+        description:
+          "Live metrics on bald.dog ARCADE: active countries, player rank tiers, top genres, and daily matches.",
+      },
+    },
+    homeTopDownloaded: "Top 12 Most Downloaded",
+    homeTopPlayed: "Top 12 Most Played",
+    homeViewMoreDownloaded: "View most downloaded",
+    homeViewMorePlayed: "View most played",
+    homePlay: "Play",
+    homeDownloadsAria: "Downloads",
+    homePlaytimeAria: "Playtime",
+    shareTable: "Share leaderboard",
+    copiedLink: "Link copied",
+    loadingRankings: "Loading leaderboard...",
+    noDataYet: "No records registered yet.",
+    colRank: "#",
+    colPlayer: "Player",
+    colRankTier: "Rank",
+    colPoints: "Points",
+    col1cc: "1CC",
+    colScore: "Score",
+    colDate: "Date",
+    colReplay: "Replay",
+    watchReplay: "Watch replay",
+    selectGameLabel: "Game:",
+    statsLoading: "Loading platform statistics...",
+    statsError: "Could not load platform statistics.",
+    statsDailyMatches: "Daily matches",
+    statsCountries: "Active countries",
+    statsRanks: "Player ranks",
+    statsGenres: "Top genres",
+    replaysSearchPlaceholder: "Search by player or game...",
+    replaysAllGames: "All games",
+    replaysEmpty: "No replays to display.",
+  },
 };

@@ -81,9 +81,11 @@ export function resolveRankingsGameId(
 export function buildRankingsUrl(
   _pathname: string,
   tab: RankingsTab,
-  gameSlug?: string | null
+  gameSlug?: string | null,
+  locale?: "es" | "en"
 ): string {
-  const base = `/rankings/${tab}/`;
+  const prefix = locale ? `/${locale}` : "";
+  const base = `${prefix}/rankings/${tab}/`;
   if (tab === "game" && gameSlug?.trim()) {
     const params = new URLSearchParams();
     params.set("game", gameSlug.trim());
