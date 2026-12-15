@@ -9,17 +9,20 @@ import { IpfsImage } from "@/components/games/ipfs-image";
 import { useAuth } from "@/components/auth/auth-context";
 import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-modal";
 import { trackModal, trackNavigation } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 export function GameDetailView({ game }: { game: PublicGame }) {
+  const { locale, t } = useTranslation();
   const gallery = React.useMemo(
     () =>
       [
-        { key: "ingame", label: "In-Game", url: game.url_image_ingame },
-        { key: "title", label: "Título", url: game.url_image_title },
-        { key: "cabinet", label: "Gabinete", url: game.url_image_cabinet },
-        { key: "flyer", label: "Flyer", url: game.url_image_flyer },
+        { key: "ingame", label: t.games.galleryInGame, url: game.url_image_ingame },
+        { key: "title", label: t.games.galleryTitleScreen, url: game.url_image_title },
+        { key: "cabinet", label: t.games.galleryCabinet, url: game.url_image_cabinet },
+        { key: "flyer", label: t.games.galleryFlyer, url: game.url_image_flyer },
       ].filter((item): item is { key: string; label: string; url: string } => Boolean(item.url)),
-    [game]
+    [game, t.games.galleryCabinet, t.games.galleryFlyer, t.games.galleryInGame, t.games.galleryTitleScreen]
   );
 
   const [lightbox, setLightbox] = React.useState<{ label: string; url: string } | null>(null);
@@ -38,13 +41,16 @@ export function GameDetailView({ game }: { game: PublicGame }) {
   };
 
   const specs = [
-    { label: "Género", value: game.genre },
-    { label: "Jugadores", value: game.nplayers || (game.players ? `${game.players}` : null) },
-    { label: "Controles", value: game.input_controls },
-    { label: "Botones", value: game.input_buttons != null ? `${game.input_buttons}` : null },
-    { label: "Referencia MAME", value: game.emulator_name },
-    { label: "ROM", value: game.game_name || game.slug },
+    { label: t.games.specGenre, value: game.genre },
+    { label: t.games.specPlayers, value: game.nplayers || (game.players ? `${game.players}` : null) },
+    { label: t.games.specControls, value: game.input_controls },
+    { label: t.games.specButtons, value: game.input_buttons != null ? `${game.input_buttons}` : null },
+    { label: t.games.specMameRef, value: game.emulator_name },
+    { label: t.games.specRom, value: game.game_name || game.slug },
   ].filter((s): s is { label: string; value: string } => Boolean(s.value));
+
+  const gamesHref = localizePath("/games", locale);
+  const homeHref = localizePath("/", locale);
 
   return (
     <div className="min-h-screen bg-obsidian text-pure-white">
@@ -52,21 +58,21 @@ export function GameDetailView({ game }: { game: PublicGame }) {
         <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Link
-              href="/games"
-              onClick={() => trackNavigation("/games", "game_detail_back", "Volver")}
+              href={gamesHref}
+              onClick={() => trackNavigation(gamesHref, "game_detail_back", t.common.back)}
               className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal hover:border-steel px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-silver-gray hover:text-pure-white transition-colors rounded-none"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Volver
+              {t.common.back}
             </Link>
             <span className="font-display text-sm font-bold uppercase tracking-wider text-pure-white truncate">
-              Ficha de Juego
+              {t.games.detailSheetTitle}
             </span>
           </div>
           <Breadcrumb
             items={[
-              { label: "Inicio", href: "/" },
-              { label: "Catálogo", href: "/games" },
+              { label: t.navbar.home, href: homeHref },
+              { label: t.navbar.catalog, href: gamesHref },
               { label: game.title },
             ]}
           />
@@ -84,7 +90,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               widthHint={800}
               containerClassName="relative w-full min-h-24 max-h-32 overflow-hidden bg-obsidian flex items-center justify-center"
               className="w-full max-h-32 object-contain mx-auto"
-              fallbackText="MARQUEE NO DISPONIBLE"
+              fallbackText={t.games.marqueeUnavailable}
             />
           </div>
         )}
@@ -119,7 +125,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
 
             {game.manufacturer && (
               <p className="text-sm font-mono text-silver-gray">
-                Desarrollado por <span className="text-pure-white">{game.manufacturer}</span>
+                {t.games.developedBy} <span className="text-pure-white">{game.manufacturer}</span>
               </p>
             )}
 
@@ -130,7 +136,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5 text-arcade-magenta" />
-                {game.nplayers || `${game.max_players} jugadores`}
+                {game.nplayers || `${game.max_players} ${t.games.playersSuffix}`}
               </span>
               {game.input_controls && (
                 <span className="inline-flex items-center gap-1.5">
@@ -148,16 +154,16 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                   className="inline-flex items-center gap-2 bg-pure-white text-pure-black hover:bg-silver-gray px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors rounded-none"
                 >
                   <Play className="h-4 w-4 fill-current" />
-                  Jugar Ahora
+                  {t.common.playNow}
                 </button>
                 {!user && Boolean(game.score_config?.lboard?.trim()) && (
                   <span className="text-[11px] font-mono text-muted-gray">
-                    Requiere iniciar sesión para competir en rankings 1CC.
+                    {t.games.requiresLogin1cc}
                   </span>
                 )}
                 {!game.score_config?.lboard?.trim() && (
                   <span className="text-[11px] font-mono text-muted-gray">
-                    Modo libre (sin ranking 1CC).
+                    {t.games.freePlayMode}
                   </span>
                 )}
               </div>
@@ -169,7 +175,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
       {/* Galería IPFS */}
       {gallery.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-display text-lg font-bold text-pure-white">Galería</h2>
+          <h2 className="font-display text-lg font-bold text-pure-white">{t.games.galleryTitle}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {gallery.map((item) => (
               <button
@@ -188,7 +194,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                     loading="lazy"
                     widthHint={640}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    fallbackText="NO DISPONIBLE"
+                    fallbackText={t.games.unavailable}
                   />
                 </div>
                 <div className="px-3 py-1.5 text-[11px] font-mono text-silver-gray border-t border-charcoal">
@@ -204,7 +210,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {specs.length > 0 && (
           <section className="bg-carbon border border-charcoal p-5 rounded-none space-y-3 h-fit">
-            <h2 className="font-display text-base font-bold text-pure-white">Ficha Técnica</h2>
+            <h2 className="font-display text-base font-bold text-pure-white">{t.games.specsTitle}</h2>
             <dl className="divide-y divide-charcoal/70 text-xs font-mono">
               {specs.map((s) => (
                 <div key={s.label} className="py-2.5 flex justify-between gap-4">
@@ -221,7 +227,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             <section className="bg-carbon border border-charcoal p-5 rounded-none space-y-3">
               <div className="flex items-center gap-2 font-display text-base font-bold text-pure-white">
                 <Play className="h-4 w-4 text-arcade-magenta" />
-                <h2>Gameplay</h2>
+                <h2>{t.games.gameplayTitle}</h2>
               </div>
               <div className="aspect-video w-full bg-obsidian border border-charcoal overflow-hidden">
                 <iframe
@@ -236,7 +242,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
 
           {game.history && (
             <section className="bg-carbon border border-charcoal p-5 rounded-none space-y-3">
-              <h2 className="font-display text-base font-bold text-pure-white">Historia</h2>
+              <h2 className="font-display text-base font-bold text-pure-white">{t.games.historyTitle}</h2>
               <p className="text-sm text-silver-gray whitespace-pre-line leading-relaxed">
                 {game.history}
               </p>
@@ -251,25 +257,25 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           {/* Guía SEO y Detalles Técnicos de Preservación */}
           <section className="bg-carbon border border-charcoal p-5 rounded-none space-y-4">
             <h2 className="font-display text-base font-bold text-pure-white">
-              Jugar {game.title} en Android y Navegador
+              {t.games.seoHeadingPrefix} {game.title} {t.games.seoHeadingSuffix}
             </h2>
             <p className="text-sm text-silver-gray leading-relaxed">
               {game.title}
               {game.year ? ` (${game.year})` : ""}
-              {game.manufacturer ? `, desarrollado por ${game.manufacturer},` : ""} está disponible gratis en{" "}
-              <strong className="text-pure-white font-semibold">bald.dog ARCADE</strong> bajo emulación{" "}
+              {game.manufacturer ? ` — ${game.manufacturer} —` : ""} {t.games.seoAvailablePrefix}{" "}
+              <strong className="text-pure-white font-semibold">{t.common.brandName}</strong> {t.games.seoEmulationWord}{" "}
               <strong className="text-pure-white font-semibold">{game.system}</strong>
-              {game.genre ? ` en el género ${game.genre}` : ""}.{" "}
+              {game.genre ? ` ${t.games.seoInGenre} ${game.genre}` : ""}.{" "}
               {game.is_coop || game.max_players > 1
-                ? `Soporta hasta ${game.max_players} jugadores con Netplay Rollback cooperativo en salas en vivo desde Android.`
-                : "Optimizado para partidas individuales en Android con mando Bluetooth, USB-C o controles táctiles personalizables."}
+                ? t.games.seoCoopSupported.replace("{max}", String(game.max_players))
+                : t.games.seoSoloOptimized}
             </p>
             <p className="text-sm text-silver-gray leading-relaxed">
               {game.score_config?.lboard?.trim()
-                ? `Este título cuenta con leaderboard 1CC (One Credit Clear) auditado por memoria RAM y repetición binaria: solo cuentan las puntuaciones logradas con 1 crédito.`
-                : `Disponible en modo libre para disfrutar en navegador o Android con guardado de repeticiones y telemetría de juego.`}
+                ? t.games.seoHas1cc
+                : t.games.seoFreeModeDesc}
               {game.input_controls
-                ? ` Controles originales: ${game.input_controls}${game.input_buttons != null ? ` (${game.input_buttons} botones)` : ""}.`
+                ? ` ${t.games.seoOriginalControls} ${game.input_controls}${game.input_buttons != null ? ` (${game.input_buttons} ${t.games.seoButtonsSuffix})` : ""}.`
                 : ""}
             </p>
             {(game.rom_filename || game.crc32 || game.sha256) && (
@@ -294,28 +300,28 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             )}
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
-                href="/rankings/"
+                href={localizePath("/rankings", locale)}
                 className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
               >
-                Rankings 1CC
+                {t.games.linkRankings1cc}
               </Link>
               <Link
-                href="/rooms/"
+                href={localizePath("/rooms", locale)}
                 className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
               >
-                Salas en Vivo
+                {t.games.linkRooms}
               </Link>
               <Link
-                href="/wiki/que-es-1cc-arcade-verificar-records/"
+                href={localizePath("/wiki/que-es-1cc-arcade-verificar-records", locale)}
                 className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
               >
-                ¿Cómo funciona el 1CC?
+                {t.games.linkHow1cc}
               </Link>
               <Link
-                href="/games/"
+                href={gamesHref}
                 className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
               >
-                Más juegos {game.system}
+                {t.games.linkMoreSystem} {game.system}
               </Link>
             </div>
           </section>
@@ -350,7 +356,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               widthHint={1080}
               containerClassName="relative w-full min-h-[40vh] max-h-[75vh] overflow-hidden bg-obsidian flex items-center justify-center"
               className="w-full max-h-[75vh] object-contain bg-obsidian"
-              fallbackText="IMAGEN NO DISPONIBLE"
+              fallbackText={t.games.imageUnavailable}
             />
           </div>
         </div>

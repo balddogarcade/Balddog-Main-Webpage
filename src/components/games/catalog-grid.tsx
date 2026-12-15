@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackEvent, trackFilter } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
 import {
   buildCatalogUrl,
   resolveCatalogSort,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/catalog-url-utils";
 
 export function CatalogGrid({ games }: { games: PublicGame[] }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -123,12 +125,12 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
               setQuery(nextQuery);
               syncUrl({ query: nextQuery });
             }}
-            placeholder="Buscar por título, fabricante, saga o ROM..."
+            placeholder={t.games.searchPlaceholder}
             className="w-full bg-carbon border border-charcoal focus:border-steel outline-none pl-10 pr-4 py-2.5 text-sm font-mono text-pure-white placeholder:text-muted-gray rounded-none"
           />
         </div>
         <select
-          aria-label="Ordenar catálogo"
+          aria-label={t.games.sortAriaLabel}
           value={selectedSort}
           onChange={(e) => {
             const nextSort = resolveCatalogSort(e.target.value);
@@ -138,13 +140,13 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
           }}
           className="bg-carbon border border-charcoal focus:border-steel outline-none px-4 py-2.5 text-sm font-mono text-silver-gray rounded-none cursor-pointer"
         >
-          <option value="title">Ordenar: Alfabético (A-Z)</option>
-          <option value="newest">Ordenar: Más nuevos</option>
-          <option value="downloads">Ordenar: Más descargados</option>
-          <option value="playtime">Ordenar: Más tiempo jugado</option>
+          <option value="title">{t.games.sortTitle}</option>
+          <option value="newest">{t.games.sortNewest}</option>
+          <option value="downloads">{t.games.sortDownloads}</option>
+          <option value="playtime">{t.games.sortPlaytime}</option>
         </select>
         <select
-          aria-label="Filtrar por género"
+          aria-label={t.games.filterGenreAriaLabel}
           value={selectedGenre}
           onChange={(e) => {
             const nextGenre = e.target.value;
@@ -154,7 +156,7 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
           }}
           className="bg-carbon border border-charcoal focus:border-steel outline-none px-4 py-2.5 text-sm font-mono text-silver-gray rounded-none cursor-pointer"
         >
-          <option value="ALL">Todos los géneros ({games.length})</option>
+          <option value="ALL">{t.games.allGenresLabel} ({games.length})</option>
           {genres
             .filter((g) => g !== "ALL")
             .map((genre) => (
@@ -167,7 +169,7 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
 
       {filteredAndSorted.length === 0 ? (
         <div className="bg-carbon border border-charcoal p-10 text-center text-sm font-mono text-muted-gray rounded-none">
-          No se encontraron juegos con esos filtros.
+          {t.games.noGamesFound}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

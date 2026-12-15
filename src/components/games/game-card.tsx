@@ -1,7 +1,11 @@
+"use client";
+
 import { Clock, Download, Gamepad2, HardDrive, Play } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { IpfsImage } from "@/components/games/ipfs-image";
 import { TrackedLink } from "@/components/tracked-link";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 
 function formatCompactDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
@@ -12,6 +16,7 @@ function formatCompactDuration(totalSeconds: number): string {
 }
 
 export function GameCard({ game }: { game: PublicGame }) {
+  const { locale, t } = useTranslation();
   const imageSrc =
     game.cover_url || game.url_image_title || game.url_icon || game.url_image_ingame;
   const sizeMb =
@@ -21,7 +26,7 @@ export function GameCard({ game }: { game: PublicGame }) {
 
   return (
     <TrackedLink
-      href={`/games/${encodeURIComponent(game.slug)}`}
+      href={localizePath(`/games/${encodeURIComponent(game.slug)}`, locale)}
       source="games_catalog_card"
       label={game.title}
       className="group bg-carbon border border-charcoal hover:border-steel transition-colors rounded-none flex flex-col overflow-hidden"
@@ -29,7 +34,7 @@ export function GameCard({ game }: { game: PublicGame }) {
       <div className="relative aspect-[3/4] w-full bg-obsidian overflow-hidden border-b border-charcoal p-1.5">
         <IpfsImage
           src={imageSrc}
-          alt={`${game.title} — portada arcade ${game.system}`}
+          alt={`${game.title} — ${t.games.cardCoverAltSuffix} ${game.system}`}
           loading="lazy"
           widthHint={384}
           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
@@ -69,7 +74,7 @@ export function GameCard({ game }: { game: PublicGame }) {
 
         <span className="inline-flex items-center justify-center gap-1.5 w-full h-9 bg-graphite border border-steel group-hover:bg-pure-white group-hover:text-pure-black group-hover:border-pure-white text-pure-white font-display font-bold text-[11px] uppercase tracking-wider transition-colors rounded-none">
           <Play className="h-3.5 w-3.5 fill-current" />
-          JUGAR
+          {t.games.cardPlay}
         </span>
       </div>
     </TrackedLink>
