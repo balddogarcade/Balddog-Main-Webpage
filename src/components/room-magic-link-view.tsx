@@ -7,14 +7,18 @@ import { TrackedLink } from "@/components/tracked-link";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { Button } from "@/components/ui/button";
 import { getPublicOpenRooms, type PublicOpenRoom } from "@/lib/open-rooms";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { stripLocalePrefix } from "@/i18n/routing";
 
 function extractRoomIdFromPath(): string {
   if (typeof window === "undefined") return "";
-  const match = window.location.pathname.match(/^\/room\/([^/]+)/);
+  const cleanPath = stripLocalePrefix(window.location.pathname);
+  const match = cleanPath.match(/^\/room\/([^/]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : "";
 }
 
 export function RoomMagicLinkView() {
+  const { t } = useTranslation();
   const [roomId, setRoomId] = React.useState("_");
   const [room, setRoom] = React.useState<PublicOpenRoom | null>(null);
 
@@ -49,15 +53,18 @@ export function RoomMagicLinkView() {
       <div className="border border-charcoal bg-carbon p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <span className="inline-block border border-charcoal bg-obsidian px-2.5 py-1 font-mono text-xs text-arcade-magenta">
-            LINK MÁGICO DE SALA
+            {t.rooms.magicBadge}
           </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-pure-white">
-            {room ? room.game_title : "Sala Multijugador bald.dog ARCADE"}
+            {room ? room.game_title : t.rooms.magicFallbackTitle}
           </h1>
           <p className="text-sm text-silver-gray">
             {room
-              ? `Sala #${room.code} abierta (${room.player_count}/${room.max_players} jugadores).`
-              : "Esta sala puede haber iniciado, estar llena o haberse cerrado. Aún puedes abrir la app para buscar otra partida."}
+              ? t.rooms.magicRoomOpenDesc
+                  .replace("{code}", room.code)
+                  .replace("{count}", String(room.player_count))
+                  .replace("{max}", String(room.max_players))
+              : t.rooms.magicFallbackDesc}
           </p>
         </div>
 
@@ -66,7 +73,7 @@ export function RoomMagicLinkView() {
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs font-mono uppercase text-muted-gray">
                 <Users className="h-3.5 w-3.5" />
-                <span>Jugadores esperando</span>
+                <span>{t.rooms.playersWaiting}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {room.players.map((p, idx) => (

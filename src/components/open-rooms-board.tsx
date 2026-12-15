@@ -5,6 +5,7 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { RefreshCw, Search, Smartphone, Users } from "lucide-react";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,7 @@ export function OpenRoomsBoard({
   initialRooms = [],
   initialStats = EMPTY_STATS,
 }: OpenRoomsBoardProps) {
+  const { t } = useTranslation();
   const [rooms, setRooms] = React.useState<PublicOpenRoom[]>(initialRooms);
   const [stats, setStats] = React.useState<MatchmakingStats>(initialStats);
   const [query, setQuery] = React.useState("");
@@ -100,7 +102,7 @@ export function OpenRoomsBoard({
       {/* Live Global Metrics Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="border border-charcoal bg-carbon p-4">
-          <div className="text-xs font-mono uppercase text-muted-gray">Salas Abiertas</div>
+          <div className="text-xs font-mono uppercase text-muted-gray">{t.rooms.openRoomsBadge}</div>
           <div className="mt-1 font-display text-2xl font-bold text-pure-white">{rooms.length}</div>
         </div>
         <div className="border border-charcoal bg-carbon p-4">
@@ -136,7 +138,7 @@ export function OpenRoomsBoard({
           className="gap-2 border-charcoal bg-carbon text-pure-white hover:bg-graphite"
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-          <span>Actualizar</span>
+          <span>{t.rooms.refresh}</span>
         </Button>
       </div>
 
@@ -145,7 +147,7 @@ export function OpenRoomsBoard({
         <div className="border border-charcoal bg-carbon p-10 text-center space-y-3">
           <Users className="h-8 w-8 mx-auto text-muted-gray" />
           <h3 className="font-display text-lg font-bold text-pure-white">
-            No hay salas abiertas en este momento
+            {t.rooms.emptyTitle}
           </h3>
           <p className="text-sm text-silver-gray max-w-md mx-auto">
             Abre bald.dog ARCADE en tu Android y usa Emparejamiento Rápido o crea una sala pública para que aparezca aquí con su código QR.
@@ -209,7 +211,7 @@ export function OpenRoomsBoard({
                   >
                     <Button size="sm" className="gap-1.5">
                       <Smartphone className="h-3.5 w-3.5" />
-                      <span>Unirse</span>
+                      <span>{t.rooms.joinButton}</span>
                     </Button>
                   </Link>
                 </div>

@@ -380,4 +380,23 @@ export const es: Dictionary = {
     shareAria: "Compartir repetición",
     copied: "Copiado",
   },
+  rooms: {
+    pageTitle: "Salas Abiertas en Vivo — Netplay Rollback",
+    pageDescription:
+      "Únete gratis a salas multijugador abiertas con Netplay Rollback en tiempo real. Escanea el código QR y juega cooperativo desde Android.",
+    headerTitle: "Salas en Vivo",
+    openRoomsBadge: "Salas Abiertas",
+    refresh: "Actualizar",
+    emptyTitle: "No hay salas abiertas en este momento",
+    joinButton: "Unirse",
+    magicBadge: "LINK MÁGICO DE SALA",
+    magicFallbackTitle: "Sala Multijugador bald.dog ARCADE",
+    magicRoomOpenDesc: "Sala #{code} abierta ({count}/{max} jugadores).",
+    magicFallbackDesc:
+      "Esta sala puede haber iniciado, estar llena o haberse cerrado. Aún puedes abrir la app para buscar otra partida.",
+    playersWaiting: "Jugadores esperando",
+    metaMagicTitle: "Unirse a Sala",
+    metaMagicDescription:
+      "Abre esta sala en bald.dog ARCADE para Android o descarga la app oficial.",
+  },
 };

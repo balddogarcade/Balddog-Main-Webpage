@@ -380,4 +380,23 @@ export const en: Dictionary = {
     shareAria: "Share replay",
     copied: "Copied",
   },
+  rooms: {
+    pageTitle: "Live Open Rooms — Rollback Netplay",
+    pageDescription:
+      "Join open multiplayer rooms for free with real-time Rollback Netplay. Scan the QR code and play co-op on Android.",
+    headerTitle: "Live Rooms",
+    openRoomsBadge: "Open Rooms",
+    refresh: "Refresh",
+    emptyTitle: "There are no open rooms right now",
+    joinButton: "Join",
+    magicBadge: "ROOM MAGIC LINK",
+    magicFallbackTitle: "bald.dog ARCADE Multiplayer Room",
+    magicRoomOpenDesc: "Room #{code} open ({count}/{max} players).",
+    magicFallbackDesc:
+      "This room may have already started, be full, or be closed. You can still open the app to find another match.",
+    playersWaiting: "Players waiting",
+    metaMagicTitle: "Join Room",
+    metaMagicDescription:
+      "Open this room in bald.dog ARCADE for Android or download the official app.",
+  },
 };

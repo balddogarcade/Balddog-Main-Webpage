@@ -331,4 +331,20 @@ export interface Dictionary {
     shareAria: string;
     copied: string;
   };
+  rooms: {
+    pageTitle: string;
+    pageDescription: string;
+    headerTitle: string;
+    openRoomsBadge: string;
+    refresh: string;
+    emptyTitle: string;
+    joinButton: string;
+    magicBadge: string;
+    magicFallbackTitle: string;
+    magicRoomOpenDesc: string;
+    magicFallbackDesc: string;
+    playersWaiting: string;
+    metaMagicTitle: string;
+    metaMagicDescription: string;
+  };
 }
