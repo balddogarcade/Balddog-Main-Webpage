@@ -119,8 +119,8 @@ export function ReplayCard({
             <button
               type="button"
               onClick={() => onShare(item)}
-              title="Compartir repetición"
-              aria-label="Compartir repetición"
+              title={t.replays.shareAria}
+              aria-label={t.replays.shareAria}
               className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-steel bg-obsidian text-[11px] font-mono text-silver-gray hover:text-pure-white hover:border-pure-white transition-colors cursor-pointer"
             >
               {copied ? (

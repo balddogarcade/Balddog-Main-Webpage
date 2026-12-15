@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { Globe, Loader2 } from "lucide-react";
-import { COMMON_COUNTRIES, CountryFlag } from "@/components/country-flag";
+import { getCommonCountries, CountryFlag } from "@/components/country-flag";
+import { useTranslation } from "@/components/i18n/locale-context";
 import { ArcadeLineChart } from "@/components/charts/arcade-line-chart";
 import { ArcadePieChart } from "@/components/charts/arcade-pie-chart";
 import { ARCADE_RANKS } from "@/lib/arcade-profile";
@@ -19,16 +20,20 @@ import {
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PublicGame } from "@/types/game";
 
-const COUNTRY_LABELS: Record<string, string> = Object.fromEntries(
-  COMMON_COUNTRIES.filter((c) => c.code).map((c) => [c.code, c.label])
-);
-
 interface LeaderboardFallbackRow {
   country_code: string | null;
   global_points: number | null;
 }
 
 export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
+  const { locale, t } = useTranslation();
+  const countryLabels = React.useMemo(
+    () =>
+      Object.fromEntries(
+        getCommonCountries(locale).filter((c) => c.code).map((c) => [c.code, c.label])
+      ),
+    [locale]
+  );
   const [loading, setLoading] = React.useState(true);
   const [countryItems, setCountryItems] = React.useState<PieChartItem[]>([]);
   const [rankItems, setRankItems] = React.useState<PieChartItem[]>([]);
@@ -57,7 +62,7 @@ export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
           setCountryItems(
             aggregateCountryCounts(
               Array.isArray(payload.countries) ? payload.countries : [],
-              COUNTRY_LABELS
+              countryLabels
             )
           );
           setRankItems(
@@ -88,7 +93,7 @@ export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
         setCountryItems(
           aggregateCountryCounts(
             rows.map((r) => ({ country_code: r.country_code })),
-            COUNTRY_LABELS
+            countryLabels
           )
         );
         setRankItems(
@@ -123,10 +128,10 @@ export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <ArcadePieChart
-          title="Jugadores por País"
-          subtitle="Distribución global por bandera"
+          title={t.rankings.statsCountriesTitle}
+          subtitle={t.rankings.statsCountriesSub}
           items={countryItems}
-          valueSuffix="jugadores"
+          valueSuffix={locale === "en" ? "players" : "jugadores"}
           renderIcon={(item) =>
             item.key !== "UNKNOWN" && item.key !== "OTHER" ? (
               <CountryFlag code={item.key} />
@@ -134,14 +139,14 @@ export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
               <Globe className="h-3.5 w-3.5 text-muted-gray shrink-0" />
             )
           }
-          emptyMessage="Aún no hay jugadores registrados con país."
+          emptyMessage={t.rankings.statsCountriesEmpty}
         />
 
         <ArcadePieChart
-          title="Rangos de Jugadores"
-          subtitle="Distribución por nivel Arcade"
+          title={t.rankings.statsRanksTitle}
+          subtitle={t.rankings.statsRanksSub}
           items={rankItems}
-          valueSuffix="jugadores"
+          valueSuffix={locale === "en" ? "players" : "jugadores"}
           renderIcon={(item) =>
             item.meta ? (
               <span className="text-xs leading-none shrink-0" aria-hidden="true">
@@ -149,24 +154,24 @@ export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
               </span>
             ) : null
           }
-          emptyMessage="Aún no hay datos de rangos disponibles."
+          emptyMessage={t.rankings.statsRanksEmpty}
         />
 
         <ArcadePieChart
-          title="Juegos por Categoría"
-          subtitle="Catálogo público por género"
+          title={t.rankings.statsCategoriesTitle}
+          subtitle={t.rankings.statsCategoriesSub}
           items={categoryItems}
-          valueSuffix="juegos"
-          emptyMessage="No hay juegos categorizados en el catálogo."
+          valueSuffix={locale === "en" ? "games" : "juegos"}
+          emptyMessage={t.rankings.statsCategoriesEmpty}
         />
       </div>
 
       <div className="w-full">
         <ArcadeLineChart
-          title="Partidas Diarias"
-          subtitle="Actividad global de los últimos 30 días"
+          title={t.rankings.statsDailyTitle}
+          subtitle={t.rankings.statsDailySub}
           data={dailyMatches}
-          emptyMessage="Aún no hay historial diario de partidas disponible."
+          emptyMessage={t.rankings.statsDailyEmpty}
         />
       </div>
     </div>

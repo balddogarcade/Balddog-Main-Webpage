@@ -318,6 +318,23 @@ export interface Dictionary {
     replaysSearchPlaceholder: string;
     replaysAllGames: string;
     replaysEmpty: string;
+    friendsLabel: string;
+    noGameScoresYet: string;
+    statsCountriesTitle: string;
+    statsCountriesSub: string;
+    statsCountriesEmpty: string;
+    statsRanksTitle: string;
+    statsRanksSub: string;
+    statsRanksEmpty: string;
+    statsCategoriesTitle: string;
+    statsCategoriesSub: string;
+    statsCategoriesEmpty: string;
+    statsDailyTitle: string;
+    statsDailySub: string;
+    statsDailyEmpty: string;
+    chartAvgPerDay: string;
+    chartHoverHint: string;
+    chartPieEmpty: string;
   };
   replays: {
     pageTitle: string;
@@ -330,6 +347,7 @@ export interface Dictionary {
     watchButton: string;
     shareAria: string;
     copied: string;
+    officialReplayLabel: string;
   };
   rooms: {
     pageTitle: string;

@@ -6,6 +6,8 @@ import { useInView } from "react-intersection-observer";
 import { ReplayCard } from "@/components/replays/replay-card";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { trackModal, trackShare } from "@/lib/analytics";
+import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { recordNonFatal } from "@/lib/diagnostics";
 import { getPublicReplaysPage } from "@/lib/replays";
@@ -13,6 +15,7 @@ import { getPublicReplaysPage } from "@/lib/replays";
 const PAGE_SIZE = 24;
 
 export function ReplaysTab() {
+  const { locale, t } = useTranslation();
   const [items, setItems] = React.useState<LatestReplayItem[]>([]);
   const [hasMore, setHasMore] = React.useState(true);
   const [initialLoading, setInitialLoading] = React.useState(true);
@@ -92,8 +95,11 @@ export function ReplaysTab() {
   }, [inView, initialLoading, hasMore]);
 
   const handleShare = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}/replays/${encodeURIComponent(item.id)}`;
-    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES", { useGrouping: "always" })} pts) en bald.dog ARCADE`;
+    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const text = t.home.latestReplays.shareTextTemplate
+      .replace("{username}", item.username)
+      .replace("{game}", item.game_title)
+      .replace("{score}", item.score.toLocaleString(locale === "en" ? "en-US" : "es-ES", { useGrouping: "always" }));
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
@@ -122,7 +128,7 @@ export function ReplaysTab() {
   if (items.length === 0) {
     return (
       <div className="bg-carbon border border-charcoal p-8 text-center text-xs font-mono text-muted-gray">
-        No hay repeticiones públicas registradas todavía.
+        {t.rankings.replaysEmpty}
       </div>
     );
   }

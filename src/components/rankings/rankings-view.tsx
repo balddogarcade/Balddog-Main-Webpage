@@ -142,8 +142,11 @@ export function RankingsView({
   const supabaseUrl = React.useMemo(() => getSupabaseConfig().url, []);
 
   const handleShareReplay = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}/replays/${encodeURIComponent(item.id)}`;
-    const text = `Mira esta repetición de ${item.username} en ${item.game_title} (${item.score.toLocaleString("es-ES")} pts) en bald.dog ARCADE`;
+    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const text = t.home.latestReplays.shareTextTemplate
+      .replace("{username}", item.username)
+      .replace("{game}", item.game_title)
+      .replace("{score}", item.score.toLocaleString(locale === "en" ? "en-US" : "es-ES"));
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
@@ -404,7 +407,7 @@ export function RankingsView({
                       targetUserId={row.user_id}
                       targetUsername={row.username}
                       initialFollowing={isUserFollowed(row.user_id, row.is_following, activeFollowingIds)}
-                      followingLabel="Amigos"
+                      followingLabel={t.rankings.friendsLabel}
                       source="rankings_global"
                       compact
                       onFollowChange={(isNowFollowing) =>
@@ -423,7 +426,7 @@ export function RankingsView({
         <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
           {gameRows.length === 0 ? (
             <p className="p-6 text-xs font-mono text-muted-gray">
-              Aún no hay puntajes 1CC registrados para este juego.
+              {t.rankings.noGameScoresYet}
             </p>
           ) : (
             gameRows.map((row, idx) => {
@@ -468,8 +471,8 @@ export function RankingsView({
                           void handleShareReplay(replayItem);
                           trackShare("replay", replayItem.id, "clipboard");
                         }}
-                        title="Compartir repetición"
-                        aria-label="Compartir repetición"
+                        title={t.replays.shareAria}
+                        aria-label={t.replays.shareAria}
                         className="inline-flex items-center justify-center rounded-none border border-steel bg-obsidian px-2 py-1.5 text-[11px] font-mono text-silver-gray hover:text-pure-white hover:border-pure-white transition-colors cursor-pointer"
                       >
                         {copiedReplayId === replayItem.id ? (

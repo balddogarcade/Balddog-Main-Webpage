@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { DailyMatchPoint } from "@/lib/ranking-stats-utils";
+import { useTranslation } from "@/components/i18n/locale-context";
 
 interface ArcadeLineChartProps {
   title: string;
@@ -21,8 +22,10 @@ export function ArcadeLineChart({
   title,
   subtitle,
   data,
-  emptyMessage = "No hay partidas diarias registradas todavía.",
+  emptyMessage,
 }: ArcadeLineChartProps) {
+  const { t } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage ?? t.rankings.statsDailyEmpty;
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const gradientId = React.useId();
   const containerRef = React.useRef<HTMLDivElement | null>(null);
@@ -155,7 +158,7 @@ export function ArcadeLineChart({
           <span className="px-2.5 py-1 bg-obsidian border border-charcoal text-silver-gray">
             Promedio:{" "}
             <strong className="text-arcade-amber">
-              {avgDaily.toFixed(1)}/día
+              {avgDaily.toFixed(1)}{t.rankings.chartAvgPerDay}
             </strong>
           </span>
           {peakDay && (
@@ -171,7 +174,7 @@ export function ArcadeLineChart({
 
       {data.length === 0 ? (
         <div className="py-12 text-center text-xs font-mono text-muted-gray">
-          {emptyMessage}
+          {resolvedEmptyMessage}
         </div>
       ) : (
         <div className="space-y-2">
@@ -299,7 +302,7 @@ export function ArcadeLineChart({
               </>
             ) : (
               <span className="text-muted-gray text-[11px]">
-                Pasa el cursor sobre la línea para inspeccionar las partidas por día
+                {t.rankings.chartHoverHint}
               </span>
             )}
           </div>

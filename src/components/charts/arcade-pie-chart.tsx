@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslation } from "@/components/i18n/locale-context";
 import {
   buildPieSlices,
   type PieChartItem,
@@ -58,9 +59,11 @@ export function ArcadePieChart({
   subtitle,
   items,
   renderIcon,
-  emptyMessage = "Sin datos disponibles todavía.",
+  emptyMessage,
   valueSuffix = "",
 }: ArcadePieChartProps) {
+  const { t } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage ?? t.rankings.chartPieEmpty;
   const slices = React.useMemo(() => buildPieSlices(items), [items]);
   const total = React.useMemo(
     () => slices.reduce((sum, s) => sum + s.value, 0),
@@ -94,7 +97,7 @@ export function ArcadePieChart({
 
       {slices.length === 0 ? (
         <div className="py-12 text-center text-xs font-mono text-muted-gray">
-          {emptyMessage}
+          {resolvedEmptyMessage}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
