@@ -1,6 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { getWikiArticleBySlug, resolveWikiArticleId, WIKI_ARTICLES } from "./wiki.ts";
+import {
+  getWikiArticleBySlug,
+  getWikiArticles,
+  getWikiCategories,
+  resolveWikiArticleId,
+  WIKI_ARTICLES,
+} from "./wiki.ts";
 
 describe("wiki supporter article", () => {
   it("resolves supporter article by id and slug", () => {
@@ -38,5 +44,18 @@ describe("wiki long-tail SEO articles", () => {
       const hasLinks = article.sections.some((s) => (s.links?.length ?? 0) > 0);
       assert.ok(hasLinks, `Expected internal links in ${slug}`);
     }
+  });
+
+  it("keeps identical article slugs and categories across es and en", () => {
+    const esArticles = getWikiArticles("es");
+    const enArticles = getWikiArticles("en");
+    assert.deepEqual(
+      enArticles.map((a) => a.slug),
+      esArticles.map((a) => a.slug),
+    );
+    assert.deepEqual(
+      getWikiCategories("en").map((c) => c.id),
+      getWikiCategories("es").map((c) => c.id),
+    );
   });
 });

@@ -9,6 +9,8 @@ import {
 } from "./routing.ts";
 import { es } from "./es.ts";
 import { en } from "./en.ts";
+import { translateGenre } from "./taxonomy.ts";
+import { buildLocalizedAlternates } from "./seo.ts";
 
 function collectLeafKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   const keys: string[] = [];
@@ -92,5 +94,23 @@ describe("i18n dictionaries", () => {
       assert.ok((esVal as string).trim().length > 0, `es.${key} must be non-empty`);
       assert.ok((enVal as string).trim().length > 0, `en.${key} must be non-empty`);
     }
+  });
+});
+
+describe("i18n taxonomy and seo", () => {
+  it("translates known genres to es and en and falls back to raw value", () => {
+    assert.equal(translateGenre("Lucha", "en"), "Fighting");
+    assert.equal(translateGenre("Fighting", "es"), "Lucha");
+    assert.equal(translateGenre("Custom Genre", "en"), "Custom Genre");
+  });
+
+  it("builds hreflang alternates and canonical URL for a locale", () => {
+    const alt = buildLocalizedAlternates("/games/kof98", "en");
+    assert.equal(alt.canonical, "/en/games/kof98/");
+    assert.deepEqual(alt.languages, {
+      es: "/es/games/kof98/",
+      en: "/en/games/kof98/",
+      "x-default": "/es/games/kof98/",
+    });
   });
 });
