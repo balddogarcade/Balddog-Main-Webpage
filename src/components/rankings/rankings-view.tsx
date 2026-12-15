@@ -119,9 +119,11 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
   const [gameRows, setGameRows] = React.useState<GameLeaderRow[]>([]);
   const [followingIds, setFollowingIds] = React.useState<Set<string>>(() => new Set());
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [activeReplay, setActiveReplay] = React.useState<LatestReplayItem | null>(null);
   const [copiedReplayId, setCopiedReplayId] = React.useState<string | null>(null);
   const activeFollowingIds = user?.id ? followingIds : EMPTY_FOLLOWING_IDS;
+  const isAuthenticated = Boolean(user?.id);
 
   const selectedGame = React.useMemo(
     () => rankedGames.find((g) => g.id === selectedGameId),
@@ -186,6 +188,12 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
 
     async function load() {
       setLoading(true);
+      setLoadError(null);
+      if (mode === "global") {
+        setGlobalRows([]);
+      } else {
+        setGameRows([]);
+      }
       try {
         if (mode === "global") {
           const { data, error } = await supabase.rpc("get_global_leaderboard");
@@ -205,7 +213,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
           if (active && Array.isArray(data)) {
             const rows = data as GameLeaderRow[];
             const rowUsernames = rows.map((r) => r.username);
-            const missingReplayPaths = rows.some((r) => !r.replay_path);
+            const missingReplayPaths = isAuthenticated && rows.some((r) => !r.replay_path);
 
             const [supporters, globalPointsMap, fallbackScores] = await Promise.all([
               getSupporterUsernames(rowUsernames),
@@ -251,6 +259,9 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
         }
       } catch (err) {
         recordNonFatal(err, { area: "rankings", action: mode });
+        if (active) {
+          setLoadError("No se pudieron cargar los rankings en este momento.");
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -260,7 +271,7 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
     return () => {
       active = false;
     };
-  }, [mode, selectedGameId]);
+  }, [mode, selectedGameId, isAuthenticated]);
 
   return (
     <div className="space-y-6">
@@ -338,6 +349,10 @@ export function RankingsView({ games }: { games: PublicGame[] }) {
       ) : loading ? (
         <div className="py-12 flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-arcade-magenta" />
+        </div>
+      ) : loadError ? (
+        <div className="bg-carbon border border-charcoal p-6 text-xs font-mono text-red-400">
+          {loadError}
         </div>
       ) : mode === "global" ? (
         <div className="bg-carbon border border-charcoal divide-y divide-charcoal">
