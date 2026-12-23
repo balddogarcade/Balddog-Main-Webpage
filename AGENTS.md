@@ -110,10 +110,10 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 
 ---
 
-## 8. Pagos y Membresía Supporter (Flow Chile)
+## 8. Donaciones Cripto Directas y Supporter Vitalicio (`👑`)
 
-- **Documentación:** Consulta [docs/FLOW_SUBSCRIPTION.md](file:///media/carlos/DATA1/DEV/Balddog-Main-Webpage/docs/FLOW_SUBSCRIPTION.md) para el flujo de abonos mensuales acumulables (`POST /payment/create`, `$5.000 CLP / mes`, acreditación idempotente en `creditSupporterPaymentFromToken()` y cron diario `.github/workflows/flow-expire-cron.yml` protegido con `FLOW_CRON_SECRET`).
-- **Invariante de Seguridad:** **NUNCA** expongas `FLOW_API_SECRET`, `FLOW_CRON_SECRET` ni `SUPABASE_SERVICE_ROLE_KEY` en componentes cliente (`"use client"`) ni en commits; toda firma `HMAC-SHA256` (`crypto.subtle`) y escritura en `flow_*` se ejecuta en `functions/api/flow/*` y `functions/_lib/flow-sync.ts`.
+- **Documentación:** Consulta [docs/CRYPTO_DONATIONS.md](file:///media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage/docs/CRYPTO_DONATIONS.md) para el catálogo de las 18 redes, direcciones oficiales, watcher periódico en GitHub Actions (`.github/workflows/donations-watcher.yml`), notificación a `bald.dog.arcade@gmail.com` y autenticación Web3 (SIWE).
+- **Invariante de Seguridad:** **NUNCA** expongas `SUPABASE_SERVICE_ROLE_KEY` ni `RESEND_API_KEY` en componentes cliente (`"use client"`). El flujo legacy de Flow Chile fue purgado completamente.
 - **Rutas Dinámicas Estáticas:** Las rutas infinitas (`/u/*`, `/replays/*`, `/room/*`, y fallback `/games/*`) se sirven mediante `functions/{u,replays,room,games}/[[path]].ts` (`functions/_lib/spa-fallback.ts`) usando `env.ASSETS.fetch()`.
 - **Insignia `👑` Global:** Usa `<UsernameWithBadge />` (`src/components/ui/username-with-badge.tsx`) y `getSupporterUsernames()` (`src/lib/supporters.ts`, vía RPC `get_supporter_usernames`) en cualquier vista nueva que muestre nombres de usuario.
 

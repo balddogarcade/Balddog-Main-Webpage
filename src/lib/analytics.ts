@@ -176,7 +176,7 @@ export function trackShare(
 
 export function trackAuth(
   action: "login" | "sign_up" | "logout" | "password_reset",
-  provider: "google" | "email" | "session"
+  provider: "google" | "email" | "session" | "web3"
 ): void {
   const eventName =
     action === "login" || action === "sign_up" ? action : `auth_${action}`;

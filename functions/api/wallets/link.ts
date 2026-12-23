@@ -4,16 +4,27 @@ import {
   type PagesContext,
   type PagesEnv,
 } from "../../_lib/env";
-import {
-  getSupabaseAdminHeaders,
-  getSupabaseConfig,
-  getSupabaseUserFromRequest,
-} from "../../_lib/supabase-rest";
+import { getSupabaseUserFromRequest } from "../../_lib/supabase-rest";
 import {
   isValidWalletAddress,
   normalizeWalletAddress,
   type LinkableChainFamily,
 } from "../../../src/lib/donations/address-validation";
+
+function getAdminConfig(env: PagesEnv): { url: string; key: string } | null {
+  const url = (env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
+  const key = env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!url || !key) return null;
+  return { url, key };
+}
+
+function getAdminHeaders(key: string): Record<string, string> {
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    "Content-Type": "application/json",
+  };
+}
 
 const VALID_FAMILIES = new Set<LinkableChainFamily>([
   "evm",
@@ -90,11 +101,11 @@ export async function onRequestPost(
     }
   }
 
-  const cfg = getSupabaseConfig(env);
+  const cfg = getAdminConfig(env);
   if (!cfg) {
     return jsonResponse({ error: "Configuración de Supabase faltante" }, 500);
   }
-  const headers = getSupabaseAdminHeaders(cfg);
+  const headers = getAdminHeaders(cfg.key);
 
   // Check if wallet is already linked to another account
   const existingRes = await fetch(
@@ -165,7 +176,7 @@ export async function onRequestDelete(
     return jsonResponse({ error: "Falta parámetro id" }, 400);
   }
 
-  const cfg = getSupabaseConfig(env);
+  const cfg = getAdminConfig(env);
   if (!cfg) {
     return jsonResponse({ error: "Configuración de Supabase faltante" }, 500);
   }
@@ -174,7 +185,7 @@ export async function onRequestDelete(
     `${cfg.url}/rest/v1/user_wallets?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(user.id)}`,
     {
       method: "DELETE",
-      headers: getSupabaseAdminHeaders(cfg),
+      headers: getAdminHeaders(cfg.key),
     }
   );
 
