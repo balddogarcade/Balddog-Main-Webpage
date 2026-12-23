@@ -68,6 +68,6 @@ test("resolveAcceptLanguageLocale and resolveLegacyRedirectPath handle legacy ro
     "/en/wiki/primeros-pasos/"
   );
   assert.equal(resolveLegacyRedirectPath("/es/games/", "en"), null);
-  assert.equal(resolveLegacyRedirectPath("/api/flow/subscribe", "en"), null);
+  assert.equal(resolveLegacyRedirectPath("/api/wallets/link", "en"), null);
   assert.equal(resolveLegacyRedirectPath("/", "en"), null);
 });

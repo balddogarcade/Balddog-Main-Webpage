@@ -7,12 +7,9 @@ export interface PagesEnv {
   SUPABASE_ANON_KEY?: string;
   NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  FLOW_API_URL?: string;
-  FLOW_API_KEY?: string;
-  FLOW_API_SECRET?: string;
-  FLOW_CRON_SECRET?: string;
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
+  DONATION_ADMIN_EMAIL?: string;
 }
 
 export interface PagesContext<E = PagesEnv> {

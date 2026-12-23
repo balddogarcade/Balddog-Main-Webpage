@@ -88,39 +88,11 @@ export async function sendSupporterThankYouEmail(
   const html = wrapArcadeEmailLayout(
     "👑 ¡Gracias por apoyar a bald.dog ARCADE!",
     `<p>Hola <strong>${username}</strong>,</p>
-     <p>Tu suscripción mensual voluntaria de <strong>$5.000 CLP / mes</strong> ha quedado activa.</p>
-     <p>A partir de ahora verás la insignia visual <strong>👑</strong> junto a tu nombre de usuario en toda la plataforma como reconocimiento por apoyar el proyecto.</p>
-     <p>Recuerda que puedes revisar tus cobros o cancelar la renovación en cualquier momento desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
+     <p>Hemos recibido tu donación cripto voluntaria para apoyar el proyecto.</p>
+     <p>Tu insignia visual <strong>👑 Supporter</strong> ha quedado activa <strong>para siempre</strong> junto a tu nombre de usuario en toda la plataforma.</p>
+     <p>Puedes ver tu historial y gestionar tus billeteras vinculadas desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
   );
-  return sendResendEmail(to, "👑 ¡Gracias por ser Supporter de bald.dog!", html);
-}
-
-export async function sendSupporterPaymentFailedEmail(
-  to: string,
-  username: string
-): Promise<SendEmailResult> {
-  const html = wrapArcadeEmailLayout(
-    "Aviso sobre tu suscripción Supporter en bald.dog",
-    `<p>Hola <strong>${username}</strong>,</p>
-     <p>No pudimos procesar el cobro automático de tu suscripción mensual (<strong>$5.000 CLP</strong>).</p>
-     <p>Flow realizará reintentos automáticos en los próximos días. Mientras tanto, tu insignia <strong>👑</strong> seguirá activa. Si necesitas cambiar tu tarjeta, puedes hacerlo desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
-  );
-  return sendResendEmail(to, "Problema con la renovación de tu apoyo en bald.dog", html);
-}
-
-export async function sendSupporterCanceledEmail(
-  to: string,
-  username: string,
-  periodEndFormatted: string
-): Promise<SendEmailResult> {
-  const html = wrapArcadeEmailLayout(
-    "Suscripción cancelada en bald.dog",
-    `<p>Hola <strong>${username}</strong>,</p>
-     <p>Confirmamos la cancelación de la renovación automática de tu suscripción Supporter.</p>
-     <p>Mantendrás tu insignia visual <strong>👑</strong> hasta el final del período ya pagado (<strong>${periodEndFormatted}</strong>).</p>
-     <p>¡Muchas gracias por haber apoyado a bald.dog ARCADE!</p>`
-  );
-  return sendResendEmail(to, "Confirmación de cancelación — bald.dog", html);
+  return sendResendEmail(to, "👑 ¡Gracias por ser Supporter vitalicio de bald.dog!", html);
 }
 
 export async function sendWelcomeEmail(

@@ -87,45 +87,70 @@ function wrapArcadeEmailLayout(title: string, bodyHtml: string): string {
 export async function sendSupporterThankYouEmail(
   env: PagesEnv,
   to: string,
-  username: string
+  username: string,
+  details?: {
+    networkLabel?: string;
+    amountFormatted?: string;
+    assetSymbol?: string;
+    explorerUrl?: string;
+  }
 ): Promise<SendEmailResult> {
+  const txLine =
+    details?.amountFormatted && details?.assetSymbol
+      ? `<p>Hemos detectado tu donación voluntaria de <strong>${details.amountFormatted} ${details.assetSymbol}</strong>${details.networkLabel ? ` en <strong>${details.networkLabel}</strong>` : ""}.</p>`
+      : `<p>Hemos recibido tu donación voluntaria para apoyar el proyecto.</p>`;
+  const explorerLine = details?.explorerUrl
+    ? `<p><a href="${details.explorerUrl}" style="color:#f59e0b;">Ver transacción en el explorador de bloques</a></p>`
+    : "";
+
   const html = wrapArcadeEmailLayout(
     "👑 ¡Gracias por apoyar a bald.dog ARCADE!",
     `<p>Hola <strong>${username}</strong>,</p>
-     <p>Tu suscripción mensual voluntaria de <strong>$5.000 CLP / mes</strong> ha quedado activa.</p>
-     <p>A partir de ahora verás la insignia visual <strong>👑</strong> junto a tu nombre de usuario en toda la plataforma como reconocimiento por apoyar el proyecto.</p>
-     <p>Recuerda que puedes revisar tus cobros o cancelar la renovación en cualquier momento desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
+     ${txLine}
+     <p>Tu insignia visual <strong>👑 Supporter</strong> ha quedado activa <strong>para siempre</strong> junto a tu nombre de usuario en toda la plataforma.</p>
+     ${explorerLine}
+     <p>Puedes ver tu historial de donaciones y gestionar tus billeteras vinculadas desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
   );
-  return sendResendEmail(env, to, "👑 ¡Gracias por ser Supporter de bald.dog!", html);
+  return sendResendEmail(env, to, "👑 ¡Gracias por ser Supporter vitalicio de bald.dog!", html);
 }
 
-export async function sendSupporterPaymentFailedEmail(
+export async function sendAdminDonationNotificationEmail(
   env: PagesEnv,
-  to: string,
-  username: string
+  params: {
+    networkLabel: string;
+    amountFormatted: string;
+    assetSymbol: string;
+    fromAddress: string | null;
+    toAddress: string;
+    txHash: string;
+    explorerUrl: string;
+    matchedUsername: string | null;
+  }
 ): Promise<SendEmailResult> {
-  const html = wrapArcadeEmailLayout(
-    "⚠️ Problema con tu cobro de Supporter",
-    `<p>Hola <strong>${username}</strong>,</p>
-     <p>No pudimos procesar la renovación de tu aporte mensual voluntario en Flow.</p>
-     <p>Puedes actualizar tu tarjeta o revisar el estado de tu membresía desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
-  );
-  return sendResendEmail(env, to, "⚠️ No pudimos procesar tu cobro Supporter en bald.dog", html);
-}
+  const adminEmail = env.DONATION_ADMIN_EMAIL || "bald.dog.arcade@gmail.com";
+  const donorLine = params.matchedUsername
+    ? `<strong>${params.matchedUsername}</strong> (Insignia 👑 vitalicia asignada)`
+    : "<em>Donación anónima (sin cuenta asociada)</em>";
 
-export async function sendSupporterCanceledEmail(
-  env: PagesEnv,
-  to: string,
-  username: string,
-  periodEndFormatted: string
-): Promise<SendEmailResult> {
   const html = wrapArcadeEmailLayout(
-    "Tu suscripción Supporter fue cancelada",
-    `<p>Hola <strong>${username}</strong>,</p>
-     <p>Hemos cancelado la renovación automática de tu aporte Supporter.</p>
-     <p>Conservarás tu insignia <strong>👑</strong> activa hasta el <strong>${periodEndFormatted}</strong>. ¡Muchas gracias por haber apoyado a bald.dog ARCADE!</p>`
+    `💰 Nueva donación recibida: ${params.amountFormatted} ${params.assetSymbol}`,
+    `<p>Se detectó una nueva donación en <strong>${params.networkLabel}</strong>.</p>
+     <ul style="line-height:1.8;padding-left:18px;color:#e5e7eb;">
+       <li><strong>Monto:</strong> ${params.amountFormatted} ${params.assetSymbol}</li>
+       <li><strong>Red:</strong> ${params.networkLabel}</li>
+       <li><strong>Usuario:</strong> ${donorLine}</li>
+       <li><strong>Remitente:</strong> <code>${params.fromAddress || "N/A"}</code></li>
+       <li><strong>Destino:</strong> <code>${params.toAddress}</code></li>
+       <li><strong>Hash:</strong> <code>${params.txHash}</code></li>
+     </ul>
+     <p><a href="${params.explorerUrl}" style="color:#f59e0b;">Abrir transacción en el explorador →</a></p>`
   );
-  return sendResendEmail(env, to, "Confirmación de cancelación Supporter — bald.dog", html);
+  return sendResendEmail(
+    env,
+    adminEmail,
+    `[bald.dog] Donación recibida: ${params.amountFormatted} ${params.assetSymbol} (${params.networkLabel})`,
+    html
+  );
 }
 
 export async function sendWelcomeEmail(
