@@ -116,33 +116,56 @@ export function SupporterTab({
     return DONATION_NETWORKS;
   }, [groupFilter]);
 
+  const fetchSupporterData = React.useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    const [walletsRes, donationsRes] = await Promise.all([
+      supabase
+        .from("user_wallets")
+        .select("id,chain_family,address,verified_signature,label,created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("crypto_donations")
+        .select("id,network,asset_symbol,amount_formatted,tx_hash,tx_timestamp,created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(30),
+    ]);
+    return {
+      wallets: (walletsRes.data as UserWalletRow[] | null) ?? [],
+      donations: (donationsRes.data as CryptoDonationRow[] | null) ?? [],
+    };
+  }, [userId]);
+
   const loadData = React.useCallback(async () => {
     setLoadingData(true);
     try {
-      const supabase = getSupabaseBrowserClient();
-      const [walletsRes, donationsRes] = await Promise.all([
-        supabase
-          .from("user_wallets")
-          .select("id,chain_family,address,verified_signature,label,created_at")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("crypto_donations")
-          .select("id,network,asset_symbol,amount_formatted,tx_hash,tx_timestamp,created_at")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(30),
-      ]);
-      setWallets((walletsRes.data as UserWalletRow[] | null) ?? []);
-      setDonations((donationsRes.data as CryptoDonationRow[] | null) ?? []);
+      const data = await fetchSupporterData();
+      setWallets(data.wallets);
+      setDonations(data.donations);
     } finally {
       setLoadingData(false);
     }
-  }, [userId]);
+  }, [fetchSupporterData]);
 
   React.useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let cancelled = false;
+    void fetchSupporterData()
+      .then((data) => {
+        if (!cancelled) {
+          setWallets(data.wallets);
+          setDonations(data.donations);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingData(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchSupporterData]);
 
   async function handleCopy(text: string, id: string) {
     try {
@@ -332,61 +355,63 @@ export function SupporterTab({
         </div>
       </div>
 
-      {/* Network Selector + Active Address & QR */}
-      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
-            {isEn ? "Official Donation Addresses (18 Networks)" : "Direcciones Oficiales de Donación (18 Redes)"}
-          </h3>
-          <div className="flex items-center gap-1.5">
-            {(
-              [
-                ["all", isEn ? "All (18)" : "Todas (18)"],
-                ["evm", "EVM (10)"],
-                ["non-evm", isEn ? "Other (8)" : "Otras (8)"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setGroupFilter(id)}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors ${
-                  groupFilter === id
-                    ? "border-arcade-amber bg-arcade-amber/15 text-arcade-amber"
-                    : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+      {/* Split Screen: Official Donation Addresses & Linked Wallets */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Network Selector + Active Address & QR */}
+        <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+              {isEn ? "Official Donation Addresses (18 Networks)" : "Direcciones Oficiales de Donación (18 Redes)"}
+            </h3>
+            <div className="flex items-center gap-1.5">
+              {(
+                [
+                  ["all", isEn ? "All (18)" : "Todas (18)"],
+                  ["evm", "EVM (10)"],
+                  ["non-evm", isEn ? "Other (8)" : "Otras (8)"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setGroupFilter(id)}
+                  className={`cursor-pointer px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors ${
+                    groupFilter === id
+                      ? "border-arcade-amber bg-arcade-amber/15 text-arcade-amber"
+                      : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Network Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-          {visibleNetworks.map((net) => {
-            const active = net.id === selectedNetwork.id;
-            return (
-              <button
-                key={net.id}
-                type="button"
-                onClick={() => setSelectedNetworkId(net.id)}
-                className={`flex items-center gap-2 px-3 py-2.5 border text-left transition-colors ${
-                  active
-                    ? "border-arcade-amber bg-arcade-amber/10 text-pure-white"
-                    : "border-charcoal bg-obsidian text-silver-gray hover:border-steel hover:text-pure-white"
-                }`}
-              >
-                <CryptoNetworkIcon iconKey={net.iconKey} size={20} className="shrink-0" />
-                <span className="text-xs font-mono truncate">{net.name}</span>
-              </button>
-            );
-          })}
-        </div>
+          {/* Network Pills */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {visibleNetworks.map((net) => {
+              const active = net.id === selectedNetwork.id;
+              return (
+                <button
+                  key={net.id}
+                  type="button"
+                  onClick={() => setSelectedNetworkId(net.id)}
+                  className={`cursor-pointer flex items-center gap-2 px-3 py-2.5 border text-left transition-colors ${
+                    active
+                      ? "border-arcade-amber bg-arcade-amber/10 text-pure-white"
+                      : "border-charcoal bg-obsidian text-silver-gray hover:border-steel hover:text-pure-white"
+                  }`}
+                >
+                  <CryptoNetworkIcon iconKey={net.iconKey} size={20} className="shrink-0" />
+                  <span className="text-xs font-mono truncate">{net.name}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Selected Network Details */}
-        <div className="bg-obsidian border border-charcoal p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div className="md:col-span-8 space-y-4 min-w-0">
+          {/* Selected Network Details */}
+          <div className="bg-obsidian border border-charcoal p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12 gap-5 items-center">
+            <div className="sm:col-span-8 lg:col-span-1 xl:col-span-8 space-y-4 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <CryptoNetworkIcon iconKey={selectedNetwork.iconKey} size={32} />
               <div>
@@ -437,7 +462,7 @@ export function SupporterTab({
                 <button
                   type="button"
                   onClick={() => void handleCopy(selectedNetwork.address, selectedNetwork.id)}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 bg-pure-white text-pure-black hover:bg-silver-gray text-xs font-display font-bold uppercase tracking-wider transition-colors"
+                  className="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 bg-pure-white text-pure-black hover:bg-silver-gray text-xs font-display font-bold uppercase tracking-wider transition-colors"
                 >
                   {copiedId === selectedNetwork.id ? (
                     <>
@@ -474,8 +499,8 @@ export function SupporterTab({
           </div>
 
           {/* QR Code */}
-          <div className="md:col-span-4 flex flex-col items-center justify-center gap-2 p-4 bg-pure-white text-pure-black">
-            <QRCodeSVG value={selectedNetwork.address} size={156} level="M" />
+          <div className="sm:col-span-4 lg:col-span-1 xl:col-span-4 flex flex-col items-center justify-center gap-2 p-3.5 bg-pure-white text-pure-black">
+            <QRCodeSVG value={selectedNetwork.address} size={140} level="M" />
             <span className="text-[10px] font-mono uppercase tracking-wider text-pure-black/80 text-center">
               {selectedNetwork.name} ({selectedNetwork.nativeSymbol})
             </span>
@@ -484,10 +509,10 @@ export function SupporterTab({
       </div>
 
       {/* Optional Wallet Linking Section */}
-      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5">
+      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-arcade-amber" />
+            <Wallet className="h-4 w-4 text-arcade-amber shrink-0" />
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
               {isEn
                 ? "Linked Wallets (Optional — for 👑 Supporter Badge)"
@@ -498,7 +523,7 @@ export function SupporterTab({
             <button
               type="button"
               onClick={() => disconnect()}
-              className="text-[11px] font-mono text-muted-gray hover:text-pure-white underline"
+              className="cursor-pointer text-[11px] font-mono text-muted-gray hover:text-pure-white underline"
             >
               {isEn ? "Disconnect" : "Desconectar"} ({shortenAddress(connectedEvmAddress)})
             </button>
@@ -511,7 +536,7 @@ export function SupporterTab({
             type="button"
             disabled={walletBusy || isConnecting || isSigning}
             onClick={() => void handleLinkConnectedEvm()}
-            className="inline-flex items-center gap-2 bg-arcade-amber text-pure-black hover:bg-amber-400 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
+            className="cursor-pointer inline-flex items-center gap-2 bg-arcade-amber text-pure-black hover:bg-amber-400 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {(walletBusy || isConnecting || isSigning) && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -535,7 +560,7 @@ export function SupporterTab({
           <select
             value={linkFamily}
             onChange={(e) => setLinkFamily(e.target.value as LinkableChainFamily)}
-            className="sm:col-span-3 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
+            className="sm:col-span-5 cursor-pointer bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
           >
             {LINKABLE_CHAIN_FAMILIES.filter((f) => f.id !== "evm").map((f) => (
               <option key={f.id} value={f.id}>
@@ -545,25 +570,25 @@ export function SupporterTab({
           </select>
           <input
             type="text"
+            value={linkLabel}
+            onChange={(e) => setLinkLabel(e.target.value)}
+            placeholder={isEn ? "Label (optional)" : "Etiqueta (opcional)"}
+            className="sm:col-span-7 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
+          />
+          <input
+            type="text"
             value={linkAddress}
             onChange={(e) => setLinkAddress(e.target.value)}
             placeholder={
               LINKABLE_CHAIN_FAMILIES.find((f) => f.id === linkFamily)?.placeholder ??
               "Address"
             }
-            className="sm:col-span-5 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
-          />
-          <input
-            type="text"
-            value={linkLabel}
-            onChange={(e) => setLinkLabel(e.target.value)}
-            placeholder={isEn ? "Label (optional)" : "Etiqueta (opcional)"}
-            className="sm:col-span-2 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
+            className="sm:col-span-9 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
           />
           <button
             type="submit"
             disabled={walletBusy || !linkAddress.trim()}
-            className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 bg-obsidian border border-steel hover:bg-graphite px-3 py-2 text-xs font-display font-bold uppercase text-pure-white disabled:opacity-50"
+            className="sm:col-span-3 cursor-pointer inline-flex items-center justify-center gap-1.5 bg-obsidian border border-steel hover:bg-graphite px-3 py-2 text-xs font-display font-bold uppercase text-pure-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{isEn ? "Add" : "Añadir"}</span>
@@ -605,7 +630,7 @@ export function SupporterTab({
                 <button
                   type="button"
                   onClick={() => void handleRemoveWallet(w.id)}
-                  className="text-muted-gray hover:text-arcade-magenta p-1"
+                  className="cursor-pointer text-muted-gray hover:text-arcade-magenta p-1"
                   aria-label="Remove wallet"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -620,6 +645,7 @@ export function SupporterTab({
               : "Aún no tienes billeteras vinculadas. Recuerda: igualmente puedes donar de forma anónima sin vincular nada."}
           </p>
         ) : null}
+        </div>
       </div>
 
       {/* Donation History */}
@@ -631,7 +657,7 @@ export function SupporterTab({
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-silver-gray hover:text-pure-white"
+            className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-mono text-silver-gray hover:text-pure-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingData ? "animate-spin" : ""}`} />
             <span>{isEn ? "Refresh" : "Actualizar"}</span>
