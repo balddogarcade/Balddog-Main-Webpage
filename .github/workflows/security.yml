@@ -45,12 +45,13 @@ jobs:
 
       - name: Upload Trivy scan results to GitHub Security
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        if: always()
+        if: always() && github.event.repository.private == false
         with:
           sarif_file: trivy-results.sarif
 
   scorecard:
     name: OpenSSF Scorecard
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       security-events: write
@@ -76,6 +77,7 @@ jobs:
 
   codeql:
     name: CodeQL Analysis (JavaScript / TypeScript)
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       security-events: write
