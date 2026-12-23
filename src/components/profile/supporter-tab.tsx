@@ -356,9 +356,9 @@ export function SupporterTab({
       </div>
 
       {/* Split Screen: Official Donation Addresses & Linked Wallets */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Network Selector + Active Address & QR */}
-        <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5 min-w-0">
+        <div className="lg:col-span-7 bg-carbon border border-charcoal p-5 sm:p-6 space-y-5 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
               {isEn ? "Official Donation Addresses (18 Networks)" : "Direcciones Oficiales de Donación (18 Redes)"}
@@ -509,7 +509,7 @@ export function SupporterTab({
       </div>
 
       {/* Optional Wallet Linking Section */}
-      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5 min-w-0">
+      <div className="lg:col-span-5 bg-carbon border border-charcoal p-5 sm:p-6 space-y-5 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Wallet className="h-4 w-4 text-arcade-amber shrink-0" />
