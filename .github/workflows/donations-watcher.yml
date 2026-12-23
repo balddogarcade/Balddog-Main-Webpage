@@ -1,0 +1,58 @@
+name: Crypto Donations Watcher
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      network:
+        description: "Optional single network ID (e.g. base, bitcoin, solana)"
+        required: false
+        type: string
+      dry_run:
+        description: "Run without writing to Supabase or sending emails"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: donations-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run multi-chain donations watcher
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          DONATION_ADMIN_EMAIL: bald.dog.arcade@gmail.com
+          TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          SUBSCAN_API_KEY: ${{ secrets.SUBSCAN_API_KEY }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ inputs.network }}" ]; then
+            ARGS="$ARGS --network=${{ inputs.network }}"
+          fi
+          npx tsx scripts/donations-watcher/index.ts $ARGS
