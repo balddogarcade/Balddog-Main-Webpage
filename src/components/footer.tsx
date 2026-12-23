@@ -22,7 +22,7 @@ export function Footer() {
   const homeHref = localizePath("/", locale);
   const statsHref = localizePath("/#stats", locale);
   const topDownloadsHref = localizePath("/#top-downloads", locale);
-  const downloadHref = localizePath("/#download", locale);
+  const mobileHref = localizePath("/#mobile", locale);
   const philosophyHref = localizePath("/#philosophy", locale);
   const privacyHref = localizePath("/privacy", locale);
   const termsHref = localizePath("/terms", locale);
@@ -146,8 +146,8 @@ export function Footer() {
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink source="footer" href={downloadHref} className="hover:text-pure-white transition-colors">
-                  {t.footer.navDownload}
+                <TrackedLink source="footer" href={mobileHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.navMobileWeb}
                 </TrackedLink>
               </li>
               <li>

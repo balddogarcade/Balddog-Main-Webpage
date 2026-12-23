@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Gamepad2, Loader2, Trophy } from "lucide-react";
-import { AndroidIcon } from "@/components/icons";
+import { Gamepad2, Loader2, Smartphone, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { TrackedLink } from "@/components/tracked-link";
@@ -138,10 +137,10 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
-              <TrackedLink href="#download" source="hero_cta" label={t.home.hero.downloadApk}>
+              <TrackedLink href="#mobile" source="hero_cta" label={t.home.hero.mobileWeb}>
                 <Button variant="default" size="lg" className="gap-3 w-full sm:w-auto h-12 px-7 text-base">
-                  <AndroidIcon className="h-5 w-5" />
-                  <span>{t.home.hero.downloadApk}</span>
+                  <Smartphone className="h-5 w-5" />
+                  <span>{t.home.hero.mobileWeb}</span>
                 </Button>
               </TrackedLink>
               <TrackedLink href={localizePath("/games", locale)} source="hero_cta" label={t.home.hero.play}>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { HomeLiveSections } from "@/components/home-live-sections";
-import { DownloadSection } from "@/components/download-section";
+import { MobileWebSection } from "@/components/mobile-web-section";
 import { Philosophy } from "@/components/philosophy";
 import { Footer } from "@/components/footer";
 import { getPublicArcadeStats } from "@/lib/arcade-stats";
@@ -38,7 +38,7 @@ export default async function LocalizedHome() {
       <Navbar transparentOnTop />
       <main className="flex-1">
         <HomeLiveSections initialStats={stats} />
-        <DownloadSection />
+        <MobileWebSection />
         <Philosophy />
       </main>
       <Footer />

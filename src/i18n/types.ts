@@ -62,7 +62,7 @@ export interface Dictionary {
     navHome: string;
     navStats: string;
     navRankings: string;
-    navDownload: string;
+    navMobileWeb: string;
     navPhilosophy: string;
     legalTitle: string;
     privacyPolicy: string;
@@ -113,7 +113,7 @@ export interface Dictionary {
       slogan: string;
       headline: string;
       description: string;
-      downloadApk: string;
+      mobileWeb: string;
       play: string;
       rankings1cc: string;
       loadingStatsAria: string;
@@ -132,26 +132,33 @@ export interface Dictionary {
       metricAvgPerMatch: string;
       metricLiveTelemetry: string;
     };
-    download: {
+    mobileWeb: {
       badge: string;
       heading: string;
-      descriptionPrefix: string;
-      descriptionSuffix: string;
+      description: string;
       scanWithPhone: string;
-      apkSpecsLine: string;
-      downloadApk: string;
-      viewReleaseGithub: string;
-      verificationLine: string;
-      buildSpecsTitle: string;
-      changelog: string;
-      specAppId: string;
-      specArch: string;
-      specApkSize: string;
-      specMinAndroid: string;
-      specNativeCore: string;
-      specRetroEngine: string;
-      specDistribution: string;
-      specLicense: string;
+      platformLine: string;
+      openCatalog: string;
+      viewRankings: string;
+      highlightsLine: string;
+      specsTitle: string;
+      browseGames: string;
+      specEngine: string;
+      specEngineValue: string;
+      specRendering: string;
+      specRenderingValue: string;
+      specTouchControls: string;
+      specTouchControlsValue: string;
+      specSensitivity: string;
+      specSensitivityValue: string;
+      specCustomization: string;
+      specCustomizationValue: string;
+      specAudio: string;
+      specAudioValue: string;
+      specControllers: string;
+      specControllersValue: string;
+      specAccess: string;
+      specAccessValue: string;
     };
     philosophy: {
       badge: string;

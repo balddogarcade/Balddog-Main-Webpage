@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Replaced `DownloadSection` (`src/components/download-section.tsx`) with `MobileWebSection` (`src/components/mobile-web-section.tsx`, `#mobile`) to retire Android APK promotion and highlight the mobile browser experience (8-way touch stick, deadzone/haptics sensitivity, scale/opacity/layout customization, WebGL2 60 FPS, FBNeo WASM, AudioWorklet, Bluetooth/USB Gamepad API, and QR link to the localized web catalog).
+- Updated `Hero` (`src/components/hero.tsx`), `Footer` (`src/components/footer.tsx`), and ES/EN i18n dictionaries (`src/i18n/types.ts`, `src/i18n/es.ts`, `src/i18n/en.ts`) so the primary CTA scrolls to `#mobile` while keeping the catalog CTA pointing to `/games`, removing Android app mentions from the Hero and footer navigation link.
+
 ## [0.6.8] - 2026-12-15
 
 ### Fixed
