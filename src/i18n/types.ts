@@ -105,6 +105,8 @@ export interface Dictionary {
     errorPasswordMin: string;
     errorAuthGeneric: string;
     errorResendGeneric: string;
+    errorCaptchaRequired: string;
+    errorCaptchaFailed: string;
   };
   home: {
     hero: {

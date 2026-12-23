@@ -10,6 +10,7 @@ export interface PagesEnv {
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
   DONATION_ADMIN_EMAIL?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 export interface PagesContext<E = PagesEnv> {

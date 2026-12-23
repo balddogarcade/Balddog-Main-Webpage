@@ -10,6 +10,10 @@ import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { measureAsync } from "@/lib/performance";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
+import {
+  isTurnstileEnabled,
+  TurnstileWidget,
+} from "@/components/auth/turnstile-widget";
 
 export function AuthModal() {
   const { locale, t } = useTranslation();
@@ -27,23 +31,51 @@ export function AuthModal() {
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [infoMsg, setInfoMsg] = React.useState<string | null>(null);
   const [pendingConfirmEmail, setPendingConfirmEmail] = React.useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null);
+  const [captchaResetSignal, setCaptchaResetSignal] = React.useState(0);
+
+  const resetCaptcha = React.useCallback(() => {
+    setCaptchaToken(null);
+    setCaptchaResetSignal((n) => n + 1);
+  }, []);
+
+  const verifyCaptchaIfEnabled = React.useCallback(async (): Promise<boolean> => {
+    if (!isTurnstileEnabled) return true;
+    if (!captchaToken) {
+      setErrorMsg(t.auth.errorCaptchaRequired);
+      return false;
+    }
+    const res = await fetch("/api/auth/verify-captcha", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: captchaToken }),
+    });
+    if (!res.ok) {
+      setErrorMsg(t.auth.errorCaptchaFailed);
+      resetCaptcha();
+      return false;
+    }
+    return true;
+  }, [captchaToken, resetCaptcha, t.auth.errorCaptchaFailed, t.auth.errorCaptchaRequired]);
 
   const switchMode = React.useCallback(
     (nextMode: "login" | "register" | "recovery") => {
       setErrorMsg(null);
       setInfoMsg(null);
       setPendingConfirmEmail(null);
+      resetCaptcha();
       setAuthModalMode(nextMode);
     },
-    [setAuthModalMode]
+    [resetCaptcha, setAuthModalMode]
   );
 
   const handleClose = React.useCallback(() => {
     setErrorMsg(null);
     setInfoMsg(null);
     setPendingConfirmEmail(null);
+    resetCaptcha();
     closeAuthModal();
-  }, [closeAuthModal]);
+  }, [closeAuthModal, resetCaptcha]);
 
   if (!isAuthModalOpen) return null;
 
@@ -124,6 +156,12 @@ export function AuthModal() {
 
     setSubmitting(true);
     try {
+      const captchaOk = await verifyCaptchaIfEnabled();
+      if (!captchaOk) {
+        setSubmitting(false);
+        return;
+      }
+
       const supabase = getSupabaseBrowserClient();
 
       if (authModalMode === "recovery") {
@@ -188,6 +226,7 @@ export function AuthModal() {
     } catch (err) {
       recordNonFatal(err, { area: "auth_modal", action: authModalMode });
       setErrorMsg(err instanceof Error ? err.message : t.auth.errorAuthGeneric);
+      resetCaptcha();
     } finally {
       setSubmitting(false);
     }
@@ -416,9 +455,26 @@ export function AuthModal() {
                 </p>
               )}
 
+              <TurnstileWidget
+                resetSignal={captchaResetSignal}
+                onSuccess={(token) => {
+                  setCaptchaToken(token);
+                  setErrorMsg((prev) =>
+                    prev === t.auth.errorCaptchaRequired || prev === t.auth.errorCaptchaFailed
+                      ? null
+                      : prev
+                  );
+                }}
+                onExpire={() => setCaptchaToken(null)}
+                onError={() => {
+                  setCaptchaToken(null);
+                  setErrorMsg(t.auth.errorCaptchaFailed);
+                }}
+              />
+
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || (isTurnstileEnabled && !captchaToken)}
                 className="w-full inline-flex items-center justify-center gap-2 bg-obsidian border border-steel hover:bg-graphite text-pure-white px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
               >
                 {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

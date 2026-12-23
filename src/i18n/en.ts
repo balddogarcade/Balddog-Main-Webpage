@@ -117,6 +117,8 @@ export const en: Dictionary = {
     errorPasswordMin: "Password must be at least 6 characters.",
     errorAuthGeneric: "Authentication error.",
     errorResendGeneric: "Could not resend confirmation email.",
+    errorCaptchaRequired: "Complete the security verification to continue.",
+    errorCaptchaFailed: "Security verification expired or failed. Please try again.",
   },
   home: {
     hero: {
