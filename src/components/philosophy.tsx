@@ -4,8 +4,8 @@ import * as React from "react";
 import Image from "next/image";
 import {
   BookOpen,
-  CalendarClock,
   Crown,
+  Infinity as InfinityIcon,
   Server,
   ShieldCheck,
   Trophy,
@@ -13,6 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TrackedLink } from "@/components/tracked-link";
+import { CryptoNetworkIcon } from "@/components/donations/crypto-icon";
+import { DONATION_NETWORKS } from "@/lib/donations/networks";
 import { getArcadeRank } from "@/lib/arcade-profile";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
@@ -44,7 +46,7 @@ export function Philosophy() {
       description: t.home.philosophy.highlightFairDesc,
     },
     {
-      icon: CalendarClock,
+      icon: InfinityIcon,
       iconColor: "text-arcade-magenta",
       title: t.home.philosophy.highlightFlexTitle,
       description: t.home.philosophy.highlightFlexDesc,
@@ -122,6 +124,18 @@ export function Philosophy() {
                   </div>
                 );
               })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {DONATION_NETWORKS.map((net) => (
+                <span
+                  key={net.id}
+                  title={net.name}
+                  className="inline-flex items-center justify-center h-8 w-8 bg-obsidian/80 border border-charcoal"
+                >
+                  <CryptoNetworkIcon iconKey={net.iconKey} size={18} />
+                </span>
+              ))}
             </div>
 
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-2">

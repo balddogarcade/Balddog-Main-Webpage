@@ -20,6 +20,9 @@ export interface MyProfile {
   total_play_seconds: number;
   email_verified: boolean;
   welcome_email_sent: boolean;
+  is_supporter?: boolean;
+  supporter_since?: string | null;
+  wallet_address?: string | null;
 }
 
 export type AuthModalMode = "login" | "register" | "recovery";
@@ -53,6 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const triggerWelcomeEmailIfNeeded = React.useCallback(
     async (prof: MyProfile, activeSession: Session | null) => {
       if (prof.welcome_email_sent || !activeSession?.access_token) return;
+      if (!activeSession.user?.email) return;
       if (welcomeTriggeredRef.current.has(prof.id)) return;
       welcomeTriggeredRef.current.add(prof.id);
 
@@ -91,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from("profiles")
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_period_start,supporter_expires_at"
+            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_since,wallet_address"
           )
           .eq("id", activeSession.user.id)
           .maybeSingle();
@@ -115,7 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from("profiles")
           .insert(payload)
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_period_start,supporter_expires_at"
+            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_since,wallet_address"
           )
           .single();
 

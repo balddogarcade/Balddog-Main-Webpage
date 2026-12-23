@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, MailCheck, X } from "lucide-react";
+import { Loader2, MailCheck, Wallet, X } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-context";
 import { isValidUsername } from "@/lib/auth-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -67,6 +67,46 @@ export function AuthModal() {
     } catch (err) {
       recordNonFatal(err, { area: "auth_modal", action: "google_oauth" });
       setErrorMsg(err instanceof Error ? err.message : t.auth.errorGoogle);
+      setSubmitting(false);
+    }
+  };
+
+  const handleWalletLogin = async () => {
+    setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const ethWindow = window as unknown as { ethereum?: unknown };
+      if (!ethWindow.ethereum) {
+        throw new Error(
+          locale === "en"
+            ? "No EVM wallet extension detected (MetaMask, Rabby, Coinbase Wallet...)."
+            : "No se detectó una billetera EVM en tu navegador (MetaMask, Rabby, Coinbase Wallet...)."
+        );
+      }
+      addBreadcrumb("auth", "web3_siwe_start");
+      const { error } = await measureAsync("auth_web3_siwe", () =>
+        supabase.auth.signInWithWeb3({
+          chain: "ethereum",
+          statement:
+            locale === "en"
+              ? "Sign in to bald.dog ARCADE with your Ethereum wallet."
+              : "Inicia sesión en bald.dog ARCADE con tu billetera Ethereum.",
+        })
+      );
+      if (error) throw error;
+      trackAuth("login", "web3");
+      closeAuthModal();
+    } catch (err) {
+      recordNonFatal(err, { area: "auth_modal", action: "web3_siwe" });
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "Could not sign in with wallet."
+            : "No se pudo iniciar sesión con la billetera."
+      );
+    } finally {
       setSubmitting(false);
     }
   };
@@ -285,6 +325,26 @@ export function AuthModal() {
                         />
                       </svg>
                       <span>{t.auth.continueWithGoogle}</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleWalletLogin}
+                  className="w-full inline-flex items-center justify-center gap-2.5 bg-obsidian border border-arcade-amber/60 hover:bg-graphite text-pure-white px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      <Wallet className="h-4 w-4 text-arcade-amber shrink-0" />
+                      <span>
+                        {locale === "en"
+                          ? "Continue with Wallet (SIWE)"
+                          : "Continuar con Billetera (SIWE)"}
+                      </span>
                     </>
                   )}
                 </button>

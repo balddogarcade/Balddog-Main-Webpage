@@ -1,404 +1,700 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { BookOpen, Crown, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import {
+  BookOpen,
+  Check,
+  Copy,
+  Crown,
+  ExternalLink,
+  Info,
+  Loader2,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  Wallet,
+} from "lucide-react";
+import { useAccount, useConnect, useDisconnect, useSignMessage } from "wagmi";
+import { injected } from "wagmi/connectors";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { trackEvent, trackNavigation } from "@/lib/analytics";
-import { measureAsync } from "@/lib/performance";
-import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
-import type { FlowInvoiceTransactionRecord } from "@/types/flow";
+import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
+import {
+  DONATION_NETWORKS,
+  EVM_NETWORKS,
+  NON_EVM_NETWORKS,
+  getDonationNetworkById,
+  type DonationNetwork,
+} from "@/lib/donations/networks";
+import {
+  LINKABLE_CHAIN_FAMILIES,
+  isValidWalletAddress,
+  shortenAddress,
+  type LinkableChainFamily,
+} from "@/lib/donations/address-validation";
+import {
+  CryptoNetworkIcon,
+  CryptoTokenIcon,
+} from "@/components/donations/crypto-icon";
 
 interface SupporterTabProps {
   userId: string;
   isSupporter: boolean;
-  supporterPeriodStart?: string | null;
-  supporterExpiresAt?: string | null;
+  supporterSince?: string | null;
   onStatusRefresh?: () => void;
 }
 
-const MONTH_PRESETS = [1, 3, 6, 12];
-const PRICE_PER_MONTH_CLP = 5000;
+interface UserWalletRow {
+  id: string;
+  chain_family: string;
+  address: string;
+  verified_signature: boolean;
+  label: string | null;
+  created_at: string;
+}
 
-function formatChileDate(iso: string | null | undefined): string {
+interface CryptoDonationRow {
+  id: string;
+  network: string;
+  asset_symbol: string;
+  amount_formatted: string;
+  tx_hash: string;
+  tx_timestamp: string | null;
+  created_at: string;
+}
+
+function formatDate(iso: string | null | undefined, locale: string): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("es-CL", {
-    timeZone: "America/Santiago",
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-CL", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   }).format(d);
 }
 
-export function computeCountdownAndProgress(
-  startIso: string | null | undefined,
-  endIso: string | null | undefined,
-  nowMs: number
-): { label: string; progressPct: number; active: boolean } {
-  if (!endIso) {
-    return { label: "Sin membresía activa", progressPct: 0, active: false };
-  }
-  const endMs = new Date(endIso).getTime();
-  if (Number.isNaN(endMs) || endMs <= nowMs) {
-    return { label: "Expirada", progressPct: 0, active: false };
-  }
-  const remainingMs = endMs - nowMs;
-  const totalSec = Math.floor(remainingMs / 1000);
-  const days = Math.floor(totalSec / 86400);
-  const hours = Math.floor((totalSec % 86400) / 3600);
-  const mins = Math.floor((totalSec % 3600) / 60);
-  const secs = totalSec % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const label = `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
-
-  const startMs = startIso ? new Date(startIso).getTime() : endMs - 30 * 86400_000;
-  const span = Math.max(1, endMs - startMs);
-  const progressPct = Math.max(0, Math.min(100, (remainingMs / span) * 100));
-
-  return { label, progressPct, active: true };
-}
-
 export function SupporterTab({
   userId,
   isSupporter,
-  supporterPeriodStart,
-  supporterExpiresAt,
+  supporterSince,
   onStatusRefresh,
 }: SupporterTabProps) {
   const { locale, t } = useTranslation();
-  const searchParams = useSearchParams();
-  const flowStatus = searchParams.get("flow_status");
+  const { session } = useAuth();
+  const isEn = locale === "en";
 
-  const [months, setMonths] = useState<number>(1);
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [polling, setPolling] = useState(flowStatus === "pending");
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  const [errorMsg, setErrorMsg] = useState<string | null>(
-    flowStatus === "cancelled"
-      ? "El pago fue cancelado."
-      : flowStatus === "error"
-        ? t.profile.supporter.flowReturnError
-        : null
-  );
-  const [infoMsg, setInfoMsg] = useState<string | null>(
-    flowStatus === "paid"
-      ? t.profile.supporter.flowReturnSuccess
-      : null
-  );
+  const { address: connectedEvmAddress, isConnected } = useAccount();
+  const { connectAsync, isPending: isConnecting } = useConnect();
+  const { disconnect } = useDisconnect();
+  const { signMessageAsync, isPending: isSigning } = useSignMessage();
 
-  const [invoices, setInvoices] = useState<
-    Array<FlowInvoiceTransactionRecord & { months?: number }>
-  >([]);
+  const [groupFilter, setGroupFilter] = React.useState<"all" | "evm" | "non-evm">("all");
+  const [selectedNetworkId, setSelectedNetworkId] = React.useState<string>("base");
+  const [copiedId, setCopiedId] = React.useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
-    const supabase = getSupabaseBrowserClient();
-    const { data: invs } = await supabase
-      .from("flow_invoices_transactions")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(15);
+  const [wallets, setWallets] = React.useState<UserWalletRow[]>([]);
+  const [donations, setDonations] = React.useState<CryptoDonationRow[]>([]);
+  const [loadingData, setLoadingData] = React.useState(true);
 
-    setInvoices(
-      (invs as Array<FlowInvoiceTransactionRecord & { months?: number }> | null) ??
-        []
-    );
-    setLoading(false);
+  const [linkFamily, setLinkFamily] = React.useState<LinkableChainFamily>("bitcoin");
+  const [linkAddress, setLinkAddress] = React.useState("");
+  const [linkLabel, setLinkLabel] = React.useState("");
+  const [walletBusy, setWalletBusy] = React.useState(false);
+  const [walletMsg, setWalletMsg] = React.useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const selectedNetwork: DonationNetwork =
+    getDonationNetworkById(selectedNetworkId) ?? DONATION_NETWORKS[0];
+
+  const visibleNetworks = React.useMemo(() => {
+    if (groupFilter === "evm") return EVM_NETWORKS;
+    if (groupFilter === "non-evm") return NON_EVM_NETWORKS;
+    return DONATION_NETWORKS;
+  }, [groupFilter]);
+
+  const loadData = React.useCallback(async () => {
+    setLoadingData(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const [walletsRes, donationsRes] = await Promise.all([
+        supabase
+          .from("user_wallets")
+          .select("id,chain_family,address,verified_signature,label,created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("crypto_donations")
+          .select("id,network,asset_symbol,amount_formatted,tx_hash,tx_timestamp,created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(30),
+      ]);
+      setWallets((walletsRes.data as UserWalletRow[] | null) ?? []);
+      setDonations((donationsRes.data as CryptoDonationRow[] | null) ?? []);
+    } finally {
+      setLoadingData(false);
+    }
   }, [userId]);
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void loadData();
-    }, 0);
-    return () => clearTimeout(t);
+  React.useEffect(() => {
+    void loadData();
   }, [loadData]);
 
-  // Live countdown ticker (every 1s when active)
-  useEffect(() => {
-    if (!supporterExpiresAt) return;
-    const interval = setInterval(() => {
-      setNowMs(Date.now());
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [supporterExpiresAt]);
-
-  // Short polling only when returning from Flow with ?flow_status=pending
-  useEffect(() => {
-    if (flowStatus !== "pending") return;
-    let attempts = 0;
-    const timer = setInterval(() => {
-      attempts += 1;
-      void loadData().then(() => {
-        onStatusRefresh?.();
-        if (attempts >= 7) {
-          setPolling(false);
-          clearInterval(timer);
-        }
-      });
-    }, 2000);
-    return () => clearInterval(timer);
-  }, [flowStatus, loadData, onStatusRefresh]);
-
-  async function handlePayMonths() {
-    setErrorMsg(null);
-    setInfoMsg(null);
-    setActionLoading(true);
-    addBreadcrumb("flow", "prepaid_checkout_start");
-    trackEvent("supporter_subscribe_click", {
-      plan: "supporter_5000_clp",
-      months,
-    });
-
+  async function handleCopy(text: string, id: string) {
     try {
-      const data = await measureAsync("flow_subscribe_api", async () => {
-        const supabase = getSupabaseBrowserClient();
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const headers: Record<string, string> = {
-          "Content-Type": "application/json",
-        };
-        if (session?.access_token) {
-          headers.Authorization = `Bearer ${session.access_token}`;
-        }
-
-        const res = await fetch("/api/flow/subscribe", {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ months }),
-        });
-        const json = (await res.json()) as { error?: string; url?: string };
-        if (!res.ok || !json.url) {
-          throw new Error(json.error || "No se pudo iniciar el pago en Flow.");
-        }
-        return json;
-      });
-
-      window.location.href = data.url!;
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "No pudimos conectar con Flow en este momento. Intenta nuevamente.";
-      setErrorMsg(msg);
-      recordNonFatal(err, { area: "flow", action: "subscribe" });
-      setActionLoading(false);
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
+    } catch {
+      // ignore clipboard errors
     }
   }
 
-  if (loading) {
-    return (
-      <div className="bg-carbon border border-charcoal p-6 flex items-center gap-2 text-xs font-mono text-silver-gray">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        {t.profile.supporter.loadingInfo}
-      </div>
-    );
+  async function handleLinkConnectedEvm() {
+    setWalletMsg(null);
+    if (!session?.access_token) {
+      setWalletMsg({
+        type: "err",
+        text: isEn ? "Sign in first to link a wallet." : "Inicia sesión para vincular tu billetera.",
+      });
+      return;
+    }
+
+    setWalletBusy(true);
+    try {
+      let addr = connectedEvmAddress;
+      if (!isConnected || !addr) {
+        const res = await connectAsync({ connector: injected() });
+        addr = res.accounts[0];
+      }
+      if (!addr) throw new Error(isEn ? "No wallet account found." : "No se encontró ninguna cuenta.");
+
+      const message = `Vinculo esta billetera (${addr.toLowerCase()}) a mi cuenta bald.dog ARCADE (${userId}) para recibir la insignia Supporter.`;
+      const signature = await signMessageAsync({ message });
+
+      const apiRes = await fetch("/api/wallets/link", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          chainFamily: "evm",
+          address: addr,
+          message,
+          signature,
+          label: "EVM Wallet (10 redes)",
+        }),
+      });
+      const data = (await apiRes.json()) as { error?: string };
+      if (!apiRes.ok) {
+        throw new Error(data.error || `HTTP ${apiRes.status}`);
+      }
+
+      setWalletMsg({
+        type: "ok",
+        text: isEn
+          ? "EVM wallet verified and linked! Covers all 10 EVM networks."
+          : "¡Billetera EVM verificada y vinculada! Cubre automáticamente las 10 redes EVM.",
+      });
+      await loadData();
+      onStatusRefresh?.();
+    } catch (err) {
+      setWalletMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : isEn ? "Failed to link wallet." : "No se pudo vincular la billetera.",
+      });
+    } finally {
+      setWalletBusy(false);
+    }
   }
 
-  const countdown = computeCountdownAndProgress(
-    supporterPeriodStart,
-    supporterExpiresAt,
-    nowMs
-  );
-  const totalClp = months * PRICE_PER_MONTH_CLP;
-  const totalDays = months * 30;
+  async function handleLinkNonEvm(e: React.FormEvent) {
+    e.preventDefault();
+    setWalletMsg(null);
+    if (!session?.access_token) return;
+    const trimmed = linkAddress.trim();
+    if (!isValidWalletAddress(linkFamily, trimmed)) {
+      setWalletMsg({
+        type: "err",
+        text: isEn
+          ? `Invalid ${linkFamily} address format.`
+          : `El formato de dirección para ${linkFamily} no es válido.`,
+      });
+      return;
+    }
+
+    setWalletBusy(true);
+    try {
+      const apiRes = await fetch("/api/wallets/link", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          chainFamily: linkFamily,
+          address: trimmed,
+          label: linkLabel.trim() || undefined,
+        }),
+      });
+      const data = (await apiRes.json()) as { error?: string };
+      if (!apiRes.ok) throw new Error(data.error || `HTTP ${apiRes.status}`);
+
+      setLinkAddress("");
+      setLinkLabel("");
+      setWalletMsg({
+        type: "ok",
+        text: isEn ? "Address registered for donation matching." : "Dirección registrada para detectar tus donaciones.",
+      });
+      await loadData();
+    } catch (err) {
+      setWalletMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Error",
+      });
+    } finally {
+      setWalletBusy(false);
+    }
+  }
+
+  async function handleRemoveWallet(id: string) {
+    if (!session?.access_token) return;
+    setWalletBusy(true);
+    try {
+      await fetch(`/api/wallets/link?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      await loadData();
+    } finally {
+      setWalletBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
-      <div className="bg-carbon border border-charcoal p-6 space-y-5">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2">
-            <Crown className="h-5 w-5 text-arcade-amber" />
-            <h2 className="font-display text-base font-bold uppercase tracking-wider text-pure-white">
+      {/* Status Header */}
+      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Crown className={`h-5 w-5 ${isSupporter ? "text-arcade-amber" : "text-muted-gray"}`} />
+            <h2 className="font-display text-lg font-bold uppercase text-pure-white">
               {t.profile.supporter.heading}
             </h2>
           </div>
-          {(isSupporter || countdown.active) && (
-            <span className="px-2.5 py-1 text-xs font-mono font-bold bg-arcade-amber/15 border border-arcade-amber/40 text-arcade-amber">
-              {t.profile.supporter.activeBadge}
-            </span>
-          )}
+          <span
+            className={`px-3 py-1 text-xs font-mono uppercase border ${
+              isSupporter
+                ? "border-arcade-amber/60 bg-arcade-amber/10 text-arcade-amber"
+                : "border-charcoal bg-obsidian text-muted-gray"
+            }`}
+          >
+            {isSupporter ? t.profile.supporter.activeBadge : t.profile.supporter.noActiveMembership}
+          </span>
         </div>
 
-        <p className="text-xs font-mono text-silver-gray leading-relaxed">
-          {t.profile.supporter.introLead}{" "}
-          <strong className="text-pure-white">{t.profile.supporter.introStackable}</strong>{" "}
-          <strong className="text-pure-white">{t.profile.supporter.introPrice}</strong>{" "}
-          {t.profile.supporter.introNoAuto}{" "}
-          <strong className="text-pure-white">{t.profile.supporter.introAddToRemaining}</strong>.{" "}
-          <strong className="text-arcade-amber">
-            {t.profile.supporter.introNoPerks}
-          </strong>
-          : {t.profile.supporter.introOnlyCrown}{" "}
-          <Link
-            href={localizePath("/wiki/rol-supporter", locale)}
-            onClick={() =>
-              trackNavigation(
-                localizePath("/wiki/rol-supporter", locale),
-                "supporter_tab",
-                t.profile.supporter.wikiLink
-              )
-            }
-            className="inline-flex items-center gap-1 text-arcade-amber hover:text-amber-300 underline underline-offset-2"
-          >
-            <BookOpen className="h-3 w-3" />
-            <span>{t.profile.supporter.wikiLink}</span>
-          </Link>
+        <p className="text-xs sm:text-sm text-silver-gray leading-relaxed">
+          {isEn
+            ? "Support bald.dog ARCADE with an open, voluntary crypto donation — no minimum amount and no expiration date. Anyone who donates keeps the 👑 Supporter crown forever (purely visual recognition, zero gameplay advantages)."
+            : "Apoya a bald.dog ARCADE con una donación cripto voluntaria abierta, sin monto mínimo ni fecha de vencimiento. Quien realice una donación conserva la insignia 👑 Supporter de por vida (reconocimiento puramente visual, sin ventajas en juegos)."}
         </p>
 
-        {/* Live Countdown & Progress Bar */}
-        <div className="bg-obsidian border border-charcoal p-4 space-y-3">
-          <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-mono">
-            <span className="text-steel uppercase">{t.profile.supporter.remainingTime}</span>
-            <span className="text-pure-white font-bold tabular-nums">
-              {countdown.active ? countdown.label : t.profile.supporter.noActiveMembership}
-            </span>
-          </div>
-          <div className="w-full h-2.5 bg-carbon border border-charcoal overflow-hidden">
-            <div
-              className="h-full bg-arcade-amber transition-all duration-500"
-              style={{ width: `${countdown.progressPct.toFixed(1)}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] font-mono text-muted-gray">
-            <span>{t.profile.supporter.startLabel} {formatChileDate(supporterPeriodStart)}</span>
-            <span>{t.profile.supporter.expiresLabel} {formatChileDate(supporterExpiresAt)}</span>
-          </div>
-        </div>
-
-        {polling && (
-          <div className="flex items-center justify-between gap-3 bg-obsidian border border-arcade-amber/40 p-3 text-xs font-mono text-arcade-amber">
-            <span className="flex items-center gap-2">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              {t.profile.supporter.confirmingFlow}
-            </span>
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              className="inline-flex items-center gap-1 border border-arcade-amber/50 px-2 py-1 hover:bg-arcade-amber/10"
-            >
-              <RefreshCw className="h-3 w-3" />
-              {t.profile.supporter.refreshStatus}
-            </button>
-          </div>
+        {isSupporter && (
+          <p className="text-xs font-mono text-arcade-amber">
+            {isEn
+              ? `👑 Lifetime Supporter${supporterSince ? ` since ${formatDate(supporterSince, locale)}` : ""}`
+              : `👑 Supporter vitalicio${supporterSince ? ` desde el ${formatDate(supporterSince, locale)}` : ""}`}
+          </p>
         )}
 
-        {errorMsg && (
-          <p className="text-xs font-mono text-arcade-magenta">{errorMsg}</p>
-        )}
-        {infoMsg && (
-          <p className="text-xs font-mono text-emerald-400">{infoMsg}</p>
-        )}
+        <Link
+          href={localizePath("/wiki/rol-supporter", locale)}
+          className="inline-flex items-center gap-1.5 text-xs font-mono text-arcade-cyan hover:underline"
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>{t.profile.supporter.wikiLink}</span>
+        </Link>
+      </div>
 
-        {/* Month Selector */}
-        <div className="space-y-3 pt-1">
-          <div className="text-xs font-mono uppercase text-silver-gray">
-            {t.profile.supporter.chooseMonths}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {MONTH_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setMonths(preset)}
-                className={`px-3 py-1.5 text-xs font-mono border transition-colors ${
-                  months === preset
-                    ? "bg-pure-white text-pure-black border-pure-white font-bold"
-                    : "bg-obsidian text-silver-gray border-charcoal hover:border-steel"
-                }`}
-              >
-                {preset} {preset === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural}
-              </button>
-            ))}
-
-            <div className="inline-flex items-center border border-charcoal bg-obsidian ml-auto">
-              <button
-                type="button"
-                aria-label={t.profile.supporter.subMonthAria}
-                onClick={() => setMonths((m) => Math.max(1, m - 1))}
-                className="px-2.5 py-1.5 text-silver-gray hover:text-pure-white"
-              >
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <span className="px-3 py-1.5 text-xs font-mono font-bold text-pure-white tabular-nums">
-                {months} {months === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural} (+{totalDays} {t.profile.supporter.daysSuffix})
-              </span>
-              <button
-                type="button"
-                aria-label={t.profile.supporter.addMonthAria}
-                onClick={() => setMonths((m) => Math.min(24, m + 1))}
-                className="px-2.5 py-1.5 text-silver-gray hover:text-pure-white"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={actionLoading}
-            onClick={() => void handlePayMonths()}
-            className="inline-flex items-center gap-2 bg-arcade-amber text-pure-black hover:bg-amber-400 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider disabled:opacity-50"
-          >
-            {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            👑{" "}
-            {(countdown.active ? t.profile.supporter.extendCta : t.profile.supporter.payCta)
-              .replace("{months}", String(months))
-              .replace("{unit}", months === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural)
-              .replace("{total}", totalClp.toLocaleString("es-CL"))}
-          </button>
+      {/* Explicit Optional Wallet Connection Notice */}
+      <div className="bg-obsidian border border-arcade-cyan/50 p-4 sm:p-5 flex gap-3 items-start">
+        <Info className="h-5 w-5 text-arcade-cyan shrink-0 mt-0.5" />
+        <div className="space-y-1 text-xs sm:text-sm text-silver-gray leading-relaxed">
+          <p className="font-display font-bold uppercase text-pure-white">
+            {t.profile.supporter.optionalWalletTitle}
+          </p>
+          <p>{t.profile.supporter.optionalWalletBody}</p>
         </div>
       </div>
 
-      {/* Invoices / Payments History */}
-      <div className="bg-carbon border border-charcoal p-6 space-y-3">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
-          {t.profile.supporter.invoicesTitle}
-        </h3>
-        {invoices.length === 0 ? (
-          <p className="text-xs font-mono text-silver-gray">
-            {t.profile.supporter.noInvoices}
+      {/* Network Selector + Active Address & QR */}
+      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+            {isEn ? "Official Donation Addresses (18 Networks)" : "Direcciones Oficiales de Donación (18 Redes)"}
+          </h3>
+          <div className="flex items-center gap-1.5">
+            {(
+              [
+                ["all", isEn ? "All (18)" : "Todas (18)"],
+                ["evm", "EVM (10)"],
+                ["non-evm", isEn ? "Other (8)" : "Otras (8)"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setGroupFilter(id)}
+                className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors ${
+                  groupFilter === id
+                    ? "border-arcade-amber bg-arcade-amber/15 text-arcade-amber"
+                    : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Network Pills */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+          {visibleNetworks.map((net) => {
+            const active = net.id === selectedNetwork.id;
+            return (
+              <button
+                key={net.id}
+                type="button"
+                onClick={() => setSelectedNetworkId(net.id)}
+                className={`flex items-center gap-2 px-3 py-2.5 border text-left transition-colors ${
+                  active
+                    ? "border-arcade-amber bg-arcade-amber/10 text-pure-white"
+                    : "border-charcoal bg-obsidian text-silver-gray hover:border-steel hover:text-pure-white"
+                }`}
+              >
+                <CryptoNetworkIcon iconKey={net.iconKey} size={20} className="shrink-0" />
+                <span className="text-xs font-mono truncate">{net.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Selected Network Details */}
+        <div className="bg-obsidian border border-charcoal p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div className="md:col-span-8 space-y-4 min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <CryptoNetworkIcon iconKey={selectedNetwork.iconKey} size={32} />
+              <div>
+                <h4 className="font-display text-base font-bold text-pure-white">
+                  {selectedNetwork.name}
+                </h4>
+                <p className="text-[11px] font-mono text-muted-gray">
+                  {selectedNetwork.anonymousOnly
+                    ? isEn
+                      ? "100% Anonymous • No automatic badge matching"
+                      : "100% Anónima • Sin cruce automático de insignia"
+                    : isEn
+                      ? "Auto-detected every ~15 min for linked wallets"
+                      : "Monitoreada cada ~15 min para billeteras vinculadas"}
+                </p>
+              </div>
+            </div>
+
+            {/* Accepted Assets */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-mono uppercase text-muted-gray mr-1">
+                {isEn ? "Accepted:" : "Aceptados:"}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-charcoal text-xs font-mono text-pure-white">
+                <CryptoTokenIcon symbol={selectedNetwork.nativeSymbol} size={15} />
+                {selectedNetwork.nativeSymbol}
+              </span>
+              {selectedNetwork.tokens.map((tok) => (
+                <span
+                  key={tok.symbol}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-charcoal text-xs font-mono text-pure-white"
+                >
+                  <CryptoTokenIcon symbol={tok.symbol} size={15} />
+                  {tok.symbol}
+                </span>
+              ))}
+            </div>
+
+            {/* Address Copy Box */}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-mono uppercase text-muted-gray">
+                {isEn ? "Official receiving address" : "Dirección oficial de recepción"}
+              </label>
+              <div className="flex items-stretch gap-2">
+                <code className="flex-1 min-w-0 break-all bg-carbon border border-charcoal px-3 py-2.5 text-xs font-mono text-arcade-amber">
+                  {selectedNetwork.address}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy(selectedNetwork.address, selectedNetwork.id)}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 bg-pure-white text-pure-black hover:bg-silver-gray text-xs font-display font-bold uppercase tracking-wider transition-colors"
+                >
+                  {copiedId === selectedNetwork.id ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>{isEn ? "Copied" : "Copiado"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>{isEn ? "Copy" : "Copiar"}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {selectedNetwork.anonymousOnly && (
+              <p className="text-xs font-mono text-arcade-magenta border border-arcade-magenta/40 bg-carbon px-3 py-2">
+                {isEn
+                  ? "Monero hides senders cryptographically. Donations in XMR are deeply appreciated and remain 100% anonymous (cannot grant the automatic 👑 badge)."
+                  : "Monero oculta al remitente por diseño criptográfico. Las donaciones en XMR son 100% anónimas y no pueden vincularse automáticamente a la insignia 👑."}
+              </p>
+            )}
+
+            <a
+              href={selectedNetwork.explorerAddressUrl(selectedNetwork.address)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-silver-gray hover:text-pure-white underline underline-offset-4"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span>{isEn ? "View address on block explorer" : "Ver dirección en el explorador"}</span>
+            </a>
+          </div>
+
+          {/* QR Code */}
+          <div className="md:col-span-4 flex flex-col items-center justify-center gap-2 p-4 bg-pure-white text-pure-black">
+            <QRCodeSVG value={selectedNetwork.address} size={156} level="M" />
+            <span className="text-[10px] font-mono uppercase tracking-wider text-pure-black/80 text-center">
+              {selectedNetwork.name} ({selectedNetwork.nativeSymbol})
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Optional Wallet Linking Section */}
+      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Wallet className="h-4 w-4 text-arcade-amber" />
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+              {isEn
+                ? "Linked Wallets (Optional — for 👑 Supporter Badge)"
+                : "Billeteras Vinculadas (Opcional — para insignia 👑 Supporter)"}
+            </h3>
+          </div>
+          {isConnected && connectedEvmAddress && (
+            <button
+              type="button"
+              onClick={() => disconnect()}
+              className="text-[11px] font-mono text-muted-gray hover:text-pure-white underline"
+            >
+              {isEn ? "Disconnect" : "Desconectar"} ({shortenAddress(connectedEvmAddress)})
+            </button>
+          )}
+        </div>
+
+        {/* One-click EVM Connect + Sign */}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={walletBusy || isConnecting || isSigning}
+            onClick={() => void handleLinkConnectedEvm()}
+            className="inline-flex items-center gap-2 bg-arcade-amber text-pure-black hover:bg-amber-400 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
+          >
+            {(walletBusy || isConnecting || isSigning) && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            )}
+            <ShieldCheck className="h-4 w-4" />
+            <span>
+              {isEn
+                ? "Connect & Verify EVM Wallet (10 networks)"
+                : "Conectar y Verificar Billetera EVM (10 redes)"}
+            </span>
+          </button>
+          <span className="text-[11px] font-mono text-muted-gray">
+            {isEn
+              ? "Free off-chain signature (zero gas)."
+              : "Firma off-chain gratuita (cero gas)."}
+          </span>
+        </div>
+
+        {/* Register Non-EVM sender address */}
+        <form onSubmit={(e) => void handleLinkNonEvm(e)} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-charcoal/70">
+          <select
+            value={linkFamily}
+            onChange={(e) => setLinkFamily(e.target.value as LinkableChainFamily)}
+            className="sm:col-span-3 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
+          >
+            {LINKABLE_CHAIN_FAMILIES.filter((f) => f.id !== "evm").map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={linkAddress}
+            onChange={(e) => setLinkAddress(e.target.value)}
+            placeholder={
+              LINKABLE_CHAIN_FAMILIES.find((f) => f.id === linkFamily)?.placeholder ??
+              "Address"
+            }
+            className="sm:col-span-5 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
+          />
+          <input
+            type="text"
+            value={linkLabel}
+            onChange={(e) => setLinkLabel(e.target.value)}
+            placeholder={isEn ? "Label (optional)" : "Etiqueta (opcional)"}
+            className="sm:col-span-2 bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono text-pure-white outline-none"
+          />
+          <button
+            type="submit"
+            disabled={walletBusy || !linkAddress.trim()}
+            className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 bg-obsidian border border-steel hover:bg-graphite px-3 py-2 text-xs font-display font-bold uppercase text-pure-white disabled:opacity-50"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>{isEn ? "Add" : "Añadir"}</span>
+          </button>
+        </form>
+
+        {walletMsg && (
+          <p
+            className={`text-xs font-mono px-3 py-2 border ${
+              walletMsg.type === "ok"
+                ? "text-emerald-400 border-emerald-500/40 bg-obsidian"
+                : "text-arcade-magenta border-arcade-magenta/40 bg-obsidian"
+            }`}
+          >
+            {walletMsg.text}
+          </p>
+        )}
+
+        {/* Linked Wallets List */}
+        {wallets.length > 0 ? (
+          <div className="space-y-2 pt-1">
+            {wallets.map((w) => (
+              <div
+                key={w.id}
+                className="flex flex-wrap items-center justify-between gap-2 bg-obsidian border border-charcoal px-3 py-2.5 text-xs font-mono"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="uppercase px-1.5 py-0.5 border border-steel text-[10px] text-silver-gray">
+                    {w.chain_family}
+                  </span>
+                  <span className="text-pure-white truncate">{shortenAddress(w.address, 10, 6)}</span>
+                  {w.verified_signature && (
+                    <span className="text-emerald-400 text-[10px] inline-flex items-center gap-1">
+                      <ShieldCheck className="h-3 w-3" />
+                      {isEn ? "Verified" : "Verificada"}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleRemoveWallet(w.id)}
+                  className="text-muted-gray hover:text-arcade-magenta p-1"
+                  aria-label="Remove wallet"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : !loadingData ? (
+          <p className="text-xs font-mono text-muted-gray">
+            {isEn
+              ? "No wallets linked yet. Remember: you can still donate anonymously without linking any wallet."
+              : "Aún no tienes billeteras vinculadas. Recuerda: igualmente puedes donar de forma anónima sin vincular nada."}
+          </p>
+        ) : null}
+      </div>
+
+      {/* Donation History */}
+      <div className="bg-carbon border border-charcoal p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+            {isEn ? "Detected Donations" : "Historial de Donaciones Detectadas"}
+          </h3>
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-silver-gray hover:text-pure-white"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingData ? "animate-spin" : ""}`} />
+            <span>{isEn ? "Refresh" : "Actualizar"}</span>
+          </button>
+        </div>
+
+        {loadingData ? (
+          <div className="py-6 flex justify-center">
+            <Loader2 className="h-5 w-5 animate-spin text-arcade-amber" />
+          </div>
+        ) : donations.length === 0 ? (
+          <p className="text-xs font-mono text-muted-gray">
+            {isEn
+              ? "No donations matched to your account yet. Our watcher scans every ~15 minutes."
+              : "Aún no hay donaciones asociadas a tu cuenta. El watcher escanea automáticamente cada ~15 minutos."}
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="border-b border-charcoal text-steel">
-                <tr>
-                  <th className="py-2 pr-4">{t.profile.supporter.colDate}</th>
-                  <th className="py-2 pr-4">{t.profile.supporter.colDuration}</th>
-                  <th className="py-2 pr-4">{t.profile.supporter.colAmount}</th>
-                  <th className="py-2">{t.profile.supporter.colStatus}</th>
+            <table className="w-full text-xs font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-charcoal text-muted-gray text-left">
+                  <th className="py-2 pr-3">{isEn ? "Network" : "Red"}</th>
+                  <th className="py-2 pr-3">{isEn ? "Amount" : "Monto"}</th>
+                  <th className="py-2 pr-3">{isEn ? "Date" : "Fecha"}</th>
+                  <th className="py-2">Tx</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-charcoal/60">
-                {invoices.map((inv) => (
-                  <tr key={inv.id}>
-                    <td className="py-2 pr-4 text-silver-gray">
-                      {formatChileDate(inv.paid_at || inv.created_at)}
-                    </td>
-                    <td className="py-2 pr-4 text-silver-gray">
-                      {inv.months ?? 1} {(inv.months ?? 1) === 1 ? t.profile.supporter.monthSingular : t.profile.supporter.monthPlural}
-                    </td>
-                    <td className="py-2 pr-4 text-pure-white">
-                      ${Number(inv.amount).toLocaleString("es-CL")} {inv.currency}
-                    </td>
-                    <td className="py-2">
-                      {inv.status === 1 || inv.status === 2 ? (
-                        <span className="text-emerald-400">Pagado</span>
-                      ) : inv.status === 3 || inv.status === 4 ? (
-                        <span className="text-arcade-magenta">Fallido</span>
-                      ) : (
-                        <span className="text-arcade-amber">Pendiente</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+              <tbody>
+                {donations.map((d) => {
+                  const net = getDonationNetworkById(d.network);
+                  return (
+                    <tr key={d.id} className="border-b border-charcoal/50 text-silver-gray">
+                      <td className="py-2.5 pr-3">
+                        <span className="inline-flex items-center gap-1.5 text-pure-white">
+                          {net && <CryptoNetworkIcon iconKey={net.iconKey} size={16} />}
+                          {net?.name ?? d.network}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-3 text-arcade-amber">
+                        <span className="inline-flex items-center gap-1.5">
+                          <CryptoTokenIcon symbol={d.asset_symbol} size={14} />
+                          {d.amount_formatted} {d.asset_symbol}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-3">{formatDate(d.tx_timestamp || d.created_at, locale)}</td>
+                      <td className="py-2.5">
+                        {net ? (
+                          <a
+                            href={net.explorerTxUrl(d.tx_hash)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-arcade-cyan hover:underline"
+                          >
+                            {shortenAddress(d.tx_hash, 6, 4)}
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : (
+                          shortenAddress(d.tx_hash, 6, 4)
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

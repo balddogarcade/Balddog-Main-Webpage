@@ -155,6 +155,16 @@ export function Footer() {
                   {t.footer.navPhilosophy}
                 </TrackedLink>
               </li>
+              <li>
+                <TrackedLink
+                  source="footer"
+                  href={localizePath("/wiki/rol-supporter", locale)}
+                  label={locale === "en" ? "Donate" : "Donar"}
+                  className="text-arcade-amber hover:text-amber-300 transition-colors"
+                >
+                  {locale === "en" ? "Donate" : "Donar"}
+                </TrackedLink>
+              </li>
             </ul>
           </div>
 
