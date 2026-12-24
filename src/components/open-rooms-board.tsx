@@ -3,11 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
-import { RefreshCw, Search, Smartphone, Users } from "lucide-react";
+import { Plus, RefreshCw, Search, Users, Zap } from "lucide-react";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { CreateRoomModal } from "@/components/netplay/create-room-modal";
+import { JoinByCodeBar } from "@/components/netplay/join-by-code-bar";
 import { Button } from "@/components/ui/button";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
+import { localizePath } from "@/i18n/routing";
 import {
   getPublicMatchmakingStats,
   getPublicOpenRooms,
@@ -30,11 +34,13 @@ export function OpenRoomsBoard({
   initialRooms = [],
   initialStats = EMPTY_STATS,
 }: OpenRoomsBoardProps) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
+  const isEn = locale === "en";
   const [rooms, setRooms] = React.useState<PublicOpenRoom[]>(initialRooms);
   const [stats, setStats] = React.useState<MatchmakingStats>(initialStats);
   const [query, setQuery] = React.useState("");
   const [refreshing, setRefreshing] = React.useState(false);
+  const [createOpen, setCreateOpen] = React.useState(false);
 
   const refresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -99,6 +105,32 @@ export function OpenRoomsBoard({
 
   return (
     <div className="space-y-8">
+      {/* Web Netplay Hero Action Bar */}
+      <div className="border border-charcoal bg-carbon p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-arcade-magenta">
+            <Zap className="h-3.5 w-3.5" />
+            <span>{isEn ? "100% Browser WebRTC · 2–4 Players" : "100% Navegador WebRTC · 2–4 Jugadores"}</span>
+          </div>
+          <p className="text-sm text-silver-gray">
+            {isEn
+              ? "Create a public or private room and play Rollback or Delay Lockstep Netplay directly in your browser with zero installs."
+              : "Crea una sala pública o privada y juega Netplay Rollback o Delay Lockstep directo desde el navegador, sin instalar nada."}
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <JoinByCodeBar />
+          <Button
+            size="sm"
+            onClick={() => setCreateOpen(true)}
+            className="gap-1.5 shrink-0"
+          >
+            <Plus className="h-4 w-4" />
+            <span>{isEn ? "Create Room" : "Crear Sala"}</span>
+          </Button>
+        </div>
+      </div>
+
       {/* Live Global Metrics Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="border border-charcoal bg-carbon p-4">
@@ -106,11 +138,15 @@ export function OpenRoomsBoard({
           <div className="mt-1 font-display text-2xl font-bold text-pure-white">{rooms.length}</div>
         </div>
         <div className="border border-charcoal bg-carbon p-4">
-          <div className="text-xs font-mono uppercase text-muted-gray">Buscando Emparejamiento</div>
+          <div className="text-xs font-mono uppercase text-muted-gray">
+            {isEn ? "Searching Match" : "Buscando Emparejamiento"}
+          </div>
           <div className="mt-1 font-display text-2xl font-bold text-arcade-magenta">{stats.total_searching}</div>
         </div>
         <div className="border border-charcoal bg-carbon p-4">
-          <div className="text-xs font-mono uppercase text-muted-gray">Jugando Activamente</div>
+          <div className="text-xs font-mono uppercase text-muted-gray">
+            {isEn ? "Playing Actively" : "Jugando Activamente"}
+          </div>
           <div className="mt-1 font-display text-2xl font-bold text-pure-white">{stats.total_playing}</div>
         </div>
       </div>
@@ -144,7 +180,7 @@ export function OpenRoomsBoard({
 
       {/* Rooms Grid */}
       {filteredRooms.length === 0 ? (
-        <div className="border border-charcoal bg-carbon p-10 text-center space-y-3">
+        <div className="border border-charcoal bg-carbon p-10 text-center space-y-4">
           <Users className="h-8 w-8 mx-auto text-muted-gray" />
           <h3 className="font-display text-lg font-bold text-pure-white">
             {t.rooms.emptyTitle}
@@ -152,11 +188,16 @@ export function OpenRoomsBoard({
           <p className="text-sm text-silver-gray max-w-md mx-auto">
             {t.rooms.emptyHint}
           </p>
+          <Button onClick={() => setCreateOpen(true)} className="gap-1.5">
+            <Plus className="h-4 w-4" />
+            <span>{isEn ? "Create the first room" : "Crear la primera sala"}</span>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredRooms.map((room) => {
-            const magicUrl = `https://bald.dog/room/${room.room_id}`;
+            const roomHref = localizePath(`/room/${room.room_id}`, locale);
+            const magicUrl = `https://bald.dog${roomHref}`;
             const gameStat = statsBySlug.get(room.game_slug);
             return (
               <div
@@ -166,15 +207,20 @@ export function OpenRoomsBoard({
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="inline-block border border-charcoal bg-obsidian px-2 py-0.5 font-mono text-xs text-arcade-magenta">
-                        #{room.code}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="inline-block border border-charcoal bg-obsidian px-2 py-0.5 font-mono text-xs text-arcade-magenta">
+                          #{room.code}
+                        </span>
+                        <span className="inline-block border border-charcoal bg-obsidian px-2 py-0.5 font-mono text-[10px] uppercase text-silver-gray">
+                          {room.netplay_mode ?? "rollback"}
+                        </span>
+                      </div>
                       <h3 className="mt-2 font-display text-lg font-bold text-pure-white leading-tight">
                         {room.game_title}
                       </h3>
                       <p className="mt-1 font-mono text-xs text-muted-gray">
-                        {room.player_count}/{room.max_players} jugadores
-                        {gameStat ? ` · ${gameStat.searching} buscando · ${gameStat.playing} jugando` : ""}
+                        {room.player_count}/{room.max_players} {isEn ? "players" : "jugadores"}
+                        {gameStat ? ` · ${gameStat.playing} ${isEn ? "playing" : "jugando"}` : ""}
                       </p>
                     </div>
                     <div className="bg-pure-white p-1.5 shrink-0">
@@ -182,10 +228,10 @@ export function OpenRoomsBoard({
                     </div>
                   </div>
 
-                  {/* Seated Players (only username + DiceBear avatar, zero IPs) */}
+                  {/* Seated Players (zero IPs) */}
                   <div className="space-y-2 border-t border-charcoal pt-3">
                     <div className="text-[11px] font-mono uppercase text-muted-gray">
-                      En sala ahora
+                      {isEn ? "In room now" : "En sala ahora"}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {room.players.map((p, idx) => (
@@ -194,7 +240,11 @@ export function OpenRoomsBoard({
                           className="flex items-center gap-2 border border-charcoal bg-obsidian px-2.5 py-1.5"
                         >
                           <DiceBearAvatar seed={p.avatar_seed} fallbackSeed={p.username} size={22} />
-                          <span className="text-xs font-medium text-pure-white">{p.username}</span>
+                          <UsernameWithBadge
+                            username={p.username}
+                            isSupporter={p.is_supporter}
+                            className="text-xs font-medium text-pure-white"
+                          />
                         </div>
                       ))}
                     </div>
@@ -206,11 +256,11 @@ export function OpenRoomsBoard({
                     {t.rooms.scanQrHint}
                   </span>
                   <Link
-                    href={`/room/${room.room_id}`}
-                    onClick={() => trackNavigation(`/room/${room.room_id}`, "open_rooms_board", room.game_title)}
+                    href={roomHref}
+                    onClick={() => trackNavigation(roomHref, "open_rooms_board", room.game_title)}
                   >
                     <Button size="sm" className="gap-1.5">
-                      <Smartphone className="h-3.5 w-3.5" />
+                      <Zap className="h-3.5 w-3.5" />
                       <span>{t.rooms.joinButton}</span>
                     </Button>
                   </Link>
@@ -221,20 +271,7 @@ export function OpenRoomsBoard({
         </div>
       )}
 
-      {/* Discreet APK Netplay Banner */}
-      <div className="border border-charcoal bg-carbon/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs font-mono text-silver-gray">
-          Las salas multijugador <span className="text-pure-white font-bold">Netplay P2P + chat de voz</span> requieren la App Android nativa.
-        </p>
-        <Link
-          href="/#download"
-          onClick={() => trackNavigation("/#download", "rooms_netplay_banner", "Descargar APK")}
-          className="inline-flex items-center gap-1.5 border border-steel bg-obsidian hover:border-pure-white px-3 py-1.5 text-xs font-mono text-pure-white"
-        >
-          <Smartphone className="h-3.5 w-3.5 text-arcade-magenta" />
-          Descargar APK para Netplay
-        </Link>
-      </div>
+      <CreateRoomModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   );
 }

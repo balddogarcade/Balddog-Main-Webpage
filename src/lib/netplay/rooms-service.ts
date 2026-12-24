@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/client";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import type {
   NetplayMode,
@@ -19,7 +19,7 @@ export interface CreateWebRoomParams {
 export async function createWebRoom(
   params: CreateWebRoomParams
 ): Promise<NetplayRoomRow> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase.rpc("create_web_room", {
     p_game_id: params.gameId,
     p_max_players: Math.max(2, Math.min(4, params.maxPlayers)),
@@ -30,36 +30,39 @@ export async function createWebRoom(
     p_rom_crc32: params.romCrc32 ?? null,
   });
   if (error || !data) {
-    recordNonFatal(error ?? new Error("create_web_room empty"), "netplay_create_room");
+    recordNonFatal(error ?? new Error("create_web_room empty"), {
+      area: "netplay",
+      action: "create_room",
+    });
     throw new Error(error?.message || "No se pudo crear la sala");
   }
-  addBreadcrumb("netplay_room_created", { mode: params.netplayMode, max: params.maxPlayers });
+  addBreadcrumb("netplay", `room_created:${params.netplayMode}:${params.maxPlayers}P`);
   return data as NetplayRoomRow;
 }
 
 export async function getRoomById(roomId: string): Promise<NetplayRoomRow | null> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from("rooms")
     .select("*")
     .eq("id", roomId)
     .maybeSingle();
   if (error) {
-    recordNonFatal(error, "netplay_get_room");
+    recordNonFatal(error, { area: "netplay", action: "get_room" });
     return null;
   }
   return (data as NetplayRoomRow | null) ?? null;
 }
 
 export async function joinRoomByCode(code: string): Promise<NetplayRoomRow> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase.rpc("join_room_by_code", {
     p_code: code.trim().toUpperCase(),
   });
   if (error || !data) {
     throw new Error(error?.message || "Sala no encontrada o llena");
   }
-  addBreadcrumb("netplay_room_joined_by_code");
+  addBreadcrumb("netplay", "room_joined_by_code");
   return data as NetplayRoomRow;
 }
 
@@ -70,7 +73,7 @@ export async function updateRoomSlot(params: {
   ready?: boolean | null;
   status?: "waiting" | "playing" | "closed" | null;
 }): Promise<NetplayRoomRow> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase.rpc("update_room_slot", {
     p_room_id: params.roomId,
     p_action: params.action,
@@ -93,7 +96,7 @@ export async function updateRoomNetplaySettings(params: {
   netplayMode?: NetplayMode;
   inputDelay?: number;
 }): Promise<NetplayRoomRow> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase.rpc("update_room_netplay_settings", {
     p_room_id: params.roomId,
     p_netplay_mode: params.netplayMode ?? null,
@@ -107,7 +110,7 @@ export async function updateRoomNetplaySettings(params: {
 
 export async function touchRoomHeartbeat(roomId: string): Promise<void> {
   try {
-    const supabase = createClient();
+    const supabase = getSupabaseBrowserClient();
     await supabase.rpc("touch_room_heartbeat", { p_room_id: roomId });
   } catch {
     // Non-critical keepalive
@@ -115,7 +118,7 @@ export async function touchRoomHeartbeat(roomId: string): Promise<void> {
 }
 
 export async function fetchRoomMessages(roomId: string): Promise<NetplayRoomMessage[]> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from("room_messages")
     .select("id, room_id, user_id, username, message, created_at")
@@ -123,7 +126,7 @@ export async function fetchRoomMessages(roomId: string): Promise<NetplayRoomMess
     .order("created_at", { ascending: true })
     .limit(80);
   if (error || !data) return [];
-  return data.map((row) => ({
+  return (data as Array<Record<string, unknown>>).map((row) => ({
     id: String(row.id),
     room_id: String(row.room_id),
     user_id: String(row.user_id),
@@ -137,7 +140,7 @@ export async function sendRoomMessage(
   roomId: string,
   text: string
 ): Promise<NetplayRoomMessage> {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase.rpc("post_room_message", {
     p_room_id: roomId,
     p_message: text.trim().slice(0, 240),
@@ -166,7 +169,7 @@ export async function recordNetplayMatchHistory(params: {
   durationSeconds: number;
 }): Promise<void> {
   try {
-    const supabase = createClient();
+    const supabase = getSupabaseBrowserClient();
     await supabase.rpc("record_match_history", {
       p_client_session_id: params.clientSessionId,
       p_game_id: params.gameId,
@@ -181,7 +184,7 @@ export async function recordNetplayMatchHistory(params: {
       p_score: null,
     });
   } catch (err) {
-    recordNonFatal(err, "netplay_record_history");
+    recordNonFatal(err, { area: "netplay", action: "record_history" });
   }
 }
 
@@ -192,7 +195,7 @@ export function subscribeToRoom(
     onMessage: (msg: NetplayRoomMessage) => void;
   }
 ): () => void {
-  const supabase = createClient();
+  const supabase = getSupabaseBrowserClient();
   const channel = supabase
     .channel(`room-db:${roomId}`)
     .on(
@@ -203,7 +206,7 @@ export function subscribeToRoom(
         table: "rooms",
         filter: `id=eq.${roomId}`,
       },
-      (payload) => {
+      (payload: { new?: unknown }) => {
         if (payload.new) {
           handlers.onRoomUpdate(payload.new as NetplayRoomRow);
         }
@@ -217,7 +220,7 @@ export function subscribeToRoom(
         table: "room_messages",
         filter: `room_id=eq.${roomId}`,
       },
-      (payload) => {
+      (payload: { new?: unknown }) => {
         const row = payload.new as Record<string, unknown> | undefined;
         if (!row) return;
         handlers.onMessage({

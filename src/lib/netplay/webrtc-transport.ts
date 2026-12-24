@@ -142,7 +142,7 @@ export class WebRtcTransport {
           });
         }
       } catch (err) {
-        recordNonFatal(err, "netplay_negotiation");
+        recordNonFatal(err, { area: "netplay", action: "negotiation" });
       } finally {
         peer.makingOffer = false;
       }
@@ -161,7 +161,7 @@ export class WebRtcTransport {
           peer.iceRestartTimer = setTimeout(() => {
             peer.iceRestartTimer = null;
             if (!polite && pc.iceConnectionState === "disconnected") {
-              addBreadcrumb("netplay_ice_restart", { remoteSlot });
+              addBreadcrumb("netplay", `ice_restart:${remoteSlot}`);
               pc.restartIce();
             }
           }, 3000);
@@ -293,7 +293,7 @@ export class WebRtcTransport {
       }
     } catch (err) {
       if (!peer.ignoreOffer) {
-        recordNonFatal(err, "netplay_handle_signal");
+        recordNonFatal(err, { area: "netplay", action: "handle_signal" });
       }
     }
   }

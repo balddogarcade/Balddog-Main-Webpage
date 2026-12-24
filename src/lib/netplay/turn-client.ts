@@ -60,7 +60,7 @@ export async function fetchIceServers(roomId?: string): Promise<RTCIceServer[]> 
       });
 
       if (!resp.ok) {
-        addBreadcrumb("netplay_turn_fallback", { status: resp.status });
+        addBreadcrumb("netplay", `turn_fallback:${resp.status}`);
         return FALLBACK_STUN_SERVERS;
       }
 
@@ -76,10 +76,10 @@ export async function fetchIceServers(roomId?: string): Promise<RTCIceServer[]> 
           typeof json.expires_at === "number" ? json.expires_at : nowSecs + 3000,
         roomId: normalizedRoom,
       };
-      addBreadcrumb("netplay_turn_ready", { servers: servers.length });
+      addBreadcrumb("netplay", `turn_ready:${servers.length}`);
       return servers;
     } catch (err) {
-      recordNonFatal(err, "netplay_turn_fetch");
+      recordNonFatal(err, { area: "netplay", action: "turn_fetch" });
       return FALLBACK_STUN_SERVERS;
     }
   });

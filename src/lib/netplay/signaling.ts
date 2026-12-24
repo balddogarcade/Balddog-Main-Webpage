@@ -1,5 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { SignalingEnvelope, SignalingPayload } from "@/lib/netplay/types";
 
 export interface SignalingHandlers {
@@ -36,14 +36,14 @@ export class NetplaySignalingClient {
 
   async connect(): Promise<void> {
     if (this.channel) return;
-    const supabase = createClient();
+    const supabase = getSupabaseBrowserClient();
     const channel = supabase.channel(`netplay-signal:${this.roomId}`, {
       config: {
         broadcast: { self: false, ack: false },
       },
     });
 
-    channel.on("broadcast", { event: "signal" }, (event) => {
+    channel.on("broadcast", { event: "signal" }, (event: { payload?: unknown }) => {
       const env = event.payload as SignalingEnvelope | undefined;
       if (!env || env.roomId !== this.roomId) return;
       if (env.fromUserId === this.localUserId) return;
@@ -62,7 +62,7 @@ export class NetplaySignalingClient {
         }
       }, 4000);
 
-      channel.subscribe((status) => {
+      channel.subscribe((status: string) => {
         if (
           status === "SUBSCRIBED" ||
           status === "CLOSED" ||
@@ -102,7 +102,7 @@ export class NetplaySignalingClient {
     const ch = this.channel;
     this.channel = null;
     try {
-      const supabase = createClient();
+      const supabase = getSupabaseBrowserClient();
       void supabase.removeChannel(ch);
     } catch {
       // ignore teardown errors
