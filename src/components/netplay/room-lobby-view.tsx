@@ -22,6 +22,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { NetplayGameModal } from "@/components/netplay/netplay-game-modal";
+import { NetplayHintTooltip } from "@/components/netplay/netplay-hint-tooltip";
 import { RoomChatPanel } from "@/components/netplay/room-chat-panel";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -510,21 +511,31 @@ export function RoomLobbyView() {
 
                 {isHost && room.status === "waiting" ? (
                   <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-silver-gray">
-                    <select
-                      value={room.netplay_mode ?? "rollback"}
-                      onChange={(e) =>
-                        void runAction(() =>
-                          updateRoomNetplaySettings({
-                            roomId: room.id,
-                            netplayMode: e.target.value as NetplayMode,
-                          })
-                        )
-                      }
-                      className="border border-charcoal bg-obsidian px-2 py-1 text-xs text-pure-white"
-                    >
-                      <option value="rollback">Rollback</option>
-                      <option value="delay">Delay Lockstep</option>
-                    </select>
+                    <div className="flex items-center gap-1.5">
+                      <select
+                        value={room.netplay_mode ?? "rollback"}
+                        onChange={(e) =>
+                          void runAction(() =>
+                            updateRoomNetplaySettings({
+                              roomId: room.id,
+                              netplayMode: e.target.value as NetplayMode,
+                            })
+                          )
+                        }
+                        className="border border-charcoal bg-obsidian px-2 py-1 text-xs text-pure-white"
+                      >
+                        <option value="rollback">Rollback</option>
+                        <option value="delay">Delay Lockstep</option>
+                      </select>
+                      <NetplayHintTooltip
+                        align="right"
+                        text={
+                          isEn
+                            ? "Rollback predicts inputs for lower latency; Delay Lockstep waits for every player each frame for maximum stability."
+                            : "Rollback predice controles para menor latencia; Delay Lockstep espera a todos en cada frame para máxima estabilidad."
+                        }
+                      />
+                    </div>
                     <label className="flex items-center gap-1.5">
                       <span>D{room.input_delay ?? 2}</span>
                       <input
@@ -541,6 +552,14 @@ export function RoomLobbyView() {
                           )
                         }
                         className="w-20 accent-arcade-magenta"
+                      />
+                      <NetplayHintTooltip
+                        align="right"
+                        text={
+                          isEn
+                            ? "Input delay in frames (~16.7 ms each). Increase if ping is high or unstable."
+                            : "Delay de controles en frames (~16.7 ms c/u). Súbelo si el ping es alto o inestable."
+                        }
                       />
                     </label>
                   </div>

@@ -6,6 +6,7 @@ import { Loader2, Lock, Globe, Users, X, Zap } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
+import { NetplayHintTooltip } from "@/components/netplay/netplay-hint-tooltip";
 import { Button } from "@/components/ui/button";
 import { localizePath } from "@/i18n/routing";
 import { trackEvent } from "@/lib/analytics";
@@ -276,14 +277,30 @@ export function CreateRoomModal({
           {/* Sync Mode & Delay */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="block font-mono text-xs uppercase text-muted-gray">
-                {isEn ? "Sync mode" : "Sincronización"}
-              </label>
+              <div className="flex items-center gap-1.5 font-mono text-xs uppercase text-muted-gray">
+                <span>{isEn ? "Sync mode" : "Sincronización"}</span>
+                <NetplayHintTooltip
+                  text={
+                    isEn
+                      ? "How players stay in sync online. Rollback feels most responsive; Delay is more stable on slow devices or heavy ROMs."
+                      : "Cómo se sincronizan los jugadores online. Rollback responde más rápido; Delay es más estable en equipos lentos o juegos pesados."
+                  }
+                />
+              </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {(["rollback", "delay"] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
+                    title={
+                      m === "rollback"
+                        ? isEn
+                          ? "Predicts remote inputs and corrects late packets. Best for 30–150 ms ping."
+                          : "Predice controles remotos y corrige paquetes tardíos. Ideal para ping de 30–150 ms."
+                        : isEn
+                          ? "Waits for all players' inputs each frame. More stable on heavy games or high jitter."
+                          : "Espera el input de todos en cada frame. Más estable en juegos pesados o redes con jitter."
+                    }
                     onClick={() => setNetplayMode(m)}
                     className={`border py-2 font-mono text-xs uppercase transition-colors ${
                       netplayMode === m
@@ -298,9 +315,21 @@ export function CreateRoomModal({
             </div>
 
             <div className="space-y-2">
-              <label className="block font-mono text-xs uppercase text-muted-gray">
-                {isEn ? `Input delay: ${inputDelay}f` : `Delay inicial: ${inputDelay}f`}
-              </label>
+              <div className="flex items-center gap-1.5 font-mono text-xs uppercase text-muted-gray">
+                <label>
+                  {isEn
+                    ? `Input delay: ${inputDelay}f`
+                    : `Delay inicial: ${inputDelay}f`}
+                </label>
+                <NetplayHintTooltip
+                  align="right"
+                  text={
+                    isEn
+                      ? "Extra frames (~16.7 ms each) before your inputs take effect. Lower feels snappier; higher reduces rollback corrections on high ping."
+                      : "Frames extra (~16.7 ms c/u) antes de aplicar tus controles. Menor valor responde antes; mayor valor suaviza la partida con ping alto."
+                  }
+                />
+              </div>
               <input
                 type="range"
                 min={0}
