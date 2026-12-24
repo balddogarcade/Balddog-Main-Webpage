@@ -46,6 +46,7 @@ const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
   gunbird2: 270,
   mercs: 270,
   mspacman: 90,
+  outzone: 270,
   pacplus: 90,
   raiden2: 270,
   rdft2: 270,
