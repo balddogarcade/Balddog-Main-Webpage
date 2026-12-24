@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Lock, Globe, Users, X, Zap } from "lucide-react";
+import { ChevronDown, Loader2, Lock, Globe, Search, Users, X, Zap } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -36,6 +36,9 @@ export function CreateRoomModal({
     initialGame?.id ?? ""
   );
   const [search, setSearch] = React.useState("");
+  const [dropdownOpen, setDropdownOpen] = React.useState(false);
+  const [highlightedIdx, setHighlightedIdx] = React.useState(0);
+  const comboboxRef = React.useRef<HTMLDivElement | null>(null);
   const [maxPlayers, setMaxPlayers] = React.useState<number>(() =>
     initialGame
       ? Math.max(2, Math.min(4, Number(initialGame.max_players ?? 2)))
@@ -71,18 +74,44 @@ export function CreateRoomModal({
     };
   }, [open, initialGame, selectedGameId]);
 
+  React.useEffect(() => {
+    if (!dropdownOpen) return;
+    const handleOutside = (ev: MouseEvent) => {
+      if (
+        comboboxRef.current &&
+        !comboboxRef.current.contains(ev.target as Node)
+      ) {
+        setDropdownOpen(false);
+        setSearch("");
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [dropdownOpen]);
+
   if (!open) return null;
 
-  const filteredGames = catalog.filter((g) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      g.title.toLowerCase().includes(q) || g.slug.toLowerCase().includes(q)
-    );
-  });
+  const filteredGames = catalog
+    .filter((g) => {
+      const q = search.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        g.title.toLowerCase().includes(q) ||
+        g.slug.toLowerCase().includes(q) ||
+        g.system.toLowerCase().includes(q)
+      );
+    })
+    .slice(0, 120);
 
   const activeGame =
     initialGame ?? catalog.find((g) => g.id === selectedGameId) ?? null;
+
+  const selectGame = (game: PublicGame) => {
+    setSelectedGameId(game.id);
+    setSearch("");
+    setDropdownOpen(false);
+    setHighlightedIdx(0);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -171,7 +200,7 @@ export function CreateRoomModal({
             </div>
           ) : null}
 
-          {/* Game selector */}
+          {/* Unified searchable game combobox */}
           <div className="space-y-2">
             <label className="block font-mono text-xs uppercase text-muted-gray">
               {isEn ? "Game" : "Juego"}
@@ -183,35 +212,158 @@ export function CreateRoomModal({
                   {initialGame.system}
                 </span>
               </div>
+            ) : loadingCatalog ? (
+              <div className="flex items-center gap-2 border border-charcoal bg-obsidian px-3 py-2.5 text-xs text-muted-gray">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {isEn ? "Loading catalog..." : "Cargando catálogo..."}
+              </div>
             ) : (
-              <div className="space-y-2">
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={
-                    isEn ? "Search game..." : "Buscar juego..."
-                  }
-                  className="w-full border border-charcoal bg-obsidian px-3 py-2 text-xs text-pure-white placeholder:text-muted-gray focus:border-pure-white focus:outline-none"
-                />
-                {loadingCatalog ? (
-                  <div className="flex items-center gap-2 text-xs text-muted-gray py-2">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    {isEn ? "Loading catalog..." : "Cargando catálogo..."}
+              <div ref={comboboxRef} className="relative">
+                <div className="relative flex items-center">
+                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-gray" />
+                  <input
+                    type="text"
+                    role="combobox"
+                    aria-expanded={dropdownOpen}
+                    aria-autocomplete="list"
+                    aria-label={isEn ? "Search and select game" : "Buscar y seleccionar juego"}
+                    value={
+                      dropdownOpen
+                        ? search
+                        : activeGame
+                          ? `${activeGame.title} (${activeGame.system})`
+                          : ""
+                    }
+                    placeholder={
+                      activeGame && dropdownOpen
+                        ? `${activeGame.title} (${activeGame.system})`
+                        : isEn
+                          ? "Search or select a game..."
+                          : "Buscar o seleccionar juego..."
+                    }
+                    onFocus={() => {
+                      setDropdownOpen(true);
+                      setSearch("");
+                      setHighlightedIdx(0);
+                    }}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setDropdownOpen(true);
+                      setHighlightedIdx(0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (!dropdownOpen && (e.key === "ArrowDown" || e.key === "Enter")) {
+                        e.preventDefault();
+                        setDropdownOpen(true);
+                        return;
+                      }
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setHighlightedIdx((idx) =>
+                          filteredGames.length > 0
+                            ? (idx + 1) % filteredGames.length
+                            : 0
+                        );
+                      } else if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        setHighlightedIdx((idx) =>
+                          filteredGames.length > 0
+                            ? (idx - 1 + filteredGames.length) % filteredGames.length
+                            : 0
+                        );
+                      } else if (e.key === "Enter" && dropdownOpen) {
+                        e.preventDefault();
+                        const chosen = filteredGames[highlightedIdx];
+                        if (chosen) selectGame(chosen);
+                      } else if (e.key === "Escape") {
+                        setDropdownOpen(false);
+                        setSearch("");
+                      }
+                    }}
+                    className="w-full border border-charcoal bg-obsidian pl-9 pr-14 py-2.5 text-sm text-pure-white placeholder:text-muted-gray focus:border-pure-white focus:outline-none"
+                  />
+                  <div className="absolute right-2 flex items-center gap-1">
+                    {dropdownOpen && search.length > 0 ? (
+                      <button
+                        type="button"
+                        aria-label={isEn ? "Clear search" : "Limpiar búsqueda"}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearch("");
+                          setHighlightedIdx(0);
+                        }}
+                        className="p-1 text-muted-gray hover:text-pure-white"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-label={isEn ? "Toggle game list" : "Abrir lista de juegos"}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setDropdownOpen((prev) => {
+                          const next = !prev;
+                          if (next) {
+                            setSearch("");
+                            setHighlightedIdx(0);
+                          }
+                          return next;
+                        });
+                      }}
+                      className="p-1 text-muted-gray hover:text-pure-white"
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${
+                          dropdownOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
                   </div>
-                ) : (
-                  <select
-                    value={selectedGameId}
-                    onChange={(e) => setSelectedGameId(e.target.value)}
-                    className="w-full border border-charcoal bg-obsidian px-3 py-2 text-sm text-pure-white focus:border-pure-white focus:outline-none"
+                </div>
+
+                {dropdownOpen ? (
+                  <ul
+                    role="listbox"
+                    className="absolute left-0 right-0 z-50 mt-1 max-h-56 overflow-y-auto border border-steel bg-pure-black shadow-xl"
                   >
-                    {filteredGames.slice(0, 120).map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.title} ({g.system})
-                      </option>
-                    ))}
-                  </select>
-                )}
+                    {filteredGames.length === 0 ? (
+                      <li className="px-3 py-3 text-xs font-mono text-muted-gray">
+                        {isEn ? "No matching games." : "Sin resultados."}
+                      </li>
+                    ) : (
+                      filteredGames.map((g, idx) => {
+                        const isSelected = g.id === selectedGameId;
+                        const isActive = idx === highlightedIdx;
+                        return (
+                          <li
+                            key={g.id}
+                            role="option"
+                            aria-selected={isSelected}
+                            onMouseEnter={() => setHighlightedIdx(idx)}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              selectGame(g);
+                            }}
+                            className={`flex items-center justify-between gap-2 px-3 py-2 text-sm cursor-pointer transition-colors ${
+                              isActive
+                                ? "bg-arcade-magenta/20 text-pure-white"
+                                : isSelected
+                                  ? "bg-carbon text-pure-white"
+                                  : "text-silver-gray hover:bg-carbon hover:text-pure-white"
+                            }`}
+                          >
+                            <span className="truncate">{g.title}</span>
+                            <span className="shrink-0 font-mono text-[10px] uppercase text-muted-gray">
+                              {g.system}
+                            </span>
+                          </li>
+                        );
+                      })
+                    )}
+                  </ul>
+                ) : null}
               </div>
             )}
           </div>
