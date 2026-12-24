@@ -26,19 +26,19 @@ export const es: Dictionary = {
   },
   metadata: {
     siteTitleDefault:
-      "bald.dog ARCADE — Emulador NeoGeo y CPS2 Gratis en Android | Netplay Rollback",
+      "bald.dog ARCADE — Arcade NeoGeo y CPS2 Gratis en Navegador | Netplay WebRTC",
     siteTitleTemplate: "%s | bald.dog ARCADE",
     siteDescription:
-      "Juega arcade clásico gratis en Android o en tu navegador. Emulación fiel NeoGeo y CPS2, Netplay Rollback cooperativo, salas en vivo y récords 1CC verificados por RAM.",
+      "Juega arcade clásico gratis directo en tu navegador. Emulación fiel NeoGeo y CPS2, Netplay Rollback WebRTC (2–4 jugadores), salas en vivo y récords 1CC verificados por RAM.",
     ogTitle: "bald.dog ARCADE — El patio de recreo de los perros calvos",
     ogDescription:
-      "El patio de recreo de los perros calvos. Preservación arcade en Android con emulación NeoGeo y CPS2, 1CC auditado y diseño editorial monocromático.",
+      "El patio de recreo de los perros calvos. Preservación arcade 100% web con emulación NeoGeo y CPS2, Netplay WebRTC y 1CC auditado.",
     ogLogoAlt: "bald.dog ARCADE Logo Oficial",
     twitterTitle: "bald.dog ARCADE — El patio de recreo de los perros calvos",
     twitterDescription:
-      "El patio de recreo de los perros calvos. Preservación arcade pura en Android. Emulación fiel, leaderboards 1CC reales y netplay cooperativo.",
+      "El patio de recreo de los perros calvos. Preservación arcade pura en el navegador. Emulación fiel, leaderboards 1CC reales y netplay cooperativo WebRTC.",
     jsonLdDescription:
-      "El patio de recreo de los perros calvos. Preservación arcade pura en Android con leaderboards 1CC auditados por RAM y rollback netplay.",
+      "El patio de recreo de los perros calvos. Preservación arcade pura en el navegador con leaderboards 1CC auditados por RAM y Netplay Rollback WebRTC.",
   },
   navbar: {
     home: "Inicio",
@@ -66,7 +66,7 @@ export const es: Dictionary = {
     twitter: "X / Twitter",
     youtube: "YouTube",
     brandDescription:
-      "\"El patio de recreo de los perros calvos.\" — Preservación de salones recreativos, competición 1CC auditada por RAM y netplay libre en Android.",
+      "\"El patio de recreo de los perros calvos.\" — Preservación de salones recreativos, competición 1CC auditada por RAM y Netplay WebRTC libre en el navegador.",
     navigationTitle: "Navegación",
     navHome: "Inicio",
     navStats: "Estadísticas",
@@ -79,7 +79,7 @@ export const es: Dictionary = {
     gplLicense: "Licencia GPL-3.0",
     reportBug: "Reportar bug",
     ecosystemTitle: "Ecosistema",
-    releasesApks: "Releases & APKs",
+    releasesApks: "Releases Web",
     preservationDeclaration:
       "bald.dog ARCADE es un proyecto gratuito, sin fines de lucro y de código abierto dedicado a la preservación histórica del arcade.",
     copyrightBy: "© 2026 bald.dog ARCADE · Por",
@@ -89,7 +89,7 @@ export const es: Dictionary = {
     titleLogin: "Iniciar Sesión",
     titleRegister: "Crear Cuenta",
     titleRecovery: "Recuperar Contraseña",
-    subtitle: "Cuenta única compartida con Android para rankings 1CC y replays.",
+    subtitle: "Cuenta única en la web para rankings 1CC, replays y salas Netplay.",
     continueWithGoogle: "Continuar con Google",
     orWithEmail: "O CON EMAIL",
     emailLabel: "Correo electrónico",
@@ -209,7 +209,7 @@ export const es: Dictionary = {
   games: {
     pageTitle: "Catálogo Arcade NeoGeo y CPS2 — Juega Gratis",
     pageDescription:
-      "Explora el catálogo completo de clásicos arcade NeoGeo y CPS2 en bald.dog ARCADE. Juega gratis en Android o navegador con fichas técnicas, récords 1CC y netplay rollback.",
+      "Explora el catálogo completo de clásicos arcade NeoGeo y CPS2 en bald.dog ARCADE. Juega gratis directo en tu navegador con fichas técnicas, récords 1CC y Netplay Rollback WebRTC.",
     catalogTitle: "Catálogo Arcade",
     searchPlaceholder: "Buscar por título, fabricante, saga o ROM...",
     sortAriaLabel: "Ordenar catálogo",
@@ -254,25 +254,25 @@ export const es: Dictionary = {
     gameplayTitle: "Gameplay",
     historyTitle: "Historia",
     seoHeadingPrefix: "Jugar",
-    seoHeadingSuffix: "en Android y Navegador",
+    seoHeadingSuffix: "en el Navegador",
     seoAvailablePrefix: "está disponible gratis en",
     seoEmulationWord: "bajo emulación",
     seoInGenre: "en el género",
     seoCoopSupported:
-      "Soporta hasta {max} jugadores con Netplay Rollback cooperativo en salas en vivo desde Android.",
+      "Soporta hasta {max} jugadores con Netplay Rollback WebRTC cooperativo directo en salas en vivo desde el navegador.",
     seoSoloOptimized:
-      "Optimizado para partidas individuales en Android con mando Bluetooth, USB-C o controles táctiles personalizables.",
+      "Optimizado para partidas individuales en el navegador con teclado, mando Bluetooth/USB o controles táctiles personalizables.",
     seoHas1cc:
       "Este título cuenta con leaderboard 1CC (One Credit Clear) auditado por memoria RAM y repetición binaria: solo cuentan las puntuaciones logradas con 1 crédito.",
     seoFreeModeDesc:
-      "Disponible en modo libre para disfrutar en navegador o Android con guardado de repeticiones y telemetría de juego.",
+      "Disponible en modo libre directo en el navegador con guardado de repeticiones y telemetría de juego.",
     seoOriginalControls: "Controles originales:",
     seoButtonsSuffix: "botones",
     linkRankings1cc: "Rankings 1CC",
     linkRooms: "Salas en Vivo",
     linkHow1cc: "¿Cómo funciona el 1CC?",
     linkMoreSystem: "Más juegos",
-    metaDetailTitleSuffix: "Jugar Gratis en Android y Récords 1CC",
+    metaDetailTitleSuffix: "Jugar Gratis Online y Récords 1CC",
     metaDetailGenericTitle: "Ficha Técnica",
     metaDetailGenericDesc: "Ficha técnica, galería e historia arcade en bald.dog ARCADE.",
   },
@@ -332,7 +332,7 @@ export const es: Dictionary = {
   rankings: {
     pageTitle: "Rankings y Récords 1CC Verificados",
     pageDescription:
-      "Clasificación global y récords 1CC verificados por RAM y repetición en bald.dog ARCADE. Compite gratis desde Android o navegador.",
+      "Clasificación global y récords 1CC verificados por RAM y repetición en bald.dog ARCADE. Compite gratis desde tu navegador.",
     headerTitle: "Rankings 1CC",
     notFoundTitle: "Rankings no encontrados",
     tabs: {
@@ -437,7 +437,7 @@ export const es: Dictionary = {
   rooms: {
     pageTitle: "Salas Abiertas en Vivo — Netplay Rollback",
     pageDescription:
-      "Únete gratis a salas multijugador abiertas con Netplay Rollback en tiempo real. Escanea el código QR y juega cooperativo desde Android.",
+      "Únete gratis a salas multijugador abiertas de 2 a 4 jugadores con Netplay Rollback WebRTC en tiempo real directo en tu navegador.",
     headerTitle: "Salas en Vivo",
     openRoomsBadge: "Salas Abiertas",
     refresh: "Actualizar",
@@ -451,10 +451,10 @@ export const es: Dictionary = {
     playersWaiting: "Jugadores esperando",
     metaMagicTitle: "Unirse a Sala",
     metaMagicDescription:
-      "Abre esta sala en bald.dog ARCADE para Android o descarga la app oficial.",
+      "Únete a esta sala Netplay WebRTC directamente en tu navegador, sin instalar nada.",
     filterPlaceholder: "Filtrar por juego o código de sala...",
     emptyHint:
-      "Abre bald.dog ARCADE en tu Android y usa Emparejamiento Rápido o crea una sala pública para que aparezca aquí con su código QR.",
+      "Crea una sala pública de 2 a 4 jugadores aquí mismo para que aparezca con su código y QR directo al navegador.",
     scanQrHint: "Escanea el QR con tu teléfono",
   },
   profile: {
@@ -563,9 +563,9 @@ export const es: Dictionary = {
     supporterTooltip: "Supporter de bald.dog — Ver más en la Wiki",
   },
   wiki: {
-    pageTitle: "Wiki y Guías — Cómo Jugar Arcade Gratis en Android",
+    pageTitle: "Wiki y Guías — Cómo Jugar Arcade Gratis Online",
     pageDescription:
-      "Guía oficial de bald.dog ARCADE: cómo instalar gratis en Android, configurar controles, jugar Netplay Rollback y verificar récords 1CC.",
+      "Guía oficial de bald.dog ARCADE: cómo jugar gratis en el navegador, configurar controles, crear salas Netplay WebRTC y verificar récords 1CC.",
     headerTitle: "Wiki y Guías",
     notFoundTitle: "Guía no encontrada",
     searchPlaceholder: "Buscar en la wiki...",

@@ -61,11 +61,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const fullDesc =
     locale === "en"
       ? desc
-        ? `${desc}. Play ${game.title} free on Android or browser with Rollback Netplay and verified 1CC records on bald.dog ARCADE.`
-        : `Play ${game.title} free on Android or browser. Technical specs, gallery, Rollback Netplay, and verified 1CC records on bald.dog ARCADE.`
+        ? `${desc}. Play ${game.title} free in your browser with WebRTC Rollback Netplay and verified 1CC records on bald.dog ARCADE.`
+        : `Play ${game.title} free in your browser. Technical specs, gallery, WebRTC Rollback Netplay, and verified 1CC records on bald.dog ARCADE.`
       : desc
-        ? `${desc}. Juega ${game.title} gratis en Android o navegador con Netplay Rollback y récords 1CC verificados en bald.dog ARCADE.`
-        : `Juega ${game.title} gratis en Android o navegador. Ficha técnica, galería, Netplay Rollback y récords 1CC verificados en bald.dog ARCADE.`;
+        ? `${desc}. Juega ${game.title} gratis en tu navegador con Netplay Rollback WebRTC y récords 1CC verificados en bald.dog ARCADE.`
+        : `Juega ${game.title} gratis en tu navegador. Ficha técnica, galería, Netplay Rollback WebRTC y récords 1CC verificados en bald.dog ARCADE.`;
 
   const normalizeAbs = (url: string | null | undefined) =>
     url && url.startsWith("/") ? `https://bald.dog${url}` : url ?? undefined;

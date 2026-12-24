@@ -26,19 +26,19 @@ export const en: Dictionary = {
   },
   metadata: {
     siteTitleDefault:
-      "bald.dog ARCADE — Free NeoGeo & CPS2 Emulator on Android | Rollback Netplay",
+      "bald.dog ARCADE — Free NeoGeo & CPS2 Arcade in Your Browser | WebRTC Netplay",
     siteTitleTemplate: "%s | bald.dog ARCADE",
     siteDescription:
-      "Play classic arcade games for free on Android or in your browser. Faithful NeoGeo and CPS2 emulation, cooperative Rollback Netplay, live rooms, and RAM-verified 1CC records.",
+      "Play classic arcade games for free directly in your browser. Faithful NeoGeo and CPS2 emulation, 2-4 player WebRTC Rollback Netplay, live rooms, and RAM-verified 1CC records.",
     ogTitle: "bald.dog ARCADE — The Bald Dogs' Playground",
     ogDescription:
-      "The bald dogs' playground. Arcade preservation on Android with NeoGeo and CPS2 emulation, RAM-audited 1CC leaderboards, and monochromatic editorial design.",
+      "The bald dogs' playground. 100% web arcade preservation with NeoGeo and CPS2 emulation, WebRTC Netplay, and RAM-audited 1CC leaderboards.",
     ogLogoAlt: "bald.dog ARCADE Official Logo",
     twitterTitle: "bald.dog ARCADE — The Bald Dogs' Playground",
     twitterDescription:
-      "The bald dogs' playground. Pure arcade preservation on Android. Faithful emulation, real 1CC leaderboards, and cooperative netplay.",
+      "The bald dogs' playground. Pure arcade preservation in the browser. Faithful emulation, real 1CC leaderboards, and cooperative WebRTC netplay.",
     jsonLdDescription:
-      "The bald dogs' playground. Pure arcade preservation on Android with RAM-audited 1CC leaderboards and rollback netplay.",
+      "The bald dogs' playground. Pure arcade preservation in the browser with RAM-audited 1CC leaderboards and WebRTC rollback netplay.",
   },
   navbar: {
     home: "Home",
@@ -66,7 +66,7 @@ export const en: Dictionary = {
     twitter: "X / Twitter",
     youtube: "YouTube",
     brandDescription:
-      "\"The bald dogs' playground.\" — Arcade hall preservation, RAM-audited 1CC competition, and free netplay on Android.",
+      "\"The bald dogs' playground.\" — Arcade hall preservation, RAM-audited 1CC competition, and free WebRTC netplay in your browser.",
     navigationTitle: "Navigation",
     navHome: "Home",
     navStats: "Stats",
@@ -79,7 +79,7 @@ export const en: Dictionary = {
     gplLicense: "GPL-3.0 License",
     reportBug: "Report a bug",
     ecosystemTitle: "Ecosystem",
-    releasesApks: "Releases & APKs",
+    releasesApks: "Web Releases",
     preservationDeclaration:
       "bald.dog ARCADE is a free, non-profit, open-source project dedicated to historical arcade preservation.",
     copyrightBy: "© 2026 bald.dog ARCADE · By",
@@ -89,7 +89,7 @@ export const en: Dictionary = {
     titleLogin: "Sign In",
     titleRegister: "Create Account",
     titleRecovery: "Reset Password",
-    subtitle: "Single account shared with Android for 1CC rankings and replays.",
+    subtitle: "Single web account for 1CC rankings, replays, and Netplay rooms.",
     continueWithGoogle: "Continue with Google",
     orWithEmail: "OR WITH EMAIL",
     emailLabel: "Email address",
@@ -209,7 +209,7 @@ export const en: Dictionary = {
   games: {
     pageTitle: "NeoGeo & CPS2 Arcade Catalog — Play Free",
     pageDescription:
-      "Browse the complete NeoGeo and CPS2 classic arcade catalog on bald.dog ARCADE. Play free on Android or browser with technical specs, 1CC records, and rollback netplay.",
+      "Browse the complete NeoGeo and CPS2 classic arcade catalog on bald.dog ARCADE. Play free directly in your browser with technical specs, 1CC records, and WebRTC rollback netplay.",
     catalogTitle: "Arcade Catalog",
     searchPlaceholder: "Search by title, developer, series, or ROM...",
     sortAriaLabel: "Sort catalog",
@@ -254,25 +254,25 @@ export const en: Dictionary = {
     gameplayTitle: "Gameplay",
     historyTitle: "History",
     seoHeadingPrefix: "Play",
-    seoHeadingSuffix: "on Android and Browser",
+    seoHeadingSuffix: "in Your Browser",
     seoAvailablePrefix: "is available for free on",
     seoEmulationWord: "under",
     seoInGenre: "emulation in the genre",
     seoCoopSupported:
-      "Supports up to {max} players with cooperative Rollback Netplay in live rooms on Android.",
+      "Supports up to {max} players with cooperative WebRTC Rollback Netplay in live browser rooms.",
     seoSoloOptimized:
-      "Optimized for solo play on Android with Bluetooth, USB-C controllers, or customizable touch controls.",
+      "Optimized for solo play in the browser with keyboard, Bluetooth/USB controllers, or customizable touch controls.",
     seoHas1cc:
       "This title features a RAM-audited 1CC (One Credit Clear) leaderboard with binary replay verification: only 1-credit runs count.",
     seoFreeModeDesc:
-      "Available in free play mode on browser or Android with replay saving and session telemetry.",
+      "Available in free play mode directly in the browser with replay saving and session telemetry.",
     seoOriginalControls: "Original controls:",
     seoButtonsSuffix: "buttons",
     linkRankings1cc: "1CC Rankings",
     linkRooms: "Live Rooms",
     linkHow1cc: "How does 1CC work?",
     linkMoreSystem: "More games",
-    metaDetailTitleSuffix: "Play Free on Android & 1CC Records",
+    metaDetailTitleSuffix: "Play Free Online & 1CC Records",
     metaDetailGenericTitle: "Game Sheet",
     metaDetailGenericDesc: "Technical specs, gallery, and arcade history on bald.dog ARCADE.",
   },
@@ -332,7 +332,7 @@ export const en: Dictionary = {
   rankings: {
     pageTitle: "Verified 1CC Rankings & Records",
     pageDescription:
-      "Global leaderboard and RAM-verified 1CC records with binary replays on bald.dog ARCADE. Compete for free on Android or browser.",
+      "Global leaderboard and RAM-verified 1CC records with binary replays on bald.dog ARCADE. Compete for free right in your browser.",
     headerTitle: "1CC Rankings",
     notFoundTitle: "Rankings not found",
     tabs: {
@@ -437,7 +437,7 @@ export const en: Dictionary = {
   rooms: {
     pageTitle: "Live Open Rooms — Rollback Netplay",
     pageDescription:
-      "Join open multiplayer rooms for free with real-time Rollback Netplay. Scan the QR code and play co-op on Android.",
+      "Join open 2-4 player multiplayer rooms for free with real-time WebRTC Rollback Netplay right in your browser.",
     headerTitle: "Live Rooms",
     openRoomsBadge: "Open Rooms",
     refresh: "Refresh",
@@ -451,10 +451,10 @@ export const en: Dictionary = {
     playersWaiting: "Players waiting",
     metaMagicTitle: "Join Room",
     metaMagicDescription:
-      "Open this room in bald.dog ARCADE for Android or download the official app.",
+      "Join this WebRTC Netplay room directly in your browser, with zero installs.",
     filterPlaceholder: "Filter by game or room code...",
     emptyHint:
-      "Open bald.dog ARCADE on your Android phone and use Quick Match or create a public room to show it here with its QR code.",
+      "Create a public 2-4 player room right here to list it with its direct code and browser QR link.",
     scanQrHint: "Scan the QR code with your phone",
   },
   profile: {
@@ -563,9 +563,9 @@ export const en: Dictionary = {
     supporterTooltip: "bald.dog Supporter — Learn more in the Wiki",
   },
   wiki: {
-    pageTitle: "Wiki & Guides — How to Play Free Arcade on Android",
+    pageTitle: "Wiki & Guides — How to Play Free Arcade Online",
     pageDescription:
-      "Official bald.dog ARCADE guide: how to install free on Android, set up controllers, play Rollback Netplay, and verify 1CC records.",
+      "Official bald.dog ARCADE guide: how to play free in your browser, set up controllers, host WebRTC Netplay rooms, and verify 1CC records.",
     headerTitle: "Wiki & Guides",
     notFoundTitle: "Guide not found",
     searchPlaceholder: "Search the wiki...",

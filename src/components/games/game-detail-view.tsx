@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-modal";
 import { trackModal, trackNavigation } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
+import { CreateRoomModal } from "@/components/netplay/create-room-modal";
 import { localizePath } from "@/i18n/routing";
 
 export function GameDetailView({ game }: { game: PublicGame }) {
@@ -28,6 +29,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
   const [lightbox, setLightbox] = React.useState<{ label: string; url: string } | null>(null);
   const [isPlayingLive, setIsPlayingLive] = React.useState(false);
   const { user, openAuthModal } = useAuth();
+  const [createRoomOpen, setCreateRoomOpen] = React.useState(false);
 
   const canPlayInBrowser = Boolean(game.ipfs_cid && game.rom_filename);
 
@@ -305,6 +307,13 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               >
                 {t.games.linkRankings1cc}
               </Link>
+              <button
+                type="button"
+                onClick={() => setCreateRoomOpen(true)}
+                className="bg-arcade-magenta/15 border border-arcade-magenta/60 hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono font-bold text-pure-white transition-colors rounded-none cursor-pointer"
+              >
+                {locale === "en" ? "Create Netplay Room" : "Crear Sala Netplay"}
+              </button>
               <Link
                 href={localizePath("/rooms", locale)}
                 className="bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
@@ -327,6 +336,12 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           </section>
         </div>
       </div>
+
+      <CreateRoomModal
+        open={createRoomOpen}
+        initialGame={game}
+        onClose={() => setCreateRoomOpen(false)}
+      />
 
       {/* Lightbox */}
       {lightbox && (

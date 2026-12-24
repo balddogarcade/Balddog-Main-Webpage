@@ -30,18 +30,19 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://bald.dog"),
   title: {
-    default: "bald.dog ARCADE — Emulador NeoGeo y CPS2 Gratis en Android | Netplay Rollback",
+    default: "bald.dog ARCADE — Arcade NeoGeo y CPS2 Gratis en Navegador | Netplay WebRTC",
     template: "%s | bald.dog ARCADE",
   },
   description:
-    "Juega arcade clásico gratis en Android o en tu navegador. Emulación fiel NeoGeo y CPS2, Netplay Rollback cooperativo, salas en vivo y récords 1CC verificados por RAM.",
+    "Juega arcade clásico gratis directo en tu navegador. Emulación fiel NeoGeo y CPS2, Netplay Rollback cooperativo de 2 a 4 jugadores, salas en vivo y récords 1CC verificados por RAM.",
   applicationName: "bald.dog ARCADE",
   keywords: [
     "arcade",
     "neogeo",
     "cps2",
-    "android arcade",
-    "emulador android",
+    "web arcade",
+    "netplay webrtc",
+    "rollback netplay",
     "1cc leaderboards",
     "perros calvos",
     "bald.dog",
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
     url: "https://bald.dog",
     title: "bald.dog ARCADE — El patio de recreo de los perros calvos",
     description:
-      "El patio de recreo de los perros calvos. Preservación arcade en Android con emulación NeoGeo y CPS2, 1CC auditado y diseño editorial monocromático.",
+      "El patio de recreo de los perros calvos. Preservación arcade 100% web con emulación NeoGeo y CPS2, Netplay WebRTC y récords 1CC auditados.",
     siteName: "bald.dog ARCADE",
     images: [
       {
@@ -91,7 +92,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "bald.dog ARCADE — El patio de recreo de los perros calvos",
     description:
-      "El patio de recreo de los perros calvos. Preservación arcade pura en Android. Emulación fiel, leaderboards 1CC reales y netplay cooperativo.",
+      "El patio de recreo de los perros calvos. Preservación arcade pura en el navegador. Emulación fiel, leaderboards 1CC reales y netplay cooperativo WebRTC.",
     images: ["/images/brand-logo-arcade.webp"],
     creator: "@cjbaezilla",
   },
