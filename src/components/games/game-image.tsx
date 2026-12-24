@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { resolveDirectIpfsImageUrls } from "@/lib/image-proxy-utils";
-import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 
 type ImageStatus = "loading" | "loaded" | "error";
 
-interface IpfsImageProps {
+interface GameImageProps {
   src?: string | null;
   alt: string;
   className?: string;
@@ -16,35 +14,19 @@ interface IpfsImageProps {
   widthHint?: number;
 }
 
-export function IpfsImage({
+export function GameImage({
   src,
   alt,
   className = "h-full w-full object-cover",
   containerClassName = "relative h-full w-full overflow-hidden bg-obsidian",
   loading = "eager",
   fallbackText = "SIN PORTADA",
-  widthHint = 640,
-}: IpfsImageProps) {
+}: GameImageProps) {
   const imgRef = React.useRef<HTMLImageElement | null>(null);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
   const [errorSrc, setErrorSrc] = React.useState<string | null>(null);
-  const [gatewayState, setGatewayState] = React.useState<{
-    source: string;
-    index: number;
-  } | null>(null);
 
-  const candidateUrls = React.useMemo(() => {
-    if (!src) return [];
-    return resolveDirectIpfsImageUrls(src);
-  }, [src]);
-
-  const activeIndex =
-    src && gatewayState?.source === src ? gatewayState.index : 0;
-
-  const effectiveSrc = React.useMemo(() => {
-    if (!src || candidateUrls.length === 0) return null;
-    return candidateUrls[activeIndex] ?? null;
-  }, [src, candidateUrls, activeIndex]);
+  const effectiveSrc = src?.trim() || null;
 
   const status: ImageStatus = !effectiveSrc || errorSrc === effectiveSrc
     ? "error"
@@ -87,19 +69,9 @@ export function IpfsImage({
   }, [effectiveSrc]);
 
   const handleError = React.useCallback(() => {
-    if (!src || !effectiveSrc) return;
-    if (activeIndex + 1 < candidateUrls.length) {
-      addBreadcrumb("ipfs_image", `gateway_fallback_${activeIndex + 1}`);
-      setGatewayState({ source: src, index: activeIndex + 1 });
-      return;
-    }
-    addBreadcrumb("ipfs_image", "image_load_failed");
-    recordNonFatal(new Error("IPFS image load failed"), {
-      area: "ipfs_image",
-      action: `load_w${widthHint}`,
-    });
+    if (!effectiveSrc) return;
     setErrorSrc(effectiveSrc);
-  }, [src, effectiveSrc, activeIndex, candidateUrls.length, widthHint]);
+  }, [effectiveSrc]);
 
   if (!effectiveSrc || status === "error") {
     return (

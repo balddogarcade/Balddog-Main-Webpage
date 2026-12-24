@@ -2,7 +2,7 @@
 
 import { Clock, Download, Gamepad2, HardDrive, Play } from "lucide-react";
 import type { PublicGame } from "@/types/game";
-import { IpfsImage } from "@/components/games/ipfs-image";
+import { GameImage } from "@/components/games/game-image";
 import { TrackedLink } from "@/components/tracked-link";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
@@ -32,7 +32,7 @@ export function GameCard({ game }: { game: PublicGame }) {
       className="group bg-carbon border border-charcoal hover:border-steel transition-colors rounded-none flex flex-col overflow-hidden"
     >
       <div className="relative aspect-[3/4] w-full bg-obsidian overflow-hidden border-b border-charcoal p-1.5">
-        <IpfsImage
+        <GameImage
           src={imageSrc}
           alt={`${game.title} — ${t.games.cardCoverAltSuffix} ${game.system}`}
           loading="lazy"

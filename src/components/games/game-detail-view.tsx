@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Cpu, Gamepad2, Play, Users, X } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { IpfsImage } from "@/components/games/ipfs-image";
+import { GameImage } from "@/components/games/game-image";
 import { useAuth } from "@/components/auth/auth-context";
 import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-modal";
 import { trackModal, trackNavigation } from "@/lib/analytics";
@@ -84,7 +84,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
       <section className="bg-carbon border border-charcoal p-6 rounded-none space-y-6">
         {game.url_image_marquee && (
           <div className="w-full overflow-hidden border border-charcoal bg-obsidian">
-            <IpfsImage
+            <GameImage
               src={game.url_image_marquee}
               alt={`${game.title} — marquee arcade ${game.system}`}
               widthHint={800}
@@ -97,7 +97,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
 
         <div className="flex flex-col sm:flex-row gap-6 items-start">
           <div className="w-40 shrink-0 aspect-[3/4] bg-obsidian border border-charcoal overflow-hidden">
-            <IpfsImage
+            <GameImage
               src={game.cover_url || game.url_image_title}
               alt={`${game.title} — portada arcade ${game.system}`}
               widthHint={384}
@@ -172,7 +172,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
         </div>
       </section>
 
-      {/* Galería IPFS */}
+      {/* Galería local WebP */}
       {gallery.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-display text-lg font-bold text-pure-white">{t.games.galleryTitle}</h2>
@@ -188,7 +188,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                 className="group bg-carbon border border-charcoal hover:border-steel overflow-hidden text-left rounded-none"
               >
                 <div className="aspect-video bg-obsidian overflow-hidden">
-                  <IpfsImage
+                  <GameImage
                     src={item.url}
                     alt={`${game.title} — captura ${item.label.toLowerCase()} (${game.system})`}
                     loading="lazy"
@@ -350,7 +350,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <IpfsImage
+            <GameImage
               src={lightbox.url}
               alt={`${game.title} — ${lightbox.label} (${game.system})`}
               widthHint={1080}
