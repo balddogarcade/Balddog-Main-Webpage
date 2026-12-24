@@ -38,6 +38,7 @@ export type VideoRotationDeg = 0 | 90 | 180 | 270;
 const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
   "1941": 270,
   aerofgt: 270,
+  arkanoid: 90,
   bladestl: 90,
   ddonpach: 270,
   dkong: 90,
@@ -46,6 +47,7 @@ const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
   pacplus: 90,
   raiden2: 270,
   rdft2: 270,
+  rfjet: 270,
   samuraia: 270,
   tdragon2: 270,
   varth: 270,
