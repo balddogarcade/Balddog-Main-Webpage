@@ -46,6 +46,10 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
     cleanPathname === "/games" || cleanPathname.startsWith("/games/");
   const isRankingsActive =
     cleanPathname === "/rankings" || cleanPathname.startsWith("/rankings/");
+  const isRoomsActive =
+    cleanPathname === "/rooms" ||
+    cleanPathname.startsWith("/rooms/") ||
+    cleanPathname.startsWith("/room/");
   const isWikiActive =
     cleanPathname === "/wiki" || cleanPathname.startsWith("/wiki/");
   const isProfileActive =
@@ -67,6 +71,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const homeHref = localizePath("/", locale);
   const gamesHref = localizePath("/games", locale);
   const rankingsHref = localizePath("/rankings", locale);
+  const roomsHref = localizePath("/rooms", locale);
   const wikiHref = localizePath("/wiki", locale);
   const profileHref = localizePath("/profile", locale);
   const supporterHref = localizePath("/profile?tab=supporter", locale);
@@ -119,6 +124,13 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getDesktopLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
+          </Link>
+          <Link
+            href={roomsHref}
+            onClick={() => trackNavigation(roomsHref, "navbar_desktop", t.navbar.rooms)}
+            className={getDesktopLinkClass(isRoomsActive)}
+          >
+            {t.navbar.rooms}
           </Link>
           <Link
             href={wikiHref}
@@ -289,6 +301,16 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getMobileLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
+          </Link>
+          <Link
+            href={roomsHref}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              trackNavigation(roomsHref, "navbar_mobile", t.navbar.rooms);
+            }}
+            className={getMobileLinkClass(isRoomsActive)}
+          >
+            {t.navbar.rooms}
           </Link>
           <Link
             href={wikiHref}
