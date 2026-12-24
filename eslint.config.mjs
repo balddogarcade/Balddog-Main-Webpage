@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
     "out/**",
     "build/**",
+    "storybook-static/**",
     "public/wasm/**",
     "next-env.d.ts",
   ]),
