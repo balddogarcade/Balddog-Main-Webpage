@@ -64,8 +64,7 @@ export type ScoreStatusFilter = "all" | "verified" | "pending";
 export type ScoreSortOption = "recent" | "score_desc" | "rank_asc";
 export type HistoryModeFilter = "all" | "local" | "netplay";
 
-const DEFAULT_COVERS_BASE =
-  "https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers";
+const DEFAULT_COVERS_BASE = "https://bald.dog/images/covers";
 
 export function getGameCoverUrl(
   slug: string | null | undefined,

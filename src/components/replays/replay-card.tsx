@@ -38,7 +38,7 @@ export function ReplayCard({
         <Image
           src={
             item.cover_url?.trim() ||
-            `https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${item.game_slug}.webp`
+            `https://bald.dog/images/covers/${item.game_slug}.webp`
           }
           alt={item.game_title}
           fill

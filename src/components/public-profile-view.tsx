@@ -301,7 +301,7 @@ export function PublicProfileView({
                         <Image
                           src={
                             rec.cover_url?.trim() ||
-                            `https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${rec.game_slug}.webp`
+                            `https://bald.dog/images/covers/${rec.game_slug}.webp`
                           }
                           alt={rec.game_title}
                           fill
