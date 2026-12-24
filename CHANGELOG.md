@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added 6 new arcade games (`cbuster`, `ddcrew`, `ddonpach`, `gunforce`, `megaman`, `mslugx`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 32 optimized supplementary WebP images from Arcade Database (`cbuster` and `ddcrew` 5/6, `ddonpach` 4/6).
 - Added 6 new arcade games (`ddsom`, `grdians`, `mutnat`, `preisle2`, `ridgera2`, `sengoku2`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 33 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`; `grdians` has 3/6 available: `ingame`, `title`, `icon`).
 - Added 6 new arcade games (`crsword`, `gaia`, `kotm`, `kotm2`, `mwalk`, `vendetta`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 33 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`; `gaia` has 3/6 available: `ingame`, `title`, `icon`).
 - Added 6 new arcade games (`aliens`, `pang3`, `robocop2`, `rtypeleo`, `shocktr2`, `varth`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`).
 - Added 6 new arcade games (`cadash`, `ddragon3`, `gunbird2`, `nitd`, `outrun`, `pow`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`).
 
 ### Fixed
+- Added `ddonpach` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical Cave shooter renders upright in WebGL2.
 - Added `varth` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical CPS1 shooter renders upright in WebGL2.
 - Added `gunbird2` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical shooter renders upright in WebGL2.
 
