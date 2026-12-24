@@ -8,10 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Unified the Hero community telemetry strip (`src/components/hero.tsx`) into a single flush 2×3 hairline grid (`border-charcoal` 1px dividers, `bg-obsidian/88` / `bg-carbon/90` tonal rows, `tabular-nums`) matching the redesigned catalog `GameCard` visual language.
 - Redesigned catalog `GameCard` (`src/components/games/game-card.tsx`) with the `StructuredRomCard` layout: header with pixel icon and single-line truncated title/manufacturer, clean `16:9` in-game preview, protruding vertical cover, flush 2-row hairline stats grid with localized accessible tooltips (`es`/`en`), and full-width `PLAY` / `JUGAR` bar.
 - Updated `CatalogGrid` (`src/components/games/catalog-grid.tsx`) to a 3-column desktop layout (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`) with client-side infinite scroll (`PAGE_SIZE = 12`) using `react-intersection-observer`.
 
 ### Added
+- Added 6 new arcade games (`aoh`, `jpark`, `maglord`, `mercs`, `mspacman`, `theroes`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 30 optimized supplementary WebP images from Arcade Database (`aoh` and `theroes` 3/6; `jpark`, `maglord`, `mercs`, and `mspacman` 6/6).
 - Added 6 new arcade games (`arkanoid`, `eightman`, `mtwins`, `neodrift`, `rfjet`, `tengai`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 34 optimized supplementary WebP images from Arcade Database (`mtwins` and `tengai` 5/6; `arkanoid`, `eightman`, `neodrift`, and `rfjet` 6/6).
 - Added 6 new arcade games (`astorm`, `dkong`, `gunforc2`, `magdrop3`, `term2`, `wizdfire`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 31 optimized supplementary WebP images from Arcade Database (`gunforc2` 3/6, `wizdfire` 4/6; `astorm`, `dkong`, `magdrop3`, and `term2` 6/6).
 - Added 6 new arcade games (`boogwing`, `cawing`, `gaiapols`, `ridhero`, `strider`, `superspy`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 32 optimized supplementary WebP images from Arcade Database (`boogwing` and `gaiapols` 4/6; `cawing`, `ridhero`, `strider`, and `superspy` 6/6).
@@ -25,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added 6 new arcade games (`cadash`, `ddragon3`, `gunbird2`, `nitd`, `outrun`, `pow`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`).
 
 ### Fixed
+- Added `mercs` (`270` deg CW) and `mspacman` (`90` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so both vertical arcade games render upright in WebGL2.
 - Added `arkanoid` (`90` deg CW) and `rfjet` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so both vertical arcade games render upright in WebGL2.
 - Added `dkong` (`90` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical Nintendo classic renders upright in WebGL2.
 - Added `gaiapols` (`90` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical Konami game renders upright in WebGL2.

@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Gamepad2, Loader2, Smartphone, Trophy } from "lucide-react";
+import {
+  Clock,
+  Coins,
+  Download,
+  Gamepad2,
+  Loader2,
+  Smartphone,
+  Timer,
+  Trophy,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { TrackedLink } from "@/components/tracked-link";
@@ -44,6 +54,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
   const communityMetrics = [
     {
       label: t.home.hero.metricPlayers,
+      icon: Users,
+      iconColor: "text-silver-gray",
       numericValue: resolvedStats.total_users,
       format: "compact" as const,
       detail: `${t.home.hero.metricActiveIn} ${formatCompactNumber(Math.max(1, resolvedStats.active_countries))} ${
@@ -55,6 +67,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
     },
     {
       label: t.home.hero.metricCrtTime,
+      icon: Clock,
+      iconColor: "text-arcade-amber",
       numericValue: resolvedStats.total_play_seconds,
       format: "duration" as const,
       detail: `${crtDays} ${t.home.hero.metricContinuousDays}`,
@@ -62,6 +76,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
     },
     {
       label: t.home.hero.metricMatchesCoins,
+      icon: Coins,
+      iconColor: "text-silver-gray",
       numericValue: resolvedStats.total_sessions,
       format: "compact" as const,
       detail: `~$${estimateCoinsSavedUsd(resolvedStats.total_sessions)} ${t.home.hero.metricUsdSaved}`,
@@ -69,6 +85,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
     },
     {
       label: t.home.hero.metricDownloads,
+      icon: Download,
+      iconColor: "text-arcade-magenta",
       numericValue: resolvedStats.total_downloads,
       format: "compact" as const,
       detail: `${formatCompactNumber(resolvedStats.total_games)} ${t.home.hero.metricGamesInCatalog}`,
@@ -76,6 +94,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
     },
     {
       label: t.home.hero.metric1ccRecords,
+      icon: Trophy,
+      iconColor: "text-arcade-amber",
       numericValue: resolvedStats.total_1cc_records,
       format: "compact" as const,
       detail: `${formatCompactNumber(resolvedStats.verified_replays)} ${t.home.hero.metricVerifiedReplays}`,
@@ -83,6 +103,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
     },
     {
       label: t.home.hero.metricAvgPerMatch,
+      icon: Timer,
+      iconColor: "text-silver-gray",
       numericValue: avgSessionSeconds,
       format: "duration" as const,
       detail: t.home.hero.metricLiveTelemetry,
@@ -91,7 +113,7 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
   ];
 
   return (
-    <section className="relative overflow-hidden -mt-16 min-h-[90svh] lg:min-h-[calc(100svh+80px)] flex items-center pt-24 pb-14 lg:pt-32 lg:pb-20 border-b border-charcoal/60 bg-obsidian">
+    <section className="relative overflow-hidden -mt-16 min-h-[100svh] flex flex-col justify-between pt-20 lg:pt-28 border-b border-charcoal/60 bg-obsidian">
       {/* Shared Full-Bleed Background Artwork (covers transparent Navbar + Hero) */}
       <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 z-0">
         <Image
@@ -113,8 +135,8 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
         <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+      <div className="relative z-10 mx-auto w-full flex-1 flex items-center py-6 lg:py-8 max-w-screen-2xl px-4 sm:px-5 lg:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center w-full">
           {/* Left Column Only: Slogan, Headline, Description, CTAs & Community Stats */}
           <div className="lg:col-span-7 flex flex-col items-start space-y-5 text-left">
             {/* Official Slogan Badge */}
@@ -160,37 +182,50 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
                 </Button>
               </TrackedLink>
             </div>
-
-            {/* Integrated Community Telemetry Strip (always visible; shows 0 + spinner while loading) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full pt-2">
-              {communityMetrics.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-none border border-charcoal/90 bg-carbon/75 backdrop-blur-sm px-3.5 py-2.5"
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-gray block">
-                      {item.label}
-                    </span>
-                    {isLoadingStats && (
-                      <Loader2
-                        className="h-3 w-3 shrink-0 animate-spin text-muted-gray"
-                        aria-label={t.home.hero.loadingStatsAria}
-                      />
-                    )}
-                  </div>
-                  <AnimatedCounter
-                    value={item.numericValue}
-                    format={item.format}
-                    className={`font-display text-lg font-bold block ${item.accent}`}
-                  />
-                  <span className="text-[11px] text-muted-gray block truncate">
-                    {item.detail}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Edge-Docked Community Telemetry Grid (flush to left page edge & Hero bottom) */}
+      <div className="relative z-10 w-full lg:w-[58.333%]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-px border-t border-r border-charcoal bg-charcoal backdrop-blur-sm">
+          {communityMetrics.map((item, idx) => {
+            const Icon = item.icon;
+            const rowTone =
+              idx < 3
+                ? "bg-obsidian/90 sm:bg-obsidian/90"
+                : "bg-obsidian/90 sm:bg-carbon/92";
+            return (
+              <div
+                key={item.label}
+                className={`rounded-none ${rowTone} px-5 sm:px-6 lg:px-7 py-5 sm:py-6 lg:py-7 flex flex-col justify-between gap-2 transition-colors hover:bg-graphite/85`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-muted-gray min-w-0">
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${item.iconColor}`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {isLoadingStats && (
+                    <Loader2
+                      className="h-3.5 w-3.5 shrink-0 animate-spin text-muted-gray"
+                      aria-label={t.home.hero.loadingStatsAria}
+                    />
+                  )}
+                </div>
+                <AnimatedCounter
+                  value={item.numericValue}
+                  format={item.format}
+                  className={`font-display text-2xl sm:text-3xl lg:text-[2rem] font-bold tabular-nums leading-none block ${item.accent}`}
+                />
+                <span className="text-xs font-mono text-silver-gray/65 block truncate">
+                  {item.detail}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
