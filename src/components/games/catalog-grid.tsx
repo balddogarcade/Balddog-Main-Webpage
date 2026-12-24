@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
+import { useInView } from "react-intersection-observer";
 import type { PublicGame } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackEvent, trackFilter } from "@/lib/analytics";
@@ -13,6 +14,8 @@ import {
   sortCatalogGames,
   type CatalogSort,
 } from "@/lib/catalog-url-utils";
+
+const PAGE_SIZE = 12;
 
 export function CatalogGrid({ games }: { games: PublicGame[] }) {
   const { t } = useTranslation();
@@ -53,19 +56,27 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
   const [prevSortParam, setPrevSortParam] = React.useState<string | null>(sortParam);
   const [prevGenreParam, setPrevGenreParam] = React.useState<string | null>(genreParam);
   const [prevQueryParam, setPrevQueryParam] = React.useState<string | null>(queryParam);
+  const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
 
   if (sortParam !== prevSortParam) {
     setPrevSortParam(sortParam);
     setSelectedSort(resolveCatalogSort(sortParam));
+    setVisibleCount(PAGE_SIZE);
   }
   if (genreParam !== prevGenreParam) {
     setPrevGenreParam(genreParam);
     setSelectedGenre(resolveGenre(genreParam));
+    setVisibleCount(PAGE_SIZE);
   }
   if (queryParam !== prevQueryParam) {
     setPrevQueryParam(queryParam);
     setQuery(queryParam ?? "");
+    setVisibleCount(PAGE_SIZE);
   }
+
+  const { ref: sentinelRef, inView } = useInView({
+    rootMargin: "300px 0px",
+  });
 
   const syncUrl = React.useCallback(
     (next: { sort?: CatalogSort; genre?: string; query?: string }) => {
@@ -112,6 +123,19 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
     return sortCatalogGames(filtered, selectedSort);
   }, [games, query, selectedGenre, selectedSort]);
 
+  const hasMore = visibleCount < filteredAndSorted.length;
+  const visibleGames = filteredAndSorted.slice(0, visibleCount);
+
+  React.useEffect(() => {
+    if (!inView || !hasMore) return;
+    const id = requestAnimationFrame(() => {
+      setVisibleCount((prev) =>
+        Math.min(prev + PAGE_SIZE, filteredAndSorted.length),
+      );
+    });
+    return () => cancelAnimationFrame(id);
+  }, [inView, hasMore, filteredAndSorted.length]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row gap-3">
@@ -123,6 +147,7 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
             onChange={(e) => {
               const nextQuery = e.target.value;
               setQuery(nextQuery);
+              setVisibleCount(PAGE_SIZE);
               syncUrl({ query: nextQuery });
             }}
             placeholder={t.games.searchPlaceholder}
@@ -135,6 +160,7 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
           onChange={(e) => {
             const nextSort = resolveCatalogSort(e.target.value);
             setSelectedSort(nextSort);
+            setVisibleCount(PAGE_SIZE);
             trackFilter("sort", nextSort, "games_catalog");
             syncUrl({ sort: nextSort });
           }}
@@ -151,6 +177,7 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
           onChange={(e) => {
             const nextGenre = e.target.value;
             setSelectedGenre(nextGenre);
+            setVisibleCount(PAGE_SIZE);
             trackFilter("genre", nextGenre, "games_catalog");
             syncUrl({ genre: nextGenre });
           }}
@@ -172,11 +199,19 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
           {t.games.noGamesFound}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {filteredAndSorted.map((game) => (
-            <GameCard key={game.id} game={game} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleGames.map((game) => (
+              <GameCard key={game.id} game={game} />
+            ))}
+          </div>
+
+          {hasMore && (
+            <div ref={sentinelRef} className="py-6 flex justify-center">
+              <Loader2 className="h-5 w-5 animate-spin text-arcade-magenta" />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

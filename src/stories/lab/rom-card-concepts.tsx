@@ -448,7 +448,10 @@ export function MarqueeCapsulePosterCard({ game, rank }: ConceptCardProps) {
         </div>
 
         <div className="min-w-0 flex-1 pb-0.5 space-y-1 flex flex-col justify-end min-h-[3.75rem]">
-          <h3 className="font-display text-base sm:text-lg font-bold leading-tight text-pure-white line-clamp-2 group-hover:text-arcade-magenta transition-colors">
+          <h3
+            title={game.title}
+            className="font-display text-base sm:text-lg font-bold leading-tight text-pure-white truncate group-hover:text-arcade-magenta transition-colors"
+          >
             {game.title}
           </h3>
           <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted-gray truncate">
@@ -490,7 +493,10 @@ export function StructuredRomCard({ game }: ConceptCardProps) {
           )}
         </div>
         <div className="flex-1 min-w-0 px-3 py-2.5 flex flex-col justify-center min-h-[3.5rem]">
-          <h3 className="font-display text-sm sm:text-[15px] font-bold leading-snug text-pure-white line-clamp-1 group-hover:text-arcade-magenta transition-colors">
+          <h3
+            title={game.title}
+            className="font-display text-sm sm:text-[15px] font-bold leading-snug text-pure-white truncate group-hover:text-arcade-magenta transition-colors"
+          >
             {game.title}
           </h3>
           <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-muted-gray truncate mt-0.5">
@@ -537,23 +543,70 @@ export function StructuredRomCard({ game }: ConceptCardProps) {
             </span>
           </div>
 
-          {/* Fila 2 del grid: Jugadores | Descargas | Tiempo | Peso */}
+          {/* Fila 2 del grid: Jugadores | Descargas | Tiempo | Peso (con tooltips individuales) */}
           <div className="flex-1 grid grid-cols-3 sm:grid-cols-4 divide-x divide-charcoal bg-carbon font-mono text-[9px] sm:text-[10px] tabular-nums">
-            <span className="px-1.5 py-2 flex items-center justify-center gap-1 text-pure-white whitespace-nowrap">
+            <span
+              tabIndex={0}
+              title={`Jugadores: ${game.nplayers || `${game.max_players}P`}${game.is_coop ? " (Co-op)" : ""}`}
+              aria-label={`Jugadores: ${game.nplayers || `${game.max_players}P`}${game.is_coop ? " cooperativo" : ""}`}
+              className="group/tip relative px-1.5 py-2 flex items-center justify-center gap-1 text-pure-white whitespace-nowrap cursor-help focus-visible:outline-none focus-visible:bg-graphite"
+            >
               <Users className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
               {game.nplayers || `${game.max_players}P`}
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 whitespace-nowrap bg-pure-black border border-steel px-2 py-1 font-mono text-[10px] font-normal text-pure-white opacity-0 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 transition-opacity shadow-lg"
+              >
+                Jugadores{game.is_coop ? " (Co-op)" : ""}
+              </span>
             </span>
-            <span className="px-1.5 py-2 flex items-center justify-center gap-1 text-arcade-amber font-bold whitespace-nowrap">
+
+            <span
+              tabIndex={0}
+              title={`Descargas totales: ${game.download_count.toLocaleString("es-ES")}`}
+              aria-label={`Descargas totales: ${game.download_count.toLocaleString("es-ES")}`}
+              className="group/tip relative px-1.5 py-2 flex items-center justify-center gap-1 text-arcade-amber font-bold whitespace-nowrap cursor-help focus-visible:outline-none focus-visible:bg-graphite"
+            >
               <Download className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
               {formatCompact(game.download_count)}
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 whitespace-nowrap bg-pure-black border border-steel px-2 py-1 font-mono text-[10px] font-normal text-pure-white opacity-0 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 transition-opacity shadow-lg"
+              >
+                Descargas ({game.download_count.toLocaleString("es-ES")})
+              </span>
             </span>
-            <span className="hidden sm:flex px-1.5 py-2 items-center justify-center gap-1 text-silver-gray whitespace-nowrap">
+
+            <span
+              tabIndex={0}
+              title={`Tiempo total jugado: ${formatDuration(game.total_play_seconds)}`}
+              aria-label={`Tiempo total jugado: ${formatDuration(game.total_play_seconds)}`}
+              className="group/tip relative hidden sm:flex px-1.5 py-2 items-center justify-center gap-1 text-silver-gray whitespace-nowrap cursor-help focus-visible:outline-none focus-visible:bg-graphite"
+            >
               <Clock className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
               {formatDuration(game.total_play_seconds)}
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 whitespace-nowrap bg-pure-black border border-steel px-2 py-1 font-mono text-[10px] font-normal text-pure-white opacity-0 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 transition-opacity shadow-lg"
+              >
+                Tiempo jugado
+              </span>
             </span>
-            <span className="px-1.5 py-2 flex items-center justify-center gap-1 text-silver-gray whitespace-nowrap">
+
+            <span
+              tabIndex={0}
+              title={`Peso del ROM: ${formatSize(game.size_bytes)}`}
+              aria-label={`Peso del ROM: ${formatSize(game.size_bytes)}`}
+              className="group/tip relative px-1.5 py-2 flex items-center justify-center gap-1 text-silver-gray whitespace-nowrap cursor-help focus-visible:outline-none focus-visible:bg-graphite"
+            >
               <HardDrive className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
               {formatSize(game.size_bytes)}
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full right-0 mb-1.5 z-30 whitespace-nowrap bg-pure-black border border-steel px-2 py-1 font-mono text-[10px] font-normal text-pure-white opacity-0 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 transition-opacity shadow-lg"
+              >
+                Peso del ROM
+              </span>
             </span>
           </div>
 

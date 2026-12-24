@@ -200,6 +200,10 @@ export interface Dictionary {
     noGamesFound: string;
     cardPlay: string;
     cardCoverAltSuffix: string;
+    tooltipPlayers: string;
+    tooltipDownloads: string;
+    tooltipPlaytime: string;
+    tooltipSize: string;
     detailSheetTitle: string;
     loadingDetail: string;
     notFoundTitle: string;

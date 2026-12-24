@@ -16,7 +16,7 @@ type Story = StoryObj<typeof GameCard>;
 
 export const Single: Story = {
   render: (args) => (
-    <div className="w-[240px]">
+    <div className="max-w-[440px]">
       <GameCard {...args} />
     </div>
   ),
@@ -24,10 +24,10 @@ export const Single: Story = {
 
 export const NoCoverFallback: Story = {
   args: {
-    game: mockGames[5],
+    game: mockGames[mockGames.length - 1],
   },
   render: (args) => (
-    <div className="w-[240px]">
+    <div className="max-w-[440px]">
       <GameCard {...args} />
     </div>
   ),
@@ -35,7 +35,7 @@ export const NoCoverFallback: Story = {
 
 export const CatalogGrid: Story = {
   render: () => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-w-screen-2xl">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-screen-2xl">
       {mockGames.map((game) => (
         <GameCard key={game.id} game={game} />
       ))}

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Redesigned catalog `GameCard` (`src/components/games/game-card.tsx`) with the `StructuredRomCard` layout: header with pixel icon and single-line truncated title/manufacturer, clean `16:9` in-game preview, protruding vertical cover, flush 2-row hairline stats grid with localized accessible tooltips (`es`/`en`), and full-width `PLAY` / `JUGAR` bar.
+- Updated `CatalogGrid` (`src/components/games/catalog-grid.tsx`) to a 3-column desktop layout (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`) with client-side infinite scroll (`PAGE_SIZE = 12`) using `react-intersection-observer`.
+
 ### Added
 - Added 6 new arcade games (`astorm`, `dkong`, `gunforc2`, `magdrop3`, `term2`, `wizdfire`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 31 optimized supplementary WebP images from Arcade Database (`gunforc2` 3/6, `wizdfire` 4/6; `astorm`, `dkong`, `magdrop3`, and `term2` 6/6).
 - Added 6 new arcade games (`boogwing`, `cawing`, `gaiapols`, `ridhero`, `strider`, `superspy`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 32 optimized supplementary WebP images from Arcade Database (`boogwing` and `gaiapols` 4/6; `cawing`, `ridhero`, `strider`, and `superspy` 6/6).
