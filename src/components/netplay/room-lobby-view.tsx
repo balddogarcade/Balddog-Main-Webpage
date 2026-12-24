@@ -70,12 +70,19 @@ export function RoomLobbyView() {
   const [inMatch, setInMatch] = React.useState(false);
 
   React.useEffect(() => {
-    const resolved = extractRoomIdFromPath();
-    if (!resolved || resolved === "_") {
-      setLoading(false);
-      return;
-    }
-    setRoomId(resolved);
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      const resolved = extractRoomIdFromPath();
+      if (!resolved || resolved === "_") {
+        setLoading(false);
+        return;
+      }
+      setRoomId(resolved);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   React.useEffect(() => {

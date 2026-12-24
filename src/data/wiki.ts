@@ -658,7 +658,7 @@ export const WIKI_CATEGORIES_EN: WikiCategory[] = [
     id: "arcade-guides",
     label: "Arcade & 1CC Guides",
     description:
-      "Rollback Netplay on Android, RAM-audited 1CC records, and NeoGeo & CPS2 picks.",
+      "WebRTC Rollback Netplay in the browser, RAM-audited 1CC records, and NeoGeo & CPS2 picks.",
   },
   {
     id: "legal",
@@ -673,32 +673,31 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
     id: "getting-started",
     slug: "primeros-pasos",
     category: "user-guides",
-    title: "Getting Started & Installation",
+    title: "Getting Started in Your Browser",
     summary:
-      "How to download and install bald.dog ARCADE on your Android device and get ready to play.",
+      "How to play bald.dog ARCADE instantly on PC, Android, or iOS without installing apps or APKs.",
     readTime: "3 min",
-    updatedAt: "2026-11-27",
+    updatedAt: "2026-12-24",
     sections: [
       {
         heading: "System requirements",
         paragraphs: [
-          "bald.dog ARCADE is optimized for Android devices with arcade emulation support and low-latency P2P networking.",
+          "bald.dog ARCADE runs 100% in your modern browser using deterministic WebAssembly (FBNeo) and WebRTC for multiplayer sessions.",
         ],
         steps: [
-          "Android 8.0 (Oreo) or higher.",
-          "At least 150 MB of free storage for the app and game cache.",
-          "Stable Wi-Fi or mobile data connection for live multiplayer rooms.",
+          "Up-to-date browser: Chrome, Edge, Firefox, or Safari (desktop, Android, or iOS).",
+          "WebGL2 hardware acceleration enabled (default on modern browsers).",
+          "Stable Wi-Fi, Ethernet, or 4G/5G connection for live WebRTC Netplay rooms.",
         ],
       },
       {
-        heading: "Installing the APK",
+        heading: "Play in 3 steps",
         steps: [
-          "Download the latest APK file from the Install App section on the home page.",
-          "Open the downloaded file from your file manager or notification shade.",
-          "If Android prompts for permission to install from unknown sources, allow it for your browser.",
-          "Finish installation and launch bald.dog ARCADE.",
+          "Browse the catalog and open any classic NeoGeo, CPS2, or arcade title.",
+          "Sign in with your account to save 1CC records, replays, and host Netplay rooms.",
+          "Click PLAY for solo 1CC runs or Create Netplay Room for 2-4 player sessions.",
         ],
-        note: "You can check your installed version anytime from the Settings menu inside the app.",
+        note: "The native Android app has been retired so all development focuses on the unified web experience.",
       },
     ],
   },
@@ -708,33 +707,86 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
     category: "user-guides",
     title: "Joining & Hosting Live Rooms",
     summary:
-      "Learn how to browse open rooms on the web, scan QR codes, and play real-time multiplayer matches.",
+      "Learn how to create public or private 2-4 player rooms, share a code or QR link, and play multiplayer directly in your browser.",
     readTime: "4 min",
-    updatedAt: "2026-11-27",
+    updatedAt: "2026-12-24",
     sections: [
       {
-        heading: "Joining from the web with a QR code",
+        heading: "Hosting your own room (2-4 players)",
         paragraphs: [
-          "The Live Rooms section shows open matches in real time along with their game, status, and connected players.",
+          "Live rooms let you play co-op or versus directly in the browser via WebRTC (P2P with automatic Cloudflare TURN fallback).",
         ],
         steps: [
-          "Open Live Rooms from the top navigation bar.",
-          "Pick an open room and click it to reveal its direct-access QR code.",
-          "Open bald.dog ARCADE on your phone and use the QR scanner to jump in instantly.",
+          "Open Live Rooms from the top navigation bar or click Create Netplay Room on any game page.",
+          "Pick max players (2, 3, or 4), visibility (public or private), and sync mode (Rollback or Delay Lockstep).",
+          "Share the link, 6-character code (#XXXXXX), or QR code so friends join straight from their browser.",
         ],
       },
       {
-        heading: "Hosting your own room",
+        heading: "Joining an existing room",
         steps: [
-          "Select any supported title from your in-app library.",
-          "Choose Create Room and set it as public (listed on Live Rooms) or private.",
-          "Share the link or QR code with your friends so they can join as Player 2.",
+          "Browse open rooms on Live Rooms and click Join, or enter the #XXXXXX code at the top.",
+          "Take an open slot (P1-P4), coordinate in live room text chat, and click Mark Ready.",
+          "Once everyone is ready, the Host clicks Start Match and WebRTC connects automatically.",
         ],
-        note: "For the lowest latency, we recommend both players use a stable Wi-Fi connection.",
+        note: "For the lowest latency in Rollback Netplay, we recommend 5 GHz Wi-Fi or Ethernet.",
         links: [
           { label: "View Live Open Rooms", href: "/rooms/" },
-          { label: "Rollback Netplay Guide on Android", href: "/wiki/arcade-cooperativo-android-rollback-netplay/" },
+          { label: "Web Netplay & Rollback Guide", href: "/wiki/netplay-web/" },
         ],
+      },
+    ],
+  },
+  {
+    id: "netplay-web",
+    slug: "netplay-web",
+    category: "arcade-guides",
+    title: "Web Netplay & Rollback Guide (2-4 Players)",
+    summary:
+      "Everything about bald.dog ARCADE WebRTC Netplay: Rollback vs. Delay Lockstep, network HUD, P2P vs. TURN, and troubleshooting.",
+    readTime: "5 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "Rollback vs. Delay Lockstep",
+        paragraphs: [
+          "bald.dog ARCADE supports two deterministic sync modes over WebRTC data channels:",
+        ],
+        steps: [
+          "Rollback: predicts remote inputs and re-simulates rapidly when late packets arrive. Best for 30-150 ms ping.",
+          "Delay Lockstep: waits for confirmed inputs from all players with a small fixed delay. Recommended for heavy ROMs or older mobile devices.",
+        ],
+      },
+      {
+        heading: "Reading the in-game HUD",
+        steps: [
+          "Ping (ms): green (≤60 ms), yellow (61-120 ms), red (>120 ms).",
+          "P2P / TURN: P2P means direct peer connection; TURN means automatic encrypted Cloudflare relay to traverse firewalls or symmetric NAT.",
+          "D# / RB#: D shows configured input delay frames; RB tracks rollback corrections applied.",
+        ],
+      },
+      {
+        heading: "Netplay Matches & 1CC Records",
+        paragraphs: [
+          "Multiplayer matches are logged in your activity history and global stats, while 1CC leaderboard records remain solo-only for exact replay verification.",
+        ],
+        note: "Minimizing the tab on mobile may pause WebRTC; the room temporarily notifies other players.",
+        links: [
+          { label: "Browse Live Rooms", href: "/rooms/" },
+          { label: "Controls & Gamepads", href: "/wiki/controles-y-mandos/" },
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Do I need to forward router ports?",
+        answer:
+          "No. bald.dog ARCADE negotiates P2P automatically via WebRTC and seamlessly falls back to Cloudflare TURN when blocked by firewalls or symmetric NAT.",
+      },
+      {
+        question: "Is voice chat included?",
+        answer:
+          "Not at this time. The lobby includes real-time text chat to keep Netplay stability and latency as tight as possible.",
       },
     ],
   },

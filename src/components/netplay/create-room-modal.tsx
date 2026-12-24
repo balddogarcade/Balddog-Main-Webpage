@@ -35,7 +35,11 @@ export function CreateRoomModal({
     initialGame?.id ?? ""
   );
   const [search, setSearch] = React.useState("");
-  const [maxPlayers, setMaxPlayers] = React.useState<number>(2);
+  const [maxPlayers, setMaxPlayers] = React.useState<number>(() =>
+    initialGame
+      ? Math.max(2, Math.min(4, Number(initialGame.max_players ?? 2)))
+      : 2
+  );
   const [isPrivate, setIsPrivate] = React.useState(false);
   const [netplayMode, setNetplayMode] = React.useState<NetplayMode>("rollback");
   const [inputDelay, setInputDelay] = React.useState<number>(2);
@@ -43,16 +47,11 @@ export function CreateRoomModal({
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (!open) return;
-    if (initialGame) {
-      setSelectedGameId(initialGame.id);
-      setMaxPlayers(
-        Math.max(2, Math.min(4, Number(initialGame.max_players ?? 2)))
-      );
-      return;
-    }
+    if (!open || initialGame) return;
     let active = true;
-    setLoadingCatalog(true);
+    void Promise.resolve().then(() => {
+      if (active) setLoadingCatalog(true);
+    });
     void getPublicCatalog()
       .then((games) => {
         if (!active) return;
