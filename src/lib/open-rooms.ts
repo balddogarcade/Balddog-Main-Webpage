@@ -3,6 +3,7 @@ import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 export interface PublicRoomPlayer {
   username: string;
   avatar_seed: string | null;
+  is_supporter?: boolean;
 }
 
 export interface PublicOpenRoom {
@@ -14,6 +15,10 @@ export interface PublicOpenRoom {
   cover_url: string | null;
   player_count: number;
   max_players: number;
+  netplay_mode?: "rollback" | "delay";
+  input_delay?: number;
+  wasm_version?: string | null;
+  protocol_version?: string;
   created_at: string;
   players: PublicRoomPlayer[];
 }
