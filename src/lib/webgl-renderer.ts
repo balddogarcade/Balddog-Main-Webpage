@@ -35,12 +35,13 @@ function compileShader(
 
 export type VideoRotationDeg = 0 | 90 | 180 | 270;
 
-const VERTICAL_ROTATE_270_SLUGS = new Set([
-  "aerofgt",
-  "raiden2",
-  "samuraia",
-  "tdragon2",
-]);
+const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
+  aerofgt: 270,
+  bladestl: 90,
+  raiden2: 270,
+  samuraia: 270,
+  tdragon2: 270,
+};
 
 /**
  * Returns the clockwise rotation in degrees needed to render a vertical (TATE)
@@ -48,7 +49,7 @@ const VERTICAL_ROTATE_270_SLUGS = new Set([
  */
 export function getGameRotationDeg(slug: string | null | undefined): VideoRotationDeg {
   if (!slug) return 0;
-  return VERTICAL_ROTATE_270_SLUGS.has(slug.trim().toLowerCase()) ? 270 : 0;
+  return GAME_ROTATION_DEG[slug.trim().toLowerCase()] ?? 0;
 }
 
 function getQuadForRotation(rotationDeg: VideoRotationDeg): Float32Array {
