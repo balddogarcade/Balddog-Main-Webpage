@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added 6 new arcade games (`cadash`, `ddragon3`, `gunbird2`, `nitd`, `outrun`, `pow`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`).
+
+### Fixed
+- Added `gunbird2` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical shooter renders upright in WebGL2.
+
 ### Changed
 - Removed the **Rooms** link from both desktop and mobile navigation bars (`src/components/navbar.tsx`) while keeping the `/rooms` and `/room/[id]` pages accessible directly.
 - Replaced `DownloadSection` (`src/components/download-section.tsx`) with `MobileWebSection` (`src/components/mobile-web-section.tsx`, `#mobile`) to retire Android APK promotion and highlight the mobile browser experience (8-way touch stick, deadzone/haptics sensitivity, scale/opacity/layout customization, WebGL2 60 FPS, FBNeo WASM, AudioWorklet, Bluetooth/USB Gamepad API, and QR link to the localized web catalog).
