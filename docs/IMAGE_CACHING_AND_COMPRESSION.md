@@ -1,27 +1,24 @@
 # Caché y Carga de Imágenes en Cloudflare Pages
 
-Este documento detalla la arquitectura de carga y caché de imágenes estáticas, de Supabase Storage y de IPFS en `Balddog-Main-Webpage` (`bald.dog`).
+Este documento detalla la arquitectura actual de almacenamiento, caché y carga de imágenes en `Balddog-Main-Webpage` (`bald.dog`).
 
 ---
 
-## 1. Carga Directa de Imágenes IPFS en el Cliente (`<IpfsImage />`)
+## 1. Almacenamiento Local Estático en `.webp` (`public/images/`)
 
-Las portadas y galerías históricas de juegos (`url_image_marquee`, `url_image_ingame`, `url_image_title`, `url_image_cabinet`, `url_image_flyer`) residen en IPFS. Para operar 100% gratis sin consumir CPU de Workers ni cuotas de transformación:
+Todas las imágenes de juegos y assets de marca se sirven directamente desde la CDN de **Cloudflare Pages** en formato `.webp` optimizado (`0 ms` de CPU, sin depender de gateways IPFS ni del bucket `covers` de Supabase Storage):
 
-1. **Validación Anti-SSRF (`src/lib/image-proxy-utils.ts`):**
-   - `parseIpfsImageUrl()` valida que la URL pertenezca a gateways IPFS permitidos (`gateway.pinata.cloud`, `ipfs.io`, `dweb.link`, `w3s.link`, `cloudflare-ipfs.com`) con ruta `/ipfs/<cid>...`, o al esquema `ipfs://<cid>...`.
-   - Bloquea IPs privadas, puertos no estándar, credenciales embebidas y *path traversal* (`..`).
-2. **Rotación Automática de Gateways en Cliente (`src/components/games/ipfs-image.tsx`):**
-   - `resolveDirectIpfsImageUrls()` genera la lista ordenada de URLs directas HTTPS (`gateway.pinata.cloud` → `ipfs.io` → `dweb.link`).
-   - Si un gateway falla al cargar (`onError`), `<IpfsImage />` rota automáticamente al siguiente gateway y registra un breadcrumb (`addBreadcrumb`) en `@/lib/diagnostics`.
-   - Los gateways públicos responden con `Cache-Control: public, immutable`, por lo que cada navegador cachea localmente las portadas tras la primera descarga.
+- **Portadas:** `public/images/covers/<slug>.webp` (máx. `640px` de ancho, calidad `82`), referenciadas en `public.games.cover_url` como `https://bald.dog/images/covers/<slug>.webp`.
+- **Imágenes complementarias de ROMs:** `public/images/games/<slug>/{ingame,title,marquee,cabinet,flyer,icon}.webp` (máx. `960px` de ancho calidad `80`; `icon` máx. `128px`), generadas y optimizadas con Pillow desde Arcade Database por `Balddog-Database-Info/scripts/enrich-games-metadata.py`.
+- **Assets de marca y fondos:** `public/images/*.webp`.
+- **Componente de renderizado:** `<GameImage />` (`src/components/games/game-image.tsx`), con estado `loading`/`loaded`/`error`, skeleton pulse y `decode()` suave.
 
 ---
 
-## 2. Imágenes Estáticas y Supabase Storage
+## 2. Qué permanece fuera de `public/images/`
 
-- En `next.config.ts`, `output: "export"` requiere `images: { unoptimized: true }`.
-- Los assets estáticos locales en `public/images/` deben almacenarse en formato `.webp` (incluyendo `brand-logo-arcade.webp` usado en metadatos OpenGraph/Twitter).
+- **IPFS (Pinata):** dedicado exclusivamente a los archivos binarios de **ROMs** (`public.games.ipfs_cid`), descargados y verificados (SHA-256 / CRC32) desde `src/lib/ipfs-loader.ts` con caché local en IndexedDB.
+- **Supabase Storage:** se eliminó el bucket `covers`. Únicamente permanece el bucket `replays` para repeticiones deterministas (`.bsv.zst` / `.bsv.gz`).
 
 ---
 
@@ -29,3 +26,5 @@ Las portadas y galerías históricas de juegos (`url_image_marquee`, `url_image_
 
 - `/_next/static/*` y `/wasm/*`: `public,max-age=31536000,immutable`
 - `/images/*`: `public,max-age=604800,stale-while-revalidate=86400`
+
+En `next.config.ts`, `output: "export"` mantiene `images: { unoptimized: true }`.

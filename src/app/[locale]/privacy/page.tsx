@@ -125,8 +125,8 @@ export default async function LocalizedPrivacyPage({
               <ul className="list-disc pl-5 space-y-1 text-muted-gray">
                 <li>
                   {isEn
-                    ? "Optional download of game metadata from the decentralized IPFS network (Pinata Gateway)."
-                    : "Descarga opcional de metadatos de juegos desde la red descentralizada IPFS (Pinata Gateway)."}
+                    ? "Optional download of arcade ROM files from the decentralized IPFS network (Pinata Gateway) with local integrity verification (SHA-256/CRC32)."
+                    : "Descarga opcional de archivos ROM arcade desde la red descentralizada IPFS (Pinata Gateway) con verificación local de integridad (SHA-256/CRC32)."}
                 </li>
                 <li>
                   {isEn
