@@ -42,6 +42,7 @@ const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
   raiden2: 270,
   samuraia: 270,
   tdragon2: 270,
+  varth: 270,
 };
 
 /**
