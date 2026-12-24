@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added 6 new arcade games (`astorm`, `dkong`, `gunforc2`, `magdrop3`, `term2`, `wizdfire`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 31 optimized supplementary WebP images from Arcade Database (`gunforc2` 3/6, `wizdfire` 4/6; `astorm`, `dkong`, `magdrop3`, and `term2` 6/6).
 - Added 6 new arcade games (`boogwing`, `cawing`, `gaiapols`, `ridhero`, `strider`, `superspy`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 32 optimized supplementary WebP images from Arcade Database (`boogwing` and `gaiapols` 4/6; `cawing`, `ridhero`, `strider`, and `superspy` 6/6).
 - Added 6 new arcade games (`midres`, `pacplus`, `rdft2`, `sengoku3`, `sonicwi3`, `zedblade`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (6/6 each).
 - Added 6 new arcade games (`1941`, `bjourney`, `captaven`, `ctribe`, `sonicwi2`, `turfmast`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (6/6 each).
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added 6 new arcade games (`cadash`, `ddragon3`, `gunbird2`, `nitd`, `outrun`, `pow`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`).
 
 ### Fixed
+- Added `dkong` (`90` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical Nintendo classic renders upright in WebGL2.
 - Added `gaiapols` (`90` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical Konami game renders upright in WebGL2.
 - Added `pacplus` (`90` deg CW) and `rdft2` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so both vertical arcade games render upright in WebGL2.
 - Added `1941` (`270` deg CW) to `GAME_ROTATION_DEG` in `src/lib/webgl-renderer.ts` so the vertical CPS1 shooter renders upright in WebGL2.

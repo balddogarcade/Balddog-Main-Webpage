@@ -40,6 +40,7 @@ const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
   aerofgt: 270,
   bladestl: 90,
   ddonpach: 270,
+  dkong: 90,
   gaiapols: 90,
   gunbird2: 270,
   pacplus: 90,
