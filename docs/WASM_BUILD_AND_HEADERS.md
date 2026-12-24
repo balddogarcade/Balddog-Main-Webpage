@@ -18,7 +18,8 @@ Cuando se requiera actualizar el núcleo (`wasm/bridge.cpp` o `wasm/build-fbneo-
 - **Módulos integrados en `wasm/bridge.cpp`:**
   - `rcheevos` (`rc_runtime`): `bd_lboard_init`, `bd_lboard_eval`, `bd_lboard_reset`, `bd_lboard_is_active`, `bd_lboard_get_score`, `bd_lboard_is_triggered`.
   - `CoinProbe` contrafactual: `bd_probe_coin()` compara 5 frames con pulso `RETRO_COIN_MASK` frente a 5 frames sin moneda sobre un snapshot temporal en memoria (`src/workers/fbneo.worker.ts` lo invoca **antes** de `setInputFrame`/`runFrame` en el frame del flanco de subida para no evaluar una pulsación ya consumida).
-  - Compresión Zstandard: `bd_compress_zstd()` + `bd_free_buf()` para exportar `.bsv.zst` en memoria.
+  - Compresión Zstandard: `bd_compress_zstd()` + `bd_free_buf()` para exportar `.bsv.zst` en memoria y snapshots de resincronización Netplay.
+  - **Netplay determinista (`0.3.0-fbneo-5f6bdff9-netplay`):** `bd_state_size()`, `bd_save_state()`, `bd_load_state()`, `bd_ram_hash()` (FNV-1a 32-bit sobre RAM del sistema) y `bd_run_frame_headless()` (omite conversión RGBA/PCM durante re-simulación de rollback). Consulta [docs/NETPLAY_ARCHITECTURE.md](./NETPLAY_ARCHITECTURE.md).
 
 ## 3. Cabeceras de Seguridad y Ausencia Deliberada de `COOP/COEP`
 

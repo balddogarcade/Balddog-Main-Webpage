@@ -53,7 +53,7 @@ export const WIKI_CATEGORIES: WikiCategory[] = [
     id: "arcade-guides",
     label: "Guías Arcade y 1CC",
     description:
-      "Netplay Rollback en Android, récords 1CC auditados por RAM y recomendaciones NeoGeo y CPS2.",
+      "Netplay Rollback WebRTC en navegador, récords 1CC auditados por RAM y recomendaciones NeoGeo y CPS2.",
   },
   {
     id: "legal",
@@ -68,32 +68,31 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     id: "getting-started",
     slug: "primeros-pasos",
     category: "user-guides",
-    title: "Primeros Pasos e Instalación",
+    title: "Primeros Pasos en el Navegador",
     summary:
-      "Cómo descargar e instalar bald.dog ARCADE en tu dispositivo Android y dejarlo listo para jugar.",
+      "Cómo jugar bald.dog ARCADE al instante desde tu PC, Android o iOS sin instalar aplicaciones ni APKs.",
     readTime: "3 min",
-    updatedAt: "2026-11-27",
+    updatedAt: "2026-12-24",
     sections: [
       {
         heading: "Requisitos del sistema",
         paragraphs: [
-          "bald.dog ARCADE está optimizado para dispositivos Android con soporte para emulación arcade y conexión P2P de baja latencia.",
+          "bald.dog ARCADE funciona 100% en tu navegador moderno mediante WebAssembly (FBNeo determinista) y WebRTC para partidas multijugador.",
         ],
         steps: [
-          "Android 8.0 (Oreo) o superior.",
-          "Al menos 150 MB de espacio libre para la aplicación y caché de juegos.",
-          "Conexión Wi-Fi o datos móviles estables para salas multijugador en vivo.",
+          "Navegador actualizado: Chrome, Edge, Firefox o Safari (en desktop, Android o iOS).",
+          "Aceleración gráfica WebGL2 habilitada (activa por defecto en navegadores actuales).",
+          "Conexión Wi-Fi, Ethernet o 4G/5G estable para salas Netplay WebRTC en vivo.",
         ],
       },
       {
-        heading: "Instalación del APK",
+        heading: "Jugar en 3 pasos",
         steps: [
-          "Descarga el archivo APK más reciente desde la sección Instalar App en la página de inicio.",
-          "Abre el archivo descargado desde tu gestor de archivos o barra de notificaciones.",
-          "Si Android solicita permiso para instalar aplicaciones de orígenes desconocidos, habilítalo para tu navegador.",
-          "Completa la instalación y abre bald.dog ARCADE.",
+          "Explora el catálogo y abre cualquier juego clásico NeoGeo, CPS2 o arcade.",
+          "Inicia sesión con tu cuenta para guardar récords 1CC, replays y crear salas Netplay.",
+          "Pulsa JUGAR para partidas 1CC individuales o Crear Sala Netplay para jugar de 2 a 4 jugadores.",
         ],
-        note: "Puedes verificar la versión instalada en cualquier momento desde el menú Ajustes dentro de la app.",
+        note: "La app nativa de Android fue dada de baja para concentrar todo el desarrollo en la experiencia web unificada.",
       },
     ],
   },
@@ -103,33 +102,86 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     category: "user-guides",
     title: "Unirse y Crear Salas en Vivo",
     summary:
-      "Aprende a explorar salas abiertas en la web, escanear códigos QR y jugar partidas multijugador en tiempo real.",
+      "Aprende a crear salas públicas o privadas de 2 a 4 jugadores, compartir código o QR y jugar multijugador directo en el navegador.",
     readTime: "4 min",
-    updatedAt: "2026-11-27",
+    updatedAt: "2026-12-24",
     sections: [
       {
-        heading: "Unirse desde la web con código QR",
+        heading: "Crear tu propia sala (2–4 jugadores)",
         paragraphs: [
-          "La sección Salas en Vivo muestra las partidas abiertas en tiempo real con su juego, estado y jugadores conectados.",
+          "Las salas en vivo permiten jugar cooperativo o competitivo directo en el navegador mediante WebRTC (P2P con fallback automático Cloudflare TURN).",
         ],
         steps: [
-          "Entra a Salas en Vivo desde la barra de navegación superior.",
-          "Elige una sala abierta y haz clic para ver su código QR de acceso directo.",
-          "Abre bald.dog ARCADE en tu teléfono y usa el escáner QR para entrar al instante.",
+          "Entra a Salas en Vivo desde la barra superior o pulsa Crear Sala Netplay en la ficha de cualquier juego.",
+          "Elige cantidad máxima de jugadores (2, 3 o 4), visibilidad (pública o privada) y modo de sincronización (Rollback o Delay Lockstep).",
+          "Comparte el enlace, el código de 6 caracteres (#XXXXXX) o el código QR para que tus amigos entren desde su navegador.",
         ],
       },
       {
-        heading: "Crear tu propia sala",
+        heading: "Unirse a una sala existente",
         steps: [
-          "Selecciona cualquier título compatible desde tu biblioteca en la app.",
-          "Elige la opción Crear Sala y define si será pública (visible en Salas en Vivo) o privada.",
-          "Comparte el enlace o código QR con tus amigos para que se unan como Jugador 2.",
+          "Explora las salas abiertas en Salas en Vivo y pulsa Entrar, o escribe el código #XXXXXX en la barra superior.",
+          "Elige un asiento libre (P1–P4), usa el chat de texto de la sala para coordinar y pulsa Estoy Listo.",
+          "Cuando todos estén listos, el Host pulsa Iniciar Partida y la conexión WebRTC se establece automáticamente.",
         ],
-        note: "Para mejor latencia, se recomienda que ambos jugadores estén conectados por Wi-Fi estable.",
+        note: "Para mejor latencia en Rollback Netplay, se recomienda Wi-Fi 5 GHz o Ethernet.",
         links: [
           { label: "Ver Salas Abiertas en Vivo", href: "/rooms/" },
-          { label: "Guía de Netplay Rollback en Android", href: "/wiki/arcade-cooperativo-android-rollback-netplay/" },
+          { label: "Guía de Netplay Web y Rollback", href: "/wiki/netplay-web/" },
         ],
+      },
+    ],
+  },
+  {
+    id: "netplay-web",
+    slug: "netplay-web",
+    category: "arcade-guides",
+    title: "Guía de Netplay Web y Rollback (2–4 Jugadores)",
+    summary:
+      "Todo sobre cómo funciona el Netplay WebRTC de bald.dog ARCADE: Rollback vs. Delay Lockstep, HUD de red, P2P vs. TURN y solución de problemas.",
+    readTime: "5 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "Rollback vs. Delay Lockstep",
+        paragraphs: [
+          "bald.dog ARCADE ofrece dos modos de sincronización determinista sobre canales de datos WebRTC:",
+        ],
+        steps: [
+          "Rollback: predice los controles remotos y re-simula rápidamente cuando llega un paquete atrasado. Ideal para partidas con ping entre 30 y 150 ms.",
+          "Delay Lockstep: espera el input confirmado de todos los jugadores con un pequeño retraso fijo. Recomendado para juegos muy pesados o dispositivos móviles antiguos.",
+        ],
+      },
+      {
+        heading: "Cómo leer el HUD en partida",
+        steps: [
+          "Ping (ms): verde (≤60 ms), amarillo (61–120 ms), rojo (>120 ms).",
+          "P2P / TURN: P2P indica conexión directa entre jugadores; TURN indica relay automático cifrado vía Cloudflare para atravesar firewalls o NAT simétrico.",
+          "D# / RB#: D indica los frames de input delay configurados; RB muestra la cantidad de correcciones Rollback aplicadas.",
+        ],
+      },
+      {
+        heading: "Partidas Netplay y Récords 1CC",
+        paragraphs: [
+          "Las partidas multijugador se registran en tu historial de actividad y estadísticas globales, pero los récords de clasificación 1CC continúan siendo exclusivos del modo individual para garantizar verificación exacta por replay.",
+        ],
+        note: "Si minimizas la pestaña en móvil, el navegador puede pausar la conexión WebRTC; la sala notificará temporalmente a los demás jugadores.",
+        links: [
+          { label: "Explorar Salas en Vivo", href: "/rooms/" },
+          { label: "Controles y Mandos", href: "/wiki/controles-y-mandos/" },
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "¿Necesito abrir puertos en mi router?",
+        answer:
+          "No. bald.dog ARCADE negocia conexiones P2P automáticamente con WebRTC y, si tu red o firewall bloquea P2P directo, cambia automáticamente a Cloudflare TURN.",
+      },
+      {
+        question: "¿Hay chat de voz integrado?",
+        answer:
+          "No por el momento. El lobby incluye chat de texto en tiempo real para priorizar la estabilidad y la baja latencia del Netplay.",
       },
     ],
   },

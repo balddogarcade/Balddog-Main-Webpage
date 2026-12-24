@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Web Netplay (`web-v1`, 2–4 players):** Implemented full browser-native WebRTC multiplayer over dual DataChannels (`inputs` unreliable/unordered with redundant frame bundles + `control` reliable), ephemeral Supabase Realtime Broadcast signaling (Perfect Negotiation), Cloudflare TURN credential caching (`turn-credentials`), Rollback Engine with automatic Delay Lockstep fallback, FNV-1a RAM desync detection, and chunked Zstd resync snapshots (`src/lib/netplay/*`).
+- **Interactive Rooms & Lobby UI:** Added `CreateRoomModal` (2–4 players, public/private, Rollback/Delay, input delay), `JoinByCodeBar` (`#XXXXXX`), `RoomLobbyView` (`/room/[id]` with P1–P4 slots, ready toggle, host settings, kick, QR share, live room chat via `room_messages`), `NetplayHud`, `NetplayGameModal`, and a direct **Create Netplay Room** CTA on game detail pages.
+- **Deterministic Netplay WASM APIs:** Extended `wasm/bridge.cpp`, `wasm/build-fbneo-wasm.sh`, and `src/workers/fbneo.worker.ts` with `bd_state_size`, `bd_save_state`, `bd_load_state`, `bd_ram_hash`, and `bd_run_frame_headless`, bumping `WASM_VERSION` to `0.3.0-fbneo-5f6bdff9-netplay`.
+- **Wiki & Internal Documentation:** Added `/wiki/netplay-web/` and updated `/wiki/primeros-pasos/` and `/wiki/salas-en-vivo/` for 100% browser Netplay. Added `docs/NETPLAY_ARCHITECTURE.md` and updated `docs/WASM_BUILD_AND_HEADERS.md`.
+
+### Changed
+- Retired native Android APK/deep-link narrative across `/rooms`, `/room/[id]`, `src/app/layout.tsx`, game detail metadata, `src/i18n/es.ts`, `src/i18n/en.ts`, and public Wiki guides.
+
 ### Changed
 - Unified the Hero community telemetry strip (`src/components/hero.tsx`) into a single flush 2×3 hairline grid (`border-charcoal` 1px dividers, `bg-obsidian/88` / `bg-carbon/90` tonal rows, `tabular-nums`) matching the redesigned catalog `GameCard` visual language.
 - Redesigned catalog `GameCard` (`src/components/games/game-card.tsx`) with the `StructuredRomCard` layout: header with pixel icon and single-line truncated title/manufacturer, clean `16:9` in-game preview, protruding vertical cover, flush 2-row hairline stats grid with localized accessible tooltips (`es`/`en`), and full-width `PLAY` / `JUGAR` bar.
