@@ -67,6 +67,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ? `${desc}. Juega ${game.title} gratis en Android o navegador con Netplay Rollback y récords 1CC verificados en bald.dog ARCADE.`
         : `Juega ${game.title} gratis en Android o navegador. Ficha técnica, galería, Netplay Rollback y récords 1CC verificados en bald.dog ARCADE.`;
 
+  const normalizeAbs = (url: string | null | undefined) =>
+    url && url.startsWith("/") ? `https://bald.dog${url}` : url ?? undefined;
+  const ogCoverUrl = normalizeAbs(game.cover_url);
   return {
     title: `${game.title} — ${t.games.metaDetailTitleSuffix}`,
     description: fullDesc,
@@ -82,13 +85,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${game.title} | ${t.common.brandName}`,
       description: fullDesc,
       url: `https://bald.dog${canonicalPath}`,
-      ...(game.cover_url ? { images: [{ url: game.cover_url, alt: game.title }] } : {}),
+      ...(ogCoverUrl ? { images: [{ url: ogCoverUrl, alt: game.title }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: `${game.title} | ${t.common.brandName}`,
       description: fullDesc,
-      ...(game.cover_url ? { images: [game.cover_url] } : {}),
+      ...(ogCoverUrl ? { images: [ogCoverUrl] } : {}),
     },
   };
 }
@@ -146,11 +149,14 @@ export default async function LocalizedGameDetailPage({ params }: PageProps) {
 
   const encodedSlug = encodeURIComponent(game.slug);
   const canonicalUrl = `https://bald.dog/${locale}/games/${encodedSlug}/`;
-  const coverImage =
+  const rawCoverImage =
     game.cover_url ||
     game.url_image_title ||
     game.url_image_ingame ||
     "https://bald.dog/images/brand-logo-arcade.webp";
+  const coverImage = rawCoverImage.startsWith("/")
+    ? `https://bald.dog${rawCoverImage}`
+    : rawCoverImage;
 
   const videoGameJsonLd = {
     "@context": "https://schema.org",

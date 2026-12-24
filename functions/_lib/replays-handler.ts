@@ -60,10 +60,13 @@ export async function handleReplayRequest(
     }
 
     const html = await shellRes.text();
-    const image =
+    const rawImage =
       game.cover_url ||
       game.url_image_title ||
       "https://bald.dog/images/brand-logo-arcade.webp";
+    const image = rawImage.startsWith("/")
+      ? `https://bald.dog${rawImage}`
+      : rawImage;
     const systemSuffix = game.system ? ` (${game.system})` : "";
     const isEnglish = locale === "en";
     const enriched = injectOpenGraphMeta(html, {
