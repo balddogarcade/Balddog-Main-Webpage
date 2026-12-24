@@ -30,6 +30,7 @@ int g_sample_rate = 44100;
 uint16_t g_inputs[4] = {0, 0, 0, 0};
 bool g_core_inited = false;
 bool g_game_loaded = false;
+bool g_suppress_av = false;
 
 rc_runtime_t* g_rc_runtime = nullptr;
 bool g_lboard_active = false;
@@ -67,7 +68,7 @@ bool retro_environment_cb(unsigned cmd, void* data) {
 }
 
 void retro_video_refresh_cb(const void* data, unsigned width, unsigned height, size_t pitch) {
-  if (!data || width == 0 || height == 0) return;
+  if (g_suppress_av || !data || width == 0 || height == 0) return;
   if (width > MAX_VIDEO_W) width = MAX_VIDEO_W;
   if (height > MAX_VIDEO_H) height = MAX_VIDEO_H;
   g_video_w = static_cast<int>(width);
@@ -104,6 +105,7 @@ void retro_video_refresh_cb(const void* data, unsigned width, unsigned height, s
 }
 
 void retro_audio_sample_cb(int16_t left, int16_t right) {
+  if (g_suppress_av) return;
   if (g_audio_frames < MAX_AUDIO_FRAMES) {
     g_audio_pcm[g_audio_frames * 2 + 0] = left;
     g_audio_pcm[g_audio_frames * 2 + 1] = right;
@@ -112,7 +114,7 @@ void retro_audio_sample_cb(int16_t left, int16_t right) {
 }
 
 size_t retro_audio_sample_batch_cb(const int16_t* data, size_t frames) {
-  if (!data) return 0;
+  if (g_suppress_av || !data) return frames;
   size_t count = frames;
   if (g_audio_frames + count > MAX_AUDIO_FRAMES) {
     count = MAX_AUDIO_FRAMES - g_audio_frames;
@@ -215,8 +217,47 @@ void bd_set_input_frame(uint16_t p0, uint16_t p1, uint16_t p2, uint16_t p3) {
 }
 
 void bd_run_frame() {
+  g_suppress_av = false;
   g_audio_frames = 0;
   retro_run();
+}
+
+void bd_run_frame_headless() {
+  g_suppress_av = true;
+  g_audio_frames = 0;
+  retro_run();
+  g_suppress_av = false;
+}
+
+int bd_state_size() {
+  if (!g_game_loaded) return 0;
+  return static_cast<int>(retro_serialize_size());
+}
+
+int bd_save_state(uint8_t* dst, int max_len) {
+  if (!g_game_loaded || !dst || max_len <= 0) return 0;
+  size_t need = retro_serialize_size();
+  if (need == 0 || static_cast<size_t>(max_len) < need) return 0;
+  return retro_serialize(dst, need) ? static_cast<int>(need) : 0;
+}
+
+int bd_load_state(const uint8_t* src, int len) {
+  if (!g_game_loaded || !src || len <= 0) return 0;
+  return retro_unserialize(src, static_cast<size_t>(len)) ? 1 : 0;
+}
+
+uint32_t bd_ram_hash() {
+  if (!g_game_loaded) return 0;
+  const auto* ram = reinterpret_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM));
+  size_t ram_size = retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+  if (!ram || ram_size == 0) return 0;
+  // Deterministic FNV-1a 32-bit hash over system RAM
+  uint32_t hash = 2166136261u;
+  for (size_t i = 0; i < ram_size; ++i) {
+    hash ^= static_cast<uint32_t>(ram[i]);
+    hash *= 16777619u;
+  }
+  return hash;
 }
 
 void bd_reset() {

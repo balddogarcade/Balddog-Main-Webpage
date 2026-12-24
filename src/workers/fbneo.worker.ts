@@ -1,3 +1,4 @@
+import { decompress } from "fzstd";
 import { encodeBsv1 } from "@/lib/bsv-encoder";
 import { RETRO_BIT } from "@/lib/controls";
 import { getWasmBinaryUrl, getWasmJsUrl } from "@/lib/wasm-version";
@@ -52,6 +53,30 @@ type WorkerCommand =
       romCrc32: number;
     }
   | {
+      type: "getNetplayInfo";
+    }
+  | {
+      type: "saveStateSnapshot";
+      frame: number;
+      compress?: boolean;
+    }
+  | {
+      type: "loadStateSnapshot";
+      frame: number;
+      data: ArrayBuffer;
+      format: "zstd" | "raw";
+    }
+  | {
+      type: "netplayStep";
+      rollbackFromFrame?: number;
+      rollbackFrames?: Array<[number, number, number, number]>;
+      currentFrame: number;
+      currentInputs: [number, number, number, number];
+      hashFrame?: number | null;
+      captureAudio?: boolean;
+      useStateBuffer?: boolean;
+    }
+  | {
       type: "unload";
     };
 
@@ -59,6 +84,7 @@ let mod: FbneoWasmModule | null = null;
 let api: {
   setInputFrame: (p0: number, p1: number, p2: number, p3: number) => void;
   runFrame: () => void;
+  runFrameHeadless?: () => void;
   resetCore: () => void;
   unloadGame: () => void;
   getVideoPtr: () => number;
@@ -67,6 +93,10 @@ let api: {
   getAudioPtr: () => number;
   getAudioFrames: () => number;
   getSampleRate: () => number;
+  stateSize?: () => number;
+  saveState?: (dstPtr: number, maxLen: number) => number;
+  loadState?: (srcPtr: number, len: number) => number;
+  ramHash?: () => number;
   lboardInit?: (expr: string) => number;
   lboardEval?: () => void;
   lboardReset?: () => void;
@@ -80,6 +110,56 @@ let api: {
 
 let recordedFrames: Array<[number, number, number, number]> = [];
 let activeMode: "live" | "replay" = "live";
+const netplayStateCache = new Map<number, Uint8Array>();
+const MAX_CACHED_STATES = 32;
+let netplayScratchPtr = 0;
+let netplayScratchSize = 0;
+
+function ensureNetplayScratch(size: number): number {
+  if (!mod || !mod._malloc || !mod._free || size <= 0) return 0;
+  if (netplayScratchSize >= size && netplayScratchPtr !== 0) {
+    return netplayScratchPtr;
+  }
+  if (netplayScratchPtr !== 0) {
+    mod._free(netplayScratchPtr);
+    netplayScratchPtr = 0;
+    netplayScratchSize = 0;
+  }
+  netplayScratchPtr = mod._malloc(size);
+  netplayScratchSize = netplayScratchPtr ? size : 0;
+  return netplayScratchPtr;
+}
+
+function captureStateIntoCache(frame: number): boolean {
+  if (!mod || !api?.stateSize || !api?.saveState) return false;
+  const size = api.stateSize();
+  if (size <= 0) return false;
+  const ptr = ensureNetplayScratch(size);
+  if (!ptr) return false;
+  const written = api.saveState(ptr, size);
+  if (written <= 0) return false;
+  let buf = netplayStateCache.get(frame);
+  if (!buf || buf.byteLength !== written) {
+    buf = new Uint8Array(written);
+  }
+  buf.set(mod.HEAPU8.subarray(ptr, ptr + written));
+  netplayStateCache.set(frame, buf);
+  if (netplayStateCache.size > MAX_CACHED_STATES) {
+    const oldestKey = netplayStateCache.keys().next().value;
+    if (oldestKey !== undefined && oldestKey !== frame) {
+      netplayStateCache.delete(oldestKey);
+    }
+  }
+  return true;
+}
+
+function restoreStateFromBytes(bytes: Uint8Array): boolean {
+  if (!mod || !api?.loadState || bytes.byteLength === 0) return false;
+  const ptr = ensureNetplayScratch(bytes.byteLength);
+  if (!ptr) return false;
+  mod.HEAPU8.set(bytes, ptr);
+  return api.loadState(ptr, bytes.byteLength) === 1;
+}
 
 function postToMain(msg: unknown, transfer?: Transferable[]) {
   const workerGlobal = self as unknown as {
@@ -190,6 +270,7 @@ async function handleInit(cmd: Extract<WorkerCommand, { type: "init" }>) {
       "number",
     ]) as (p0: number, p1: number, p2: number, p3: number) => void,
     runFrame: mod.cwrap("bd_run_frame", null, []) as () => void,
+    runFrameHeadless: tryCwrap(mod, "bd_run_frame_headless", null, []),
     resetCore: mod.cwrap("bd_reset", null, []) as () => void,
     unloadGame: mod.cwrap("bd_unload_game", null, []) as () => void,
     getVideoPtr: mod.cwrap("bd_get_video_ptr", "number", []) as () => number,
@@ -198,6 +279,10 @@ async function handleInit(cmd: Extract<WorkerCommand, { type: "init" }>) {
     getAudioPtr: mod.cwrap("bd_get_audio_ptr", "number", []) as () => number,
     getAudioFrames: mod.cwrap("bd_get_audio_frames", "number", []) as () => number,
     getSampleRate: mod.cwrap("bd_get_sample_rate", "number", []) as () => number,
+    stateSize: tryCwrap(mod, "bd_state_size", "number", []),
+    saveState: tryCwrap(mod, "bd_save_state", "number", ["number", "number"]),
+    loadState: tryCwrap(mod, "bd_load_state", "number", ["number", "number"]),
+    ramHash: tryCwrap(mod, "bd_ram_hash", "number", []),
     lboardInit: tryCwrap(mod, "bd_lboard_init", "number", ["string"]),
     lboardEval: tryCwrap(mod, "bd_lboard_eval", null, []),
     lboardReset: tryCwrap(mod, "bd_lboard_reset", null, []),
@@ -224,12 +309,24 @@ async function handleInit(cmd: Extract<WorkerCommand, { type: "init" }>) {
     lboardReady = api.lboardInit(cmd.lboardExpr) === 1;
   }
 
+  const stateSizeBytes = api.stateSize ? api.stateSize() : 0;
+  const hasNetplayState = Boolean(
+    api.saveState &&
+      api.loadState &&
+      api.ramHash &&
+      stateSizeBytes > 0 &&
+      mod._malloc &&
+      mod._free
+  );
+
   self.postMessage({
     type: "ready",
     sampleRate: api.getSampleRate() || 44100,
     lboardReady,
     hasCoinProbe: Boolean(api.probeCoin),
     hasZstd: Boolean(api.compressZstd),
+    hasNetplayState,
+    stateSizeBytes,
   });
 }
 
@@ -392,6 +489,187 @@ async function handleExportReplay(cmd: Extract<WorkerCommand, { type: "exportRep
   );
 }
 
+function handleGetNetplayInfo() {
+  if (!mod || !api) {
+    postToMain({
+      type: "netplayInfo",
+      hasNetplayState: false,
+      stateSizeBytes: 0,
+      ramHash: 0,
+    });
+    return;
+  }
+  const stateSizeBytes = api.stateSize ? api.stateSize() : 0;
+  const ramHash = api.ramHash ? api.ramHash() >>> 0 : 0;
+  postToMain({
+    type: "netplayInfo",
+    hasNetplayState: Boolean(
+      api.saveState && api.loadState && stateSizeBytes > 0 && mod._malloc && mod._free
+    ),
+    stateSizeBytes,
+    ramHash,
+  });
+}
+
+function handleSaveStateSnapshot(
+  cmd: Extract<WorkerCommand, { type: "saveStateSnapshot" }>
+) {
+  if (!mod || !api?.stateSize || !api?.saveState) {
+    postToMain({ type: "error", message: "Savestate no disponible en este build WASM" });
+    return;
+  }
+  const size = api.stateSize();
+  const ptr = ensureNetplayScratch(size);
+  if (size <= 0 || !ptr) {
+    postToMain({ type: "error", message: "No se pudo reservar buffer de savestate" });
+    return;
+  }
+  const written = api.saveState(ptr, size);
+  if (written <= 0) {
+    postToMain({ type: "error", message: "Falló la serialización de estado FBNeo" });
+    return;
+  }
+  const rawCopy = new Uint8Array(written);
+  rawCopy.set(mod.HEAPU8.subarray(ptr, ptr + written));
+
+  if (cmd.compress !== false && api.compressZstd && api.freeBuf && mod._malloc && mod._free) {
+    const outLenPtr = mod._malloc(4);
+    try {
+      const dstPtr = api.compressZstd(ptr, written, outLenPtr);
+      if (dstPtr) {
+        const view = new DataView(mod.HEAPU8.buffer);
+        const outLen = view.getInt32(outLenPtr, true);
+        const compressed = new Uint8Array(outLen);
+        compressed.set(mod.HEAPU8.subarray(dstPtr, dstPtr + outLen));
+        api.freeBuf(dstPtr);
+        postToMain(
+          {
+            type: "stateSnapshot",
+            frame: cmd.frame,
+            format: "zstd",
+            data: compressed.buffer,
+            rawSizeBytes: written,
+          },
+          [compressed.buffer]
+        );
+        return;
+      }
+    } finally {
+      mod._free(outLenPtr);
+    }
+  }
+
+  postToMain(
+    {
+      type: "stateSnapshot",
+      frame: cmd.frame,
+      format: "raw",
+      data: rawCopy.buffer,
+      rawSizeBytes: written,
+    },
+    [rawCopy.buffer]
+  );
+}
+
+function handleLoadStateSnapshot(
+  cmd: Extract<WorkerCommand, { type: "loadStateSnapshot" }>
+) {
+  const inputBytes = new Uint8Array(cmd.data);
+  const rawBytes = cmd.format === "zstd" ? decompress(inputBytes) : inputBytes;
+  const ok = restoreStateFromBytes(rawBytes);
+  if (ok) {
+    netplayStateCache.clear();
+    captureStateIntoCache(cmd.frame);
+  }
+  postToMain({
+    type: "stateSnapshotLoaded",
+    frame: cmd.frame,
+    ok,
+    ramHash: api?.ramHash ? api.ramHash() >>> 0 : 0,
+  });
+}
+
+function handleNetplayStep(cmd: Extract<WorkerCommand, { type: "netplayStep" }>) {
+  if (!mod || !api) return;
+
+  let rolledBack = false;
+  let rollbackDepth = 0;
+
+  if (
+    cmd.useStateBuffer !== false &&
+    cmd.rollbackFromFrame !== undefined &&
+    cmd.rollbackFrames &&
+    cmd.rollbackFrames.length > 0
+  ) {
+    const baseState = netplayStateCache.get(cmd.rollbackFromFrame);
+    if (baseState && restoreStateFromBytes(baseState)) {
+      rolledBack = true;
+      rollbackDepth = cmd.rollbackFrames.length;
+      const runHeadless = api.runFrameHeadless ?? api.runFrame;
+      for (let i = 0; i < cmd.rollbackFrames.length; i++) {
+        const fNum = cmd.rollbackFromFrame + i;
+        captureStateIntoCache(fNum);
+        const inp = cmd.rollbackFrames[i];
+        api.setInputFrame(inp[0], inp[1], inp[2], inp[3]);
+        runHeadless();
+      }
+    }
+  }
+
+  if (cmd.useStateBuffer !== false) {
+    captureStateIntoCache(cmd.currentFrame);
+  }
+
+  const cur = cmd.currentInputs;
+  api.setInputFrame(cur[0], cur[1], cur[2], cur[3]);
+  api.runFrame();
+
+  const w = api.getVideoWidth();
+  const h = api.getVideoHeight();
+  const vPtr = api.getVideoPtr();
+  const videoCopy = new Uint8Array(w * h * 4);
+  if (w > 0 && h > 0 && vPtr > 0) {
+    videoCopy.set(mod.HEAPU8.subarray(vPtr, vPtr + w * h * 4));
+  }
+
+  let audioMerged = new Int16Array(0);
+  if (cmd.captureAudio !== false) {
+    const aFrames = api.getAudioFrames();
+    if (aFrames > 0) {
+      const ptr16 = api.getAudioPtr() >> 1;
+      const sampleCount = aFrames * 2;
+      audioMerged = new Int16Array(sampleCount);
+      audioMerged.set(mod.HEAP16.subarray(ptr16, ptr16 + sampleCount));
+    }
+  }
+
+  const computedRamHash =
+    cmd.hashFrame !== undefined && cmd.hashFrame !== null && api.ramHash
+      ? api.ramHash() >>> 0
+      : null;
+
+  const transferables: Transferable[] = [videoCopy.buffer];
+  if (audioMerged.byteLength > 0) {
+    transferables.push(audioMerged.buffer);
+  }
+
+  postToMain(
+    {
+      type: "netplayFrame",
+      frame: cmd.currentFrame,
+      width: w,
+      height: h,
+      video: videoCopy.buffer,
+      audio: audioMerged.buffer,
+      sampleRate: api.getSampleRate() || 44100,
+      rolledBack,
+      rollbackDepth,
+      ramHash: computedRamHash,
+    },
+    transferables
+  );
+}
+
 self.onmessage = async (event: MessageEvent<WorkerCommand>) => {
   const cmd = event.data;
   try {
@@ -400,10 +678,25 @@ self.onmessage = async (event: MessageEvent<WorkerCommand>) => {
     } else if (cmd.type === "step") {
       handleStep(cmd);
     } else if (cmd.type === "reset") {
+      netplayStateCache.clear();
       handleReset(cmd);
     } else if (cmd.type === "exportReplay") {
       await handleExportReplay(cmd);
+    } else if (cmd.type === "getNetplayInfo") {
+      handleGetNetplayInfo();
+    } else if (cmd.type === "saveStateSnapshot") {
+      handleSaveStateSnapshot(cmd);
+    } else if (cmd.type === "loadStateSnapshot") {
+      handleLoadStateSnapshot(cmd);
+    } else if (cmd.type === "netplayStep") {
+      handleNetplayStep(cmd);
     } else if (cmd.type === "unload") {
+      netplayStateCache.clear();
+      if (netplayScratchPtr && mod?._free) {
+        mod._free(netplayScratchPtr);
+        netplayScratchPtr = 0;
+        netplayScratchSize = 0;
+      }
       try {
         api?.unloadGame();
       } catch {
