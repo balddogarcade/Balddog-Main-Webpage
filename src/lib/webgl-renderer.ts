@@ -36,6 +36,7 @@ function compileShader(
 export type VideoRotationDeg = 0 | 90 | 180 | 270;
 
 const GAME_ROTATION_DEG: Record<string, VideoRotationDeg> = {
+  "1941": 270,
   aerofgt: 270,
   bladestl: 90,
   ddonpach: 270,
