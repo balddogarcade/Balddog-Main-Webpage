@@ -29,7 +29,7 @@ import {
   downloadGameAssetsFromIpfs,
   type IpfsDownloadProgress,
 } from "@/lib/ipfs-loader";
-import { WebGL2VideoRenderer } from "@/lib/webgl-renderer";
+import { getGameRotationDeg, WebGL2VideoRenderer } from "@/lib/webgl-renderer";
 import { useTranslation } from "@/components/i18n/locale-context";
 
 function formatBytes(bytes: number): string {
@@ -201,7 +201,8 @@ export function ReplayPlayer({
               rendererRef.current.renderFrame(
                 new Uint8Array(msg.video),
                 msg.width,
-                msg.height
+                msg.height,
+                getGameRotationDeg(replay.game_slug)
               );
             }
             if (

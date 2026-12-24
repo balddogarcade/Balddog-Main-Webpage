@@ -33,6 +33,60 @@ function compileShader(
   return shader;
 }
 
+export type VideoRotationDeg = 0 | 90 | 180 | 270;
+
+const VERTICAL_ROTATE_270_SLUGS = new Set([
+  "aerofgt",
+  "raiden2",
+  "samuraia",
+  "tdragon2",
+]);
+
+/**
+ * Returns the clockwise rotation in degrees needed to render a vertical (TATE)
+ * arcade ROM upright when FBNeo outputs an unrotated framebuffer.
+ */
+export function getGameRotationDeg(slug: string | null | undefined): VideoRotationDeg {
+  if (!slug) return 0;
+  return VERTICAL_ROTATE_270_SLUGS.has(slug.trim().toLowerCase()) ? 270 : 0;
+}
+
+function getQuadForRotation(rotationDeg: VideoRotationDeg): Float32Array {
+  // pos (x, y), uv (u, v) — texture origin (0,0) is top-left row 0 of source frame
+  if (rotationDeg === 270) {
+    // Rotate image 90° CCW (270° CW): source right edge -> top edge
+    return new Float32Array([
+      -1, -1, 0, 0,
+       1, -1, 0, 1,
+      -1,  1, 1, 0,
+       1,  1, 1, 1,
+    ]);
+  }
+  if (rotationDeg === 90) {
+    // Rotate image 90° CW: source left edge -> top edge
+    return new Float32Array([
+      -1, -1, 1, 1,
+       1, -1, 1, 0,
+      -1,  1, 0, 1,
+       1,  1, 0, 0,
+    ]);
+  }
+  if (rotationDeg === 180) {
+    return new Float32Array([
+      -1, -1, 1, 0,
+       1, -1, 0, 0,
+      -1,  1, 1, 1,
+       1,  1, 0, 1,
+    ]);
+  }
+  return new Float32Array([
+    -1, -1, 0, 1,
+     1, -1, 1, 1,
+    -1,  1, 0, 0,
+     1,  1, 1, 0,
+  ]);
+}
+
 /**
  * WebGL2 pixel-art renderer (gl.NEAREST) rendering at native framebuffer dimensions.
  */
@@ -41,6 +95,8 @@ export class WebGL2VideoRenderer {
   private program: WebGLProgram | null = null;
   private texture: WebGLTexture | null = null;
   private vao: WebGLVertexArrayObject | null = null;
+  private vbo: WebGLBuffer | null = null;
+  private currentRotation: VideoRotationDeg = 0;
   private texW = 0;
   private texH = 0;
   private canvas: HTMLCanvasElement;
@@ -72,15 +128,11 @@ export class WebGL2VideoRenderer {
     gl.bindVertexArray(vao);
     this.vao = vao;
 
-    const quad = new Float32Array([
-      -1, -1, 0, 1,
-       1, -1, 1, 1,
-      -1,  1, 0, 0,
-       1,  1, 1, 0,
-    ]);
+    const quad = getQuadForRotation(0);
     const vbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+    this.vbo = vbo;
 
     const posLoc = gl.getAttribLocation(prog, "a_pos");
     const uvLoc = gl.getAttribLocation(prog, "a_uv");
@@ -98,12 +150,21 @@ export class WebGL2VideoRenderer {
     this.texture = tex;
   }
 
-  renderFrame(rgba: Uint8Array, width: number, height: number): void {
+  renderFrame(
+    rgba: Uint8Array,
+    width: number,
+    height: number,
+    rotationDeg: VideoRotationDeg = 0
+  ): void {
     if (width <= 0 || height <= 0) return;
 
-    if (this.canvas.width !== width || this.canvas.height !== height) {
-      this.canvas.width = width;
-      this.canvas.height = height;
+    const swapDims = rotationDeg === 90 || rotationDeg === 270;
+    const outW = swapDims ? height : width;
+    const outH = swapDims ? width : height;
+
+    if (this.canvas.width !== outW || this.canvas.height !== outH) {
+      this.canvas.width = outW;
+      this.canvas.height = outH;
     }
 
     const gl = this.gl;
@@ -118,7 +179,13 @@ export class WebGL2VideoRenderer {
       return;
     }
 
-    gl.viewport(0, 0, width, height);
+    if (this.currentRotation !== rotationDeg && this.vbo) {
+      this.currentRotation = rotationDeg;
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, getQuadForRotation(rotationDeg), gl.STATIC_DRAW);
+    }
+
+    gl.viewport(0, 0, outW, outH);
     gl.useProgram(this.program);
     gl.bindVertexArray(this.vao);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -156,6 +223,7 @@ export class WebGL2VideoRenderer {
 
   destroy(): void {
     if (!this.gl) return;
+    if (this.vbo) this.gl.deleteBuffer(this.vbo);
     if (this.texture) this.gl.deleteTexture(this.texture);
     if (this.vao) this.gl.deleteVertexArray(this.vao);
     if (this.program) this.gl.deleteProgram(this.program);

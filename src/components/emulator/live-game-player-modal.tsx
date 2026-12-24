@@ -68,7 +68,7 @@ import {
   saveTouchLayoutConfig,
   type TouchLayoutConfig,
 } from "@/lib/touch-layout-prefs";
-import { WebGL2VideoRenderer } from "@/lib/webgl-renderer";
+import { getGameRotationDeg, WebGL2VideoRenderer } from "@/lib/webgl-renderer";
 
 type PlayerStage = "downloading" | "booting" | "ready" | "error";
 
@@ -485,7 +485,8 @@ export function LiveGamePlayerModal({
               rendererRef.current.renderFrame(
                 new Uint8Array(msg.video),
                 msg.width,
-                msg.height
+                msg.height,
+                getGameRotationDeg(game.slug)
               );
             }
             if (
