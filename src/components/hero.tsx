@@ -188,17 +188,17 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
 
       {/* Edge-Docked Community Telemetry Grid (flush to left page edge & Hero bottom) */}
       <div className="relative z-10 w-full lg:w-[58.333%]">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-px border-t border-r border-charcoal bg-charcoal backdrop-blur-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-px border-t border-r border-charcoal/45 bg-charcoal/45 backdrop-blur-sm">
           {communityMetrics.map((item, idx) => {
             const Icon = item.icon;
             const rowTone =
               idx < 3
-                ? "bg-obsidian/90 sm:bg-obsidian/90"
-                : "bg-obsidian/90 sm:bg-carbon/92";
+                ? "bg-obsidian/20 sm:bg-obsidian/20"
+                : "bg-obsidian/20 sm:bg-carbon/25";
             return (
               <div
                 key={item.label}
-                className={`rounded-none ${rowTone} px-5 sm:px-6 lg:px-7 py-5 sm:py-6 lg:py-7 flex flex-col justify-between gap-2 transition-colors hover:bg-graphite/85`}
+                className={`rounded-none ${rowTone} px-6 sm:px-7 lg:px-9 py-6 sm:py-8 lg:py-10 min-h-[132px] sm:min-h-[152px] lg:min-h-[172px] flex flex-col justify-between gap-3 transition-colors hover:bg-graphite/85`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-muted-gray min-w-0">
@@ -218,7 +218,7 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
                 <AnimatedCounter
                   value={item.numericValue}
                   format={item.format}
-                  className={`font-display text-2xl sm:text-3xl lg:text-[2rem] font-bold tabular-nums leading-none block ${item.accent}`}
+                  className={`font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tabular-nums leading-none block ${item.accent}`}
                 />
                 <span className="text-xs font-mono text-silver-gray/65 block truncate">
                   {item.detail}

@@ -210,10 +210,10 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             <Button
               variant="default"
               size="sm"
-              className="gap-2"
+              className="h-9 py-0 px-3 gap-2 leading-none"
               onClick={() => openAuthModal("login", "navbar_desktop")}
             >
-              <LogIn className="h-4 w-4" />
+              <LogIn className="h-3.5 w-3.5 shrink-0" />
               <span>{t.navbar.login}</span>
             </Button>
           )}
