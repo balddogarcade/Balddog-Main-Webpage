@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `CatalogGrid` (`src/components/games/catalog-grid.tsx`) to a 3-column desktop layout (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`) with client-side infinite scroll (`PAGE_SIZE = 12`) using `react-intersection-observer`.
 
 ### Added
+- Added 7 new arcade games (`3countb`, `abcop`, `flipshot`, `shinobi`, `toki`, `trally`, `viewpoin`) with 7 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 42 optimized supplementary WebP images from Arcade Database (6/6 each).
 - Added 16 new arcade games (`3wonders`, `androdun`, `biomtoy`, `chasehq`, `cyberlip`, `digdug`, `gpilots`, `gunsmoke`, `hook`, `mbombrd`, `moomesa`, `ncombat`, `nemo`, `splatter`, `unsquad`, `wboy`) with 16 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 91 optimized supplementary WebP images from Arcade Database (`biomtoy` 3/6, `mbombrd` and `nemo` 5/6; the other 13 games 6/6).
 - Added 10 new arcade games (`blazstar`, `cninja`, `crimec`, `dkongjr`, `dynwar`, `eswat`, `hcastle`, `mcatadv`, `ncommand`, `tophuntr`) with 10 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 58 optimized supplementary WebP images from Arcade Database (`mcatadv` 4/6; the other 9 games 6/6).
 - Added 6 new arcade games (`hotd`, `inthunt`, `outzone`, `pbobbl2n`, `roboarmy`, `strhoop`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 36 optimized supplementary WebP images from Arcade Database (6/6 each).
