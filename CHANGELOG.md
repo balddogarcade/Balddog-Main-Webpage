@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added 6 new arcade games (`asterix`, `ganryu`, `mystwarr`, `overtop`, `pulstar`, `rtype2`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 34 optimized supplementary WebP images from Arcade Database (`asterix` and `mystwarr` 5/6).
 - Added 6 new arcade games (`cbuster`, `ddcrew`, `ddonpach`, `gunforce`, `megaman`, `mslugx`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 32 optimized supplementary WebP images from Arcade Database (`cbuster` and `ddcrew` 5/6, `ddonpach` 4/6).
 - Added 6 new arcade games (`ddsom`, `grdians`, `mutnat`, `preisle2`, `ridgera2`, `sengoku2`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 33 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`; `grdians` has 3/6 available: `ingame`, `title`, `icon`).
 - Added 6 new arcade games (`crsword`, `gaia`, `kotm`, `kotm2`, `mwalk`, `vendetta`) with 6 optimized local WebP placeholder covers (`public/images/covers/*.webp`) and 33 optimized supplementary WebP images from Arcade Database (`public/images/games/<slug>/*.webp`; `gaia` has 3/6 available: `ingame`, `title`, `icon`).
