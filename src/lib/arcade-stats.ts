@@ -44,6 +44,7 @@ export interface LatestReplayItem {
   avatar_seed: string | null;
   game_slug: string;
   game_title: string;
+  cover_url?: string | null;
   system: string;
   rom_filename: string;
   ipfs_cid: string;
@@ -59,6 +60,65 @@ export interface PublicArcadeStats {
   top_downloaded: ArcadeGameStat[];
   top_played: ArcadeGameStat[];
   latest_replays?: LatestReplayItem[];
+}
+
+export async function getGameCoverUrlsBySlugs(
+  slugs: Array<string | null | undefined>
+): Promise<Map<string, string>> {
+  const coverMap = new Map<string, string>();
+  if (!isSupabaseConfigured()) {
+    return coverMap;
+  }
+
+  const unique = Array.from(
+    new Set(
+      slugs
+        .filter((s): s is string => Boolean(s && s.trim()))
+        .map((s) => s.trim())
+    )
+  );
+  if (unique.length === 0) {
+    return coverMap;
+  }
+
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getSupabaseConfig();
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const inList = unique.map((s) => encodeURIComponent(s)).join(",");
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/games?select=slug,cover_url&slug=in.(${inList})`,
+      {
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+        },
+        signal: controller.signal,
+      }
+    );
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      return coverMap;
+    }
+
+    const rows = (await response.json()) as Array<{
+      slug?: string;
+      cover_url?: string | null;
+    }>;
+    if (Array.isArray(rows)) {
+      for (const row of rows) {
+        const cleanUrl = row.cover_url?.trim();
+        if (row.slug && cleanUrl) {
+          coverMap.set(row.slug, cleanUrl);
+        }
+      }
+    }
+  } catch {
+    // Mantener fallback por slug si falla la consulta de portadas
+  }
+
+  return coverMap;
 }
 
 export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> {
@@ -99,12 +159,15 @@ export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> 
     const baseUrl = supabaseUrl.replace(/\/+$/, "");
     if (Array.isArray(data.latest_replays)) {
       const replayUsernames = data.latest_replays.map((r) => r.username);
-      const [supporters, globalPointsMap] = await Promise.all([
+      const replaySlugs = data.latest_replays.map((r) => r.game_slug);
+      const [supporters, globalPointsMap, coverUrlMap] = await Promise.all([
         getSupporterUsernames(replayUsernames),
         getGlobalPointsByUsernames(replayUsernames),
+        getGameCoverUrlsBySlugs(replaySlugs),
       ]);
       data.latest_replays = data.latest_replays.map((item) => ({
         ...item,
+        cover_url: coverUrlMap.get(item.game_slug) ?? item.cover_url ?? null,
         is_supporter: supporters.has(item.username),
         global_points: globalPointsMap.get(item.username) ?? null,
         replay_url: `${baseUrl}/storage/v1/object/public/replays/${item.replay_path}`,

@@ -4,6 +4,7 @@ import {
   toReplayModalItem,
 } from "@/lib/arcade-profile";
 import {
+  getGameCoverUrlsBySlugs,
   getPublicArcadeStats,
   type LatestReplayItem,
 } from "@/lib/arcade-stats";
@@ -98,13 +99,16 @@ export async function getPublicReplaysPage(
 
   const baseUrl = supabaseUrl.replace(/\/+$/, "");
   const usernames = raw.map((item) => item.username);
-  const [supporters, globalPointsMap] = await Promise.all([
+  const slugs = raw.map((item) => item.game_slug);
+  const [supporters, globalPointsMap, coverUrlMap] = await Promise.all([
     getSupporterUsernames(usernames),
     getGlobalPointsByUsernames(usernames),
+    getGameCoverUrlsBySlugs(slugs),
   ]);
 
   const items = raw.map((item) => ({
     ...item,
+    cover_url: coverUrlMap.get(item.game_slug) ?? item.cover_url ?? null,
     is_supporter: supporters.has(item.username),
     global_points: globalPointsMap.get(item.username) ?? null,
     replay_url: `${baseUrl}/storage/v1/object/public/replays/${item.replay_path}`,

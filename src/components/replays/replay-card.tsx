@@ -36,7 +36,10 @@ export function ReplayCard({
     <div className="group flex flex-col rounded-none border border-charcoal bg-carbon/90 overflow-hidden hover:border-steel hover:-translate-y-1 transition-all duration-300">
       <div className="relative aspect-[3/4] w-full bg-obsidian overflow-hidden">
         <Image
-          src={`https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${item.game_slug}.webp`}
+          src={
+            item.cover_url?.trim() ||
+            `https://ypsienauihfrzesknwvt.supabase.co/storage/v1/object/public/covers/${item.game_slug}.webp`
+          }
           alt={item.game_title}
           fill
           unoptimized

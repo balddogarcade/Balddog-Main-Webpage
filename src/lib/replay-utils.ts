@@ -58,6 +58,7 @@ export function buildLeaderboardReplayItem(
     avatar_seed: row.avatar_seed,
     game_slug: game.slug,
     game_title: game.title,
+    cover_url: game.cover_url ?? null,
     system: game.system,
     rom_filename: game.rom_filename,
     ipfs_cid: game.ipfs_cid,
