@@ -32,8 +32,12 @@ export function extractDynamicSegment(
   }
 }
 
-const LEGACY_UNLOCALIZED_PREFIX =
-  /^\/(games|rankings|rooms|wiki|privacy|terms)(\/|$)/;
+const LEGACY_UNLOCALIZED_PREFIX = /^\/(games|rankings|rooms|wiki)(\/|$)/;
+
+const LEGACY_LEGAL_SLUGS: Record<string, string> = {
+  privacy: "politica-de-privacidad",
+  terms: "terminos-de-servicio",
+};
 
 export function isEnglishPathname(pathname: string): boolean {
   return pathname === "/en" || pathname.startsWith("/en/");
@@ -53,6 +57,14 @@ export function resolveLegacyRedirectPath(
   pathname: string,
   acceptLanguage: string | null
 ): string | null {
+  const legalMatch = pathname.match(/^\/(?:(es|en)\/)?(privacy|terms)\/?$/);
+  if (legalMatch) {
+    const locale =
+      resolveSupportedLocale(legalMatch[1]) ??
+      resolveAcceptLanguageLocale(acceptLanguage);
+    const slug = LEGACY_LEGAL_SLUGS[legalMatch[2]];
+    return `/${locale}/wiki/${slug}/`;
+  }
   if (!LEGACY_UNLOCALIZED_PREFIX.test(pathname)) {
     return null;
   }

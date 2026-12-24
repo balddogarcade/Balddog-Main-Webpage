@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 
-export type WikiCategoryId = "user-guides" | "arcade-guides";
+export type WikiCategoryId = "user-guides" | "arcade-guides" | "legal";
 
 export interface WikiCategory {
   id: WikiCategoryId;
@@ -54,6 +54,12 @@ export const WIKI_CATEGORIES: WikiCategory[] = [
     label: "Guías Arcade y 1CC",
     description:
       "Netplay Rollback en Android, récords 1CC auditados por RAM y recomendaciones NeoGeo y CPS2.",
+  },
+  {
+    id: "legal",
+    label: "Legal y Políticas",
+    description:
+      "Política de privacidad, términos de servicio, aviso de preservación y licencia GPL-3.0.",
   },
 ];
 
@@ -412,6 +418,151 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       },
     ],
   },
+  {
+    id: "privacy-policy",
+    slug: "politica-de-privacidad",
+    category: "legal",
+    title: "Política de Privacidad",
+    summary:
+      "Política de privacidad y compromiso offline-first de bald.dog ARCADE. Última actualización: Noviembre 2026 • Aplicación móvil: dog.bald.arcade.",
+    readTime: "3 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "1. Compromiso de Cero Telemetría",
+        paragraphs: [
+          "bald.dog ARCADE está diseñado bajo una estricta filosofía offline-first. No recopilamos, no vendemos, no almacenamos ni transmitimos datos personales identificables, identificadores publicitarios (GAID) ni perfiles de uso a ningún servidor corporativo ni a intermediarios de analítica.",
+        ],
+      },
+      {
+        heading: "2. Almacenamiento Local en tu Dispositivo",
+        paragraphs: [
+          "Todas las imágenes de juegos (ROMs), archivos de guardado (save states), registros de puntajes locales y configuraciones de controles permanecen exclusivamente dentro del almacenamiento aislado de tu propio teléfono móvil Android (Scoped Storage). Tienes control total para respaldar o eliminar estos datos en cualquier momento.",
+        ],
+      },
+      {
+        heading: "3. Conexiones de Red y Multijugador (Netplay)",
+        paragraphs: [
+          "El acceso a internet en la aplicación se limita exclusivamente a:",
+        ],
+        steps: [
+          "Descarga opcional de archivos ROM arcade desde la red descentralizada IPFS (Pinata Gateway) con verificación local de integridad (SHA-256/CRC32).",
+          "Conexión punto a punto (P2P) entre dispositivos de jugadores al crear o ingresar a salas cooperativas multijugador. No se graban ni se monitorean las sesiones de juego.",
+          "Envío voluntario de récords 1CC certificados al leaderboard global de Supabase cuando el usuario decide compartir su puntuación.",
+        ],
+      },
+      {
+        heading: "4. Permisos del Sistema Operativo",
+        paragraphs: [
+          "La aplicación solo solicita los permisos estrictamente necesarios para su funcionamiento (acceso a almacenamiento local para cargar partidas y Bluetooth para mandos físicos). Nunca se solicita acceso a contactos, cámara, micrófono ni geolocalización.",
+        ],
+      },
+      {
+        heading: "5. Contacto y Auditoría de Código",
+        paragraphs: [
+          "Para cualquier inquietud sobre la arquitectura de privacidad o el código fuente, puedes auditar el repositorio abierto en GitHub.",
+        ],
+        links: [
+          {
+            label: "github.com/balddogarcade/Balddog-Android-App",
+            href: "https://github.com/balddogarcade/Balddog-Android-App",
+          },
+          { label: "Términos de Servicio", href: "/wiki/terminos-de-servicio/" },
+          { label: "Licencia GPL-3.0", href: "/wiki/licencia-gpl-3/" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "terms-of-service",
+    slug: "terminos-de-servicio",
+    category: "legal",
+    title: "Términos de Servicio y Aviso Legal",
+    summary:
+      "Términos de uso y aviso legal de preservación arcade para bald.dog ARCADE. Versión 1.0 • Noviembre 2026.",
+    readTime: "3 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "1. Naturaleza y Propósito del Software",
+        paragraphs: [
+          "bald.dog ARCADE es un frontend de emulación de código abierto desarrollado para propósitos de investigación histórica, preservación cultural del software de recreativas y compatibilidad con juegos independientes / homebrew creados para plataformas clásicas (como SNK NeoGeo y Capcom CPS1/2).",
+        ],
+      },
+      {
+        heading: "2. Propiedad Intelectual y ROMs",
+        paragraphs: [
+          "bald.dog ARCADE NO aloja ni distribuye software comercial protegido por derechos de autor sin autorización. Todas las marcas registradas, nombres de sistemas y propiedades intelectuales pertenecen a sus respectivos fabricantes (SNK, Capcom, etc.). Es responsabilidad exclusiva del usuario disponer de copias de seguridad legítimas de los juegos que decida ejecutar en el emulador conforme a las leyes aplicables en su territorio.",
+        ],
+      },
+      {
+        heading: "3. Licenciamiento de Código Abierto",
+        paragraphs: [
+          "El código del frontend y los módulos nativos se distribuyen bajo la Licencia Pública General GNU (GPL-3.0). Tienes derecho a inspeccionar, compilar, modificar y bifurcar el código fuente de acuerdo con los términos de dicha licencia.",
+        ],
+      },
+      {
+        heading: "4. Exención de Garantías",
+        paragraphs: [
+          'El software se proporciona "tal cual" (AS IS), sin garantías explícitas ni implícitas de funcionamiento ininterrumpido en todos los dispositivos Android existentes. El equipo de bald.dog ARCADE no se hace responsable por daños o pérdidas de datos derivados del uso indebido del software.',
+        ],
+        links: [
+          { label: "Política de Privacidad", href: "/wiki/politica-de-privacidad/" },
+          { label: "Licencia GPL-3.0", href: "/wiki/licencia-gpl-3/" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "gpl-3-license",
+    slug: "licencia-gpl-3",
+    category: "legal",
+    title: "Licencia GPL-3.0",
+    summary:
+      "Información sobre la Licencia Pública General GNU v3.0 bajo la que se distribuye el código fuente de bald.dog ARCADE.",
+    readTime: "2 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "GNU General Public License — Versión 3",
+        paragraphs: [
+          "Copyright (C) 2007 Free Software Foundation, Inc. (https://fsf.org/). Todo el mundo está autorizado a copiar y distribuir copias literales de este documento de licencia, pero no se permite modificarlo.",
+          "La Licencia Pública General GNU es una licencia libre y de copyleft para software y otros tipos de obras. Está diseñada para garantizar tu libertad de compartir y cambiar todas las versiones de un programa, asegurando que siga siendo software libre para todos sus usuarios.",
+        ],
+      },
+      {
+        heading: "Libertades garantizadas",
+        paragraphs: [
+          "Cuando hablamos de software libre nos referimos a la libertad, no al precio. La licencia GPL-3.0 garantiza que tienes:",
+        ],
+        steps: [
+          "La libertad de distribuir copias de software libre (y cobrar por ellas si lo deseas).",
+          "Acceso al código fuente o la posibilidad de obtenerlo siempre que lo necesites.",
+          "La libertad de modificar el software o utilizar partes de él en nuevos programas libres.",
+          "La certeza de conocer estos derechos y poder ejercerlos.",
+        ],
+        note: "Para proteger tus derechos, si distribuyes copias del software o lo modificas, tienes ciertas responsabilidades orientadas a respetar la libertad de los demás (copyleft).",
+      },
+      {
+        heading: "Texto oficial y código fuente",
+        paragraphs: [
+          "Para consultar los términos y condiciones completos de la licencia GPL-3.0, visita el texto oficial de la Free Software Foundation o audita directamente el código fuente de bald.dog ARCADE en GitHub.",
+        ],
+        links: [
+          {
+            label: "Texto completo GPL-3.0 (gnu.org)",
+            href: "https://www.gnu.org/licenses/gpl-3.0.txt",
+          },
+          {
+            label: "Repositorios en GitHub",
+            href: "https://github.com/balddogarcade/",
+          },
+          { label: "Términos de Servicio", href: "/wiki/terminos-de-servicio/" },
+          { label: "Política de Privacidad", href: "/wiki/politica-de-privacidad/" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getWikiCategories(locale: Locale = "es"): WikiCategory[] {
@@ -456,6 +607,12 @@ export const WIKI_CATEGORIES_EN: WikiCategory[] = [
     label: "Arcade & 1CC Guides",
     description:
       "Rollback Netplay on Android, RAM-audited 1CC records, and NeoGeo & CPS2 picks.",
+  },
+  {
+    id: "legal",
+    label: "Legal & Policies",
+    description:
+      "Privacy policy, terms of service, preservation notice, and GPL-3.0 license.",
   },
 ];
 
@@ -811,6 +968,151 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
         question: "Which Bluetooth controllers work with bald.dog ARCADE?",
         answer:
           "Most standard Android controllers work out of the box, including Xbox Series/One, PlayStation DualSense/DualShock 4, 8BitDo, and USB-C telescopic controllers.",
+      },
+    ],
+  },
+  {
+    id: "privacy-policy",
+    slug: "politica-de-privacidad",
+    category: "legal",
+    title: "Privacy Policy",
+    summary:
+      "Privacy policy and offline-first commitment for bald.dog ARCADE. Last updated: November 2026 • Mobile app: dog.bald.arcade.",
+    readTime: "3 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "1. Zero Telemetry Commitment",
+        paragraphs: [
+          "bald.dog ARCADE is built under a strict offline-first philosophy. We do not collect, sell, store, or transmit personally identifiable data, advertising IDs (GAID), or usage profiles to any corporate server or analytics broker.",
+        ],
+      },
+      {
+        heading: "2. Local Device Storage",
+        paragraphs: [
+          "All game images (ROMs), save states, local score logs, and controller configurations stay exclusively inside your Android device's isolated Scoped Storage. You have full control to back up or delete this data at any time.",
+        ],
+      },
+      {
+        heading: "3. Network Connections & Multiplayer (Netplay)",
+        paragraphs: [
+          "Internet access in the app is strictly limited to:",
+        ],
+        steps: [
+          "Optional download of arcade ROM files from the decentralized IPFS network (Pinata Gateway) with local integrity verification (SHA-256/CRC32).",
+          "Peer-to-peer (P2P) connections between player devices when creating or joining co-op multiplayer rooms. Gameplay sessions are neither recorded nor monitored.",
+          "Voluntary submission of certified 1CC records to the global Supabase leaderboard when the user chooses to share their score.",
+        ],
+      },
+      {
+        heading: "4. Operating System Permissions",
+        paragraphs: [
+          "The app only requests permissions strictly required to function (local storage access to load games and Bluetooth for physical controllers). We never request access to contacts, camera, microphone, or geolocation.",
+        ],
+      },
+      {
+        heading: "5. Contact & Source Code Audit",
+        paragraphs: [
+          "For any questions about our privacy architecture or source code, you can audit the open-source repository on GitHub.",
+        ],
+        links: [
+          {
+            label: "github.com/balddogarcade/Balddog-Android-App",
+            href: "https://github.com/balddogarcade/Balddog-Android-App",
+          },
+          { label: "Terms of Service", href: "/wiki/terminos-de-servicio/" },
+          { label: "GPL-3.0 License", href: "/wiki/licencia-gpl-3/" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "terms-of-service",
+    slug: "terminos-de-servicio",
+    category: "legal",
+    title: "Terms of Service & Legal Notice",
+    summary:
+      "Terms of use and arcade preservation legal notice for bald.dog ARCADE. Version 1.0 • November 2026.",
+    readTime: "3 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "1. Nature and Purpose of the Software",
+        paragraphs: [
+          "bald.dog ARCADE is an open-source emulation frontend developed for historical research, cultural preservation of arcade software, and compatibility with independent / homebrew games created for classic platforms (such as SNK NeoGeo and Capcom CPS1/2).",
+        ],
+      },
+      {
+        heading: "2. Intellectual Property and ROMs",
+        paragraphs: [
+          "bald.dog ARCADE does NOT host or distribute copyrighted commercial software without authorization. All trademarks, system names, and intellectual properties belong to their respective manufacturers (SNK, Capcom, etc.). It is the user's sole responsibility to hold legitimate backup copies of any games they run in the emulator in accordance with applicable local laws.",
+        ],
+      },
+      {
+        heading: "3. Open-Source Licensing",
+        paragraphs: [
+          "The frontend source code and native modules are distributed under the GNU General Public License (GPL-3.0). You have the right to inspect, compile, modify, and fork the source code in accordance with the terms of that license.",
+        ],
+      },
+      {
+        heading: "4. Disclaimer of Warranties",
+        paragraphs: [
+          'The software is provided "AS IS", without express or implied warranties of uninterrupted operation across all existing Android devices. The bald.dog ARCADE team is not liable for damages or data loss resulting from improper use of the software.',
+        ],
+        links: [
+          { label: "Privacy Policy", href: "/wiki/politica-de-privacidad/" },
+          { label: "GPL-3.0 License", href: "/wiki/licencia-gpl-3/" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "gpl-3-license",
+    slug: "licencia-gpl-3",
+    category: "legal",
+    title: "GPL-3.0 License",
+    summary:
+      "Overview of the GNU General Public License v3.0 under which the bald.dog ARCADE source code is distributed.",
+    readTime: "2 min",
+    updatedAt: "2026-12-24",
+    sections: [
+      {
+        heading: "GNU General Public License — Version 3",
+        paragraphs: [
+          "Copyright (C) 2007 Free Software Foundation, Inc. (https://fsf.org/). Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.",
+          "The GNU General Public License is a free, copyleft license for software and other kinds of works. It is intended to guarantee your freedom to share and change all versions of a program—to make sure it remains free software for all its users.",
+        ],
+      },
+      {
+        heading: "Guaranteed freedoms",
+        paragraphs: [
+          "When we speak of free software, we are referring to freedom, not price. Our General Public License is designed to make sure that you have:",
+        ],
+        steps: [
+          "The freedom to distribute copies of free software (and charge for them if you wish).",
+          "Source code availability so you receive it or can get it whenever you want it.",
+          "The freedom to change the software or use pieces of it in new free programs.",
+          "The certainty that you know you can do these things.",
+        ],
+        note: "To protect your rights, if you distribute copies of the software or modify it, you have certain responsibilities to respect the freedom of others (copyleft).",
+      },
+      {
+        heading: "Official text and source code",
+        paragraphs: [
+          "For the full terms and conditions of the GPL-3.0 license, read the official Free Software Foundation text or audit the bald.dog ARCADE source code directly on GitHub.",
+        ],
+        links: [
+          {
+            label: "Full GPL-3.0 text (gnu.org)",
+            href: "https://www.gnu.org/licenses/gpl-3.0.txt",
+          },
+          {
+            label: "GitHub repositories",
+            href: "https://github.com/balddogarcade/",
+          },
+          { label: "Terms of Service", href: "/wiki/terminos-de-servicio/" },
+          { label: "Privacy Policy", href: "/wiki/politica-de-privacidad/" },
+        ],
       },
     ],
   },

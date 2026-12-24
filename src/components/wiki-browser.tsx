@@ -293,23 +293,47 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
 
                     {section.links && section.links.length > 0 && (
                       <div className="pt-2 flex flex-wrap gap-2">
-                        {section.links.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={localizePath(item.href, locale)}
-                            onClick={() =>
-                              trackNavigation(
-                                localizePath(item.href, locale),
-                                "wiki_internal_link",
-                                item.label
-                              )
-                            }
-                            className="inline-flex items-center gap-1.5 bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
-                          >
-                            <span>{item.label}</span>
-                            <ArrowRight className="h-3 w-3 text-arcade-magenta" />
-                          </Link>
-                        ))}
+                        {section.links.map((item) => {
+                          const isExternal = /^https?:\/\//i.test(item.href);
+                          if (isExternal) {
+                            return (
+                              <a
+                                key={item.href}
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() =>
+                                  trackNavigation(
+                                    item.href,
+                                    "wiki_external_link",
+                                    item.label
+                                  )
+                                }
+                                className="inline-flex items-center gap-1.5 bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+                              >
+                                <span>{item.label}</span>
+                                <ArrowRight className="h-3 w-3 text-arcade-magenta" />
+                              </a>
+                            );
+                          }
+                          return (
+                            <Link
+                              key={item.href}
+                              href={localizePath(item.href, locale)}
+                              onClick={() =>
+                                trackNavigation(
+                                  localizePath(item.href, locale),
+                                  "wiki_internal_link",
+                                  item.label
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 bg-obsidian border border-charcoal hover:border-arcade-magenta px-3 py-1.5 text-xs font-mono text-silver-gray hover:text-pure-white transition-colors rounded-none"
+                            >
+                              <span>{item.label}</span>
+                              <ArrowRight className="h-3 w-3 text-arcade-magenta" />
+                            </Link>
+                          );
+                        })}
                       </div>
                     )}
                   </section>

@@ -68,6 +68,7 @@ export interface Dictionary {
     privacyPolicy: string;
     termsOfService: string;
     gplLicense: string;
+    reportBug: string;
     ecosystemTitle: string;
     releasesApks: string;
     preservationDeclaration: string;

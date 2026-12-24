@@ -46,8 +46,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/rankings/", changeFrequency: "daily", priority: 0.9 },
     { path: "/rooms/", changeFrequency: "always", priority: 0.8 },
     { path: "/wiki/", changeFrequency: "weekly", priority: 0.8 },
-    { path: "/privacy/", changeFrequency: "monthly", priority: 0.5 },
-    { path: "/terms/", changeFrequency: "monthly", priority: 0.5 },
   ];
 
   const staticRoutes = staticPaths.flatMap((entry) =>

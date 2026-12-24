@@ -11,6 +11,7 @@ export interface PagesEnv {
   EMAIL_FROM?: string;
   DONATION_ADMIN_EMAIL?: string;
   TURNSTILE_SECRET_KEY?: string;
+  DISCORD_BUG_WEBHOOK_URL?: string;
 }
 
 export interface PagesContext<E = PagesEnv> {

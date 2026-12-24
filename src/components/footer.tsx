@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Package } from "lucide-react";
+import { ArrowUpRight, Bug, Package } from "lucide-react";
 import {
   AlternativeToIcon,
   DiscordIcon,
@@ -13,19 +13,32 @@ import {
   XIcon,
   YoutubeIcon,
 } from "@/components/icons";
+import { useAuth } from "@/components/auth/auth-context";
+import { BugReportModal } from "@/components/bug-report-modal";
 import { TrackedLink } from "@/components/tracked-link";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 
 export function Footer() {
   const { locale, t } = useTranslation();
+  const { user, openAuthModal } = useAuth();
+  const [isBugModalOpen, setIsBugModalOpen] = React.useState(false);
+
+  const handleReportBugClick = () => {
+    if (!user) {
+      openAuthModal("login", "footer_bug_report");
+      return;
+    }
+    setIsBugModalOpen(true);
+  };
   const homeHref = localizePath("/", locale);
   const statsHref = localizePath("/#stats", locale);
   const topDownloadsHref = localizePath("/#top-downloads", locale);
   const mobileHref = localizePath("/#mobile", locale);
   const philosophyHref = localizePath("/#philosophy", locale);
-  const privacyHref = localizePath("/privacy", locale);
-  const termsHref = localizePath("/terms", locale);
+  const privacyHref = localizePath("/wiki/politica-de-privacidad", locale);
+  const termsHref = localizePath("/wiki/terminos-de-servicio", locale);
+  const gplHref = localizePath("/wiki/licencia-gpl-3", locale);
   return (
     <footer className="relative overflow-hidden border-t border-charcoal/80 bg-carbon text-silver-gray font-sans">
       {/* Background image + dark overlay */}
@@ -185,7 +198,19 @@ export function Footer() {
                 </TrackedLink>
               </li>
               <li>
-                <span className="text-muted-gray">{t.footer.gplLicense}</span>
+                <TrackedLink source="footer" href={gplHref} className="hover:text-pure-white transition-colors">
+                  {t.footer.gplLicense}
+                </TrackedLink>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={handleReportBugClick}
+                  className="inline-flex items-center gap-1.5 text-arcade-magenta hover:text-pure-white transition-colors cursor-pointer"
+                >
+                  <Bug className="h-3.5 w-3.5" />
+                  <span>{t.footer.reportBug}</span>
+                </button>
               </li>
             </ul>
           </div>
@@ -329,6 +354,13 @@ export function Footer() {
         </div>
 
       </div>
+
+      {isBugModalOpen && (
+        <BugReportModal
+          isOpen={isBugModalOpen}
+          onClose={() => setIsBugModalOpen(false)}
+        />
+      )}
     </footer>
   );
 }

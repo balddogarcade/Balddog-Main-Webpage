@@ -77,6 +77,7 @@ export const es: Dictionary = {
     privacyPolicy: "Política de Privacidad",
     termsOfService: "Términos de Servicio",
     gplLicense: "Licencia GPL-3.0",
+    reportBug: "Reportar bug",
     ecosystemTitle: "Ecosistema",
     releasesApks: "Releases & APKs",
     preservationDeclaration:

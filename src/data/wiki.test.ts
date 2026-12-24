@@ -59,3 +59,20 @@ describe("wiki long-tail SEO articles", () => {
     );
   });
 });
+
+describe("wiki legal articles", () => {
+  it("resolves privacy, terms, and GPL-3.0 articles in the legal category for both locales", () => {
+    const slugs = [
+      "politica-de-privacidad",
+      "terminos-de-servicio",
+      "licencia-gpl-3",
+    ];
+    for (const locale of ["es", "en"] as const) {
+      for (const slug of slugs) {
+        const article = getWikiArticleBySlug(slug, locale);
+        assert.ok(article, `Missing legal wiki article ${slug} for ${locale}`);
+        assert.equal(article.category, "legal");
+      }
+    }
+  });
+});

@@ -70,4 +70,25 @@ test("resolveAcceptLanguageLocale and resolveLegacyRedirectPath handle legacy ro
   assert.equal(resolveLegacyRedirectPath("/es/games/", "en"), null);
   assert.equal(resolveLegacyRedirectPath("/api/wallets/link", "en"), null);
   assert.equal(resolveLegacyRedirectPath("/", "en"), null);
+
+  assert.equal(
+    resolveLegacyRedirectPath("/privacy/", "es-CL"),
+    "/es/wiki/politica-de-privacidad/"
+  );
+  assert.equal(
+    resolveLegacyRedirectPath("/privacy", "en-US"),
+    "/en/wiki/politica-de-privacidad/"
+  );
+  assert.equal(
+    resolveLegacyRedirectPath("/en/privacy/", "es-ES"),
+    "/en/wiki/politica-de-privacidad/"
+  );
+  assert.equal(
+    resolveLegacyRedirectPath("/es/terms/", "en-US"),
+    "/es/wiki/terminos-de-servicio/"
+  );
+  assert.equal(
+    resolveLegacyRedirectPath("/terms/", "en-US"),
+    "/en/wiki/terminos-de-servicio/"
+  );
 });

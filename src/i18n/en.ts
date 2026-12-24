@@ -77,6 +77,7 @@ export const en: Dictionary = {
     privacyPolicy: "Privacy Policy",
     termsOfService: "Terms of Service",
     gplLicense: "GPL-3.0 License",
+    reportBug: "Report a bug",
     ecosystemTitle: "Ecosystem",
     releasesApks: "Releases & APKs",
     preservationDeclaration:
