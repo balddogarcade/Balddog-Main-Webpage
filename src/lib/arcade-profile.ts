@@ -14,6 +14,7 @@ export interface PublicHighScoreItem {
   game_id: string;
   game_slug: string;
   game_title: string;
+  cover_url?: string | null;
   system: string;
   rom_filename: string;
   ipfs_cid: string;
@@ -269,6 +270,7 @@ export function toReplayModalItem(
     avatar_seed: profile.avatar_seed,
     game_slug: scoreItem.game_slug,
     game_title: scoreItem.game_title,
+    cover_url: scoreItem.cover_url ?? null,
     system: scoreItem.system,
     rom_filename: scoreItem.rom_filename,
     ipfs_cid: scoreItem.ipfs_cid,
@@ -278,6 +280,68 @@ export function toReplayModalItem(
     bios: scoreItem.bios,
     parent: scoreItem.parent,
   };
+}
+
+export async function getGameCoverUrlsBySlugs(
+  slugs: Array<string | null | undefined>
+): Promise<Map<string, string>> {
+  const coverMap = new Map<string, string>();
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return coverMap;
+  }
+
+  const unique = Array.from(
+    new Set(
+      slugs
+        .filter((s): s is string => Boolean(s && s.trim()))
+        .map((s) => s.trim())
+    )
+  );
+  if (unique.length === 0) {
+    return coverMap;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const inList = unique.map((s) => encodeURIComponent(s)).join(",");
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/games?select=slug,cover_url&slug=in.(${inList})`,
+      {
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+        },
+        signal: controller.signal,
+      }
+    );
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      return coverMap;
+    }
+
+    const rows = (await response.json()) as Array<{
+      slug?: string;
+      cover_url?: string | null;
+    }>;
+    if (Array.isArray(rows)) {
+      for (const row of rows) {
+        const cleanUrl = row.cover_url?.trim();
+        if (row.slug && cleanUrl) {
+          coverMap.set(row.slug, cleanUrl);
+        }
+      }
+    }
+  } catch {
+    // Mantener fallback por slug si falla la consulta de portadas
+  }
+
+  return coverMap;
 }
 
 export async function getPublicWebProfile(
@@ -322,8 +386,13 @@ export async function getPublicWebProfile(
     }
 
     const baseUrl = supabaseUrl.replace(/\/+$/, "");
-    data.high_scores = (data.high_scores ?? []).map((item) => ({
+    const rawScores = data.high_scores ?? [];
+    const coverUrlMap = await getGameCoverUrlsBySlugs(
+      rawScores.map((item) => item.game_slug)
+    );
+    data.high_scores = rawScores.map((item) => ({
       ...item,
+      cover_url: coverUrlMap.get(item.game_slug) ?? item.cover_url ?? null,
       replay_url: item.replay_path
         ? `${baseUrl}/storage/v1/object/public/replays/${item.replay_path}`
         : undefined,

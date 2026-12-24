@@ -25,7 +25,11 @@ export interface ReplayAssetRef {
   size_bytes: number;
 }
 
-import { getGlobalPointsByUsernames } from "@/lib/arcade-profile";
+import {
+  getGameCoverUrlsBySlugs,
+  getGlobalPointsByUsernames,
+} from "@/lib/arcade-profile";
+export { getGameCoverUrlsBySlugs };
 import { getSupporterUsernames } from "@/lib/supporters";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -60,65 +64,6 @@ export interface PublicArcadeStats {
   top_downloaded: ArcadeGameStat[];
   top_played: ArcadeGameStat[];
   latest_replays?: LatestReplayItem[];
-}
-
-export async function getGameCoverUrlsBySlugs(
-  slugs: Array<string | null | undefined>
-): Promise<Map<string, string>> {
-  const coverMap = new Map<string, string>();
-  if (!isSupabaseConfigured()) {
-    return coverMap;
-  }
-
-  const unique = Array.from(
-    new Set(
-      slugs
-        .filter((s): s is string => Boolean(s && s.trim()))
-        .map((s) => s.trim())
-    )
-  );
-  if (unique.length === 0) {
-    return coverMap;
-  }
-
-  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getSupabaseConfig();
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const inList = unique.map((s) => encodeURIComponent(s)).join(",");
-    const response = await fetch(
-      `${supabaseUrl}/rest/v1/games?select=slug,cover_url&slug=in.(${inList})`,
-      {
-        headers: {
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-        },
-        signal: controller.signal,
-      }
-    );
-    clearTimeout(timeout);
-
-    if (!response.ok) {
-      return coverMap;
-    }
-
-    const rows = (await response.json()) as Array<{
-      slug?: string;
-      cover_url?: string | null;
-    }>;
-    if (Array.isArray(rows)) {
-      for (const row of rows) {
-        const cleanUrl = row.cover_url?.trim();
-        if (row.slug && cleanUrl) {
-          coverMap.set(row.slug, cleanUrl);
-        }
-      }
-    }
-  } catch {
-    // Mantener fallback por slug si falla la consulta de portadas
-  }
-
-  return coverMap;
 }
 
 export async function getPublicArcadeStats(): Promise<PublicArcadeStats | null> {
