@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
 ### Added
 - **Web Netplay (`web-v1`, 2–4 players):** Implemented full browser-native WebRTC multiplayer over dual DataChannels (`inputs` unreliable/unordered with redundant frame bundles + `control` reliable), ephemeral Supabase Realtime Broadcast signaling (Perfect Negotiation), Cloudflare TURN credential caching (`turn-credentials`), Rollback Engine with automatic Delay Lockstep fallback, FNV-1a RAM desync detection, and chunked Zstd resync snapshots (`src/lib/netplay/*`).
 - **Interactive Rooms & Lobby UI:** Added `CreateRoomModal` (2–4 players, public/private, Rollback/Delay, input delay), `JoinByCodeBar` (`#XXXXXX`), `RoomLobbyView` (`/room/[id]` with P1–P4 slots, ready toggle, host settings, kick, QR share, live room chat via `room_messages`), `NetplayHud`, `NetplayGameModal`, and a direct **Create Netplay Room** CTA on game detail pages.
@@ -339,7 +341,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release of **bald.dog ARCADE** web platform on Cloudflare Workers (`@opennextjs/cloudflare`) with catalog (`/games`, `/games/[slug]`), live rooms board (`/rooms`, `/room/[id]`), public profiles (`/u/[username]`), wiki (`/wiki`), replay viewer (`.bsv.zst` / `.bsv.gz`), and Firebase Web Analytics.
 
-[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.8...HEAD
+[Unreleased]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.8...v0.7.0
 [0.6.8]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.7...v0.6.8
 [0.6.7]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.6.6...v0.6.7
 [0.5.1]: https://github.com/balddogarcade/Balddog-Main-Webpage/compare/v0.5.0...v0.5.1
