@@ -3,8 +3,10 @@ import { mockGames } from "@/stories/fixtures/arcade-mocks";
 import {
   GlassShowcaseCard,
   MarqueeCapsuleCard,
+  MarqueeCapsulePosterCard,
   ShockboxCartridgeCard,
   SpecSheetRomCard,
+  StructuredRomCard,
 } from "./rom-card-concepts";
 
 const meta: Meta = {
@@ -113,6 +115,96 @@ export const MarqueeCapsuleGrid: Story = {
       ))}
     </div>
   ),
+};
+
+export const MarqueeCapsuleWithCover: Story = {
+  render: () => {
+    const sample = mockGames.find((g) => g.slug === "altbeast") ?? mockGames[0];
+    return (
+      <div className="space-y-10 max-w-screen-2xl">
+        <section className="space-y-4">
+          <div className="border-b border-charcoal pb-3">
+            <h2 className="font-display text-lg font-bold text-pure-white">
+              Capsule Tags + Portada Vertical Grande + Botón Jugar
+            </h2>
+            <p className="font-mono text-xs text-muted-gray mt-1">
+              Sin marquesina arriba: la cabecera agrupa todas las etiquetas técnicas, la portada vertical sobresale más sobre <code className="text-arcade-magenta">ingame.webp</code> y el botón <span className="text-arcade-magenta font-bold">JUGAR</span> ocupa la esquina inferior derecha.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl">
+            <div className="space-y-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-gray">
+                Anterior (con icon.webp)
+              </span>
+              <MarqueeCapsuleCard game={sample} rank={4} />
+            </div>
+            <div className="space-y-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-arcade-magenta">
+                Nueva (portada vertical sobresaliente)
+              </span>
+              <MarqueeCapsulePosterCard game={sample} rank={4} />
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-silver-gray">
+            Grilla completa (6 juegos)
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {mockGames.slice(0, 6).map((game, i) => (
+              <MarqueeCapsulePosterCard key={game.id} game={game} rank={i + 1} />
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  },
+};
+
+export const StructuredRomCardDemo: Story = {
+  render: () => {
+    const sample = mockGames.find((g) => g.slug === "altbeast") ?? mockGames[0];
+    return (
+      <div className="space-y-10 max-w-screen-2xl">
+        <section className="space-y-4">
+          <div className="border-b border-charcoal pb-3">
+            <h2 className="font-display text-lg font-bold text-pure-white">
+              Structured ROM Card — Título en Cabecera + Todo Encajado en Estructura
+            </h2>
+            <p className="font-mono text-xs text-muted-gray mt-1">
+              Sin elementos flotando sueltos: título en cabecera, <code className="text-arcade-magenta">ingame.webp</code> despejada, portada en celda izquierda, y etiquetas + botón <span className="text-arcade-magenta font-bold">JUGAR</span> integrados a la derecha.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl">
+            <div className="space-y-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-gray">
+                Anterior (sin modificar)
+              </span>
+              <MarqueeCapsulePosterCard game={sample} rank={4} />
+            </div>
+            <div className="space-y-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-arcade-magenta">
+                Nueva (Structured ROM Card)
+              </span>
+              <StructuredRomCard game={sample} rank={4} />
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-silver-gray">
+            Grilla completa (6 juegos)
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {mockGames.slice(0, 6).map((game, i) => (
+              <StructuredRomCard key={game.id} game={game} rank={i + 1} />
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  },
 };
 
 export const SpecSheetArchiveGrid: Story = {

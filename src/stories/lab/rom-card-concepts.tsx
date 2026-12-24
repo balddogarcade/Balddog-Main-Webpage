@@ -348,6 +348,230 @@ export function MarqueeCapsuleCard({ game, rank }: ConceptCardProps) {
 }
 
 /**
+ * CONCEPTO 2B — "Capsule Tags + Portada Vertical Grande + CTA Jugar"
+ * - Cabecera sin imagen dedicada a TODAS las etiquetas del juego:
+ *   rango, sistema, jugadores, descargas, tiempo jugado, peso ROM, año y género.
+ * - Captura `ingame.webp` limpia con botón grande `JUGAR` abajo a la derecha.
+ * - Portada vertical `cover.webp` más grande sobresaliendo sobre el borde
+ *   inferior izquierdo de `ingame.webp`.
+ * - Pie despejado con título amplio y fabricante.
+ */
+export function MarqueeCapsulePosterCard({ game, rank }: ConceptCardProps) {
+  const assets = getGameAssets(game.slug, game.cover_url);
+  const accent = getSystemSpineAccent(game.system);
+  const hasRealFolder = Boolean(game.cover_url);
+
+  return (
+    <article className="group relative flex h-full flex-col rounded-none border border-charcoal bg-carbon hover:border-arcade-magenta transition-colors overflow-hidden shadow-[0_14px_36px_-18px_rgba(0,0,0,0.95)]">
+      {/* Cabecera de etiquetas en 2 filas fijas (alineación perfecta en desktop y móvil) */}
+      <header className="px-2.5 py-2 bg-pure-black border-b border-charcoal flex flex-col gap-1.5 font-mono text-[9px] sm:text-[10px] tabular-nums">
+        {/* Fila 1: Identidad (rango, sistema, género, año) */}
+        <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {rank !== undefined && (
+              <span className="shrink-0 bg-arcade-magenta text-pure-white px-1.5 py-0.5 font-bold tracking-wider">
+                #{String(rank).padStart(2, "0")}
+              </span>
+            )}
+            <span
+              className={`shrink-0 bg-obsidian border border-charcoal px-1.5 py-0.5 font-bold uppercase tracking-wider ${accent.text}`}
+            >
+              {game.system}
+            </span>
+            {game.genre && (
+              <span className="truncate bg-obsidian border border-charcoal px-1.5 py-0.5 uppercase tracking-wider text-silver-gray">
+                {game.genre}
+              </span>
+            )}
+          </div>
+          {game.year && (
+            <span className="shrink-0 bg-obsidian border border-charcoal px-1.5 py-0.5 text-silver-gray">
+              {game.year}
+            </span>
+          )}
+        </div>
+
+        {/* Fila 2: Telemetría (jugadores, descargas, tiempo jugado, peso ROM) */}
+        <div className="flex items-center gap-1.5 overflow-hidden">
+          <span className="shrink-0 inline-flex items-center gap-1 bg-obsidian border border-charcoal px-1.5 py-0.5 text-pure-white">
+            <Users className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
+            {game.nplayers || `${game.max_players}P`}
+            {game.is_coop ? " Co-op" : ""}
+          </span>
+          <span className="shrink-0 inline-flex items-center gap-1 bg-obsidian border border-charcoal px-1.5 py-0.5 text-arcade-amber font-bold">
+            <Download className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+            {formatCompact(game.download_count)}
+          </span>
+          <span className="shrink-0 inline-flex items-center gap-1 bg-obsidian border border-charcoal px-1.5 py-0.5 text-silver-gray">
+            <Clock className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
+            {formatDuration(game.total_play_seconds)}
+          </span>
+          <span className="shrink-0 inline-flex items-center gap-1 bg-obsidian border border-charcoal px-1.5 py-0.5 text-silver-gray ml-auto">
+            <HardDrive className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
+            {formatSize(game.size_bytes)}
+          </span>
+        </div>
+      </header>
+
+      {/* Captura in-game principal (landscape 16:9) */}
+      <div className="relative aspect-[16/9] w-full shrink-0 bg-obsidian overflow-hidden border-b border-charcoal">
+        <GameImage
+          src={hasRealFolder ? assets.ingame : assets.cover}
+          alt={`${game.title} gameplay`}
+          className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/15 to-transparent"
+        />
+
+        {/* Botón grande JUGAR abajo a la derecha (en lugar de género y año) */}
+        <button
+          type="button"
+          className="absolute bottom-2.5 right-2.5 inline-flex h-10 sm:h-11 items-center gap-2 bg-arcade-magenta hover:brightness-110 active:scale-[0.98] px-5 sm:px-6 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.16em] text-pure-white shadow-[0_6px_22px_rgba(255,42,133,0.55)] border border-pure-white/15 transition-all rounded-none cursor-pointer"
+        >
+          <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
+          Jugar
+        </button>
+      </div>
+
+      {/* Pie limpio con portada vertical grande sobresaliendo y altura uniforme */}
+      <div className="relative flex-1 px-3 pb-3.5 pt-2.5 flex items-end gap-3.5 bg-carbon">
+        {/* Portada vertical grande sobresaliendo sobre ingame.webp */}
+        <div className="relative z-20 -mt-20 sm:-mt-24 w-20 sm:w-24 aspect-[3/4] shrink-0 bg-obsidian border-2 border-carbon ring-1 ring-pure-white/25 shadow-[0_12px_28px_rgba(0,0,0,0.9)] overflow-hidden">
+          <GameImage
+            src={assets.cover}
+            alt={`${game.title} portada`}
+            containerClassName="relative h-full w-full bg-obsidian"
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
+
+        <div className="min-w-0 flex-1 pb-0.5 space-y-1 flex flex-col justify-end min-h-[3.75rem]">
+          <h3 className="font-display text-base sm:text-lg font-bold leading-tight text-pure-white line-clamp-2 group-hover:text-arcade-magenta transition-colors">
+            {game.title}
+          </h3>
+          <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted-gray truncate">
+            {game.manufacturer || "Arcade"}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * CONCEPTO 2C — "Structured ROM Card (Icono + Grid Flush + Portada Sobresaliente)"
+ * - Cabecera: Icono pixel `icon.webp` (izq) + Título del ROM + fabricante.
+ * - Centro: Captura `ingame.webp` limpia.
+ * - Panel inferior:
+ *   - Izquierda: portada vertical `cover.webp` sobresaliendo hacia arriba sobre `ingame.webp`.
+ *   - Derecha: grid técnico con divisores hairline (sin etiquetas flotantes) + botón `JUGAR` pegado sin margen.
+ */
+export function StructuredRomCard({ game }: ConceptCardProps) {
+  const assets = getGameAssets(game.slug, game.cover_url);
+  const accent = getSystemSpineAccent(game.system);
+  const hasRealFolder = Boolean(game.cover_url);
+
+  return (
+    <article className="group flex h-full flex-col rounded-none border border-charcoal bg-carbon hover:border-arcade-magenta transition-colors overflow-hidden shadow-[0_14px_36px_-18px_rgba(0,0,0,0.95)]">
+      {/* Cabecera estructurada: Icono del juego + Título + fabricante */}
+      <header className="flex items-stretch border-b border-charcoal bg-pure-black">
+        <div className="shrink-0 w-12 sm:w-14 flex items-center justify-center border-r border-charcoal bg-obsidian p-1.5">
+          {hasRealFolder ? (
+            <GameImage
+              src={assets.icon}
+              alt={`${game.title} icono`}
+              containerClassName="relative h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center bg-transparent"
+              className="h-full w-full object-contain [image-rendering:pixelated]"
+            />
+          ) : (
+            <Gamepad2 className="h-5 w-5 text-muted-gray" aria-hidden="true" />
+          )}
+        </div>
+        <div className="flex-1 min-w-0 px-3 py-2.5 flex flex-col justify-center min-h-[3.5rem]">
+          <h3 className="font-display text-sm sm:text-[15px] font-bold leading-snug text-pure-white line-clamp-1 group-hover:text-arcade-magenta transition-colors">
+            {game.title}
+          </h3>
+          <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-muted-gray truncate mt-0.5">
+            {game.manufacturer || "Arcade"}
+          </p>
+        </div>
+      </header>
+
+      {/* Captura in-game limpia */}
+      <div className="relative aspect-[16/9] w-full shrink-0 bg-obsidian overflow-hidden border-b border-charcoal">
+        <GameImage
+          src={hasRealFolder ? assets.ingame : assets.cover}
+          alt={`${game.title} gameplay`}
+          className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </div>
+
+      {/* Panel inferior flush: Portada sobresaliente (izq) | Grid + JUGAR sin margen (der) */}
+      <div className="flex flex-1 items-stretch bg-carbon">
+        {/* Columna izquierda: Portada vertical sobresaliendo sobre ingame.webp, pegada al borde */}
+        <div className="relative z-20 -mt-14 sm:-mt-16 w-[92px] sm:w-[104px] shrink-0 bg-pure-black border-t-2 border-r border-carbon ring-1 ring-inset ring-pure-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.75)] overflow-hidden">
+          <GameImage
+            src={assets.cover}
+            alt={`${game.title} portada`}
+            containerClassName="relative h-full w-full min-h-[120px] bg-pure-black"
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
+
+        {/* Columna derecha: Grid técnico flush + Botón JUGAR pegado sin margen */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Fila 1 del grid: Sistema | Género | Año */}
+          <div className="grid grid-cols-[auto_1fr_auto] divide-x divide-charcoal border-b border-charcoal bg-obsidian/70 font-mono text-[9px] sm:text-[10px] tabular-nums">
+            <span
+              className={`px-2 py-2 font-bold uppercase tracking-wider whitespace-nowrap ${accent.text}`}
+            >
+              {game.system}
+            </span>
+            <span className="px-2 py-2 uppercase tracking-wider text-silver-gray truncate text-center">
+              {game.genre || "Arcade"}
+            </span>
+            <span className="px-2 py-2 text-silver-gray whitespace-nowrap">
+              {game.year || "----"}
+            </span>
+          </div>
+
+          {/* Fila 2 del grid: Jugadores | Descargas | Tiempo | Peso */}
+          <div className="flex-1 grid grid-cols-3 sm:grid-cols-4 divide-x divide-charcoal bg-carbon font-mono text-[9px] sm:text-[10px] tabular-nums">
+            <span className="px-1.5 py-2 flex items-center justify-center gap-1 text-pure-white whitespace-nowrap">
+              <Users className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
+              {game.nplayers || `${game.max_players}P`}
+            </span>
+            <span className="px-1.5 py-2 flex items-center justify-center gap-1 text-arcade-amber font-bold whitespace-nowrap">
+              <Download className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+              {formatCompact(game.download_count)}
+            </span>
+            <span className="hidden sm:flex px-1.5 py-2 items-center justify-center gap-1 text-silver-gray whitespace-nowrap">
+              <Clock className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
+              {formatDuration(game.total_play_seconds)}
+            </span>
+            <span className="px-1.5 py-2 flex items-center justify-center gap-1 text-silver-gray whitespace-nowrap">
+              <HardDrive className="h-2.5 w-2.5 text-muted-gray shrink-0" aria-hidden="true" />
+              {formatSize(game.size_bytes)}
+            </span>
+          </div>
+
+          {/* Botón grande JUGAR pegado sin margen a la portada y al borde inferior */}
+          <button
+            type="button"
+            className="h-10 sm:h-11 w-full shrink-0 border-t border-charcoal inline-flex items-center justify-center gap-2 bg-arcade-magenta hover:brightness-110 active:scale-[0.99] font-display text-xs font-bold uppercase tracking-[0.18em] text-pure-white transition-all rounded-none cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            Jugar
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
  * CONCEPTO 3 — "Industrial Spec Sheet / Preservation Dossier"
  * Inspirado en Teenage Engineering / archivos técnicos de preservación:
  * - Layout asimétrico horizontal (portada vertical izq + tabla técnica der).
