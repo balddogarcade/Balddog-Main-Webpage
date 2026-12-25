@@ -5,6 +5,7 @@ import { ArrowLeft, Cpu, Flame, Gamepad2, Play, Users, Wifi } from "lucide-react
 import type { PublicGame } from "@/types/game";
 import { mockGameTopRecords } from "@/stories/fixtures/game-detail-mocks";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { GameImage } from "@/components/games/game-image";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { cn } from "@/lib/utils";
 import {
@@ -14,7 +15,6 @@ import {
   GameControlsPanel,
   GameHistoryPanel,
   GameIconShowcase,
-  GameIconTile,
   GameIdentityHeader,
   GameLeaderboardPreview,
   GameMediaShowcase,
@@ -210,150 +210,140 @@ export function LayoutUnifiedBlueprint({
 
 export function LayoutCabinetStageFirst({
   game,
-  mediaPresentation = "tabs-stage",
+  mediaPresentation = "bento-grid",
   showLeaderboardSlot = true,
 }: GameDetailLayoutProps) {
   const { locale, t } = useTranslation();
   const isEn = locale === "en";
   const ranked = isRankedGame(game);
   const canPlay = Boolean(game.rom_filename);
+  const bannerSrc = game.url_image_ingame || game.url_image_title || game.cover_url;
+  const coverSrc = game.cover_url || game.url_image_title;
 
   return (
     <GameDetailPageShell game={game}>
-      {/* Hero dividido: Stage interactivo (8 cols) | Dossier + Acciones (4 cols) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 border border-charcoal bg-carbon divide-y lg:divide-y-0 lg:divide-x divide-charcoal rounded-none">
-        <div className="lg:col-span-8 [&>section]:border-0">
-          <GameMediaShowcase
-            game={game}
-            presentation={mediaPresentation === "archive-strip" ? "tabs-stage" : mediaPresentation}
-          />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Columna izquierda: Ficha técnica + Telemetría, Controles, Preservación y Récords debajo */}
+        <div className="lg:col-span-7 space-y-6 order-2 lg:order-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <GameSpecsGrid game={game} />
+            <GameStatsGrid game={game} columns={2} />
+          </div>
+
+          <GameControlsPanel game={game} />
+          <GameHistoryPanel game={game} />
+          <GamePreservationPanel game={game} />
+
+          {showLeaderboardSlot && (
+            <GameLeaderboardPreview records={mockGameTopRecords} />
+          )}
         </div>
 
-        <div className="lg:col-span-4 flex flex-col divide-y divide-charcoal bg-carbon">
-          {/* Marquee mini */}
-          {game.url_image_marquee && (
-            <div className="bg-pure-black px-4 py-3 flex items-center justify-center h-20">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={game.url_image_marquee}
-                alt={`${game.title} marquee`}
-                className="max-h-full w-auto object-contain"
+        {/* Columna derecha: Dossier principal (imagen in-game + portada sobresaliente), Video y Galería debajo */}
+        <aside className="lg:col-span-5 space-y-6 order-1 lg:order-2">
+          <section className="border border-charcoal bg-carbon divide-y divide-charcoal rounded-none overflow-hidden">
+            {/* Banner con la imagen del juego (gameplay / título), sin marquee */}
+            <div className="relative aspect-[16/9] w-full bg-pure-black overflow-hidden">
+              <GameImage
+                src={bannerSrc}
+                alt={`${game.title} — gameplay ${game.system}`}
+                containerClassName="relative h-full w-full bg-pure-black"
+                className="h-full w-full object-cover object-center"
+                fallbackText={isEn ? "NO IMAGE" : "SIN IMAGEN"}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-obsidian/80 via-obsidian/35 to-transparent"
               />
             </div>
-          )}
 
-          {/* Icono + Título */}
-          <div className="p-4 flex items-start gap-3.5 bg-obsidian/70">
-            <GameIconTile
-              src={game.url_icon}
-              alt={`${game.title} icon`}
-              size="lg"
-              surface="pure-black"
-              className="border border-charcoal"
-            />
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider">
-                <span className={getSystemAccentText(game.system)}>{game.system}</span>
-                {game.year && (
-                  <>
-                    <span className="text-charcoal">/</span>
-                    <span className="text-silver-gray">{game.year}</span>
-                  </>
+            {/* Portada vertical sobresaliente estilo Perfil Público / Record Card + Título */}
+            <div className="flex items-stretch bg-obsidian/70">
+              <div className="relative z-20 -mt-14 sm:-mt-16 ml-4 mb-0 w-24 sm:w-28 shrink-0 aspect-[3/4] bg-pure-black border-t-2 border-r border-carbon ring-1 ring-inset ring-pure-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.75)] overflow-hidden self-end">
+                <GameImage
+                  src={coverSrc}
+                  alt={`${game.title} — portada ${game.system}`}
+                  containerClassName="relative h-full w-full bg-pure-black"
+                  className="h-full w-full object-cover object-top"
+                  fallbackText={isEn ? "NO COVER" : "SIN PORTADA"}
+                />
+              </div>
+
+              <div className="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center gap-1">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider">
+                  <span className={getSystemAccentText(game.system)}>{game.system}</span>
+                  {game.year && (
+                    <>
+                      <span className="text-charcoal">/</span>
+                      <span className="text-silver-gray">{game.year}</span>
+                    </>
+                  )}
+                </div>
+                <h1 className="font-display text-lg sm:text-xl font-bold text-pure-white leading-tight">
+                  {game.title}
+                </h1>
+                {game.manufacturer && (
+                  <p className="font-mono text-[11px] text-muted-gray truncate">
+                    {game.manufacturer}
+                  </p>
                 )}
               </div>
-              <h1 className="font-display text-xl font-bold text-pure-white leading-tight">
-                {game.title}
-              </h1>
-              {game.manufacturer && (
-                <p className="font-mono text-[11px] text-muted-gray truncate">
-                  {game.manufacturer}
-                </p>
-              )}
             </div>
-          </div>
 
-          {/* Badges de modo / jugadores / input en grid flush */}
-          <div className="grid grid-cols-3 divide-x divide-charcoal font-mono text-[10px] uppercase tracking-wider bg-pure-black/60">
-            <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
-              {ranked ? (
-                <Flame className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />
-              ) : (
-                <Gamepad2 className="h-3.5 w-3.5 text-muted-gray" aria-hidden="true" />
-              )}
-              <span className={cn("font-bold", ranked ? "text-arcade-amber" : "text-silver-gray")}>
-                {ranked ? "1CC" : isEn ? "FREE" : "LIBRE"}
-              </span>
+            {/* Modo / jugadores / input en grid flush */}
+            <div className="grid grid-cols-3 divide-x divide-charcoal font-mono text-[10px] uppercase tracking-wider bg-pure-black/60">
+              <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
+                {ranked ? (
+                  <Flame className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />
+                ) : (
+                  <Gamepad2 className="h-3.5 w-3.5 text-muted-gray" aria-hidden="true" />
+                )}
+                <span className={cn("font-bold", ranked ? "text-arcade-amber" : "text-silver-gray")}>
+                  {ranked ? "1CC" : isEn ? "FREE" : "LIBRE"}
+                </span>
+              </div>
+              <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
+                <Users className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
+                <span className="font-bold text-pure-white truncate max-w-full">
+                  {game.nplayers || `${game.max_players}P`}
+                </span>
+              </div>
+              <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
+                <Cpu className="h-3.5 w-3.5 text-silver-gray" aria-hidden="true" />
+                <span className="font-bold text-silver-gray truncate max-w-full">
+                  {game.input_controls || "ARCADE"}
+                </span>
+              </div>
             </div>
-            <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
-              <Users className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
-              <span className="font-bold text-pure-white truncate max-w-full">
-                {game.nplayers || `${game.max_players}P`}
-              </span>
-            </div>
-            <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
-              <Cpu className="h-3.5 w-3.5 text-silver-gray" aria-hidden="true" />
-              <span className="font-bold text-silver-gray truncate max-w-full">
-                {game.input_controls || "ARCADE"}
-              </span>
-            </div>
-          </div>
 
-          {/* Historia breve si existe */}
-          {game.history && (
-            <div className="p-4 flex-1 bg-carbon">
-              <p className="text-xs text-silver-gray leading-relaxed line-clamp-5">
-                {game.history}
-              </p>
+            {/* Acciones principales flush abajo */}
+            <div className="grid grid-cols-1 divide-y divide-charcoal">
+              <button
+                type="button"
+                disabled={!canPlay}
+                className="h-12 px-5 inline-flex items-center justify-center gap-2 bg-pure-white hover:bg-silver-gray disabled:opacity-40 text-pure-black font-display text-xs font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                {canPlay
+                  ? t.common.playNow
+                  : isEn
+                    ? "ROM UNAVAILABLE"
+                    : "ROM NO DISPONIBLE"}
+              </button>
+              <button
+                type="button"
+                className="h-11 px-5 inline-flex items-center justify-center gap-2 bg-obsidian hover:bg-arcade-magenta/20 text-pure-white font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                <Wifi className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
+                {isEn ? "Create Netplay Room" : "Crear Sala Netplay"}
+              </button>
             </div>
-          )}
+          </section>
 
-          {/* Acciones principales flush abajo */}
-          <div className="mt-auto grid grid-cols-1 divide-y divide-charcoal">
-            <button
-              type="button"
-              disabled={!canPlay}
-              className="h-12 px-5 inline-flex items-center justify-center gap-2 bg-pure-white hover:bg-silver-gray disabled:opacity-40 text-pure-black font-display text-xs font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer"
-            >
-              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              {canPlay
-                ? t.common.playNow
-                : isEn
-                  ? "ROM UNAVAILABLE"
-                  : "ROM NO DISPONIBLE"}
-            </button>
-            <button
-              type="button"
-              className="h-11 px-5 inline-flex items-center justify-center gap-2 bg-obsidian hover:bg-arcade-magenta/20 text-pure-white font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-            >
-              <Wifi className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
-              {isEn ? "Create Netplay Room" : "Crear Sala Netplay"}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Matriz técnica inferior de 3 columnas */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="space-y-6">
-          <GameSpecsGrid game={game} />
-          <GameControlsPanel game={game} />
-        </div>
-        <div className="space-y-6">
-          <GameStatsGrid game={game} columns={2} />
-          <GamePreservationPanel game={game} />
-        </div>
-        <div className="space-y-6">
           <GameVideoPanel game={game} />
-          <GameHistoryPanel game={game} />
-          <GameIconShowcase game={game} />
-        </div>
+          <GameMediaShowcase game={game} presentation={mediaPresentation} />
+        </aside>
       </div>
-
-      {showLeaderboardSlot && (
-        <GameLeaderboardPreview records={mockGameTopRecords} />
-      )}
-
-      <GameActionLinksBar game={game} />
     </GameDetailPageShell>
   );
 }

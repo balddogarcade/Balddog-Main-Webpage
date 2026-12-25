@@ -972,11 +972,11 @@ export function GameMediaShowcase({
     const rest = assets.filter((a) => a.key !== primaryWide.key);
 
     return (
-      <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-charcoal bg-obsidian/60">
+      <div className="flex flex-col divide-y divide-charcoal bg-obsidian/60">
         <button
           type="button"
           onClick={() => openLightboxByKey(primaryWide.key)}
-          className="group md:col-span-7 relative aspect-[16/10] bg-pure-black overflow-hidden text-left cursor-pointer"
+          className="group relative aspect-[16/10] w-full bg-pure-black overflow-hidden text-left cursor-pointer"
         >
           <GameImage
             src={primaryWide.url}
@@ -990,44 +990,46 @@ export function GameMediaShowcase({
           </div>
         </button>
 
-        <div className="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 divide-x divide-y divide-charcoal">
-          {rest.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => openLightboxByKey(item.key)}
-              className="group flex flex-col bg-carbon hover:bg-graphite/60 transition-colors text-left cursor-pointer overflow-hidden"
-            >
-              <div
-                className={cn(
-                  "flex-1 min-h-[96px] bg-pure-black overflow-hidden flex items-center justify-center",
-                  item.pixelated ? "p-3" : ""
-                )}
+        {rest.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-charcoal">
+            {rest.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => openLightboxByKey(item.key)}
+                className="group flex flex-col bg-carbon hover:bg-graphite/60 transition-colors text-left cursor-pointer overflow-hidden"
               >
-                <GameImage
-                  src={item.url}
-                  alt={`${game.title} — ${item.label}`}
-                  containerClassName={cn(
-                    "relative w-full h-full bg-pure-black flex items-center justify-center",
-                    item.pixelated ? "max-h-16" : "aspect-[4/3]"
-                  )}
+                <div
                   className={cn(
-                    "h-full w-full transition-transform duration-300 group-hover:scale-105",
-                    item.pixelated
-                      ? "object-contain [image-rendering:pixelated]"
-                      : item.aspect === "banner" || item.aspect === "tall"
-                        ? "object-contain p-1"
-                        : "object-cover"
+                    "aspect-[4/3] w-full bg-pure-black overflow-hidden flex items-center justify-center",
+                    item.pixelated ? "p-3" : ""
                   )}
-                />
-              </div>
-              <div className="px-2.5 py-1.5 border-t border-charcoal flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-gray group-hover:text-pure-white">
-                <span className="truncate">{item.label}</span>
-                <Maximize2 className="h-2.5 w-2.5 shrink-0 opacity-60 group-hover:text-arcade-magenta" aria-hidden="true" />
-              </div>
-            </button>
-          ))}
-        </div>
+                >
+                  <GameImage
+                    src={item.url}
+                    alt={`${game.title} — ${item.label}`}
+                    containerClassName={cn(
+                      "relative w-full h-full bg-pure-black flex items-center justify-center",
+                      item.pixelated ? "max-h-16" : "h-full w-full"
+                    )}
+                    className={cn(
+                      "h-full w-full transition-transform duration-300 group-hover:scale-105",
+                      item.pixelated
+                        ? "object-contain [image-rendering:pixelated]"
+                        : item.aspect === "banner" || item.aspect === "tall"
+                          ? "object-contain p-1.5"
+                          : "object-cover"
+                    )}
+                  />
+                </div>
+                <div className="px-2.5 py-1.5 border-t border-charcoal flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-gray group-hover:text-pure-white">
+                  <span className="truncate">{item.label}</span>
+                  <Maximize2 className="h-2.5 w-2.5 shrink-0 opacity-60 group-hover:text-arcade-magenta" aria-hidden="true" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   };

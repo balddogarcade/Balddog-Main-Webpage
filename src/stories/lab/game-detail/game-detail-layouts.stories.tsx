@@ -105,7 +105,7 @@ export const LayoutB_UnifiedBlueprint: Story = {
 export const LayoutC_CabinetStageFirst: Story = {
   name: "Layout C · Cabinet Stage First (Media & Play Focus)",
   args: {
-    mediaPresentation: "tabs-stage",
+    mediaPresentation: "bento-grid",
   },
   render: (args) => (
     <LayoutCabinetStageFirst
