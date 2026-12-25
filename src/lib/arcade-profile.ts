@@ -73,15 +73,23 @@ export interface ArcadeRank {
   title: string;
   minPoints: number;
   emoji: string;
+  iconName:
+    | "joystick"
+    | "bow-arrow"
+    | "fist"
+    | "black-belt"
+    | "wizard-staff"
+    | "guitar";
+  accentClass: string;
 }
 
 export const ARCADE_RANKS: ArcadeRank[] = [
-  { title: "NOVATO", minPoints: 0, emoji: "🍼" },
-  { title: "RETADOR", minPoints: 150, emoji: "🏹" },
-  { title: "LUCHADOR", minPoints: 450, emoji: "✊" },
-  { title: "MAESTRO", minPoints: 900, emoji: "🥋" },
-  { title: "GRAN MAESTRO", minPoints: 1500, emoji: "🧙‍♂️" },
-  { title: "LEYENDA", minPoints: 2000, emoji: "🎸" },
+  { title: "NOVATO", minPoints: 0, emoji: "🍼", iconName: "joystick", accentClass: "text-muted-gray" },
+  { title: "RETADOR", minPoints: 150, emoji: "🏹", iconName: "bow-arrow", accentClass: "text-silver-gray" },
+  { title: "LUCHADOR", minPoints: 450, emoji: "✊", iconName: "fist", accentClass: "text-pure-white" },
+  { title: "MAESTRO", minPoints: 900, emoji: "🥋", iconName: "black-belt", accentClass: "text-arcade-amber" },
+  { title: "GRAN MAESTRO", minPoints: 1500, emoji: "🧙‍♂️", iconName: "wizard-staff", accentClass: "text-arcade-magenta" },
+  { title: "LEYENDA", minPoints: 2000, emoji: "🎸", iconName: "guitar", accentClass: "text-arcade-amber" },
 ];
 
 export function getArcadeRank(points: number): ArcadeRank {
@@ -92,6 +100,56 @@ export function getArcadeRank(points: number): ArcadeRank {
     }
   }
   return current;
+}
+
+export interface ArcadeRankProgress {
+  current: ArcadeRank;
+  next: ArcadeRank | null;
+  pointsInTier: number;
+  pointsNeeded: number;
+  pointsRemaining: number;
+  progressPct: number;
+  isMaxRank: boolean;
+}
+
+export function getArcadeRankProgress(points: number): ArcadeRankProgress {
+  const safePoints = Math.max(0, Math.floor(Number.isFinite(points) ? points : 0));
+  let currentIndex = 0;
+  for (let i = 0; i < ARCADE_RANKS.length; i += 1) {
+    if (safePoints >= ARCADE_RANKS[i].minPoints) {
+      currentIndex = i;
+    }
+  }
+
+  const current = ARCADE_RANKS[currentIndex];
+  const next = ARCADE_RANKS[currentIndex + 1] ?? null;
+
+  if (!next) {
+    return {
+      current,
+      next: null,
+      pointsInTier: safePoints - current.minPoints,
+      pointsNeeded: 0,
+      pointsRemaining: 0,
+      progressPct: 100,
+      isMaxRank: true,
+    };
+  }
+
+  const pointsNeeded = Math.max(1, next.minPoints - current.minPoints);
+  const pointsInTier = Math.max(0, safePoints - current.minPoints);
+  const pointsRemaining = Math.max(0, next.minPoints - safePoints);
+  const progressPct = Math.min(100, Math.max(0, Math.round((pointsInTier / pointsNeeded) * 100)));
+
+  return {
+    current,
+    next,
+    pointsInTier,
+    pointsNeeded,
+    pointsRemaining,
+    progressPct,
+    isMaxRank: false,
+  };
 }
 
 export interface ArcadeBadge {
