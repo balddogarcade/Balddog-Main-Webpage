@@ -581,18 +581,47 @@ export function ProfileSocialNetworkPanel({
 
   React.useEffect(() => {
     let active = true;
-    const supabase = getSupabaseBrowserClient();
-    void supabase
-      .from("profiles")
-      .select("id")
-      .eq("username", targetUsername)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!active) return;
-        const id = (data as { id?: string } | null)?.id ?? null;
-        setResolvedId(id);
-        if (!id) setLoading(false);
-      });
+
+    async function resolveProfileId() {
+      const supabase = getSupabaseBrowserClient();
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("id")
+          .eq("username", targetUsername)
+          .maybeSingle();
+
+        const directId = (data as { id?: string } | null)?.id ?? null;
+        if (directId) {
+          if (active) setResolvedId(directId);
+          return;
+        }
+
+        const { data: leaderboardRows } = await supabase.rpc("get_global_leaderboard");
+        if (Array.isArray(leaderboardRows)) {
+          const match = (
+            leaderboardRows as Array<{ user_id?: string; username?: string }>
+          ).find((row) => row.username === targetUsername);
+          if (match?.user_id) {
+            if (active) setResolvedId(match.user_id);
+            return;
+          }
+        }
+
+        if (active) {
+          setResolvedId(null);
+          setLoading(false);
+        }
+      } catch (err) {
+        recordNonFatal(err, { area: "public_profile", action: "resolve_social_user_id" });
+        if (active) {
+          setResolvedId(null);
+          setLoading(false);
+        }
+      }
+    }
+
+    void resolveProfileId();
     return () => {
       active = false;
     };
@@ -601,20 +630,27 @@ export function ProfileSocialNetworkPanel({
   React.useEffect(() => {
     if (!resolvedId) return;
     let active = true;
-    const supabase = getSupabaseBrowserClient();
 
-    void supabase
-      .rpc("get_follow_list", { p_user_id: resolvedId, p_kind: kind })
-      .then(async ({ data, error }) => {
+    async function loadFollowList() {
+      const supabase = getSupabaseBrowserClient();
+      try {
+        const { data, error } = await supabase.rpc("get_follow_list", {
+          p_user_id: resolvedId,
+          p_kind: kind,
+        });
         if (!active) return;
         if (error) {
           recordNonFatal(error, { area: "public_profile", action: "get_follow_list" });
           setRows([]);
-          setLoading(false);
           return;
         }
         const list = Array.isArray(data) ? (data as SocialUserRow[]).slice(0, 6) : [];
-        const supporters = await getSupporterUsernames(list.map((u) => u.username));
+        let supporters = new Set<string>();
+        try {
+          supporters = await getSupporterUsernames(list.map((u) => u.username));
+        } catch {
+          // Mostrar lista igual aunque falle la consulta de supporters
+        }
         if (!active) return;
         setRows(
           list.map((u) => ({
@@ -622,9 +658,15 @@ export function ProfileSocialNetworkPanel({
             isSupporter: supporters.has(u.username),
           }))
         );
-        setLoading(false);
-      });
+      } catch (err) {
+        recordNonFatal(err, { area: "public_profile", action: "load_follow_list" });
+        if (active) setRows([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
 
+    void loadFollowList();
     return () => {
       active = false;
     };
