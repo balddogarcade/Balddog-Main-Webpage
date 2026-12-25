@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Icon } from "@iconify/react";
-import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { getArcadeRank, type ArcadeRank } from "@/lib/arcade-profile";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +19,6 @@ export function ArcadeRankIcon({
   className,
   title,
 }: ArcadeRankIconProps) {
-  ensureGameIconsRegistered();
   const resolved = rank ?? getArcadeRank(globalPoints ?? 0);
   const label = title ?? `Nivel ${resolved.title}`;
 
@@ -29,14 +26,14 @@ export function ArcadeRankIcon({
     <span
       title={label}
       aria-label={label}
-      className={cn("inline-flex items-center justify-center shrink-0", resolved.accentClass, className)}
+      role="img"
+      style={{ fontSize: `${size}px` }}
+      className={cn(
+        "inline-flex items-center justify-center shrink-0 leading-none select-none",
+        className
+      )}
     >
-      <Icon
-        icon={`game-icons:${resolved.iconName}`}
-        width={size}
-        height={size}
-        aria-hidden="true"
-      />
+      {resolved.emoji}
     </span>
   );
 }
