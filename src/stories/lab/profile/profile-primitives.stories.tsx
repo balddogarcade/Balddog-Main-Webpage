@@ -252,6 +252,26 @@ export const RecordCardModes: Story = {
       </section>
 
       <section className="space-y-3">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-pure-white">
+          Modo card · Variación con avatar de usuario (sin rank en esquina superior derecha)
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {mockLegendProfile.high_scores.slice(0, 3).map((rec) => (
+            <ProfileRecordCard
+              key={`avatar-${rec.game_id}`}
+              record={rec}
+              mode="card"
+              headerRightVariant="avatar"
+              player={{
+                username: mockLegendProfile.username,
+                avatarSeed: mockLegendProfile.avatar_seed,
+              }}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
         <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-arcade-amber">
           Modo row (tabla densa flush)
         </span>

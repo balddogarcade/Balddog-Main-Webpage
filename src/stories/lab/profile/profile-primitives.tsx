@@ -735,6 +735,11 @@ export function ProfileTabsBar({
 export interface ProfileRecordCardProps {
   record: PublicHighScoreItem;
   mode?: "card" | "row";
+  headerRightVariant?: "rank" | "avatar";
+  player?: {
+    username: string;
+    avatarSeed?: string | null;
+  };
   onPlayReplay?: (record: PublicHighScoreItem) => void;
   onShare?: (record: PublicHighScoreItem) => void;
   copied?: boolean;
@@ -744,12 +749,15 @@ export interface ProfileRecordCardProps {
  * Récord 1CC en dos modos:
  * - `card`: traducción directa de StructuredRomCard (cabecera icono+título,
  *   franja ingame.webp, portada vertical sobresaliendo a la izq, grid técnico
- *   flush + botones Replay/Compartir pegados).
+ *   flush + botones Replay/Compartir pegados). Soporta `headerRightVariant="avatar"`
+ *   para mostrar el avatar del jugador en la esquina superior derecha en lugar del rank.
  * - `row`: fila tabular densa sin padding redundante.
  */
 export function ProfileRecordCard({
   record,
   mode = "card",
+  headerRightVariant = "rank",
+  player,
   onPlayReplay,
   onShare,
   copied = false,
@@ -879,12 +887,27 @@ export function ProfileRecordCard({
             <span>{formatRelativeDate(record.achieved_at, locale)}</span>
           </p>
         </div>
-        <div className="shrink-0 px-3 border-l border-charcoal bg-obsidian flex flex-col items-center justify-center font-mono tabular-nums">
-          <span className={cn("text-xs font-bold", getRankCellAccent(record.rank))}>
-            #{record.rank}
-          </span>
-          <span className="text-[9px] text-muted-gray">/{record.total_players}</span>
-        </div>
+        {headerRightVariant === "avatar" && player ? (
+          <div
+            title={player.username}
+            className="shrink-0 w-12 border-l border-charcoal bg-obsidian p-1.5 flex items-center justify-center"
+          >
+            <DiceBearAvatar
+              seed={player.avatarSeed}
+              fallbackSeed={player.username}
+              size={34}
+              alt={`Avatar de ${player.username}`}
+              className="!w-8 !h-8 !p-0 !border-0 !bg-transparent"
+            />
+          </div>
+        ) : (
+          <div className="shrink-0 px-3 border-l border-charcoal bg-obsidian flex flex-col items-center justify-center font-mono tabular-nums">
+            <span className={cn("text-xs font-bold", getRankCellAccent(record.rank))}>
+              #{record.rank}
+            </span>
+            <span className="text-[9px] text-muted-gray">/{record.total_players}</span>
+          </div>
+        )}
       </header>
 
       {/* Franja ingame.webp limpia */}
