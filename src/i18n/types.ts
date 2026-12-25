@@ -521,6 +521,8 @@ export interface Dictionary {
   social: {
     follow: string;
     following: string;
+    unfollow: string;
+    unfollowConfirmTemplate: string;
     friendsTitle: string;
     supporterTooltip: string;
   };

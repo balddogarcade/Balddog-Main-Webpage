@@ -587,6 +587,8 @@ export const es: Dictionary = {
   social: {
     follow: "Seguir",
     following: "Siguiendo",
+    unfollow: "Dejar de seguir",
+    unfollowConfirmTemplate: "¿Seguro que quieres dejar de seguir a {username}?",
     friendsTitle: "Ya son amigos",
     supporterTooltip: "Supporter de bald.dog — Ver más en la Wiki",
   },

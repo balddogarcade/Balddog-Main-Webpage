@@ -587,6 +587,8 @@ export const en: Dictionary = {
   social: {
     follow: "Follow",
     following: "Following",
+    unfollow: "Unfollow",
+    unfollowConfirmTemplate: "Are you sure you want to unfollow {username}?",
     friendsTitle: "Friends",
     supporterTooltip: "bald.dog Supporter — Learn more in the Wiki",
   },

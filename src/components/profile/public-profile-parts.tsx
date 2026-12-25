@@ -18,6 +18,7 @@ import {
   Gamepad2,
   Globe,
   Hash,
+  Loader2,
   Lock,
   Medal,
   MessageSquare,
@@ -29,6 +30,7 @@ import {
   Trophy,
   Tv,
   UserCheck,
+  UserMinus,
   Users,
   Wifi,
 } from "lucide-react";
@@ -40,7 +42,7 @@ import { ArcadeBadgeMedal } from "@/components/ui/arcade-badge-medal";
 import { FollowButton } from "@/components/social/follow-button";
 import { useAuth } from "@/components/auth/auth-context";
 import { GameImage } from "@/components/games/game-image";
-import { trackNavigation } from "@/lib/analytics";
+import { trackNavigation, trackSocialAction } from "@/lib/analytics";
 import { recordNonFatal } from "@/lib/diagnostics";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupporterUsernames } from "@/lib/supporters";
@@ -587,6 +589,46 @@ export function ProfileSocialNetworkPanel({
   const [loading, setLoading] = React.useState(true);
   const [resolvedId, setResolvedId] = React.useState<string | null>(null);
   const [myFollowingIds, setMyFollowingIds] = React.useState<Set<string>>(() => new Set());
+  const [unfollowingId, setUnfollowingId] = React.useState<string | null>(null);
+  const [followingDelta, setFollowingDelta] = React.useState(0);
+
+  const isOwnProfile = Boolean(user && resolvedId && user.id === resolvedId);
+  const displayedFollowingCount = Math.max(0, followingCount + followingDelta);
+
+  const handleConfirmUnfollow = async (target: SocialUserRow) => {
+    const confirmMsg = t.social.unfollowConfirmTemplate.replace(
+      "{username}",
+      target.username
+    );
+    if (typeof window !== "undefined" && !window.confirm(confirmMsg)) {
+      return;
+    }
+
+    setUnfollowingId(target.user_id);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("unfollow_user", {
+        p_target_user_id: target.user_id,
+      });
+      if (error) throw error;
+      trackSocialAction("unfollow", "public_profile_social");
+      setMyFollowingIds((prev) => {
+        const updated = new Set(prev);
+        updated.delete(target.user_id);
+        return updated;
+      });
+      if (kind === "following") {
+        setRows((prev) => prev.filter((row) => row.user_id !== target.user_id));
+      }
+      if (isOwnProfile) {
+        setFollowingDelta((d) => d - 1);
+      }
+    } catch (err) {
+      recordNonFatal(err, { area: "social", action: "unfollow_from_panel" });
+    } finally {
+      setUnfollowingId(null);
+    }
+  };
 
   React.useEffect(() => {
     if (!user?.id) return;
@@ -739,7 +781,7 @@ export function ProfileSocialNetworkPanel({
                   : "bg-pure-black text-muted-gray hover:text-pure-white"
               )}
             >
-              {t.profile.publicView.followingLabel} ({followingCount})
+              {t.profile.publicView.followingLabel} ({displayedFollowingCount})
             </button>
           </div>
         }
@@ -806,21 +848,39 @@ export function ProfileSocialNetworkPanel({
 
                 {!hideButton && (
                   <div className="flex items-center px-1.5 bg-obsidian/60">
-                    <FollowButton
-                      targetUserId={u.user_id}
-                      targetUsername={u.username}
-                      initialFollowing={alreadyFollowing}
-                      source="public_profile_social"
-                      compact
-                      onFollowChange={(next) => {
-                        setMyFollowingIds((prev) => {
-                          const updated = new Set(prev);
-                          if (next) updated.add(u.user_id);
-                          else updated.delete(u.user_id);
-                          return updated;
-                        });
-                      }}
-                    />
+                    {kind === "following" && alreadyFollowing ? (
+                      <button
+                        type="button"
+                        disabled={unfollowingId === u.user_id}
+                        onClick={() => void handleConfirmUnfollow(u)}
+                        title={t.social.unfollow}
+                        aria-label={`${t.social.unfollow} ${u.username}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-red-500/60 bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-pure-white font-mono text-[10px] font-bold uppercase tracking-wider transition-colors rounded-none cursor-pointer disabled:opacity-50 disabled:cursor-wait whitespace-nowrap"
+                      >
+                        {unfollowingId === u.user_id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
+                        ) : (
+                          <UserMinus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                        <span className="hidden sm:inline">{t.social.unfollow}</span>
+                      </button>
+                    ) : (
+                      <FollowButton
+                        targetUserId={u.user_id}
+                        targetUsername={u.username}
+                        initialFollowing={alreadyFollowing}
+                        source="public_profile_social"
+                        compact
+                        onFollowChange={(next) => {
+                          setMyFollowingIds((prev) => {
+                            const updated = new Set(prev);
+                            if (next) updated.add(u.user_id);
+                            else updated.delete(u.user_id);
+                            return updated;
+                          });
+                        }}
+                      />
+                    )}
                   </div>
                 )}
               </div>
