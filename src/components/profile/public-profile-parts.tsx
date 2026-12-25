@@ -373,14 +373,14 @@ export function ProfileStatsPanel({
       label: t.profile.publicView.followersStat,
       value: followersCount.toLocaleString(numberLocale),
       accent: "text-pure-white",
-      icon: <Users className="h-3.5 w-3.5 text-muted-gray shrink-0" aria-hidden="true" />,
+      icon: <Users className="h-5 w-5 sm:h-6 sm:w-6 text-muted-gray shrink-0" aria-hidden="true" />,
     },
     {
       key: "following",
       label: t.profile.publicView.followingStat,
       value: followingCount.toLocaleString(numberLocale),
       accent: "text-pure-white",
-      icon: <UserCheck className="h-3.5 w-3.5 text-muted-gray shrink-0" aria-hidden="true" />,
+      icon: <UserCheck className="h-5 w-5 sm:h-6 sm:w-6 text-muted-gray shrink-0" aria-hidden="true" />,
     },
   ];
 
@@ -391,42 +391,42 @@ export function ProfileStatsPanel({
         label: t.profile.publicView.timeStat,
         value: formatPlayDuration(totalPlaySeconds ?? 0),
         accent: "text-pure-white",
-        icon: <Clock className="h-3.5 w-3.5 text-muted-gray shrink-0" aria-hidden="true" />,
+        icon: <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-muted-gray shrink-0" aria-hidden="true" />,
       },
       {
         key: "plays",
         label: t.profile.publicView.playsStat,
         value: (totalPlays ?? 0).toLocaleString(numberLocale),
         accent: "text-pure-white",
-        icon: <Gamepad2 className="h-3.5 w-3.5 text-muted-gray shrink-0" aria-hidden="true" />,
+        icon: <Gamepad2 className="h-5 w-5 sm:h-6 sm:w-6 text-muted-gray shrink-0" aria-hidden="true" />,
       },
       {
         key: "1cc",
         label: "1CC",
         value: total1cc.toLocaleString(numberLocale),
         accent: "text-arcade-amber",
-        icon: <Flame className="h-3.5 w-3.5 text-arcade-amber shrink-0" aria-hidden="true" />,
+        icon: <Flame className="h-5 w-5 sm:h-6 sm:w-6 text-arcade-amber shrink-0" aria-hidden="true" />,
       },
       {
         key: "podiums",
         label: t.profile.publicView.podiumsStat,
         value: podiums.toLocaleString(numberLocale),
         accent: "text-pure-white",
-        icon: <Medal className="h-3.5 w-3.5 text-silver-gray shrink-0" aria-hidden="true" />,
+        icon: <Medal className="h-5 w-5 sm:h-6 sm:w-6 text-silver-gray shrink-0" aria-hidden="true" />,
       },
       {
         key: "verified",
         label: t.profile.publicView.verifiedStat,
         value: verifiedReplays.toLocaleString(numberLocale),
         accent: "text-arcade-magenta",
-        icon: <ShieldCheck className="h-3.5 w-3.5 text-arcade-magenta shrink-0" aria-hidden="true" />,
+        icon: <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 text-arcade-magenta shrink-0" aria-hidden="true" />,
       },
       {
         key: "netplay",
         label: "NETPLAY",
         value: netplayMatches.toLocaleString(numberLocale),
         accent: "text-silver-gray",
-        icon: <Wifi className="h-3.5 w-3.5 text-silver-gray shrink-0" aria-hidden="true" />,
+        icon: <Wifi className="h-5 w-5 sm:h-6 sm:w-6 text-silver-gray shrink-0" aria-hidden="true" />,
       }
     );
   }
@@ -439,12 +439,12 @@ export function ProfileStatsPanel({
       />
       <div className="grid grid-cols-2 divide-x divide-y divide-charcoal bg-obsidian/70 font-mono tabular-nums">
         {cells.map((cell) => (
-          <div key={cell.key} className="px-3 py-3 flex flex-col items-center text-center gap-0.5">
-            <div className={cn("inline-flex items-center gap-1.5 text-sm sm:text-base font-bold", cell.accent)}>
+          <div key={cell.key} className="px-3 py-4 flex flex-col items-center text-center gap-1">
+            <div className={cn("inline-flex items-center gap-2 text-xl sm:text-2xl font-bold leading-tight", cell.accent)}>
               {cell.icon}
               <span>{cell.value}</span>
             </div>
-            <div className="text-[9px] tracking-[0.14em] text-muted-gray">
+            <div className="text-[10px] tracking-[0.14em] text-muted-gray">
               {cell.label}
             </div>
           </div>
