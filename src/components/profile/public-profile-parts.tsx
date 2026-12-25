@@ -145,10 +145,15 @@ export function ProfileSectionHeader({
 export function ProfileCoverBanner({
   username,
   bannerUrl = DEFAULT_PROFILE_BANNER_URL,
+  copied = false,
+  onShareProfile,
 }: {
   username: string;
   bannerUrl?: string | null;
+  copied?: boolean;
+  onShareProfile?: () => void;
 }) {
+  const { t } = useTranslation();
   const [failed, setFailed] = React.useState(false);
 
   return (
@@ -170,6 +175,27 @@ export function ProfileCoverBanner({
       ) : (
         <div className="h-full w-full bg-obsidian" style={FALLBACK_GRID_STYLE} />
       )}
+
+      {onShareProfile && (
+        <button
+          type="button"
+          onClick={onShareProfile}
+          aria-label={t.profile.publicView.shareProfile}
+          className="absolute top-0 right-0 z-20 inline-flex items-center gap-1.5 border-l border-b border-charcoal bg-pure-black/90 hover:bg-graphite px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-wider text-silver-gray hover:text-pure-white transition-colors rounded-none cursor-pointer"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />
+              <span>{t.profile.publicView.copied}</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.profile.publicView.shareProfile}</span>
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 }
@@ -187,8 +213,6 @@ export function ProfileIdentityHeader({
   globalRank,
   isSupporter,
   isPrivate,
-  copied,
-  onShareProfile,
   onFollowChange,
 }: {
   username: string;
@@ -199,8 +223,6 @@ export function ProfileIdentityHeader({
   globalRank: number | null;
   isSupporter?: boolean;
   isPrivate?: boolean;
-  copied: boolean;
-  onShareProfile: () => void;
   onFollowChange: (isNowFollowing: boolean) => void;
 }) {
   const { locale, t } = useTranslation();
@@ -301,33 +323,15 @@ export function ProfileIdentityHeader({
         </div>
       </div>
 
-      {/* Acciones flush derecha */}
-      <div className="shrink-0 grid grid-cols-[1fr_auto] md:grid-cols-1 md:w-44 divide-x md:divide-x-0 md:divide-y divide-charcoal border-t md:border-t-0 md:border-l border-charcoal">
-        <div className="flex items-stretch justify-center bg-obsidian md:flex-1 [&>div]:w-full [&>div]:h-full [&_button]:w-full [&_button]:h-full [&_button]:min-h-[44px] [&_button]:justify-center [&_button]:border-0">
+      {/* Acción Follow flush derecha (oculta si no hay botón, ej. perfil propio) */}
+      <div className="shrink-0 md:w-44 border-t md:border-t-0 md:border-l border-charcoal empty:hidden">
+        <div className="flex h-full items-stretch justify-center bg-obsidian [&>div]:w-full [&>div]:h-full [&_button]:w-full [&_button]:h-full [&_button]:min-h-[44px] [&_button]:justify-center [&_button]:border-0">
           <FollowButton
             targetUsername={username}
             source="public_profile"
             onFollowChange={onFollowChange}
           />
         </div>
-
-        <button
-          type="button"
-          onClick={onShareProfile}
-          className="h-11 md:h-10 px-4 inline-flex items-center justify-center gap-1.5 bg-obsidian hover:bg-graphite text-silver-gray hover:text-pure-white font-mono text-[10px] font-bold uppercase tracking-wider transition-colors rounded-none cursor-pointer"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />
-              <span className="hidden sm:inline">{t.profile.publicView.copied}</span>
-            </>
-          ) : (
-            <>
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t.profile.publicView.shareProfile}</span>
-            </>
-          )}
-        </button>
       </div>
     </div>
   );

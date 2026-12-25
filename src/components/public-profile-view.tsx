@@ -187,7 +187,11 @@ export function PublicProfileView({
       <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
         {/* Hero unificado con portada WebP compartida */}
         <section className="border border-charcoal bg-carbon rounded-none">
-          <ProfileCoverBanner username={profile.username} />
+          <ProfileCoverBanner
+            username={profile.username}
+            copied={copiedProfile}
+            onShareProfile={() => void handleShareProfile()}
+          />
           <ProfileIdentityHeader
             username={profile.username}
             avatarSeed={profile.avatar_seed}
@@ -197,8 +201,6 @@ export function PublicProfileView({
             globalRank={profile.global_rank}
             isSupporter={resolvedSupporter}
             isPrivate={profile.is_private}
-            copied={copiedProfile}
-            onShareProfile={() => void handleShareProfile()}
             onFollowChange={(isNowFollowing) =>
               setFollowersCount((c) => Math.max(0, c + (isNowFollowing ? 1 : -1)))
             }
