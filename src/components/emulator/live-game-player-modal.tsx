@@ -24,6 +24,7 @@ import { ControlRemapModal } from "@/components/emulator/control-remap-modal";
 import { InGameQuickMenu } from "@/components/emulator/in-game-quick-menu";
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
+  RotateDeviceOverlay,
   TouchOverlay,
   useIsTouchDevice,
 } from "@/components/emulator/touch-overlay";
@@ -863,7 +864,8 @@ export function LiveGamePlayerModal({
     }
   };
 
-  const showDesktopTopHud = !isTouchDevice || stage !== "ready";
+  const mustRotate = isTouchDevice && !isLandscape;
+  const showDesktopTopHud = !isTouchDevice;
   const shouldShowTouch =
     isTouchDevice && (!hasGamepad || touchConfig.forceShowTouch || editLayoutMode);
 
@@ -872,12 +874,130 @@ export function LiveGamePlayerModal({
     saveTouchLayoutConfig(next);
   }, []);
 
+  const statusCard = (
+    <div className="w-full max-w-md px-5 py-6 sm:px-6 sm:py-8 space-y-5 bg-carbon border border-charcoal">
+      {isTouchDevice && (
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-charcoal">
+          <span className="font-display text-sm font-bold uppercase tracking-wider truncate text-pure-white">
+            {game.title}
+          </span>
+          <span
+            className={`inline-flex items-center px-2 py-0.5 text-[10px] font-mono font-bold uppercase border shrink-0 ${
+              !hasLboard
+                ? "bg-obsidian border-charcoal text-muted-gray"
+                : is1ccDisqualified
+                  ? "bg-red-950/50 border-red-500/50 text-red-300"
+                  : "bg-obsidian border-arcade-magenta text-arcade-magenta"
+            }`}
+          >
+            {!hasLboard
+              ? "1CC N/A"
+              : is1ccDisqualified
+                ? "1CC Off"
+                : "1CC Activo"}
+          </span>
+        </div>
+      )}
+
+      <div className="space-y-3 text-xs font-mono">
+        <div className="flex items-center gap-3">
+          {stage === "downloading" ? (
+            <Loader2 className="h-4 w-4 text-arcade-amber animate-spin shrink-0" />
+          ) : (
+            <HardDriveDownload className="h-4 w-4 text-emerald-400 shrink-0" />
+          )}
+          <span>1. Descargando y verificando ROM desde IPFS</span>
+        </div>
+        <div className="flex items-center gap-3">
+          {stage === "booting" ? (
+            <Loader2 className="h-4 w-4 text-arcade-amber animate-spin shrink-0" />
+          ) : (
+            <Cpu className="h-4 w-4 text-muted-gray shrink-0" />
+          )}
+          <span>2. Iniciando FBNeo WASM (Cold Boot 1CC)</span>
+        </div>
+      </div>
+
+      {stage === "downloading" && ipfsProgress && (
+        <div className="space-y-2">
+          <div className="flex justify-between gap-2 text-xs font-mono">
+            <span className="truncate">{ipfsProgress.currentFile}</span>
+            <span className="text-arcade-amber font-bold shrink-0">
+              {ipfsProgress.percent}%
+            </span>
+          </div>
+          <div className="h-2 w-full bg-obsidian overflow-hidden">
+            <div
+              className="h-full bg-arcade-magenta transition-all duration-150"
+              style={{ width: `${ipfsProgress.percent}%` }}
+            />
+          </div>
+          <p className="text-[11px] font-mono text-muted-gray truncate">
+            Gateway: {ipfsProgress.gateway}
+          </p>
+        </div>
+      )}
+
+      {stage === "error" && errorMsg && (
+        <div className="space-y-3 border border-red-500/40 bg-red-950/30 p-3 text-xs font-mono text-red-200">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="border border-charcoal px-3 py-1.5 text-silver-gray cursor-pointer"
+            >
+              Cerrar
+            </button>
+            <button
+              type="button"
+              onClick={() => setRetryKey((k) => k + 1)}
+              className="bg-arcade-magenta px-3 py-1.5 text-pure-white font-bold cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div
       ref={containerRef}
       className="fixed inset-0 z-[90] flex flex-col bg-pure-black text-pure-white h-[100dvh] w-screen"
     >
-      {/* Top HUD (Desktop o pantalla de carga) */}
+      {/* Mobile portrait: show rotate overlay immediately with loading progress inside */}
+      {mustRotate && (
+        <RotateDeviceOverlay
+          onExit={() => void handleExit()}
+          isExiting={isExiting}
+        >
+          {stage !== "ready" ? statusCard : null}
+        </RotateDeviceOverlay>
+      )}
+
+      {/* Mobile landscape minimal exit button while loading */}
+      {isTouchDevice && isLandscape && stage !== "ready" && (
+        <button
+          type="button"
+          disabled={isExiting}
+          onClick={() => void handleExit()}
+          className="fixed top-4 right-4 z-[92] inline-flex min-h-[40px] items-center gap-1.5 border border-arcade-magenta bg-arcade-magenta/90 px-3.5 py-2 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
+        >
+          {isExiting ? (
+            <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+          ) : (
+            <X className="h-4 w-4 shrink-0" />
+          )}
+          <span>{isExiting ? t.emulator.saving : t.emulator.exit}</span>
+        </button>
+      )}
+
+      {/* Top HUD (solo Desktop) */}
       {showDesktopTopHud && (
         <>
         <div className="z-10 flex min-h-[68px] sm:min-h-[76px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b-2 border-charcoal bg-carbon shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
@@ -1112,71 +1232,7 @@ export function LiveGamePlayerModal({
       {/* Main viewport */}
       <div className="relative flex-1 min-h-0 w-full flex items-center justify-center bg-pure-black overflow-hidden">
         {stage !== "ready" ? (
-          <div className="w-full max-w-md px-6 py-8 space-y-5 bg-carbon border border-charcoal">
-            <div className="space-y-3 text-xs font-mono">
-              <div className="flex items-center gap-3">
-                {stage === "downloading" ? (
-                  <Loader2 className="h-4 w-4 text-arcade-amber animate-spin" />
-                ) : (
-                  <HardDriveDownload className="h-4 w-4 text-emerald-400" />
-                )}
-                <span>1. Descargando y verificando ROM desde IPFS</span>
-              </div>
-              <div className="flex items-center gap-3">
-                {stage === "booting" ? (
-                  <Loader2 className="h-4 w-4 text-arcade-amber animate-spin" />
-                ) : (
-                  <Cpu className="h-4 w-4 text-muted-gray" />
-                )}
-                <span>2. Iniciando FBNeo WASM (Cold Boot 1CC)</span>
-              </div>
-            </div>
-
-            {stage === "downloading" && ipfsProgress && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="truncate">{ipfsProgress.currentFile}</span>
-                  <span className="text-arcade-amber font-bold">
-                    {ipfsProgress.percent}%
-                  </span>
-                </div>
-                <div className="h-2 w-full bg-obsidian overflow-hidden">
-                  <div
-                    className="h-full bg-arcade-magenta transition-all duration-150"
-                    style={{ width: `${ipfsProgress.percent}%` }}
-                  />
-                </div>
-                <p className="text-[11px] font-mono text-muted-gray">
-                  Gateway: {ipfsProgress.gateway}
-                </p>
-              </div>
-            )}
-
-            {stage === "error" && errorMsg && (
-              <div className="space-y-3 border border-red-500/40 bg-red-950/30 p-3 text-xs font-mono text-red-200">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="border border-charcoal px-3 py-1.5 text-silver-gray"
-                  >
-                    Cerrar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRetryKey((k) => k + 1)}
-                    className="bg-arcade-magenta px-3 py-1.5 text-pure-white font-bold"
-                  >
-                    Reintentar
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          mustRotate ? null : statusCard
         ) : (
           <>
             <canvas
@@ -1206,7 +1262,7 @@ export function LiveGamePlayerModal({
               </div>
             )}
             <TouchOverlay
-              visible={shouldShowTouch && !showQuickMenu}
+              visible={shouldShowTouch && !showQuickMenu && isLandscape}
               isLandscape={isLandscape}
               config={touchConfig}
               editMode={editLayoutMode}

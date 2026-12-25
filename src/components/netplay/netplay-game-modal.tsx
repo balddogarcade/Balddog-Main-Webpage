@@ -14,6 +14,7 @@ import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
+  RotateDeviceOverlay,
   TouchOverlay,
   useIsTouchDevice,
 } from "@/components/emulator/touch-overlay";
@@ -447,12 +448,70 @@ export function NetplayGameModal({
     }
   };
 
+  const mustRotate = isTouchDevice && !isLandscape;
+  const showTopBar = !mustRotate && !isTouchDevice;
+
+  const statusContent = (
+    <div className="w-full max-w-md border border-charcoal bg-carbon px-5 py-6 flex flex-col items-center justify-center gap-3 text-center">
+      {stage === "error" ? (
+        <>
+          <AlertTriangle className="h-8 w-8 text-red-400" />
+          <p className="text-sm text-red-200 max-w-md">{errorMsg}</p>
+          <button
+            type="button"
+            onClick={() => void handleClose()}
+            className="border border-steel bg-obsidian px-4 py-2 text-xs font-mono uppercase hover:bg-graphite cursor-pointer"
+          >
+            {isEn ? "Back to Lobby" : "Volver al Lobby"}
+          </button>
+        </>
+      ) : (
+        <>
+          <Loader2 className="h-8 w-8 animate-spin text-arcade-magenta" />
+          <p className="font-mono text-xs uppercase text-silver-gray">
+            {stage === "loading"
+              ? isEn
+                ? "Loading ROM & FBNeo WASM..."
+                : "Cargando ROM y FBNeo WASM..."
+              : isEn
+                ? "Connecting WebRTC peers (P2P / TURN)..."
+                : "Conectando jugadores WebRTC (P2P / TURN)..."}
+          </p>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <div
       ref={containerRef}
       className="fixed inset-0 z-50 flex flex-col bg-pure-black text-pure-white"
     >
-      {/* Top Bar */}
+      {/* Mobile portrait: show rotate overlay immediately with loading/error status inside */}
+      {mustRotate && (
+        <RotateDeviceOverlay
+          onExit={() => void handleClose()}
+          exitLabel={isEn ? "Exit" : "Salir"}
+        >
+          {stage !== "playing" ? statusContent : null}
+        </RotateDeviceOverlay>
+      )}
+
+      {/* Mobile landscape minimal exit button while loading */}
+      {isTouchDevice && isLandscape && stage !== "playing" && (
+        <button
+          type="button"
+          onClick={() => void handleClose()}
+          aria-label={isEn ? "Leave match" : "Salir de la partida"}
+          className="fixed top-4 right-4 z-[92] inline-flex min-h-[40px] items-center gap-1.5 border border-red-500/50 bg-red-950/80 px-3 py-2 text-xs font-mono uppercase text-red-200 hover:bg-red-900/70 cursor-pointer"
+        >
+          <X className="h-4 w-4 shrink-0" />
+          <span>{isEn ? "Exit" : "Salir"}</span>
+        </button>
+      )}
+
+      {/* Top Bar (solo Desktop) */}
+      {showTopBar && (
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal bg-obsidian px-3 py-2">
         <div className="flex items-center gap-3 min-w-0">
           <span className="font-display text-sm font-bold uppercase truncate">
@@ -497,6 +556,7 @@ export function NetplayGameModal({
           </button>
         </div>
       </div>
+      )}
 
       {/* Viewport */}
       <div className="relative flex-1 flex items-center justify-center overflow-hidden bg-pure-black">
@@ -505,38 +565,13 @@ export function NetplayGameModal({
           className="max-h-full max-w-full object-contain [image-rendering:pixelated]"
         />
 
-        {stage !== "playing" ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-pure-black/90 p-6 text-center">
-            {stage === "error" ? (
-              <>
-                <AlertTriangle className="h-8 w-8 text-red-400" />
-                <p className="text-sm text-red-200 max-w-md">{errorMsg}</p>
-                <button
-                  type="button"
-                  onClick={() => void handleClose()}
-                  className="border border-steel bg-carbon px-4 py-2 text-xs font-mono uppercase hover:bg-graphite"
-                >
-                  {isEn ? "Back to Lobby" : "Volver al Lobby"}
-                </button>
-              </>
-            ) : (
-              <>
-                <Loader2 className="h-8 w-8 animate-spin text-arcade-magenta" />
-                <p className="font-mono text-xs uppercase text-silver-gray">
-                  {stage === "loading"
-                    ? isEn
-                      ? "Loading ROM & FBNeo WASM..."
-                      : "Cargando ROM y FBNeo WASM..."
-                    : isEn
-                      ? "Connecting WebRTC peers (P2P / TURN)..."
-                      : "Conectando jugadores WebRTC (P2P / TURN)..."}
-                </p>
-              </>
-            )}
+        {stage !== "playing" && !mustRotate ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-pure-black/90 p-6">
+            {statusContent}
           </div>
         ) : null}
 
-        {isTouchDevice && stage === "playing" ? (
+        {isTouchDevice && isLandscape && stage === "playing" ? (
           <TouchOverlay
             visible
             isLandscape={isLandscape}

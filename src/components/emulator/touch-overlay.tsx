@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Coins, Play, RotateCw } from "lucide-react";
+import { Coins, Play, RotateCw, X } from "lucide-react";
 import { RETRO_BIT } from "@/lib/controls";
 import {
   computeEightWayDpadMask,
@@ -9,30 +9,85 @@ import {
 } from "@/lib/touch-layout-prefs";
 import { useTranslation } from "@/components/i18n/locale-context";
 
+function getTouchDeviceState(): {
+  isTouchDevice: boolean;
+  isLandscape: boolean;
+} {
+  if (typeof window === "undefined") {
+    return { isTouchDevice: false, isLandscape: true };
+  }
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  return {
+    isTouchDevice: coarse || (hasTouch && window.innerWidth < 1024),
+    isLandscape: window.innerWidth >= window.innerHeight,
+  };
+}
+
 export function useIsTouchDevice(): {
   isTouchDevice: boolean;
   isLandscape: boolean;
 } {
-  const [isTouchDevice, setIsTouchDevice] = React.useState(false);
-  const [isLandscape, setIsLandscape] = React.useState(true);
+  const [state, setState] = React.useState(getTouchDeviceState);
 
   React.useEffect(() => {
-    const check = () => {
-      const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-      const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-      setIsTouchDevice(coarse || (hasTouch && window.innerWidth < 1024));
-      setIsLandscape(window.innerWidth >= window.innerHeight);
-    };
+    const check = () => setState(getTouchDeviceState());
     check();
     window.addEventListener("resize", check);
     window.addEventListener("orientationchange", check);
+    const orientation = window.screen?.orientation;
+    orientation?.addEventListener?.("change", check);
     return () => {
       window.removeEventListener("resize", check);
       window.removeEventListener("orientationchange", check);
+      orientation?.removeEventListener?.("change", check);
     };
   }, []);
 
-  return { isTouchDevice, isLandscape };
+  return state;
+}
+
+export interface RotateDeviceOverlayProps {
+  onExit?: () => void;
+  exitLabel?: string;
+  isExiting?: boolean;
+  children?: React.ReactNode;
+}
+
+export function RotateDeviceOverlay({
+  onExit,
+  exitLabel,
+  isExiting = false,
+  children,
+}: RotateDeviceOverlayProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-pure-black p-6 text-center overflow-y-auto">
+      {onExit && (
+        <button
+          type="button"
+          disabled={isExiting}
+          onClick={onExit}
+          aria-label={exitLabel ?? t.emulator.exit}
+          className="fixed top-4 right-4 z-[96] inline-flex min-h-[40px] items-center gap-1.5 border border-arcade-magenta bg-arcade-magenta/90 px-3.5 py-2 text-xs font-display font-bold uppercase tracking-wider text-pure-white hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
+        >
+          <X className="h-4 w-4 shrink-0" />
+          <span>{isExiting ? t.emulator.saving : (exitLabel ?? t.emulator.exit)}</span>
+        </button>
+      )}
+      <div className="flex flex-col items-center space-y-4 w-full max-w-sm">
+        <RotateCw className="h-10 w-10 text-arcade-magenta animate-spin" />
+        <h3 className="font-display text-lg font-bold uppercase text-pure-white">
+          {t.emulator.rotateTitle}
+        </h3>
+        <p className="text-xs font-mono text-silver-gray max-w-xs leading-relaxed">
+          {t.emulator.rotateDesc}
+        </p>
+        {children ? <div className="w-full pt-2 text-left">{children}</div> : null}
+      </div>
+    </div>
+  );
 }
 
 function vibrateSoft() {
@@ -456,17 +511,7 @@ export function TouchOverlay({
   if (!visible) return null;
 
   if (!isLandscape) {
-    return (
-      <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-pure-black/95 p-6 text-center space-y-4">
-        <RotateCw className="h-10 w-10 text-arcade-magenta animate-spin" />
-        <h3 className="font-display text-lg font-bold uppercase text-pure-white">
-          {t.emulator.rotateTitle}
-        </h3>
-        <p className="text-xs font-mono text-silver-gray max-w-xs">
-          {t.emulator.rotateDesc}
-        </p>
-      </div>
-    );
+    return <RotateDeviceOverlay />;
   }
 
   const coinLabel =
