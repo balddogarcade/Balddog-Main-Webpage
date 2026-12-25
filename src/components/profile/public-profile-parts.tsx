@@ -597,7 +597,6 @@ export function ProfileSocialNetworkPanel({
   React.useEffect(() => {
     if (!resolvedId) return;
     let active = true;
-    setLoading(true);
     const supabase = getSupabaseBrowserClient();
 
     void supabase
@@ -636,7 +635,12 @@ export function ProfileSocialNetworkPanel({
           <div className="flex items-stretch divide-x divide-charcoal border-l border-charcoal font-mono text-[10px] font-bold uppercase">
             <button
               type="button"
-              onClick={() => setKind("followers")}
+              onClick={() => {
+                if (kind !== "followers") {
+                  setLoading(true);
+                  setKind("followers");
+                }
+              }}
               className={cn(
                 "px-2.5 py-2 cursor-pointer transition-colors whitespace-nowrap",
                 kind === "followers"
@@ -648,7 +652,12 @@ export function ProfileSocialNetworkPanel({
             </button>
             <button
               type="button"
-              onClick={() => setKind("following")}
+              onClick={() => {
+                if (kind !== "following") {
+                  setLoading(true);
+                  setKind("following");
+                }
+              }}
               className={cn(
                 "px-2.5 py-2 cursor-pointer transition-colors whitespace-nowrap",
                 kind === "following"
