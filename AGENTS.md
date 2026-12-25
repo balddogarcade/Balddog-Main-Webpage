@@ -126,3 +126,12 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 - **Rutas privadas/placeholder:** Cualquier shell `_` o ruta privada debe incluir `robots: { index: false, ... }` y estar excluida en `src/app/robots.ts`.
 - **Wiki (`/wiki/[slug]/`):** Al añadir guías en `src/data/wiki.ts`, se generan automáticamente rutas estáticas `/wiki/<slug>/` y entradas en `src/app/sitemap.ts`. Usa slugs reales de juegos en `links` para mantener el enlazado interno sin 404.
 - **Imágenes SEO:** Las portadas y capturas de juegos deben llevar atributos `alt` descriptivos con título, tipo de imagen y sistema.
+
+---
+
+## 10. Iconografía Arcade (`@iconify-json/game-icons`)
+
+- El proyecto incluye **`@iconify-json/game-icons`** y **`@iconify/react`** para enriquecer la UI con iconos temáticos de **géneros**, **controles retro**, **modos de juego** e **insignias**.
+- Mantén **`lucide-react`** para iconografía de navegación y utilidades estándar (volver, compartir, buscar, candado, loaders).
+- **Rendimiento:** **NO** importes `icons.json` completo de `@iconify-json/game-icons` en componentes `"use client"`. Registra/importa únicamente los iconos concretos que necesites (idealmente desde un helper compartido) para mantener el bundle estático ligero y 100% offline.
+- Consulta la guía de uso y sugerencias por género en [docs/LAYOUT_AND_DESIGN.md](file:///media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage/docs/LAYOUT_AND_DESIGN.md).

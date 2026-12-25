@@ -45,3 +45,29 @@ Todas las secciones de la página principal (`/`) y todas las páginas internas 
 5. `Features`
 6. `Philosophy` (con fondo `/images/bg_numeros.webp`)
 7. `Footer`
+
+---
+
+## 4. Iconografía Arcade (`@iconify-json/game-icons` + `lucide-react`)
+
+Para hacer la interfaz más amigable y temática sin perder limpieza visual:
+
+- **`@iconify-json/game-icons` + `@iconify/react`** *(iconos temáticos arcade y géneros)*:
+  - Usar para **géneros**, **controles retro**, **modos de juego**, **logros/insignias** y **estados arcade** donde un icono genérico resulte plano.
+  - Ejemplos sugeridos para géneros del catálogo:
+    - Beat 'em up: `boxing-glove` / `fist`
+    - Shoot 'em up / Shooter: `space-shuttle` / `retro-controller`
+    - Run 'n Gun: `pistol-gun` / `submachine`
+    - Fighting: `swords-emblem` / `crossed-swords`
+    - Platformer / Action: `running-ninja` / `jump-across`
+    - Puzzle: `jigsaw-piece` / `tetris`
+    - Racing: `checkered-flag` / `f1-car`
+    - Sports: `soccer-ball` / `basketball-ball`
+    - Arcade genérico / controles: `joystick`, `arcade-cabinet`, `coin`, `trophy-cup`
+- **`lucide-react`** *(iconos de UI estándar)*:
+  - Mantener para navegación, acciones y utilidades (`ArrowLeft`, `Share2`, `Check`, `Lock`, `ExternalLink`, `Loader2`, `Search`, etc.).
+- **Regla de rendimiento (bundle size y offline-first):**
+  - El paquete `@iconify-json/game-icons` contiene miles de iconos. **NO** importar el `icons.json` completo dentro de componentes `"use client"`.
+  - Extraer e importar únicamente el subconjunto curado (vía un helper centralizado como `src/components/icons/game-icon.tsx` usando `addIcon`/`Icon` con los `IconifyIcon` puntuales que necesite el proyecto) para mantener el bundle liviano y evitar peticiones a CDNs en tiempo de ejecución.
+  - Respetar el tamaño y contraste del sistema (`currentColor`, `h-3.5 w-3.5` / `h-4 w-4` en tablas y cabeceras; colores `muted-gray`, `silver-gray`, `arcade-magenta`, `arcade-amber`).
+  - Explorar nombres disponibles en https://icones.js.org/.
