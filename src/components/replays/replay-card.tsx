@@ -173,7 +173,7 @@ export function ReplayCard({
           onClick={() =>
             trackNavigation(gameHref, trackingSource, item.game_title)
           }
-          className="relative z-20 -mt-12 w-[82px] shrink-0 bg-pure-black border-t-2 border-r border-carbon ring-1 ring-inset ring-pure-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.75)] overflow-hidden block"
+          className="relative z-20 -mt-12 w-[74px] 2xl:w-[82px] shrink-0 bg-pure-black border-t-2 border-r border-carbon ring-1 ring-inset ring-pure-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.75)] overflow-hidden block"
           aria-label={item.game_title}
         >
           <GameImage
@@ -187,7 +187,7 @@ export function ReplayCard({
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Fila 1: Verificado / 1CC | Trophy + Score */}
           <div className="flex-1 grid grid-cols-2 divide-x divide-charcoal border-b border-charcoal bg-obsidian/70 font-mono tabular-nums">
-            <div className="px-2 py-2.5 flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider min-w-0">
+            <div className="px-1.5 2xl:px-2 py-2.5 flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider min-w-0">
               {isVerified ? (
                 <span className="inline-flex items-center gap-1 text-arcade-magenta truncate">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -201,7 +201,7 @@ export function ReplayCard({
               )}
             </div>
 
-            <div className="px-2 py-2.5 flex items-center justify-center gap-1.5 min-w-0">
+            <div className="px-1.5 2xl:px-2 py-2.5 flex items-center justify-center gap-1 min-w-0">
               <Trophy
                 className="h-3.5 w-3.5 shrink-0 text-arcade-amber"
                 aria-hidden="true"

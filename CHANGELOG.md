@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Redesigned `ReplayCard` (`src/components/replays/replay-card.tsx`) with the flush `StructuredRomCard`-inspired layout: pixel game icon, truncated game title with `system | date`, player DiceBear avatar linked to `/u/<username>` (with `👑` crown when supporter), clean `16:9` `ingame.webp` preview, protruding vertical `cover.webp`, hairline `VERIFICADO` / `1CC` + trophy score row, and full-width `REPLAY` + share bar.
-- Updated `LatestReplays` on the Home page to show 12 records in a 3-column desktop grid (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`), updated i18n headings (`Últimos 12 Récords` / `Latest 12 Records`), and updated `ReplaysTab` (`/rankings?tab=replays`) to the same 3-column layout.
+- Updated `LatestReplays` on the Home page to show 12 records in a 4-column desktop grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`), updated i18n headings (`Últimos 12 Récords` / `Latest 12 Records`), and updated `ReplaysTab` (`/rankings?tab=replays`) to a 3-column layout.
 - Added `MostPlayedCard` (`src/components/rankings/most-played-card.tsx`) for the Home **Top 12 Most Played** section (`#most-played`) using the flush `StructuredRomCard`-inspired layout (game icon top-left, trophy + rank top-right, clean `16:9` `ingame.webp`, protruding vertical cover, matching-size playtime + relative percentage, enlarged `h-6` progress bar, and flush `PLAY` / `JUGAR` bar) in a 4-column desktop grid (`xl:grid-cols-4`).
 
 ### Fixed
