@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Repacked 14 `NEOGEO` ROMs (`3countb`, `androdun`, `crsword`, `cyberlip`, `flipshot`, `gpilots`, `kotm`, `neodrift`, `overtop`, `pbobbl2n`, `ridhero`, `sengoku2`, `turfmast`, `viewpoin`) as standalone non-merged archives including required Neo Geo BIOS files (`000-lo.lo`, etc.) to resolve the `FBNeo Error` screen in `public/wasm/fbneo.wasm.gz`; replaced their Pinata IPFS CIDs and hashes in migration `123_fix_neogeo_bios_and_remove_unsupported.sql`.
+
+### Removed
+- Removed `hotd` (*The House of the Dead*, Sega Model 2) and `ridgera2` (*Ridge Racer 2*, Namco System 22) from `public.games`, Pinata IPFS, local WebP assets, and `NUEVOS_JUEGOS_BATCH.md` because both romsets are unsupported (`Romset is unknown.`) by `public/wasm/fbneo.wasm.gz`.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added
