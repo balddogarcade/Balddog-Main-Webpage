@@ -157,7 +157,7 @@ export function ProfileCoverBanner({
   const [failed, setFailed] = React.useState(false);
 
   return (
-    <div className="relative h-32 sm:h-40 lg:h-48 w-full bg-pure-black border-b border-charcoal overflow-hidden select-none rounded-none">
+    <div className="relative h-24 sm:h-28 lg:h-32 w-full bg-pure-black border-b border-charcoal overflow-hidden select-none rounded-none">
       {!failed && bannerUrl ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
