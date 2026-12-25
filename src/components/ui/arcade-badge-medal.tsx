@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 export interface ArcadeBadgeMedalProps {
   badge: ArcadeBadge;
   size?: "sm" | "md" | "lg";
+  orientation?: "horizontal" | "vertical";
   showLabel?: boolean;
   className?: string;
 }
@@ -89,6 +90,7 @@ const SIZE_MAP = {
 export function ArcadeBadgeMedal({
   badge,
   size = "md",
+  orientation = "horizontal",
   showLabel = true,
   className,
 }: ArcadeBadgeMedalProps) {
@@ -96,6 +98,7 @@ export function ArcadeBadgeMedal({
   const iconName = getBadgeIconName(badge.id);
   const tone = getBadgeTone(badge);
   const dim = SIZE_MAP[size];
+  const isVertical = orientation === "vertical";
   const tooltip = badge.tier
     ? `${badge.title} · ${badge.tier} (${badge.subtitle})`
     : `${badge.title} (${badge.subtitle})`;
@@ -104,7 +107,10 @@ export function ArcadeBadgeMedal({
     <div
       title={tooltip}
       className={cn(
-        "flex items-center gap-2.5 min-w-0 rounded-none",
+        "rounded-none",
+        isVertical
+          ? "flex flex-col items-center text-center gap-2 min-w-0"
+          : "flex items-center gap-2.5 min-w-0",
         !showLabel && "inline-flex",
         className
       )}
@@ -126,13 +132,23 @@ export function ArcadeBadgeMedal({
       </div>
 
       {showLabel && (
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+        <div className={cn("min-w-0", isVertical ? "w-full space-y-0.5" : "flex-1")}>
+          <div
+            className={cn(
+              "flex items-center gap-1.5 min-w-0",
+              isVertical ? "justify-center" : "justify-between"
+            )}
+          >
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-pure-white truncate">
               {badge.title}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] text-muted-gray tabular-nums">
+          <div
+            className={cn(
+              "flex items-center gap-1.5 font-mono text-[10px] text-muted-gray tabular-nums",
+              isVertical && "justify-center"
+            )}
+          >
             <span>{badge.subtitle}</span>
             {badge.tier && (
               <>

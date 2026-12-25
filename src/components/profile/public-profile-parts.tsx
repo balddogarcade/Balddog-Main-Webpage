@@ -38,6 +38,7 @@ import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { ArcadeRankIcon } from "@/components/ui/arcade-rank-icon";
 import { ArcadeBadgeMedal } from "@/components/ui/arcade-badge-medal";
 import { FollowButton } from "@/components/social/follow-button";
+import { useAuth } from "@/components/auth/auth-context";
 import { GameImage } from "@/components/games/game-image";
 import { trackNavigation } from "@/lib/analytics";
 import { recordNonFatal } from "@/lib/diagnostics";
@@ -231,13 +232,13 @@ export function ProfileIdentityHeader({
 
   return (
     <div className="flex flex-col md:flex-row md:items-stretch bg-carbon border-b border-charcoal rounded-none">
-      {/* Avatar sobresaliente flush izquierda */}
+      {/* Avatar sobresaliente grande flush izquierda */}
       <div className="flex items-end md:items-stretch shrink-0 border-b md:border-b-0 md:border-r border-charcoal">
-        <div className="relative z-20 -mt-10 sm:-mt-14 ml-4 md:ml-0 border-t-2 border-r md:border-r-0 border-carbon ring-1 ring-inset ring-pure-white/20 bg-pure-black w-24 sm:w-28 md:w-32 lg:w-36 shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] overflow-hidden">
+        <div className="relative z-20 -mt-12 sm:-mt-16 md:-mt-20 ml-4 md:ml-0 border-t-2 border-r md:border-r-0 border-carbon ring-1 ring-inset ring-pure-white/20 bg-pure-black w-28 sm:w-36 md:w-40 lg:w-44 shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] overflow-hidden">
           <DiceBearAvatar
             seed={avatarSeed}
             fallbackSeed={username}
-            size={128}
+            size={160}
             alt={`Avatar de ${username}`}
             className="!w-full !h-full aspect-square !border-0 !p-2 !bg-pure-black"
           />
@@ -275,8 +276,8 @@ export function ProfileIdentityHeader({
         </div>
       </div>
 
-      {/* Centro desktop: nombre + celdas rango/puntos/rank + bio */}
-      <div className="flex-1 min-w-0 flex flex-col justify-between">
+      {/* Centro: bloque superior (nombre + rango/PTS/rank + Follow) y debajo bio a ancho completo */}
+      <div className="flex-1 min-w-0 flex flex-col">
         <div className="hidden md:flex items-stretch border-b border-charcoal bg-pure-black">
           <div className="flex-1 min-w-0 px-4 py-3 flex items-center gap-2.5">
             <CountryFlag code={countryCode} className="h-4 w-6 shrink-0 border border-charcoal" />
@@ -307,12 +308,20 @@ export function ProfileIdentityHeader({
                 {globalRank}
               </span>
             )}
+            <div className="flex items-stretch bg-obsidian empty:hidden [&>div]:h-full [&_button]:h-full [&_button]:px-5 [&_button]:border-0 [&_button]:justify-center">
+              <FollowButton
+                targetUsername={username}
+                source="public_profile"
+                onFollowChange={onFollowChange}
+              />
+            </div>
           </div>
         </div>
 
+        {/* Bio a ancho completo */}
         <div className="px-4 py-3 flex-1 flex items-center bg-carbon">
           {bio ? (
-            <p className="text-xs sm:text-sm text-silver-gray leading-relaxed max-w-3xl">
+            <p className="text-xs sm:text-sm text-silver-gray leading-relaxed max-w-4xl">
               {bio}
             </p>
           ) : (
@@ -321,11 +330,9 @@ export function ProfileIdentityHeader({
             </p>
           )}
         </div>
-      </div>
 
-      {/* Acción Follow flush derecha (oculta si no hay botón, ej. perfil propio) */}
-      <div className="shrink-0 md:w-44 border-t md:border-t-0 md:border-l border-charcoal empty:hidden">
-        <div className="flex h-full items-stretch justify-center bg-obsidian [&>div]:w-full [&>div]:h-full [&_button]:w-full [&_button]:h-full [&_button]:min-h-[44px] [&_button]:justify-center [&_button]:border-0">
+        {/* Follow móvil flush debajo de bio */}
+        <div className="md:hidden border-t border-charcoal empty:hidden [&>div]:w-full [&_button]:w-full [&_button]:min-h-[42px] [&_button]:justify-center [&_button]:border-0">
           <FollowButton
             targetUsername={username}
             source="public_profile"
@@ -540,10 +547,10 @@ export function ProfileBadgesPanel({ badges }: { badges: ArcadeBadge[] }) {
           {t.profile.publicView.noBadgesYet}
         </div>
       ) : (
-        <div className="grid grid-cols-1 divide-y divide-charcoal bg-carbon">
+        <div className="grid grid-cols-2 divide-x divide-y divide-charcoal bg-carbon">
           {badges.map((badge) => (
-            <div key={badge.id} className="px-3 py-2.5 bg-obsidian/60">
-              <ArcadeBadgeMedal badge={badge} size="md" />
+            <div key={badge.id} className="px-3 py-4 bg-obsidian/60 flex items-center justify-center">
+              <ArcadeBadgeMedal badge={badge} size="lg" orientation="vertical" />
             </div>
           ))}
         </div>
@@ -574,10 +581,31 @@ export function ProfileSocialNetworkPanel({
   followingCount: number;
 }) {
   const { locale, t } = useTranslation();
+  const { user } = useAuth();
   const [kind, setKind] = React.useState<"followers" | "following">("followers");
   const [rows, setRows] = React.useState<SocialUserRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [resolvedId, setResolvedId] = React.useState<string | null>(null);
+  const [myFollowingIds, setMyFollowingIds] = React.useState<Set<string>>(() => new Set());
+
+  React.useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    void supabase
+      .rpc("get_follow_list", { p_user_id: user.id, p_kind: "following" })
+      .then(({ data }) => {
+        if (!active || !Array.isArray(data)) return;
+        const ids = new Set<string>();
+        for (const row of data as Array<{ user_id?: string }>) {
+          if (row.user_id) ids.add(row.user_id);
+        }
+        setMyFollowingIds(ids);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   React.useEffect(() => {
     let active = true;
@@ -729,10 +757,17 @@ export function ProfileSocialNetworkPanel({
         <div className="divide-y divide-charcoal">
           {rows.map((u) => {
             const href = localizePath(`/u/${encodeURIComponent(u.username)}`, locale);
+            const alreadyFollowing = myFollowingIds.has(u.user_id);
+            const isSelf = user?.id === u.user_id;
+            const hideButton = isSelf || (kind === "followers" && alreadyFollowing);
+
             return (
               <div
                 key={u.user_id}
-                className="grid grid-cols-[44px_1fr_auto] items-stretch divide-x divide-charcoal bg-carbon hover:bg-graphite/50 transition-colors"
+                className={cn(
+                  "grid items-stretch divide-x divide-charcoal bg-carbon hover:bg-graphite/50 transition-colors",
+                  hideButton ? "grid-cols-[44px_1fr]" : "grid-cols-[44px_1fr_auto]"
+                )}
               >
                 <Link
                   href={href}
@@ -769,14 +804,25 @@ export function ProfileSocialNetworkPanel({
                   </span>
                 </Link>
 
-                <div className="flex items-center px-1.5 bg-obsidian/60">
-                  <FollowButton
-                    targetUserId={u.user_id}
-                    targetUsername={u.username}
-                    source="public_profile_social"
-                    compact
-                  />
-                </div>
+                {!hideButton && (
+                  <div className="flex items-center px-1.5 bg-obsidian/60">
+                    <FollowButton
+                      targetUserId={u.user_id}
+                      targetUsername={u.username}
+                      initialFollowing={alreadyFollowing}
+                      source="public_profile_social"
+                      compact
+                      onFollowChange={(next) => {
+                        setMyFollowingIds((prev) => {
+                          const updated = new Set(prev);
+                          if (next) updated.add(u.user_id);
+                          else updated.delete(u.user_id);
+                          return updated;
+                        });
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}
