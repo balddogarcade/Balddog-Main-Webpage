@@ -1,5 +1,7 @@
 import type { LatestReplayItem, ReplayAssetRef } from "@/lib/arcade-stats";
 
+export const DEFAULT_PROFILE_BANNER_URL = "/images/profile-banner.webp";
+
 export interface SocialLinks {
   x?: string | null;
   instagram?: string | null;
