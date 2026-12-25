@@ -230,9 +230,7 @@ export function LayoutCabinetStageFirst({
             <GameStatsGrid game={game} columns={2} />
           </div>
 
-          <GameControlsPanel game={game} />
           <GameHistoryPanel game={game} />
-          <GamePreservationPanel game={game} />
 
           {showLeaderboardSlot && (
             <GameLeaderboardPreview records={mockGameTopRecords} />
