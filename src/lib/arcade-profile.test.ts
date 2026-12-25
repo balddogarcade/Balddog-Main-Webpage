@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   getArcadeRank,
+  getArcadeRankProgress,
   computeArcadeBadges,
   sanitizeSocialLinks,
   toReplayModalItem,
@@ -12,18 +13,56 @@ describe("getArcadeRank", () => {
   it("returns correct rank thresholds", () => {
     assert.equal(getArcadeRank(0).title, "NOVATO");
     assert.equal(getArcadeRank(0).emoji, "🍼");
+    assert.equal(getArcadeRank(0).iconName, "joystick");
     assert.equal(getArcadeRank(149).title, "NOVATO");
     assert.equal(getArcadeRank(150).title, "RETADOR");
     assert.equal(getArcadeRank(150).emoji, "🏹");
+    assert.equal(getArcadeRank(150).iconName, "bow-arrow");
     assert.equal(getArcadeRank(450).title, "LUCHADOR");
     assert.equal(getArcadeRank(450).emoji, "✊");
+    assert.equal(getArcadeRank(450).iconName, "fist");
     assert.equal(getArcadeRank(900).title, "MAESTRO");
     assert.equal(getArcadeRank(900).emoji, "🥋");
+    assert.equal(getArcadeRank(900).iconName, "black-belt");
     assert.equal(getArcadeRank(1500).title, "GRAN MAESTRO");
     assert.equal(getArcadeRank(1500).emoji, "🧙‍♂️");
+    assert.equal(getArcadeRank(1500).iconName, "wizard-staff");
     assert.equal(getArcadeRank(2000).title, "LEYENDA");
     assert.equal(getArcadeRank(2000).emoji, "🎸");
+    assert.equal(getArcadeRank(2000).iconName, "guitar");
     assert.equal(getArcadeRank(5000).title, "LEYENDA");
+  });
+});
+
+describe("getArcadeRankProgress", () => {
+  it("computes remaining points and percentage across thresholds", () => {
+    const start = getArcadeRankProgress(0);
+    assert.equal(start.current.title, "NOVATO");
+    assert.equal(start.next?.title, "RETADOR");
+    assert.equal(start.pointsRemaining, 150);
+    assert.equal(start.progressPct, 0);
+    assert.equal(start.isMaxRank, false);
+
+    const beforeRetador = getArcadeRankProgress(149);
+    assert.equal(beforeRetador.current.title, "NOVATO");
+    assert.equal(beforeRetador.pointsRemaining, 1);
+
+    const midLuchador = getArcadeRankProgress(720);
+    assert.equal(midLuchador.current.title, "LUCHADOR");
+    assert.equal(midLuchador.next?.title, "MAESTRO");
+    assert.equal(midLuchador.pointsRemaining, 180);
+    assert.equal(midLuchador.progressPct, 60);
+
+    const legend = getArcadeRankProgress(2000);
+    assert.equal(legend.current.title, "LEYENDA");
+    assert.equal(legend.next, null);
+    assert.equal(legend.pointsRemaining, 0);
+    assert.equal(legend.progressPct, 100);
+    assert.equal(legend.isMaxRank, true);
+
+    const overLegend = getArcadeRankProgress(5200);
+    assert.equal(overLegend.isMaxRank, true);
+    assert.equal(overLegend.progressPct, 100);
   });
 });
 
