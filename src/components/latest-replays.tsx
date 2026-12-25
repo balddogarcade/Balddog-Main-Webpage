@@ -86,8 +86,8 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
           </TrackedLink>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {replays.slice(0, 18).map((item) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {replays.slice(0, 12).map((item) => (
             <ReplayCard
               key={item.id}
               item={item}

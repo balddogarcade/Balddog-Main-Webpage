@@ -19,7 +19,7 @@ type Story = StoryObj<typeof ReplayCard>;
 
 export const Verified: Story = {
   render: (args) => (
-    <div className="w-[240px]">
+    <div className="max-w-sm">
       <ReplayCard {...args} />
     </div>
   ),
@@ -30,7 +30,7 @@ export const Pending1CC: Story = {
     item: mockReplays[2],
   },
   render: (args) => (
-    <div className="w-[240px]">
+    <div className="max-w-sm">
       <ReplayCard {...args} />
     </div>
   ),
@@ -38,7 +38,7 @@ export const Pending1CC: Story = {
 
 export const ReplaysGrid: Story = {
   render: () => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 max-w-screen-2xl">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 max-w-screen-2xl">
       {mockReplays.map((item) => (
         <ReplayCard
           key={item.id}

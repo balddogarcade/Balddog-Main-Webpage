@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Redesigned `ReplayCard` (`src/components/replays/replay-card.tsx`) with the flush `StructuredRomCard`-inspired layout: pixel game icon, truncated game title with `system | date`, player DiceBear avatar linked to `/u/<username>` (with `👑` crown when supporter), clean `16:9` `ingame.webp` preview, protruding vertical `cover.webp`, hairline `VERIFICADO` / `1CC` + trophy score row, and full-width `REPLAY` + share bar.
+- Updated `LatestReplays` on the Home page to show 12 records in a 3-column desktop grid (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`), updated i18n headings (`Últimos 12 Récords` / `Latest 12 Records`), and updated `ReplaysTab` (`/rankings?tab=replays`) to the same 3-column layout.
+
 ### Fixed
 - Repacked 14 `NEOGEO` ROMs (`3countb`, `androdun`, `crsword`, `cyberlip`, `flipshot`, `gpilots`, `kotm`, `neodrift`, `overtop`, `pbobbl2n`, `ridhero`, `sengoku2`, `turfmast`, `viewpoin`) as standalone non-merged archives including required Neo Geo BIOS files (`000-lo.lo`, etc.) to resolve the `FBNeo Error` screen in `public/wasm/fbneo.wasm.gz`; replaced their Pinata IPFS CIDs and hashes in migration `123_fix_neogeo_bios_and_remove_unsupported.sql`.
 

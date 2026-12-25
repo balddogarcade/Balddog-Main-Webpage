@@ -200,7 +200,7 @@ export const en: Dictionary = {
     },
     latestReplays: {
       badge: "DETERMINISTIC 1CC REPLAYS",
-      heading: "Latest 18 Records",
+      heading: "Latest 12 Records",
       viewAll: "View all replays",
       shareTextTemplate:
         "Watch this replay by {username} on {game} ({score} pts) on bald.dog ARCADE",
