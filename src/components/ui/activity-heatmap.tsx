@@ -83,7 +83,7 @@ export function ActivityHeatmap({ data, className }: ActivityHeatmapProps) {
       {/* Cuadrícula heatmap (semanas x 7 días) */}
       <div className="p-3 bg-carbon space-y-2.5">
         <div
-          className="grid gap-1 overflow-x-auto pb-0.5"
+          className="grid gap-1"
           style={{
             gridTemplateColumns: `repeat(${Math.max(1, columns.length)}, minmax(0, 1fr))`,
           }}
@@ -100,7 +100,7 @@ export function ActivityHeatmap({ data, className }: ActivityHeatmapProps) {
                     title={label}
                     aria-label={label}
                     className={cn(
-                      "aspect-square w-full min-w-[8px] border rounded-none transition-transform hover:scale-125 hover:z-10",
+                      "aspect-square w-full border rounded-none transition-colors hover:brightness-125 hover:border-pure-white",
                       LEVEL_CLASS_MAP[cell.level]
                     )}
                   />
