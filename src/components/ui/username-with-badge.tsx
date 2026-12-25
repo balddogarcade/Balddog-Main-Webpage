@@ -4,6 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { trackNavigation } from "@/lib/analytics";
 import { getArcadeRank } from "@/lib/arcade-profile";
+import { ArcadeRankIcon } from "@/components/ui/arcade-rank-icon";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 
@@ -70,13 +71,7 @@ export function UsernameWithBadge({
         )
       ) : null}
       {rank ? (
-        <span
-          title={`Nivel ${rank.title}`}
-          aria-label={`Nivel ${rank.title}`}
-          className="inline-block leading-none"
-        >
-          {rank.emoji}
-        </span>
+        <ArcadeRankIcon rank={rank} size={15} />
       ) : null}
     </span>
   );

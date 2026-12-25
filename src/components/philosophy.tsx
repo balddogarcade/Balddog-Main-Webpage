@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ArcadeRankIcon } from "@/components/ui/arcade-rank-icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { CryptoNetworkIcon } from "@/components/donations/crypto-icon";
 import { DONATION_NETWORKS } from "@/lib/donations/networks";
@@ -184,9 +185,7 @@ export function Philosophy() {
                     key={rank.title}
                     className="p-3 rounded-none border border-charcoal bg-obsidian/75 backdrop-blur-sm flex items-center gap-2.5"
                   >
-                    <span className="text-xl leading-none" aria-hidden="true">
-                      {rank.emoji}
-                    </span>
+                    <ArcadeRankIcon rank={rank} size={22} />
                     <div className="min-w-0">
                       <span className="font-display text-xs font-bold text-pure-white block truncate">
                         {rank.title}
