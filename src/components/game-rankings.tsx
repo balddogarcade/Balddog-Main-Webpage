@@ -7,6 +7,7 @@ import { Download, Clock, Gamepad2, Flame, Trophy, Play, ArrowRight } from "luci
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CalculatorReadout } from "@/components/ui/calculator-readout";
+import { MostPlayedCard } from "@/components/rankings/most-played-card";
 import {
   type ArcadeGameStat,
   formatPlayDuration,
@@ -244,13 +245,12 @@ export function GameRankings({ topDownloaded, topPlayed }: GameRankingsProps) {
               </TrackedLink>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {topPlayed.slice(0, 12).map((game, idx) => (
-                <GamePosterCard
+                <MostPlayedCard
                   key={game.slug}
                   game={game}
                   rank={idx + 1}
-                  mode="playtime"
                   maxSeconds={maxPlayedSeconds}
                 />
               ))}
