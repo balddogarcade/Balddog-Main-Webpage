@@ -6,6 +6,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Building2,
   Calendar,
   Check,
   ChevronDown,
@@ -29,6 +30,7 @@ import {
   Share2,
   ShieldCheck,
   Sparkles,
+  Tag,
   Trophy,
   Users,
   Video,
@@ -741,16 +743,24 @@ export function GameIdentityHeader({
 export function GameStatsGrid({
   game,
   columns = 2,
+  includeSpecs = false,
 }: {
   game: PublicGame;
-  columns?: 2 | 4;
+  columns?: 2 | 3 | 4;
+  includeSpecs?: boolean;
 }) {
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
   const isEn = locale === "en";
   const numberLocale = isEn ? "en-US" : "es-ES";
   const ranked = isRankedGame(game);
 
-  const cells = [
+  const cells: Array<{
+    key: string;
+    label: string;
+    value: string;
+    accent: string;
+    icon?: React.ReactNode;
+  }> = [
     {
       key: "downloads",
       label: isEn ? "DOWNLOADS" : "DESCARGAS",
@@ -813,16 +823,105 @@ export function GameStatsGrid({
     },
   ];
 
+  if (includeSpecs) {
+    const specCells: Array<{
+      key: string;
+      label: string;
+      value: string | null | undefined;
+      accent?: string;
+      icon: React.ReactNode;
+    }> = [
+      {
+        key: "system",
+        label: isEn ? "SYSTEM" : "SISTEMA",
+        value: game.system,
+        accent: getSystemAccentText(game.system),
+        icon: <Layers className={cn("h-4 w-4 shrink-0", getSystemAccentText(game.system))} aria-hidden="true" />,
+      },
+      {
+        key: "genre",
+        label: t.games.specGenre.toUpperCase(),
+        value: game.genre,
+        icon: <Sparkles className="h-4 w-4 text-arcade-magenta shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "serie",
+        label: isEn ? "SERIES" : "SERIE",
+        value: game.serie,
+        icon: <Hash className="h-4 w-4 text-silver-gray shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "manufacturer",
+        label: isEn ? "MANUFACTURER" : "FABRICANTE",
+        value: game.manufacturer,
+        icon: <Building2 className="h-4 w-4 text-muted-gray shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "controls",
+        label: t.games.specControls.toUpperCase(),
+        value: game.input_controls,
+        icon: <Cpu className="h-4 w-4 text-silver-gray shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "mame_ref",
+        label: t.games.specMameRef.toUpperCase(),
+        value: game.emulator_name,
+        icon: <FileCode2 className="h-4 w-4 text-muted-gray shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "rom",
+        label: t.games.specRom.toUpperCase(),
+        value: game.game_name || game.slug,
+        icon: <Archive className="h-4 w-4 text-muted-gray shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "alias",
+        label: isEn ? "SHORT TITLE" : "ALIAS",
+        value: game.short_title && game.short_title !== game.title ? game.short_title : null,
+        icon: <Tag className="h-4 w-4 text-muted-gray shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "max_score",
+        label: isEn ? "MAX 1CC" : "TOPE 1CC",
+        value: game.max_valid_score != null ? game.max_valid_score.toLocaleString(numberLocale) : null,
+        accent: "text-arcade-amber",
+        icon: <Trophy className="h-4 w-4 text-arcade-amber shrink-0" aria-hidden="true" />,
+      },
+      {
+        key: "created_at",
+        label: isEn ? "ARCHIVED" : "AGREGADO",
+        value: game.created_at ? new Date(game.created_at).toLocaleDateString(numberLocale) : null,
+        icon: <Calendar className="h-4 w-4 text-muted-gray shrink-0" aria-hidden="true" />,
+      },
+    ];
+
+    for (const s of specCells) {
+      if (!s.value) continue;
+      cells.push({
+        key: s.key,
+        label: s.label,
+        value: s.value,
+        accent: s.accent ?? "text-pure-white",
+        icon: s.icon,
+      });
+    }
+  }
+
   return (
     <section className="border border-charcoal bg-carbon rounded-none">
       <GameSectionHeader
         title={isEn ? "TELEMETRY & METRICS" : "TELEMETRÍA Y MÉTRICAS"}
+        count={includeSpecs ? cells.length : undefined}
         icon={<BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />}
       />
       <div
         className={cn(
           "grid divide-x divide-y divide-charcoal bg-obsidian/70 font-mono tabular-nums",
-          columns === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2"
+          columns === 4
+            ? "grid-cols-2 md:grid-cols-4"
+            : columns === 3
+              ? "grid-cols-2 sm:grid-cols-3"
+              : "grid-cols-2"
         )}
       >
         {cells.map((cell) => (
@@ -830,11 +929,17 @@ export function GameStatsGrid({
             key={cell.key}
             className="px-3 py-3.5 flex flex-col items-center text-center gap-1 min-w-0"
           >
-            <div className={cn("inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold leading-tight", cell.accent)}>
+            <div
+              className={cn(
+                "inline-flex items-center justify-center gap-1.5 font-bold leading-tight max-w-full",
+                cell.icon ? "text-lg sm:text-xl" : "text-xs sm:text-sm",
+                cell.accent
+              )}
+            >
               {cell.icon}
               <span className="truncate">{cell.value}</span>
             </div>
-            <div className="text-[10px] tracking-[0.14em] text-muted-gray truncate">
+            <div className="text-[10px] tracking-[0.14em] text-muted-gray truncate max-w-full">
               {cell.label}
             </div>
           </div>
@@ -1236,6 +1341,7 @@ export function GameSpecsGrid({ game }: { game: PublicGame }) {
   const numberLocale = isEn ? "en-US" : "es-ES";
 
   const rows = [
+    { label: isEn ? "System" : "Sistema", value: game.system },
     { label: t.games.specGenre, value: game.genre },
     { label: isEn ? "Series" : "Serie", value: game.serie },
     { label: isEn ? "Manufacturer" : "Fabricante", value: game.manufacturer },
@@ -1244,6 +1350,7 @@ export function GameSpecsGrid({ game }: { game: PublicGame }) {
       label: t.games.specPlayers,
       value: game.nplayers || (game.players ? `${game.players}P` : null),
     },
+    { label: t.games.specControls, value: game.input_controls },
     { label: t.games.specMameRef, value: game.emulator_name },
     { label: t.games.specRom, value: game.game_name || game.slug },
     {

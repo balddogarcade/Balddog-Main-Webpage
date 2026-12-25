@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Cpu, Flame, Gamepad2, Play, Users, Wifi } from "lucide-react";
+import { ArrowLeft, Play, Wifi } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { mockGameTopRecords } from "@/stories/fixtures/game-detail-mocks";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { GameImage } from "@/components/games/game-image";
 import { useTranslation } from "@/components/i18n/locale-context";
-import { cn } from "@/lib/utils";
 import {
   type BannerVariant,
   type MediaPresentation,
@@ -15,6 +14,7 @@ import {
   GameControlsPanel,
   GameHistoryPanel,
   GameIconShowcase,
+  GameIconTile,
   GameIdentityHeader,
   GameLeaderboardPreview,
   GameMediaShowcase,
@@ -23,8 +23,6 @@ import {
   GameSpecsGrid,
   GameStatsGrid,
   GameVideoPanel,
-  getSystemAccentText,
-  isRankedGame,
 } from "./game-detail-primitives";
 
 export interface GameDetailLayoutProps {
@@ -215,7 +213,6 @@ export function LayoutCabinetStageFirst({
 }: GameDetailLayoutProps) {
   const { locale, t } = useTranslation();
   const isEn = locale === "en";
-  const ranked = isRankedGame(game);
   const canPlay = Boolean(game.rom_filename);
   const bannerSrc = game.url_image_ingame || game.url_image_title || game.cover_url;
   const coverSrc = game.cover_url || game.url_image_title;
@@ -223,25 +220,45 @@ export function LayoutCabinetStageFirst({
   return (
     <GameDetailPageShell game={game}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Columna izquierda: Ficha técnica + Telemetría, Controles, Preservación y Récords debajo */}
+        {/* Columna izquierda: Telemetría + Ficha técnica unificada, Historia y Récords */}
         <div className="lg:col-span-7 space-y-6 order-2 lg:order-1">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            <GameSpecsGrid game={game} />
-            <GameStatsGrid game={game} columns={2} />
-          </div>
-
-          <GameHistoryPanel game={game} />
+          <GameStatsGrid game={game} columns={3} includeSpecs />
 
           {showLeaderboardSlot && (
             <GameLeaderboardPreview records={mockGameTopRecords} />
           )}
+
+          <GameHistoryPanel game={game} />
         </div>
 
-        {/* Columna derecha: Dossier principal (imagen in-game + portada sobresaliente), Video y Galería debajo */}
+        {/* Columna derecha: Tarjeta estilo ROM Card, Video y Galería debajo */}
         <aside className="lg:col-span-5 space-y-6 order-1 lg:order-2">
-          <section className="border border-charcoal bg-carbon divide-y divide-charcoal rounded-none overflow-hidden">
-            {/* Banner con la imagen del juego (gameplay / título), sin marquee */}
-            <div className="relative aspect-[16/9] w-full bg-pure-black overflow-hidden">
+          <article className="border border-charcoal bg-carbon rounded-none overflow-hidden">
+            {/* Cabecera estilo ROM Card: icono pixel-art + título + fabricante */}
+            <header className="flex items-stretch border-b border-charcoal bg-pure-black">
+              <div className="shrink-0 w-12 sm:w-14 flex items-center justify-center border-r border-charcoal bg-obsidian">
+                <GameIconTile
+                  src={game.url_icon}
+                  alt={`${game.title} icon`}
+                  size="sm"
+                  surface="obsidian"
+                  className="h-9 w-9 p-0"
+                />
+              </div>
+              <div className="flex-1 min-w-0 px-3.5 py-2.5 flex flex-col justify-center">
+                <h1 className="font-display text-base sm:text-lg font-bold leading-snug text-pure-white truncate">
+                  {game.title}
+                </h1>
+                {game.manufacturer && (
+                  <p className="font-mono text-[11px] text-muted-gray truncate">
+                    {game.manufacturer}
+                  </p>
+                )}
+              </div>
+            </header>
+
+            {/* Imagen del juego (gameplay / título) */}
+            <div className="relative aspect-[16/9] w-full bg-pure-black overflow-hidden border-b border-charcoal">
               <GameImage
                 src={bannerSrc}
                 alt={`${game.title} — gameplay ${game.system}`}
@@ -249,15 +266,11 @@ export function LayoutCabinetStageFirst({
                 className="h-full w-full object-cover object-center"
                 fallbackText={isEn ? "NO IMAGE" : "SIN IMAGEN"}
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-obsidian/80 via-obsidian/35 to-transparent"
-              />
             </div>
 
-            {/* Portada vertical sobresaliente estilo Perfil Público / Record Card + Título */}
-            <div className="flex items-stretch bg-obsidian/70">
-              <div className="relative z-20 -mt-14 sm:-mt-16 ml-4 mb-0 w-24 sm:w-28 shrink-0 aspect-[3/4] bg-pure-black border-t-2 border-r border-carbon ring-1 ring-inset ring-pure-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.75)] overflow-hidden self-end">
+            {/* Zona inferior estilo ROM Card: portada sobresaliente flush izq + solo 2 botones (Jugar y Netplay) */}
+            <div className="flex items-stretch bg-carbon">
+              <div className="relative z-20 -mt-24 sm:-mt-28 md:-mt-32 w-40 sm:w-44 md:w-48 shrink-0 aspect-[3/4] bg-pure-black border-t-2 border-r border-carbon ring-1 ring-inset ring-pure-white/20 shadow-[0_-10px_28px_rgba(0,0,0,0.85)] overflow-hidden">
                 <GameImage
                   src={coverSrc}
                   alt={`${game.title} — portada ${game.system}`}
@@ -267,76 +280,29 @@ export function LayoutCabinetStageFirst({
                 />
               </div>
 
-              <div className="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center gap-1">
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider">
-                  <span className={getSystemAccentText(game.system)}>{game.system}</span>
-                  {game.year && (
-                    <>
-                      <span className="text-charcoal">/</span>
-                      <span className="text-silver-gray">{game.year}</span>
-                    </>
-                  )}
-                </div>
-                <h1 className="font-display text-lg sm:text-xl font-bold text-pure-white leading-tight">
-                  {game.title}
-                </h1>
-                {game.manufacturer && (
-                  <p className="font-mono text-[11px] text-muted-gray truncate">
-                    {game.manufacturer}
-                  </p>
-                )}
+              <div className="flex-1 min-w-0 flex flex-col divide-y divide-charcoal">
+                <button
+                  type="button"
+                  disabled={!canPlay}
+                  className="flex-1 min-h-[48px] px-4 inline-flex items-center justify-center gap-2 bg-arcade-magenta hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-pure-white font-display text-xs sm:text-sm font-bold uppercase tracking-[0.16em] transition-all cursor-pointer"
+                >
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                  {canPlay
+                    ? t.common.playNow
+                    : isEn
+                      ? "ROM UNAVAILABLE"
+                      : "ROM NO DISPONIBLE"}
+                </button>
+                <button
+                  type="button"
+                  className="flex-1 min-h-[48px] px-4 inline-flex items-center justify-center gap-2 bg-obsidian hover:bg-graphite text-pure-white font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                >
+                  <Wifi className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
+                  {isEn ? "NETPLAY" : "NETPLAY"}
+                </button>
               </div>
             </div>
-
-            {/* Modo / jugadores / input en grid flush */}
-            <div className="grid grid-cols-3 divide-x divide-charcoal font-mono text-[10px] uppercase tracking-wider bg-pure-black/60">
-              <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
-                {ranked ? (
-                  <Flame className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />
-                ) : (
-                  <Gamepad2 className="h-3.5 w-3.5 text-muted-gray" aria-hidden="true" />
-                )}
-                <span className={cn("font-bold", ranked ? "text-arcade-amber" : "text-silver-gray")}>
-                  {ranked ? "1CC" : isEn ? "FREE" : "LIBRE"}
-                </span>
-              </div>
-              <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
-                <Users className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
-                <span className="font-bold text-pure-white truncate max-w-full">
-                  {game.nplayers || `${game.max_players}P`}
-                </span>
-              </div>
-              <div className="px-2.5 py-2.5 flex flex-col items-center gap-1 text-center">
-                <Cpu className="h-3.5 w-3.5 text-silver-gray" aria-hidden="true" />
-                <span className="font-bold text-silver-gray truncate max-w-full">
-                  {game.input_controls || "ARCADE"}
-                </span>
-              </div>
-            </div>
-
-            {/* Acciones principales flush abajo */}
-            <div className="grid grid-cols-1 divide-y divide-charcoal">
-              <button
-                type="button"
-                disabled={!canPlay}
-                className="h-12 px-5 inline-flex items-center justify-center gap-2 bg-pure-white hover:bg-silver-gray disabled:opacity-40 text-pure-black font-display text-xs font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer"
-              >
-                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                {canPlay
-                  ? t.common.playNow
-                  : isEn
-                    ? "ROM UNAVAILABLE"
-                    : "ROM NO DISPONIBLE"}
-              </button>
-              <button
-                type="button"
-                className="h-11 px-5 inline-flex items-center justify-center gap-2 bg-obsidian hover:bg-arcade-magenta/20 text-pure-white font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                <Wifi className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />
-                {isEn ? "Create Netplay Room" : "Crear Sala Netplay"}
-              </button>
-            </div>
-          </section>
+          </article>
 
           <GameVideoPanel game={game} />
           <GameMediaShowcase game={game} presentation={mediaPresentation} />
