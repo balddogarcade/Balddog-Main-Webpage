@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Redesigned public player profiles (`/u/[username]`) with **Layout B (Social Feed First)**, a shared Nano Banana generated `1600×420` WebP cover banner (`public/images/profile-banner.webp`), real `get_follow_list` social network panel, activity stream derived from records and matches, icon-enriched stats/links/headers, and **6-per-page paginated 1CC records** (`card` / `row` toggle).
+- Added reusable offline Iconify (`@iconify-json/game-icons`) primitives: `ArcadeRankIcon`, `ArcadeRankProgress` (flush meter showing points remaining to the next `ARCADE_RANKS` tier), `ArcadeBadgeMedal` (`ORO` / `PLATA` / `BRONCE` medals), and `ActivityHeatmap` (GitHub-style streak heatmap derived from real match/record timestamps), plus Storybook stories and unit tests.
+
 ### Changed
 - Redesigned `ReplayCard` (`src/components/replays/replay-card.tsx`) with the flush `StructuredRomCard`-inspired layout: pixel game icon, truncated game title with `system | date`, player DiceBear avatar linked to `/u/<username>` (with `👑` crown when supporter), clean `16:9` `ingame.webp` preview, protruding vertical `cover.webp`, hairline `VERIFICADO` / `1CC` + trophy score row, and full-width `REPLAY` + share bar.
 - Updated `LatestReplays` on the Home page to show 16 records in a 4-column desktop grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`), updated i18n headings (`Últimos 16 Récords` / `Latest 16 Records`), and updated `ReplaysTab` (`/rankings?tab=replays`) to a 3-column layout.
