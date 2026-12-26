@@ -21,6 +21,16 @@ import {
 } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
+import { joinArcadePresence } from "@/lib/presence";
+import type { PostMatchSummaryData } from "@/lib/post-match-utils";
+
+const PostMatchSummaryModal = dynamic(
+  () =>
+    import("@/components/emulator/post-match-summary-modal").then(
+      (m) => m.PostMatchSummaryModal
+    ),
+  { ssr: false }
+);
 import { InGameQuickMenu } from "@/components/emulator/in-game-quick-menu";
 
 const ControlRemapModal = dynamic(
@@ -125,6 +135,7 @@ export function LiveGamePlayerModal({
   );
 
   const [liveScore, setLiveScore] = React.useState(0);
+  const [postMatchData, setPostMatchData] = React.useState<PostMatchSummaryData | null>(null);
   const [lboardActive, setLboardActive] = React.useState(false);
   const [creditsUsed, setCreditsUsed] = React.useState(0);
   const [is1ccDisqualified, setIs1ccDisqualified] = React.useState(!hasLboard);
@@ -811,10 +822,32 @@ export function LiveGamePlayerModal({
     };
   }, [game, hasLboard, retryKey, t.emulator.submitted1cc]);
 
+  React.useEffect(() => {
+    if (!user || !profile?.username) return;
+    const supabase = getSupabaseBrowserClient();
+    const showLive =
+      (profile as { show_live_presence?: boolean } | null)?.show_live_presence !== false;
+    return joinArcadePresence(
+      supabase,
+      {
+        user_id: user.id,
+        username: profile.username,
+        avatar_seed: profile.avatar_seed ?? null,
+        game_slug: game.slug,
+        game_title: game.title,
+        mode: hasLboard ? "1cc" : "freeplay",
+        started_at: new Date().toISOString(),
+      },
+      { isPrivate: Boolean(profile.is_private), showLivePresence: showLive }
+    );
+  }, [user, profile, game.slug, game.title, hasLboard]);
+
   const handleExit = async () => {
     if (isExiting) return;
     setIsExiting(true);
     isPausedRef.current = true;
+    const finalScore = Math.max(liveScoreRef.current, peak1ccScoreRef.current);
+    const is1cc = !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1;
     try {
       await Promise.race([
         triggerReplayExportAndSubmit(),
@@ -827,13 +860,32 @@ export function LiveGamePlayerModal({
           gameSlug: game.slug,
           uid: user.id,
           durationSeconds: activeSecondsRef.current,
-          score: Math.max(liveScoreRef.current, peak1ccScoreRef.current),
-          is1cc: !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1,
+          score: finalScore,
+          is1cc,
           sessionUuid: sessionUuidRef.current,
         });
       }
+      if (user && activeSecondsRef.current >= 120) {
+        const supabase = getSupabaseBrowserClient();
+        void supabase.rpc("record_my_weekly_activity");
+      }
     } finally {
-      onClose();
+      if (finalScore > 0) {
+        setIsExiting(false);
+        setPostMatchData({
+          gameSlug: game.slug,
+          gameTitle: game.title,
+          finalScore,
+          previousBest: null,
+          previousRank: null,
+          newRank: null,
+          apEarned: is1cc ? 25 : 0,
+          is1ccQualified: is1cc,
+          closestRival: null,
+        });
+      } else {
+        onClose();
+      }
     }
   };
 
@@ -1396,6 +1448,22 @@ export function LiveGamePlayerModal({
           bindings={bindings}
           onChange={setBindings}
           onClose={() => setShowRemap(false)}
+        />
+      )}
+
+      {postMatchData && (
+        <PostMatchSummaryModal
+          data={postMatchData}
+          locale={locale}
+          onPlayAgain={() => {
+            setPostMatchData(null);
+            isPausedRef.current = false;
+            setRetryKey((k) => k + 1);
+          }}
+          onClose={() => {
+            setPostMatchData(null);
+            onClose();
+          }}
         />
       )}
     </div>

@@ -562,6 +562,35 @@ export function MyProfileView() {
               </div>
             </label>
 
+            <label className="flex items-start gap-3 bg-obsidian border border-charcoal p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                defaultChecked={(profile as { show_live_presence?: boolean } | null)?.show_live_presence !== false}
+                disabled={isPrivate}
+                onChange={async (e) => {
+                  if (!user?.id) return;
+                  const supabase = getSupabaseBrowserClient();
+                  await supabase
+                    .from("profiles")
+                    .update({ show_live_presence: e.target.checked })
+                    .eq("id", user.id);
+                }}
+                className="mt-1"
+              />
+              <div className="space-y-0.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-pure-white">
+                  {locale === "en"
+                    ? "Show my live status (1P / 1CC)"
+                    : "Mostrar mi estado en vivo (1P / 1CC)"}
+                </span>
+                <p className="text-[11px] font-mono text-muted-gray">
+                  {locale === "en"
+                    ? "Lets friends and Arcade Pulse see what single-player game you are currently playing."
+                    : "Permite que tus amigos y el Pulso del Arcade vean qué juego 1P estás jugando."}
+                </p>
+              </div>
+            </label>
+
             {saveErr && <p className="text-xs font-mono text-arcade-magenta">{saveErr}</p>}
             {saveMsg && <p className="text-xs font-mono text-emerald-400">{saveMsg}</p>}
 
