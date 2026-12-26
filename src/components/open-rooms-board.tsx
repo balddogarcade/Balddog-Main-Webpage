@@ -1,14 +1,22 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { Plus, RefreshCw, Search, Users, Zap } from "lucide-react";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
-import { CreateRoomModal } from "@/components/netplay/create-room-modal";
 import { JoinByCodeBar } from "@/components/netplay/join-by-code-bar";
+
+const CreateRoomModal = dynamic(
+  () =>
+    import("@/components/netplay/create-room-modal").then(
+      (m) => m.CreateRoomModal
+    ),
+  { ssr: false }
+);
 import { Button } from "@/components/ui/button";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { localizePath } from "@/i18n/routing";

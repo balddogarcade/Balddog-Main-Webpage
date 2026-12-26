@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,8 +22,15 @@ import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useTranslation } from "@/components/i18n/locale-context";
-import { NetplayGameModal } from "@/components/netplay/netplay-game-modal";
 import { NetplayHintTooltip } from "@/components/netplay/netplay-hint-tooltip";
+
+const NetplayGameModal = dynamic(
+  () =>
+    import("@/components/netplay/netplay-game-modal").then(
+      (m) => m.NetplayGameModal
+    ),
+  { ssr: false }
+);
 import { RoomChatPanel } from "@/components/netplay/room-chat-panel";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
