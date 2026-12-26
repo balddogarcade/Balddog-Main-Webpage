@@ -264,6 +264,7 @@ export function PublicProfileView({
             bio={profile.bio}
             globalPoints={profile.global_points}
             globalRank={profile.global_rank}
+            clanTag={extras?.clan?.tag ?? null}
             isSupporter={resolvedSupporter}
             isPrivate={profile.is_private}
             onFollowChange={(isNowFollowing) =>

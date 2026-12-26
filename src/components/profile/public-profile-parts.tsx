@@ -214,6 +214,7 @@ export function ProfileIdentityHeader({
   bio,
   globalPoints,
   globalRank,
+  clanTag,
   isSupporter,
   isPrivate,
   onFollowChange,
@@ -224,6 +225,7 @@ export function ProfileIdentityHeader({
   bio?: string | null;
   globalPoints: number;
   globalRank: number | null;
+  clanTag?: string | null;
   isSupporter?: boolean;
   isPrivate?: boolean;
   onFollowChange: (isNowFollowing: boolean) => void;
@@ -253,6 +255,7 @@ export function ProfileIdentityHeader({
             <h1 className="font-display text-lg font-bold text-pure-white truncate">
               <UsernameWithBadge
                 username={username}
+                clanTag={clanTag}
                 isSupporter={isSupporter}
                 globalPoints={globalPoints}
               />
@@ -286,6 +289,7 @@ export function ProfileIdentityHeader({
             <h1 className="font-display text-xl lg:text-2xl font-bold text-pure-white truncate tracking-tight">
               <UsernameWithBadge
                 username={username}
+                clanTag={clanTag}
                 isSupporter={isSupporter}
                 globalPoints={globalPoints}
               />

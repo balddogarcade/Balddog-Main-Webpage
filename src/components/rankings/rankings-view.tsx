@@ -40,6 +40,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 import type { CatalogGameSummary } from "@/types/game";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { getSupporterUsernames } from "@/lib/supporters";
+import { fetchClanTagsForUsers } from "@/lib/clan-tags";
 import {
   buildRankingsUrl,
   resolveRankingsGameId,
@@ -58,10 +59,12 @@ interface GlobalLeaderRow {
   total_1cc: number;
   is_following?: boolean;
   is_supporter?: boolean;
+  clan_tag?: string | null;
 }
 
 type GameLeaderRow = LeaderboardReplayRow & {
   is_following?: boolean;
+  clan_tag?: string | null;
 };
 
 const EMPTY_FOLLOWING_IDS = new Set<string>();
@@ -240,9 +243,16 @@ export function RankingsView({
           if (error) throw error;
           if (active && Array.isArray(data)) {
             const rows = data as GlobalLeaderRow[];
-            const supporters = await getSupporterUsernames(rows.map((r) => r.username));
+            const [supporters, clanTags] = await Promise.all([
+              getSupporterUsernames(rows.map((r) => r.username)),
+              fetchClanTagsForUsers(supabase, rows.map((r) => r.user_id)),
+            ]);
             setGlobalRows(
-              rows.map((r) => ({ ...r, is_supporter: supporters.has(r.username) }))
+              rows.map((r) => ({
+                ...r,
+                is_supporter: supporters.has(r.username),
+                clan_tag: clanTags.get(r.user_id) ?? null,
+              }))
             );
           }
         } else if (selectedGameId) {
@@ -442,7 +452,7 @@ export function RankingsView({
                       href={localizePath(`/u/${encodeURIComponent(row.username)}`, locale)}
                       className="text-pure-white font-bold hover:text-arcade-magenta truncate"
                     >
-                      @<UsernameWithBadge username={row.username} isSupporter={row.is_supporter} globalPoints={row.global_points} />
+                      @<UsernameWithBadge username={row.username} clanTag={row.clan_tag} isSupporter={row.is_supporter} globalPoints={row.global_points} />
                     </Link>
                     <span className="hidden sm:inline-block px-2 py-0.5 bg-obsidian border border-charcoal text-[10px] uppercase text-silver-gray">
                       {rank.title}
