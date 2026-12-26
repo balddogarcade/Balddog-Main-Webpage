@@ -14,9 +14,10 @@ import {
 
 interface HomeLiveSectionsProps {
   initialStats: PublicArcadeStats | null;
+  gameSlugs?: string[];
 }
 
-export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
+export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsProps) {
   const { locale } = useTranslation();
   const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
   const [isLoadingStats, setIsLoadingStats] = React.useState(!initialStats);
@@ -67,7 +68,11 @@ export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
 
   return (
     <>
-      <Hero stats={stats?.summary ?? null} isLoadingStats={isLoadingStats} />
+      <Hero
+        stats={stats?.summary ?? null}
+        isLoadingStats={isLoadingStats}
+        gameSlugs={gameSlugs}
+      />
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 pt-8 sm:pt-10">
         <ArcadePulseBento
           locale={locale}
