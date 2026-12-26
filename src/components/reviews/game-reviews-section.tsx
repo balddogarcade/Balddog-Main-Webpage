@@ -49,6 +49,11 @@ export function GameReviewsSection({
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const userId = user?.id;
+  const myExistingReview = React.useMemo(
+    () => (userId ? reviews.find((r) => r.user_id === userId) ?? null : null),
+    [reviews, userId]
+  );
+
   const load = React.useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
@@ -108,8 +113,11 @@ export function GameReviewsSection({
       return;
     }
     setFormOpen(false);
-    setComment("");
-    setFeedback(isEn ? "Review saved!" : "¡Reseña publicada!");
+    setFeedback(
+      myExistingReview
+        ? isEn ? "Review updated!" : "¡Reseña actualizada!"
+        : isEn ? "Review saved!" : "¡Reseña publicada!"
+    );
     await load();
   };
 
@@ -187,12 +195,32 @@ export function GameReviewsSection({
         <button
           type="button"
           onClick={() => {
-            if (!user) openAuthModal("login", `review_${gameId}`);
-            else setFormOpen((p) => !p);
+            if (!user) {
+              openAuthModal("login", `review_${gameId}`);
+              return;
+            }
+            if (!formOpen) {
+              if (myExistingReview) {
+                setGameplay(myExistingReview.gameplay);
+                setArtSound(myExistingReview.art_sound);
+                setDifficulty1cc(myExistingReview.difficulty_1cc);
+                setAddiction(myExistingReview.addiction);
+                setComment(myExistingReview.comment ?? "");
+              } else {
+                setGameplay(4);
+                setArtSound(4);
+                setDifficulty1cc(3);
+                setAddiction(4);
+                setComment("");
+              }
+            }
+            setFormOpen((p) => !p);
           }}
           className="px-3 py-1 bg-obsidian border border-steel hover:border-arcade-amber text-xs font-mono text-arcade-amber uppercase rounded-none cursor-pointer"
         >
-          {t.writeReview}
+          {myExistingReview
+            ? isEn ? "Edit my review" : "Editar mi reseña"
+            : t.writeReview}
         </button>
       </div>
 
