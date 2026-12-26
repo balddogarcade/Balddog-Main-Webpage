@@ -54,9 +54,11 @@ export function ArcadePointsBadge({
 export function LedgerRow({
   item,
   locale = "es",
+  onInspectTrace,
 }: {
   item: LedgerHistoryItem;
   locale?: "es" | "en";
+  onInspectTrace?: (txGroupId: string) => void;
 }) {
   const isPositive = item.delta > 0;
   const isBurn = !isPositive && item.entry_type !== "bounty_lock";
@@ -100,8 +102,20 @@ export function LedgerRow({
           <div className="font-display text-xs sm:text-sm font-bold text-pure-white truncate">
             {getLedgerEntryLabel(item.entry_type, locale)}
           </div>
-          <div className="font-mono text-[10px] text-muted-gray truncate">
-            {dateLabel} · tx:{item.tx_group_id.slice(0, 8)}
+          <div className="font-mono text-[10px] text-muted-gray truncate flex items-center gap-1.5">
+            <span>{dateLabel} · {item.source_type}</span>
+            {onInspectTrace ? (
+              <button
+                type="button"
+                onClick={() => onInspectTrace(item.tx_group_id)}
+                className="text-arcade-cyan hover:text-pure-white underline decoration-dotted cursor-pointer"
+                title={item.tx_group_id}
+              >
+                tx:{item.tx_group_id.slice(0, 8)}
+              </button>
+            ) : (
+              <span>tx:{item.tx_group_id.slice(0, 8)}</span>
+            )}
           </div>
         </div>
       </div>

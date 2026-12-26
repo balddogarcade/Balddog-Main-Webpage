@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Coins, Flame, Lock, Loader2, TrendingUp } from "lucide-react";
+import { Coins, Download, Flame, Lock, Loader2, Search, TrendingUp, X } from "lucide-react";
 import { ArcadePointsBadge, LedgerRow } from "@/components/ui/arcade-points";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { getExpansionDictionary } from "@/i18n/expansion";
@@ -25,11 +25,70 @@ export function MyPointsTab({
   userId: string;
   locale?: Locale;
 }) {
+  const isEn = locale === "en";
   const t = getExpansionDictionary(locale).arcadePoints;
   const [balance, setBalance] = React.useState<UserPointBalance>(() => emptyBalance(userId));
   const [history, setHistory] = React.useState<LedgerHistoryItem[]>([]);
   const [filter, setFilter] = React.useState<LedgerHistoryFilter>("all");
   const [loading, setLoading] = React.useState(true);
+  const [traceTxId, setTraceTxId] = React.useState<string | null>(null);
+  const [traceRows, setTraceRows] = React.useState<Array<Record<string, unknown>>>([]);
+  const [traceLoading, setTraceLoading] = React.useState(false);
+
+  const handleInspectTrace = async (txGroupId: string) => {
+    setTraceTxId(txGroupId);
+    setTraceLoading(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data } = await supabase.rpc("trace_points_lifecycle", {
+        p_tx_group_id: txGroupId,
+      });
+      setTraceRows(Array.isArray(data) ? (data as Array<Record<string, unknown>>) : []);
+    } finally {
+      setTraceLoading(false);
+    }
+  };
+
+  const downloadBlob = (content: string, mime: string, filename: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportJson = () => {
+    downloadBlob(
+      JSON.stringify({ user_id: userId, balance, entries: history }, null, 2),
+      "application/json",
+      `balddog-ap-ledger-${new Date().toISOString().slice(0, 10)}.json`
+    );
+  };
+
+  const handleExportCsv = () => {
+    const header = "id,tx_group_id,entry_type,delta,balance_after,source_type,source_id,created_at";
+    const lines = history.map((h) =>
+      [
+        h.id,
+        h.tx_group_id,
+        h.entry_type,
+        h.delta,
+        h.balance_after ?? "",
+        h.source_type,
+        h.source_id ?? "",
+        h.created_at,
+      ]
+        .map((v) => `"${String(v).replaceAll('"', '""')}"`)
+        .join(",")
+    );
+    downloadBlob(
+      [header, ...lines].join("\n"),
+      "text/csv;charset=utf-8",
+      `balddog-ap-ledger-${new Date().toISOString().slice(0, 10)}.csv`
+    );
+  };
 
   React.useEffect(() => {
     let active = true;
@@ -120,22 +179,42 @@ export function MyPointsTab({
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
             {t.historyTitle}
           </h3>
-          <div className="inline-flex border border-charcoal bg-obsidian p-0.5 gap-0.5">
-            {filters.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={cn(
-                  "px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors rounded-none cursor-pointer",
-                  filter === f.id
-                    ? "bg-arcade-magenta text-pure-white font-bold"
-                    : "text-muted-gray hover:text-pure-white"
-                )}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex border border-charcoal bg-obsidian p-0.5 gap-0.5">
+              {filters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className={cn(
+                    "px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors rounded-none cursor-pointer",
+                    filter === f.id
+                      ? "bg-arcade-magenta text-pure-white font-bold"
+                      : "text-muted-gray hover:text-pure-white"
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            {history.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleExportJson}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-carbon border border-charcoal hover:border-arcade-cyan font-mono text-[10px] uppercase text-silver-gray hover:text-pure-white rounded-none cursor-pointer"
+                >
+                  <Download className="h-3 w-3" /> JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-carbon border border-charcoal hover:border-arcade-amber font-mono text-[10px] uppercase text-silver-gray hover:text-pure-white rounded-none cursor-pointer"
+                >
+                  <Download className="h-3 w-3" /> CSV
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -150,11 +229,53 @@ export function MyPointsTab({
         ) : (
           <div className="space-y-2">
             {history.map((item) => (
-              <LedgerRow key={item.id} item={item} locale={locale} />
+              <LedgerRow
+                key={item.id}
+                item={item}
+                locale={locale}
+                onInspectTrace={(tx) => void handleInspectTrace(tx)}
+              />
             ))}
           </div>
         )}
       </div>
+
+      {traceTxId && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-obsidian/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? "Ledger Trace" : "Trazabilidad del Ledger"}
+        >
+          <div className="w-full max-w-lg bg-carbon border border-arcade-cyan/60 p-5 space-y-3 rounded-none">
+            <div className="flex items-start justify-between gap-2 border-b border-charcoal pb-2">
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-arcade-cyan font-bold">
+                  <Search className="h-3 w-3" />
+                  {isEn ? "DOUBLE-ENTRY LIFECYCLE TRACE" : "TRAZABILIDAD PARTIDA DOBLE"}
+                </span>
+                <p className="font-mono text-[11px] text-silver-gray truncate mt-0.5">{traceTxId}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTraceTxId(null)}
+                className="text-muted-gray hover:text-pure-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {traceLoading ? (
+              <div className="py-8 flex justify-center">
+                <Loader2 className="h-5 w-5 animate-spin text-arcade-cyan" />
+              </div>
+            ) : (
+              <pre className="max-h-72 overflow-auto bg-obsidian border border-charcoal p-3 text-[11px] font-mono text-silver-gray">
+                {JSON.stringify(traceRows, null, 2)}
+              </pre>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
