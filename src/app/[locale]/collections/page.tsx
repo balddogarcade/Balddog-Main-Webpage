@@ -15,15 +15,20 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const isEn = locale === "en";
+  const title = isEn ? "Collections" : "Colecciones";
+  const description = isEn
+    ? "Curated official and community arcade game collections."
+    : "Listas curadas oficiales y de la comunidad arcade.";
+  const ogImage = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Official & community curated lists" : "Listas oficiales y comunitarias")}&tag=BALD.DOG%2FCOLLECTIONS`;
   return {
-    title: isEn ? "Collections" : "Colecciones",
-    description: isEn
-      ? "Curated official and community arcade game collections."
-      : "Listas curadas oficiales y de la comunidad arcade.",
+    title,
+    description,
     alternates: {
       canonical: `/${locale}/collections/`,
       languages: { es: "/es/collections/", en: "/en/collections/", "x-default": "/es/collections/" },
     },
+    openGraph: { title, description, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

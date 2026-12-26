@@ -15,15 +15,20 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const isEn = locale === "en";
+  const title = isEn ? "Mecha Clans" : "Clanes Mecha";
+  const description = isEn
+    ? "Browse 50-member arcade guilds represented by evolving Voxel-Bot Mechas."
+    : "Explora los clanes arcade de hasta 50 miembros representados por su Mecha Voxel-Bot.";
+  const ogImage = `https://bald.dog/api/og?type=clan&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "50-member Voxel-Bot guilds" : "Clanes Voxel-Bot · Máx. 50")}&tag=BALD.DOG%2FCLANS`;
   return {
-    title: isEn ? "Mecha Clans" : "Clanes Mecha",
-    description: isEn
-      ? "Browse 50-member arcade guilds represented by evolving Voxel-Bot Mechas."
-      : "Explora los clanes arcade de hasta 50 miembros representados por su Mecha Voxel-Bot.",
+    title,
+    description,
     alternates: {
       canonical: `/${locale}/clans/`,
       languages: { es: "/es/clans/", en: "/en/clans/", "x-default": "/es/clans/" },
     },
+    openGraph: { title, description, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 
