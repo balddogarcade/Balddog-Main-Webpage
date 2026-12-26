@@ -25,13 +25,13 @@
       "name": "Pulso del Arcade",
       "short_name": "Pulso",
       "description": "Actividad en vivo, récords 1CC, bounties y clanes",
-      "url": "/es/pulse/"
+      "url": "/pulse/"
     },
     {
       "name": "Juego de la Semana",
       "short_name": "GOTW",
       "description": "Ranking y votación semanal del GOTW",
-      "url": "/es/gotw/"
+      "url": "/gotw/"
     }
   ]
 }
