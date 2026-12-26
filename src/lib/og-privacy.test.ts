@@ -26,4 +26,18 @@ describe("OG profile privacy guard (u-handler)", () => {
       assert.ok(src.includes("summary_large_image"), `Missing summary_large_image twitter card on /${route}`);
     }
   });
+
+  it("uses dedicated pulse and collections types and kickers in /api/og", () => {
+    const ogSrc = fs.readFileSync(path.join(process.cwd(), "functions", "api", "og.ts"), "utf8");
+    assert.ok(ogSrc.includes('pulse: { kicker: "ARCADE PULSE"'));
+    assert.ok(ogSrc.includes('collections: { kicker: "CURATED COLLECTIONS"'));
+
+    const pulsePage = fs.readFileSync(path.join(process.cwd(), "src", "app", "[locale]", "pulse", "page.tsx"), "utf8");
+    assert.ok(pulsePage.includes("type=pulse"), "/pulse should use type=pulse");
+    assert.ok(!pulsePage.includes("type=milestone"), "/pulse should not reuse type=milestone");
+
+    const collectionsPage = fs.readFileSync(path.join(process.cwd(), "src", "app", "[locale]", "collections", "page.tsx"), "utf8");
+    assert.ok(collectionsPage.includes("type=collections"), "/collections should use type=collections");
+    assert.ok(!collectionsPage.includes("type=milestone"), "/collections should not reuse type=milestone");
+  });
 });
