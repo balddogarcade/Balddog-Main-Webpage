@@ -49,6 +49,27 @@ import {
 } from "@/components/games/game-detail-parts";
 import { GameReviewsSection } from "@/components/reviews/game-reviews-section";
 import { Difficulty1ccBadge } from "@/components/games/difficulty-1cc-badge";
+import { BountyCard } from "@/components/bounties/bounty-card";
+
+const CreateBountyModal = dynamic(
+  () => import("@/components/bounties/create-bounty-modal").then((m) => m.CreateBountyModal),
+  { ssr: false }
+);
+
+const FundBountyModal = dynamic(
+  () => import("@/components/bounties/fund-bounty-modal").then((m) => m.FundBountyModal),
+  { ssr: false }
+);
+
+interface GameBountyRow {
+  id: string;
+  bounty_type: "dethrone_rank1" | "target_score";
+  target_score: number | null;
+  total_pot: number;
+  status: "active" | "settled" | "expired";
+  expires_at: string;
+  bounty_contributions?: Array<{ count?: number }> | null;
+}
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { trackModal, trackNavigation } from "@/lib/analytics";
 import { addBreadcrumb } from "@/lib/diagnostics";
@@ -65,6 +86,26 @@ export function GameDetailView({ game }: { game: PublicGame }) {
     React.useState<LatestReplayItem | null>(null);
   const [difficultyScore, setDifficultyScore] = React.useState<number | null>(null);
   const [bountyMsg, setBountyMsg] = React.useState<string | null>(null);
+  const [gameBounties, setGameBounties] = React.useState<GameBountyRow[]>([]);
+  const [createBountyOpen, setCreateBountyOpen] = React.useState(false);
+  const [fundingBounty, setFundingBounty] = React.useState<{
+    id: string;
+    currentPotAp: number;
+  } | null>(null);
+
+  const loadGameBounties = React.useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    const { data } = await supabase
+      .from("bounties")
+      .select("id, bounty_type, target_score, total_pot, status, expires_at, bounty_contributions(count)")
+      .eq("game_id", game.id)
+      .eq("status", "active")
+      .order("total_pot", { ascending: false })
+      .limit(6);
+    if (Array.isArray(data)) {
+      setGameBounties(data as unknown as GameBountyRow[]);
+    }
+  }, [game.id]);
 
   React.useEffect(() => {
     let active = true;
@@ -77,33 +118,22 @@ export function GameDetailView({ game }: { game: PublicGame }) {
       if (active && typeof est === "number") {
         setDifficultyScore(est);
       }
+      if (active) {
+        await loadGameBounties();
+      }
     });
     return () => {
       active = false;
     };
-  }, [game.id]);
+  }, [game.id, loadGameBounties]);
 
-  const handleQuickCreateBounty = async () => {
+  const handleOpenCreateBounty = () => {
     if (!user) {
       openAuthModal("login", `create_bounty_${game.slug}`);
       return;
     }
     setBountyMsg(null);
-    const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.rpc("create_bounty", {
-      p_game_id: game.id,
-      p_bounty_type: "dethrone_rank1",
-      p_target_score: null,
-      p_amount_ap: 50,
-      p_duration_days: 14,
-    });
-    setBountyMsg(
-      error
-        ? error.message.includes("INSUFFICIENT_AP")
-          ? locale === "en" ? "You need 50 AP to post a bounty." : "Necesitas 50 AP para crear un bounty."
-          : error.message
-        : locale === "en" ? "Bounty created (50 AP locked in escrow)!" : "¡Bounty creado (50 AP en escrow)!"
-    );
+    setCreateBountyOpen(true);
   };
 
   const canPlayInBrowser = Boolean(game.ipfs_cid && game.rom_filename);
@@ -211,14 +241,83 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           </div>
           <button
             type="button"
-            onClick={() => void handleQuickCreateBounty()}
+            onClick={handleOpenCreateBounty}
             className="px-3 py-1.5 bg-arcade-magenta text-pure-white font-display text-xs font-bold uppercase tracking-wider hover:opacity-90 rounded-none cursor-pointer"
           >
-            {locale === "en" ? "Post Bounty (50 AP)" : "Crear Bounty (50 AP)"}
+            {locale === "en" ? "Create Bounty" : "Crear Bounty"}
           </button>
         </div>
+
+        {gameBounties.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+              {locale === "en" ? `Active Bounties (${gameBounties.length})` : `Bounties Activos (${gameBounties.length})`}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {gameBounties.map((b) => (
+                <BountyCard
+                  key={b.id}
+                  gameTitle={game.title}
+                  bountyType={b.bounty_type}
+                  targetScore={b.target_score}
+                  totalPotAp={Number(b.total_pot)}
+                  contributorsCount={Math.max(1, Number(b.bounty_contributions?.[0]?.count ?? 1))}
+                  expiresLabel={new Date(b.expires_at).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
+                  status={b.status}
+                  locale={locale}
+                  onFund={() => {
+                    if (!user) {
+                      openAuthModal("login", `fund_bounty_${b.id}`);
+                      return;
+                    }
+                    setFundingBounty({ id: b.id, currentPotAp: Number(b.total_pot) });
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         <GameReviewsSection gameId={game.id} locale={locale} />
       </main>
+
+      {createBountyOpen && (
+        <CreateBountyModal
+          isOpen={createBountyOpen}
+          onClose={() => setCreateBountyOpen(false)}
+          gameId={game.id}
+          gameTitle={game.title}
+          gameSlug={game.slug}
+          locale={locale}
+          onCreated={(_id, amountAp) => {
+            setBountyMsg(
+              locale === "en"
+                ? `Bounty created (${amountAp} AP locked in escrow)!`
+                : `¡Bounty creado (${amountAp} AP en escrow)!`
+            );
+            void loadGameBounties();
+          }}
+        />
+      )}
+
+      {fundingBounty && (
+        <FundBountyModal
+          isOpen={Boolean(fundingBounty)}
+          onClose={() => setFundingBounty(null)}
+          bountyId={fundingBounty.id}
+          gameTitle={game.title}
+          currentPotAp={fundingBounty.currentPotAp}
+          locale={locale}
+          onFunded={(addedAp) => {
+            setBountyMsg(
+              locale === "en"
+                ? `Added +${addedAp} AP to bounty pot!`
+                : `¡Aportaste +${addedAp} AP al pozo!`
+            );
+            void loadGameBounties();
+          }}
+        />
+      )}
 
       <CreateRoomModal
         open={createRoomOpen}
