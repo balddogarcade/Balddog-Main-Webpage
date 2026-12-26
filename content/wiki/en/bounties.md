@@ -24,4 +24,6 @@ Other players can **chip into the pot** (*crowdfunding*) to raise the stakes.
 - When a verified 1CC clears the objective:
   - The winner receives **`95%` of the pot**.
   - The remaining **`5%` is burned** permanently (`burn_bounty_fee`).
+- **Anti-abuse:** Bounty creators can **never claim their own bounty**, and *Dethrone `#1`* bounties require strictly beating **another player's** prior record.
 - If a bounty expires unclaimed, **`100%`** is refunded automatically to every contributor.
+- Every card includes a **WANTED PNG** share card download button.

@@ -22,3 +22,5 @@ All cosmetics are purely visual and displayed on your public profile `/u/usernam
 
 - **Free milestones (`0 AP`):** e.g., winning GOTW or reaching 10× verified 1CCs.
 - **AP burn store:** Redeemed by burning **Arcade Points** earned by playing (`burn_cosmetic`).
+- Filter by slot (*Frames*, *Titles*, *Banners*, *Themes*), equip, and **remove** any cosmetic anytime from your profile's *Cosmetics* tab.
+- Frames, banners, and titles render visually on both mobile and desktop in your public profile, where you can also download your **PNG Card** anytime.

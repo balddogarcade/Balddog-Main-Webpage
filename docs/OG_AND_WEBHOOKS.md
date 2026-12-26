@@ -2,8 +2,9 @@
 
 ## 1. Edge OG Endpoint (`GET /api/og`)
 
-Implemented in [`functions/api/og.ts`](../functions/api/og.ts) backed by the zero-dependency pure-JS RFC 2083 PNG encoder [`functions/_lib/og-png.ts`](../functions/_lib/og-png.ts):
+Implemented in [`functions/api/og.ts`](../functions/api/og.ts) backed by the zero-dependency pure-JS RFC 2083 PNG encoder [`functions/_lib/og-png.ts`](../functions/_lib/og-png.ts) with an embedded **`5×7` pixel-arcade bitmap font** (rendering `kicker`, `title`, `subtitle`, `metric`, and `tag`):
 - Returns **`Content-Type: image/png`** (`600×315`, valid `89 50 4E 47 0D 0A 1A 0A` signature, `IEND` chunk) compatible with X/Twitter, Discord, and WhatsApp.
+- Wired into `functions/_lib/clan-handler.ts` (`type=clan`), `functions/_lib/u-handler.ts` (`type=milestone`), and `functions/_lib/replays-handler.ts` (`type=record`). `functions/_lib/og-meta.ts` emits `og:image:type="image/png"`.
 - Cached at the edge (`Cache-Control: public, max-age=3600, s-maxage=86400`, `X-Content-Type-Options: nosniff`) with `302` fallback to `https://bald.dog/images/og-default.png`.
 - Note: handler implements `GET` (not `HEAD`).
 
@@ -13,7 +14,7 @@ Implemented in [`functions/api/og.ts`](../functions/api/og.ts) backed by the zer
 
 Supported `type` values: `record` (`#FF8A00`), `bounty` (`#FF2A85`), `clan` (`#06B6D4`), `gotw` (`#FF8A00`), `milestone` (`#FAFAFA`).
 
-For client-side downloads, [`src/lib/share-card-png.ts`](../src/lib/share-card-png.ts) renders a `1200×630` Canvas PNG (`downloadShareCardPng({ kicker, title, subtitle, metric, accentColor, filename })`).
+For client-side downloads, [`src/lib/share-card-png.ts`](../src/lib/share-card-png.ts) renders a `1200×630` Canvas PNG (`downloadShareCardPng({ kicker, title, subtitle, metric, accentColor, filename })`) wired into **Post-Match**, **Public Profile** (always visible), **Clan Detail** (*Mecha Card PNG*), and **BountyCard** (*WANTED PNG*).
 
 ## 2. Community Event Webhook API (`POST /api/community-event`)
 

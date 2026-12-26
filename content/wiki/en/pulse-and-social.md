@@ -12,7 +12,7 @@ icon: "radio-tower"
 
 ## Arcade Pulse (Bento Grid)
 
-A single compact dashboard combining **live 1P/1CC players**, latest **verified records**, **hot bounties**, **recent medals & ranks**, **new catalog games**, and **new clans**.
+A single compact dashboard combining live salon activity (with **game pixel icons & covers**): **live 1P/1CC players**, latest **verified records**, **hot bounties**, **recent medals**, **recent plays**, **most downloaded**, **new catalog games**, and **new players** with avatars. Filter between *Global*, *Following*, and *Clan* (including the live Presence list).
 
 ## Notification Bell
 

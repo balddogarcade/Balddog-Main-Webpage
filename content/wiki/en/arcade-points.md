@@ -25,7 +25,8 @@ icon: "money-stack"
 ## How to Earn Arcade Points
 
 - **Verified 1CC records:** `#1` (`100 AP`), Podium `#2–#3` (`65 AP`), Top 10 `#4–#10` (`40 AP`), `#11+` (`25 AP`).
-- **Arcade Missions:** Automated daily (`10–20 AP`) and weekly (`25–40 AP`) rotation, including viral link sharing bonuses (`?ref=username`).
+- **Arcade Missions:** Automated daily (`10–20 AP`) and weekly (`25–40 AP`) rotation backed by real action tracking (share, Roulette spin, 3+ min session).
+- **Viral referrals (`?ref=username`):** **`+10 AP`** per unique daily visit (cap `5/day`, no self-referrals) plus a one-time **`+25 AP`** bonus when your referred friend logs their first 1CC run.
 - **Weekly Streak:** Escalating rewards from `20 AP` up to `100 AP` per active ISO week.
 - **Game of the Week (GOTW):** `#1` (`300 AP`), `#2` (`175 AP`), `#3` (`100 AP`), plus participation bonus (`25 AP`).
 
@@ -49,3 +50,5 @@ icon: "money-stack"
 ## Double-Entry Auditability (Ledger)
 
 Every movement is stored in an immutable, **append-only double-entry ledger (`points_ledger`)**. No entry can ever be edited or deleted, keeping the full lifecycle auditable for future on-chain redemption.
+
+From your profile's **Arcade Points** tab you can inspect any transaction's double-entry trace (`tx_group_id`) and **export your history as JSON or CSV**. A nightly automated job also verifies ledger invariants (`verify_ledger_invariants()`).

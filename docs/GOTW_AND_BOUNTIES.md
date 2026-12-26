@@ -16,7 +16,10 @@
 - **Types:** `dethrone_rank1` (beat #1 verified 1CC) and `target_score` (reach explicit 1CC target).
 - **Minimum creation pot:** `50 AP` locked in `escrow_bounty` (`CreateBountyModal`, duration `7 / 14 / 30` days).
 - **Crowdfunding contributions:** Minimum `25 AP` via `FundBountyModal` (`fund_bounty` RPC).
+- **Anti-abuse guards (`settle_matching_bounties`):**
+  - Bounty creators can **never** self-claim their own bounty (`creator_id <> p_winner_id`).
+  - `dethrone_rank1` requires strictly beating **another player's** prior `#1` score (self-improvement does not trigger settlement).
 - **Settlement conservation:** Winner receives `floor(pot * 0.95)`; remaining `ceil(pot * 0.05)` is burned into `burn_bounty_fee`.
 - **Auto-expiry refund:** Expired bounties with no winner refund `100%` back to every contributor (`expire_overdue_bounties`).
-- **UI surfaces:** `BountiesTab` shows real contributor counts (`bounty_contributions(count)`) and `active`/`settled`/`expired` status tabs; `GameDetailView` lists active bounties for the game and opens lazy-loaded `CreateBountyModal` / `FundBountyModal`.
-- **Discord webhook:** Announcements posted in **English** to `#🎯community-bounties` (`DISCORD_BOUNTIES_WEBHOOK_URL`) via JWT-verified `POST /api/community-event`.
+- **UI surfaces:** `BountiesTab` shows real contributor counts (`bounty_contributions(count)`) and `active`/`settled`/`expired` status tabs; `BountyCard` includes a **WANTED PNG** share card download button; `GameDetailView` lists active bounties for the game and opens lazy-loaded `CreateBountyModal` / `FundBountyModal`.
+- **Discord webhook:** Announcements posted in **English** to `#🎯community-bounties` (`DISCORD_BOUNTIES_WEBHOOK_URL`) via JWT-verified `POST /api/community-event`. `bounty_settled` fires **only** when `fetchRecentlySettledBounties()` confirms ≥1 real settlement.

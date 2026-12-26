@@ -29,6 +29,9 @@ El Mecha sube de clase automáticamente con el **poder acumulado** que generan s
 ## Reglas Clave
 
 - Máximo **50 miembros** por clan y 1 clan por jugador.
-- **`[TAG]` único** de `2–4` caracteres alfanuméricos en mayúsculas.
+- **`[TAG]` único** de `2–4` caracteres alfanuméricos en mayúsculas (mostrado en rankings, replays, pulso y perfil).
+- **Política de ingreso configurable:** *Abierto* (cualquiera entra) o *Por aprobación* (requiere solicitud revisada por líder/oficiales).
+- **Roles:** Líder, Oficiales (promovibles/degradables desde la ficha del clan) y Miembros.
 - Fundar un clan quema **`100 AP`**; cambiar nombre o `[TAG]` quema **`75 AP`**.
-- Si un líder permanece **30 días inactivo**, el liderazgo pasa automáticamente al oficial o miembro activo más antiguo.
+- Jugar o registrar actividad semanal mantiene activa la **actividad del líder**; si permanece **30 días sin actividad**, el liderazgo pasa automáticamente al oficial o miembro activo más antiguo.
+- Desde la ficha del clan puedes descargar la **Tarjeta Mecha en PNG**.

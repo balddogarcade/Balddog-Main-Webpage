@@ -29,6 +29,9 @@ Your Mecha evolves automatically using **accumulated power** earned by members *
 ## Key Rules
 
 - Up to **50 members** per clan and 1 clan per player.
-- **Unique `[TAG]`** of `2–4` uppercase alphanumeric characters.
+- **Unique `[TAG]`** of `2–4` uppercase alphanumeric characters (shown across leaderboards, replays, pulse, and profiles).
+- **Configurable join policy:** *Open* (anyone can join) or *Approval required* (reviewed by leader/officers).
+- **Roles:** Leader, Officers (promoted/demoted from the clan page), and Members.
 - Founding a clan burns **`100 AP`**; renaming clan or `[TAG]` burns **`75 AP`**.
-- If a leader is inactive for **30 days**, leadership auto-transfers to the oldest active officer/member.
+- Playing or logging weekly activity keeps the **leader's activity timestamp** fresh; if inactive for **30 days**, leadership auto-transfers to the oldest active officer/member.
+- Download a **Mecha Card PNG** straight from any clan detail page.

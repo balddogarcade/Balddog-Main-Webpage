@@ -45,12 +45,16 @@
   - **#11+ Verified 1CC / Personal Best:** `25 AP`
 
 ### 3.2 Daily & Weekly Missions (Anti-Grind Cap)
-- **Daily mission:** `10–20 AP` each (3 deterministic daily missions).
+- **Daily mission:** `10–20 AP` each (3 deterministic daily missions). Real action tracking stored in `public.user_mission_events` (`share_link`, `roulette_spin`, `play_session_3min`) + `match_history.duration_seconds >= 180`.
 - **Weekly mission:** `25–40 AP` each (3 deterministic weekly missions).
-- **Viral share mission (hybrid):**
-  - Immediate share action (`Web Share` / copy link): **`+10 AP`** (max 1/day).
-  - Bonus on ≥1 unique visitor opening `?ref=<username>`: **`+25 AP`** (max 1/day per referrer-mission).
+- **Viral referrals (`?ref=<username>`):**
+  - Unique daily visit via `record_referral_visit()`: **`+10 AP`** to the referrer (anti-abuse cap: **5 rewarded visits / UTC day**, self-referrals blocked).
+  - First 1CC run by an attributed referred player (`user_referrals` via `claim_my_referral()` + `trg_high_scores_referral_1cc`): **`+25 AP`** one-time bonus + notification.
 - **Daily soft cap (missions + social):** **`120 AP / UTC day`**. Core competitive rewards (1CC, GOTW, Bounties) are exempt from this cap.
+
+### 3.2.1 Traceability & Automated Audit
+- `MyPointsTab` exposes clickable `tx_group_id` inspection (`ledger_trace_lifecycle`) showing the full double-entry rows, plus **Export JSON** and **Export CSV** buttons for user-auditable history.
+- `.github/workflows/bounties-expiry.yml` runs `verify_ledger_invariants()` daily at `02:00 UTC` and alerts `#⛔moderation` only if `ok != true`.
 
 ### 3.3 Weekly Streak (ISO Week `YYYY-Www`)
 - Minimum valid activity: **1 valid session (`>= 120 s`)**, **OR 1 verified 1CC score**, **OR 1 completed mission** during the ISO week.

@@ -24,4 +24,6 @@ Otros jugadores pueden **aportar al pozo** (*crowdfunding*) para volver el reto 
 - Al verificarse un 1CC que cumple el reto:
   - El ganador recibe el **`95%` del pozo**.
   - El **`5%` restante se quema** permanentemente (`burn_bounty_fee`).
+- **Anti-abuso:** El creador de un bounty **nunca puede cobrar su propio bounty**, y los retos de *Destronar `#1`* exigen superar el récord previo de **otro jugador distinto**.
 - Si el bounty expira sin ganador, el **`100%`** se reembolsa automáticamente a cada aportante.
+- Cada tarjeta incluye un botón para descargar un **cartel WANTED en PNG** listo para compartir.

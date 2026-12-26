@@ -12,7 +12,7 @@ icon: "radio-tower"
 
 ## Pulso del Arcade (Bento Grid)
 
-Reúne en un solo tablero compacto la actividad viva del salón: jugadores **en vivo (1P/1CC)**, últimos **récords verificados**, **bounties calientes**, **medallas/rangos recientes**, **nuevos juegos** y **nuevos clanes**.
+Reúne en un solo tablero compacto la actividad viva del salón (con **iconos y miniaturas de juegos**): jugadores **en vivo (1P/1CC)**, últimos **récords verificados**, **bounties calientes**, **medallas recientes**, **últimas partidas jugadas**, **más descargados**, **nuevos juegos** y **nuevos jugadores** con avatares. Puedes filtrar entre *Global*, *Siguiendo* y *Clan* (incluida la lista de jugadores en vivo).
 
 ## Campana de Notificaciones
 
