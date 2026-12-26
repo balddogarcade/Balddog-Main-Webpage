@@ -23,6 +23,9 @@ const ReplayPlayerModal = dynamic(
 import { ReplaysTab } from "@/components/rankings/replays-tab";
 import { FollowButton } from "@/components/social/follow-button";
 import { trackFilter, trackModal, trackShare } from "@/lib/analytics";
+import { trackMissionEvent } from "@/lib/mission-events";
+import { buildShareUrlWithRef } from "@/lib/share-url";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
 import { getArcadeRank, getGlobalPointsByUsernames } from "@/lib/arcade-profile";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { recordNonFatal } from "@/lib/diagnostics";
@@ -77,7 +80,8 @@ export function RankingsView({
   initialTab?: RankingsTab;
 }) {
   const { locale, t } = useTranslation();
-  const { user } = useAuth();
+  const { user, profile: myProfile } = useAuth();
+  const myUsername = myProfile?.username ?? null;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -172,7 +176,8 @@ export function RankingsView({
   const supabaseUrl = React.useMemo(() => getSupabaseConfig().url, []);
 
   const handleShareReplay = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const rawUrl = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const url = buildShareUrlWithRef(rawUrl, myUsername);
     const text = t.home.latestReplays.shareTextTemplate
       .replace("{username}", item.username)
       .replace("{game}", item.game_title)
@@ -180,18 +185,15 @@ export function RankingsView({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
+        if (myUsername) trackMissionEvent("share_link", { source: "rankings_replay" });
         return;
       } catch {
         // Fallback to clipboard
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedReplayId(item.id);
-      setTimeout(() => setCopiedReplayId((prev) => (prev === item.id ? null : prev)), 2000);
-    } catch {
-      // Ignore clipboard errors
-    }
+    await copyShareUrlWithTracking(rawUrl, myUsername, "rankings_replay");
+    setCopiedReplayId(item.id);
+    setTimeout(() => setCopiedReplayId((prev) => (prev === item.id ? null : prev)), 2000);
   };
 
   React.useEffect(() => {
