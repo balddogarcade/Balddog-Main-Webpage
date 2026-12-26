@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ArcadeRankProgress } from "@/components/ui/arcade-rank-progress";
+import { StreakBadge } from "@/components/ui/streak-badge";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const ReplayPlayerModal = dynamic(
   () =>
@@ -68,6 +70,44 @@ export function PublicProfileView({
   const [followersCount, setFollowersCount] = React.useState(profile.followers_count);
   const [recordsMode, setRecordsMode] = React.useState<"card" | "row">("card");
   const [recordsPage, setRecordsPage] = React.useState(1);
+  const [extras, setExtras] = React.useState<{
+    clan?: { tag: string; name: string; slug: string } | null;
+    equipped_cosmetics?: Array<{
+      id: string;
+      slot: "avatar_frame" | "profile_title" | "profile_banner" | "profile_theme";
+      label_es: string;
+      label_en: string;
+      css_token?: string | null;
+    }>;
+    streak?: { current_weeks: number; best_weeks: number; last_active_iso_week?: string | null };
+    collections?: Array<{ id: string; slug: string; title: string; description: string }>;
+    gotw_medals?: Array<{ week_id: string; rank: number; medal_id: string }>;
+    bounties_won?: number;
+  } | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .rpc("get_public_profile_extras", { p_username: profile.username })
+      .then(({ data }) => {
+        if (active && data && typeof data === "object") {
+          setExtras(data as typeof extras);
+        }
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, [profile.username]);
+
+  const equippedTitle = extras?.equipped_cosmetics?.find((c) => c.slot === "profile_title");
+  const equippedFrame = extras?.equipped_cosmetics?.find((c) => c.slot === "avatar_frame");
+  const equippedBanner = extras?.equipped_cosmetics?.find((c) => c.slot === "profile_banner");
+  const equippedTheme = extras?.equipped_cosmetics?.find((c) => c.slot === "profile_theme");
+  const themeAccent = equippedTheme?.css_token || undefined;
 
   const recordsSectionRef = React.useRef<HTMLElement | null>(null);
 
@@ -167,7 +207,10 @@ export function PublicProfileView({
     isSupporter ?? (profile as { is_supporter?: boolean }).is_supporter;
 
   return (
-    <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
+    <div
+      className="min-h-screen flex flex-col bg-obsidian text-pure-white"
+      style={themeAccent ? ({ ["--profile-accent" as string]: themeAccent } as React.CSSProperties) : undefined}
+    >
       {/* Barra superior obligatoria según AGENTS.md */}
       <div className="border-b border-charcoal bg-pure-black">
         <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
@@ -194,7 +237,13 @@ export function PublicProfileView({
 
       <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
         {/* Hero unificado con portada WebP compartida */}
-        <section className="border border-charcoal bg-carbon rounded-none">
+        <section
+          className={cn(
+            "border bg-carbon rounded-none",
+            equippedFrame ? "border-arcade-amber/70" : "border-charcoal"
+          )}
+          style={themeAccent ? { borderTopColor: themeAccent, borderTopWidth: 2 } : undefined}
+        >
           <ProfileCoverBanner
             username={profile.username}
             copied={copiedProfile}
@@ -213,6 +262,35 @@ export function PublicProfileView({
               setFollowersCount((c) => Math.max(0, c + (isNowFollowing ? 1 : -1)))
             }
           />
+          {(equippedTitle || equippedBanner || extras?.clan || (extras?.streak?.current_weeks ?? 0) > 0) && (
+            <div className="px-4 sm:px-5 py-2.5 border-t border-charcoal bg-obsidian/70 flex flex-wrap items-center gap-2.5">
+              {extras?.clan && (
+                <Link
+                  href={localizePath(`/clan/${encodeURIComponent(extras.clan.slug)}`, locale)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-arcade-cyan/50 hover:border-arcade-cyan font-mono text-[11px] font-bold text-arcade-cyan"
+                >
+                  [{extras.clan.tag}] {extras.clan.name}
+                </Link>
+              )}
+              {equippedTitle && (
+                <span className="px-2.5 py-1 bg-carbon border border-arcade-amber/50 font-mono text-[11px] font-bold text-arcade-amber uppercase">
+                  {locale === "en" ? equippedTitle.label_en : equippedTitle.label_es}
+                </span>
+              )}
+              {equippedBanner && (
+                <span className="px-2 py-1 bg-carbon border border-charcoal font-mono text-[10px] text-silver-gray uppercase">
+                  {locale === "en" ? equippedBanner.label_en : equippedBanner.label_es}
+                </span>
+              )}
+              {(extras?.streak?.current_weeks ?? 0) > 0 && (
+                <StreakBadge
+                  currentWeeks={extras?.streak?.current_weeks ?? 0}
+                  locale={locale}
+                  isSafeThisWeek
+                />
+              )}
+            </div>
+          )}
           {profile.is_private && (
             <div className="grid grid-cols-[44px_1fr] items-stretch divide-x divide-charcoal bg-obsidian">
               <div className="flex items-center justify-center bg-pure-black">
