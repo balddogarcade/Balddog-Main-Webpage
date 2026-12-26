@@ -123,6 +123,7 @@ export function MyProfileView() {
     avatarSeed?: string;
     countryCode?: string;
     isPrivate?: boolean;
+    showLivePresence?: boolean;
     socialLinks?: SocialLinks;
   }>({});
   const username = draft.username ?? profile?.username ?? "";
@@ -131,6 +132,9 @@ export function MyProfileView() {
     draft.avatarSeed ?? profile?.avatar_seed ?? profile?.username ?? "balddog";
   const countryCode = draft.countryCode ?? profile?.country_code ?? "";
   const isPrivate = draft.isPrivate ?? Boolean(profile?.is_private);
+  const showLivePresence = isPrivate
+    ? false
+    : (draft.showLivePresence ?? profile?.show_live_presence !== false);
   const socialLinks = draft.socialLinks ?? profile?.social_links ?? {};
   const [saving, setSaving] = React.useState(false);
   const [saveMsg, setSaveMsg] = React.useState<string | null>(null);
@@ -479,13 +483,15 @@ export function MyProfileView() {
         p_country_code: countryCode || null,
         p_is_private: isPrivate,
         p_social_links: cleanSocialLinks,
+        p_show_live_presence: showLivePresence,
       });
       if (error) throw error;
       addBreadcrumb(
         "profile",
-        `update_my_profile (private=${String(isPrivate)}, social=${Object.keys(cleanSocialLinks).length})`
+        `update_my_profile (private=${String(isPrivate)}, presence=${String(showLivePresence)}, social=${Object.keys(cleanSocialLinks).length})`
       );
       await refreshProfile();
+      setDraft({});
       setSaveMsg("Perfil actualizado correctamente.");
     } catch (err) {
       recordNonFatal(err, { area: "profile", action: "update_my_profile" });
@@ -829,16 +835,11 @@ export function MyProfileView() {
             <label className="flex items-start gap-3 bg-obsidian border border-charcoal p-3 cursor-pointer">
               <input
                 type="checkbox"
-                defaultChecked={(profile as { show_live_presence?: boolean } | null)?.show_live_presence !== false}
+                checked={showLivePresence}
                 disabled={isPrivate}
-                onChange={async (e) => {
-                  if (!user?.id) return;
-                  const supabase = getSupabaseBrowserClient();
-                  await supabase
-                    .from("profiles")
-                    .update({ show_live_presence: e.target.checked })
-                    .eq("id", user.id);
-                }}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, showLivePresence: e.target.checked }))
+                }
                 className="mt-1"
               />
               <div className="space-y-0.5">
