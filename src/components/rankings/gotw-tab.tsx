@@ -40,6 +40,28 @@ interface GotwLeaderboardEntry {
   projected_medal: string;
 }
 
+interface GotwHistoryPodiumEntry {
+  rank: number;
+  user_id: string;
+  username: string;
+  avatar_seed: string | null;
+  score: number;
+  reward_ap: number;
+  medal_id: string;
+}
+
+interface GotwHistoryWeek {
+  week_id: string;
+  iso_week: string;
+  starts_at: string;
+  ends_at: string;
+  game_slug: string;
+  game_title: string;
+  cover_url?: string | null;
+  url_icon?: string | null;
+  podium: GotwHistoryPodiumEntry[];
+}
+
 function getMedalIcon(medalId: string): { icon: string; colorClass: string; labelEs: string; labelEn: string } {
   switch (medalId) {
     case "gotw_gold":
@@ -72,6 +94,7 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
   const [myEntry, setMyEntry] = React.useState<GotwLeaderboardEntry | null>(null);
   const [totalPlayers, setTotalPlayers] = React.useState(0);
   const [myVote, setMyVote] = React.useState<string | null>(null);
+  const [history, setHistory] = React.useState<GotwHistoryWeek[]>([]);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const userId = user?.id;
@@ -110,7 +133,7 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
         game_title: g?.title || "Arcade",
       });
 
-      const [candRes, lbRes, voteRes] = await Promise.all([
+      const [candRes, lbRes, voteRes, histRes] = await Promise.all([
         supabase
           .from("gotw_candidates")
           .select("game_id, slot_kind, votes_count, games(title, slug, system, year, genre, cover_url)")
@@ -128,6 +151,7 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
               .eq("user_id", userId)
               .maybeSingle()
           : Promise.resolve({ data: null, error: null }),
+        supabase.rpc("get_gotw_history", { p_limit: 8 }),
       ]);
 
       if (candRes.error) {
@@ -150,6 +174,9 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
       }
 
       setMyVote(voteRes.data?.game_id ? String(voteRes.data.game_id) : null);
+      if (!histRes.error && Array.isArray(histRes.data)) {
+        setHistory(histRes.data as GotwHistoryWeek[]);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : isEn ? "Failed to load GOTW." : "Error al cargar GOTW.");
     } finally {
@@ -440,6 +467,100 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
           })()}
         </div>
       </div>
+
+      {/* Past GOTW Podiums / Hall of Fame */}
+      <section className="bg-carbon border border-charcoal p-5 space-y-4 rounded-none">
+        <div className="flex items-center justify-between gap-2 border-b border-charcoal pb-3 flex-wrap">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white flex items-center gap-2">
+            <Icon icon="game-icons:laurel-crown" className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
+            {isEn ? "Past GOTW Podiums" : "Semanas Anteriores · Salón de la Fama"}
+          </h3>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-gray tabular-nums">
+            {history.length} {isEn ? "closed weeks" : "semanas cerradas"}
+          </span>
+        </div>
+
+        {history.length === 0 ? (
+          <p className="text-xs text-muted-gray">
+            {isEn
+              ? "The first closed GOTW week will appear here with its Top 3 medal podium."
+              : "La primera semana GOTW cerrada aparecerá aquí con su podio Top 3 y medallas."}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {history.map((hw) => (
+              <article
+                key={hw.week_id}
+                className="bg-obsidian border border-charcoal p-3.5 space-y-3 rounded-none"
+              >
+                <div className="flex items-center gap-3">
+                  <GameImage
+                    src={hw.cover_url || ""}
+                    alt={hw.game_title}
+                    preferThumb
+                    loading="lazy"
+                    containerClassName="relative h-12 w-12 shrink-0 bg-pure-black border border-charcoal overflow-hidden"
+                    className="h-full w-full object-cover"
+                    fallbackText=""
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-mono text-[10px] uppercase text-arcade-amber">
+                      {hw.iso_week}
+                    </div>
+                    <Link
+                      href={localizePath(`/games/${encodeURIComponent(hw.game_slug)}`, locale)}
+                      className="block font-display text-sm font-bold text-pure-white hover:text-arcade-amber truncate"
+                    >
+                      {hw.game_title}
+                    </Link>
+                  </div>
+                </div>
+                {hw.podium.length === 0 ? (
+                  <p className="text-[11px] font-mono text-muted-gray">
+                    {isEn ? "No scores recorded." : "Sin puntajes registrados."}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {hw.podium.map((entry) => {
+                      const medal = getMedalIcon(entry.medal_id);
+                      return (
+                        <div
+                          key={`${hw.week_id}-${entry.user_id}`}
+                          className="flex items-center justify-between gap-2 px-2 py-1.5 bg-carbon border border-charcoal text-xs"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Icon
+                              icon={medal.icon}
+                              className={`h-4 w-4 shrink-0 ${medal.colorClass}`}
+                              aria-label={isEn ? medal.labelEn : medal.labelEs}
+                            />
+                            <Link
+                              href={localizePath(`/u/${encodeURIComponent(entry.username)}`, locale)}
+                              className="font-mono text-pure-white hover:text-arcade-amber truncate"
+                            >
+                              @{entry.username}
+                            </Link>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 font-mono text-[10px] tabular-nums">
+                            <span className="text-silver-gray">
+                              {Number(entry.score).toLocaleString(numLocale)}
+                            </span>
+                            {entry.reward_ap > 0 && (
+                              <span className="text-arcade-amber font-bold">
+                                +{entry.reward_ap} AP
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
