@@ -186,3 +186,18 @@ Actualizar también `.dev.vars` y `local.properties` (nunca commitearlos).
   - `POST /api/contact` (honeypot relleno) → `HTTP 200 {"ok":true,"skipped":true}`.
   - `POST /api/contact` (`Origin: https://evil.example`) → `HTTP 403 {"ok":false,"error":"forbidden_origin"}`.
 - **Calidad CI local:** `eslint` (`0` errores), `npm test` (`109/109`), `tsc --noEmit` (`0` errores), `next build` (`576/576` páginas estáticas).
+
+---
+
+## 10. Checklist Final de Producción
+
+- [x] Caché local de Wrangler limpia y verificada contra `Bald.dog.arcade@gmail.com's Account` (`07eb9bd90af35a7a0e9afb4b666e33b3`).
+- [x] Cloudflare Email Routing habilitado en `bald.dog` (`MX route1/2/3.mx.cloudflare.net`, `TXT SPF`, `cf2024-1._domainkey`).
+- [x] Registros DNS de Resend (`send.bald.dog`) verificados intactos sin colisiones.
+- [x] Destino `bald.dog.arcade@gmail.com` verificado (`verified`).
+- [x] Regla `hola@bald.dog` → `bald.dog.arcade@gmail.com` activa (`enabled: true`).
+- [x] Regla `catch_all` (`*@bald.dog`) → `bald.dog.arcade@gmail.com` activa (`enabled: true`).
+- [x] Secret `DISCORD_CONTACT_WEBHOOK_URL` cargado en Cloudflare Pages (`balddog-main-webpage`).
+- [x] `POST /api/contact` desplegado sin envío de correo y con todas las protecciones anti-spam.
+- [x] Modal `ContactModal` visible sobre *Reportar bug* en el footer en `/es/` y `/en/` con aviso directo `hola@bald.dog`, copia rápida, Turnstile y observabilidad Firebase sin PII.
+- [x] Documentación completa (`docs/EMAIL_ROUTING_AND_CONTACT.md`, `docs/CLOUDFLARE_AND_RELEASES.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`).
