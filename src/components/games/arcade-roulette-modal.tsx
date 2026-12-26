@@ -12,6 +12,7 @@ import {
   type RouletteCandidate,
 } from "@/lib/roulette-utils";
 import { Button } from "@/components/ui/button";
+import { trackMissionEvent } from "@/lib/mission-events";
 import { cn } from "@/lib/utils";
 
 export interface ArcadeRouletteModalProps {
@@ -49,6 +50,7 @@ export function ArcadeRouletteModal({
       const next = pickRandomRouletteGame(pool, picked?.slug ?? null);
       setPicked(next);
       setSpinning(false);
+      if (next) trackMissionEvent("roulette_spin", { game_slug: next.slug });
     }, 550);
   };
 
