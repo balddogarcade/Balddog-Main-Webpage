@@ -15,15 +15,20 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const isEn = locale === "en";
+  const title = isEn ? "Game of the Week (GOTW)" : "Juego de la Semana (GOTW)";
+  const description = isEn
+    ? "Compete in the self-managing Game of the Week and vote for next week's classic title on bald.dog ARCADE."
+    : "Participa en el Juego de la Semana autogestionado y vota por el próximo título clásico de bald.dog ARCADE.";
+  const ogImage = `https://bald.dog/api/og?type=gotw&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Weekly community vote & prizes" : "Votación y premios semanales")}&tag=BALD.DOG%2FGOTW`;
   return {
-    title: isEn ? "Game of the Week (GOTW)" : "Juego de la Semana (GOTW)",
-    description: isEn
-      ? "Compete in the self-managing Game of the Week and vote for next week's classic title on bald.dog ARCADE."
-      : "Participa en el Juego de la Semana autogestionado y vota por el próximo título clásico de bald.dog ARCADE.",
+    title,
+    description,
     alternates: {
       canonical: `/${locale}/gotw/`,
       languages: { es: "/es/gotw/", en: "/en/gotw/", "x-default": "/es/gotw/" },
     },
+    openGraph: { title, description, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

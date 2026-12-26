@@ -15,15 +15,20 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const isEn = locale === "en";
+  const title = "Bounties";
+  const description = isEn
+    ? "Browse community-funded Arcade Points (AP) bounties with automatic escrow and 5% deflationary burn."
+    : "Explora recompensas comunitarias en Arcade Points (AP) con escrow automático y quema deflacionaria del 5%.";
+  const ogImage = `https://bald.dog/api/og?type=bounty&title=${encodeURIComponent(isEn ? "Community Bounties" : "Bounties Comunitarios")}&subtitle=${encodeURIComponent(isEn ? "95% payout · 5% burned" : "95% premio · 5% quema")}&tag=BALD.DOG%2FBOUNTIES`;
   return {
-    title: isEn ? "Bounties" : "Bounties",
-    description: isEn
-      ? "Browse community-funded Arcade Points (AP) bounties with automatic escrow and 5% deflationary burn."
-      : "Explora recompensas comunitarias en Arcade Points (AP) con escrow automático y quema deflacionaria del 5%.",
+    title,
+    description,
     alternates: {
       canonical: `/${locale}/bounties/`,
       languages: { es: "/es/bounties/", en: "/en/bounties/", "x-default": "/es/bounties/" },
     },
+    openGraph: { title, description, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

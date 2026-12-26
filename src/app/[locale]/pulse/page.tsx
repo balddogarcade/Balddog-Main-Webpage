@@ -15,15 +15,20 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const isEn = locale === "en";
+  const title = isEn ? "Arcade Pulse" : "Pulso del Arcade";
+  const description = isEn
+    ? "Live 1CC records, bounties, new games, and community activity."
+    : "Actividad en vivo, récords 1CC, bounties, nuevos juegos y comunidad.";
+  const ogImage = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Live 1CC & community feed" : "Feed en vivo 1CC y comunidad")}&tag=BALD.DOG%2FPULSE`;
   return {
-    title: isEn ? "Arcade Pulse" : "Pulso del Arcade",
-    description: isEn
-      ? "Live 1CC records, bounties, new games, and community activity."
-      : "Actividad en vivo, récords 1CC, bounties, nuevos juegos y comunidad.",
+    title,
+    description,
     alternates: {
       canonical: `/${locale}/pulse/`,
       languages: { es: "/es/pulse/", en: "/en/pulse/", "x-default": "/es/pulse/" },
     },
+    openGraph: { title, description, images: [{ url: ogImage, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 
