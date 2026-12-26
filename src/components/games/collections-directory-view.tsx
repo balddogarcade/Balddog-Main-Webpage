@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import { ExternalLink, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Loader2, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
 import { GameImage } from "@/components/games/game-image";
 import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { useAuth } from "@/components/auth/auth-context";
@@ -18,6 +18,7 @@ interface CollectionRow {
   description: string;
   owner_id: string | null;
   is_official: boolean;
+  is_public: boolean;
   icon_name: string;
   collection_items?: Array<{ count?: number }> | null;
 }
@@ -38,7 +39,9 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
   ensureGameIconsRegistered();
   const isEn = locale === "en";
   const { user, openAuthModal } = useAuth();
+  const userId = user?.id;
   const [items, setItems] = React.useState<CollectionRow[]>([]);
+  const [filterTab, setFilterTab] = React.useState<"all" | "official" | "community" | "mine">("all");
   const [loading, setLoading] = React.useState(true);
   const [modalOpen, setModalOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
@@ -50,6 +53,7 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
   const [editing, setEditing] = React.useState(false);
   const [editTitle, setEditTitle] = React.useState("");
   const [editDesc, setEditDesc] = React.useState("");
+  const [editIsPublic, setEditIsPublic] = React.useState(true);
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
   const [busyOwnerAction, setBusyOwnerAction] = React.useState(false);
 
@@ -57,12 +61,17 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
     setLoading(true);
     try {
       const supabase = getSupabaseBrowserClient();
-      const { data, error } = await supabase
+      let query = supabase
         .from("collections")
-        .select("id, slug, title, description, owner_id, is_official, icon_name, collection_items(count)")
-        .eq("is_public", true)
+        .select("id, slug, title, description, owner_id, is_official, is_public, icon_name, collection_items(count)")
         .order("is_official", { ascending: false })
         .order("title", { ascending: true });
+      if (userId) {
+        query = query.or(`is_public.eq.true,owner_id.eq.${userId}`);
+      } else {
+        query = query.eq("is_public", true);
+      }
+      const { data, error } = await query;
       if (!error && Array.isArray(data)) {
         const list = data as unknown as CollectionRow[];
         setItems(list);
@@ -77,7 +86,7 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   React.useEffect(() => {
     void Promise.resolve().then(() => load());
@@ -124,6 +133,37 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
     await load();
   };
 
+  const handleMoveGame = async (index: number, direction: -1 | 1) => {
+    if (!selected) return;
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= selectedGames.length) return;
+    const reordered = [...selectedGames];
+    const [moved] = reordered.splice(index, 1);
+    if (!moved) return;
+    reordered.splice(targetIdx, 0, moved);
+    const updated = reordered.map((it, idx) => ({ ...it, position: idx }));
+    setSelectedGames(updated);
+    const supabase = getSupabaseBrowserClient();
+    const itemA = updated[index];
+    const itemB = updated[targetIdx];
+    await Promise.all([
+      itemA
+        ? supabase
+            .from("collection_items")
+            .update({ position: itemA.position })
+            .eq("collection_id", selected.id)
+            .eq("game_id", itemA.game_id)
+        : Promise.resolve(),
+      itemB
+        ? supabase
+            .from("collection_items")
+            .update({ position: itemB.position })
+            .eq("collection_id", selected.id)
+            .eq("game_id", itemB.game_id)
+        : Promise.resolve(),
+    ]);
+  };
+
   const handleUpdateCollection = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
@@ -135,6 +175,7 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
         p_collection_id: selected.id,
         p_title: editTitle.trim(),
         p_description: editDesc.trim(),
+        p_is_public: editIsPublic,
       });
       if (error) {
         setMsg(error.message);
@@ -142,7 +183,12 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
       }
       const nextTitle = editTitle.trim();
       const nextDesc = editDesc.trim();
-      setSelected({ ...selected, title: nextTitle, description: nextDesc });
+      setSelected({
+        ...selected,
+        title: nextTitle,
+        description: nextDesc,
+        is_public: editIsPublic,
+      });
       setEditing(false);
       setMsg(isEn ? "Collection updated." : "Colección actualizada.");
       await load();
@@ -205,12 +251,48 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
     await load();
   };
 
+  const visibleItems = React.useMemo(
+    () =>
+      items.filter((col) => {
+        if (filterTab === "official") return col.is_official;
+        if (filterTab === "community") return !col.is_official;
+        if (filterTab === "mine") return Boolean(userId && col.owner_id === userId);
+        return true;
+      }),
+    [items, filterTab, userId]
+  );
+
+  const filterTabs: Array<{ id: "all" | "official" | "community" | "mine"; labelEs: string; labelEn: string }> = [
+    { id: "all", labelEs: "Todas", labelEn: "All" },
+    { id: "official", labelEs: "Oficiales", labelEn: "Official" },
+    { id: "community", labelEs: "Comunidad", labelEn: "Community" },
+    ...(userId ? [{ id: "mine" as const, labelEs: "Mis listas", labelEn: "My lists" }] : []),
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <span className="font-mono text-xs text-muted-gray">
-          {items.length} {isEn ? "public collections" : "colecciones públicas"}
-        </span>
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex border border-charcoal bg-obsidian p-0.5 gap-0.5 flex-wrap">
+            {filterTabs.map((ft) => (
+              <button
+                key={ft.id}
+                type="button"
+                onClick={() => setFilterTab(ft.id)}
+                className={`px-2.5 py-1 font-mono text-[10px] uppercase rounded-none cursor-pointer ${
+                  filterTab === ft.id
+                    ? "bg-arcade-amber text-pure-black font-bold"
+                    : "text-muted-gray hover:text-pure-white"
+                }`}
+              >
+                {isEn ? ft.labelEn : ft.labelEs}
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-xs text-muted-gray tabular-nums">
+            {visibleItems.length} {isEn ? "collections" : "colecciones"}
+          </span>
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -230,9 +312,15 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
         <div className="flex items-center justify-center py-16 bg-carbon border border-charcoal">
           <Loader2 className="h-5 w-5 animate-spin text-arcade-amber" aria-hidden="true" />
         </div>
+      ) : visibleItems.length === 0 ? (
+        <div className="bg-carbon border border-charcoal p-8 text-center text-xs font-mono text-muted-gray">
+          {isEn
+            ? "No collections match this filter yet."
+            : "No hay colecciones en este filtro todavía."}
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((col) => {
+          {visibleItems.map((col) => {
             const count = Number(col.collection_items?.[0]?.count ?? 0);
             return (
               <button
@@ -246,6 +334,12 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
                     <Icon icon={`game-icons:${col.icon_name || "star-medal"}`} width={20} height={20} aria-hidden="true" />
                   </span>
                   <div className="flex items-center gap-1.5">
+                    {!col.is_public && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-obsidian border border-arcade-magenta/50 font-mono text-[10px] uppercase tracking-wider text-arcade-magenta">
+                        <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                        {isEn ? "Private" : "Privada"}
+                      </span>
+                    )}
                     <span className="px-2 py-0.5 bg-obsidian border border-charcoal font-mono text-[10px] text-silver-gray tabular-nums">
                       {count} {isEn ? "games" : "juegos"}
                     </span>
@@ -288,6 +382,7 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
                       onClick={() => {
                         setEditTitle(selected.title);
                         setEditDesc(selected.description || "");
+                        setEditIsPublic(selected.is_public);
                         setEditing((prev) => !prev);
                         setConfirmDeleteId(null);
                       }}
@@ -351,6 +446,19 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
                   placeholder={isEn ? "Short description (optional)" : "Descripción breve (opcional)"}
                   className="w-full bg-carbon border border-charcoal px-2.5 py-1.5 text-xs text-pure-white rounded-none"
                 />
+                <label className="flex items-center gap-2 text-xs font-mono text-silver-gray cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={editIsPublic}
+                    onChange={(e) => setEditIsPublic(e.target.checked)}
+                    className="accent-arcade-amber"
+                  />
+                  <span>
+                    {isEn
+                      ? "Public collection (visible to everyone)"
+                      : "Lista pública (visible para toda la comunidad)"}
+                  </span>
+                </label>
                 <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
@@ -382,7 +490,7 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {selectedGames.map((item) => {
+                {selectedGames.map((item, idx) => {
                   const g = item.games;
                   if (!g) return null;
                   const canEdit = Boolean(user?.id && selected.owner_id === user.id);
@@ -414,14 +522,36 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
                         </div>
                       </div>
                       {canEdit && (
-                        <button
-                          type="button"
-                          onClick={() => void handleRemoveGame(item.game_id)}
-                          className="text-muted-gray hover:text-arcade-magenta p-1 cursor-pointer"
-                          title={isEn ? "Remove from list" : "Quitar de la lista"}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => void handleMoveGame(idx, -1)}
+                            className="text-muted-gray hover:text-pure-white disabled:opacity-30 p-1 cursor-pointer disabled:cursor-not-allowed"
+                            title={isEn ? "Move up" : "Subir"}
+                            aria-label={isEn ? "Move up" : "Subir"}
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === selectedGames.length - 1}
+                            onClick={() => void handleMoveGame(idx, 1)}
+                            className="text-muted-gray hover:text-pure-white disabled:opacity-30 p-1 cursor-pointer disabled:cursor-not-allowed"
+                            title={isEn ? "Move down" : "Bajar"}
+                            aria-label={isEn ? "Move down" : "Bajar"}
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleRemoveGame(item.game_id)}
+                            className="text-muted-gray hover:text-arcade-magenta p-1 cursor-pointer"
+                            title={isEn ? "Remove from list" : "Quitar de la lista"}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       )}
                     </div>
                   );
