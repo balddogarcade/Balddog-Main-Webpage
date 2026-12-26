@@ -106,7 +106,6 @@ export type GtagFunction = (
 interface GtagWindow extends Window {
   dataLayer?: unknown[];
   gtag?: GtagFunction;
-  requestIdleCallback?: (cb: () => void, options?: { timeout?: number }) => number;
 }
 
 const configuredMeasurementIds = new Set<string>();
@@ -171,8 +170,16 @@ export function ensureGtagInitialized(
     gtagScriptScheduled = true;
   } else if (!gtagScriptScheduled) {
     gtagScriptScheduled = true;
-    if (typeof win.requestIdleCallback === "function") {
-      win.requestIdleCallback(() => injectGtagScriptOnce(measurementId), {
+    const ric = (
+      win as unknown as {
+        requestIdleCallback?: (
+          cb: () => void,
+          options?: { timeout?: number }
+        ) => number;
+      }
+    ).requestIdleCallback;
+    if (typeof ric === "function") {
+      ric(() => injectGtagScriptOnce(measurementId), {
         timeout: 2500,
       });
     } else if (typeof setTimeout === "function") {

@@ -185,7 +185,7 @@ function SupporterTabInner({
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
       const net = getDonationNetworkById(id);
-      trackDonationAddressCopy(id, net?.symbol);
+      trackDonationAddressCopy(id, net?.nativeSymbol);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
     } catch {
       // ignore clipboard errors
