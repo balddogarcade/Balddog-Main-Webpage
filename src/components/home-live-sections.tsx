@@ -6,7 +6,9 @@ import { GotwBanner } from "@/components/gotw/gotw-banner";
 import { GameRankings } from "@/components/game-rankings";
 import { LatestReplays } from "@/components/latest-replays";
 import { ArcadePulseBento } from "@/components/pulse/arcade-pulse-bento";
+import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
+import { useArcadePresence } from "@/hooks/use-arcade-presence";
 import { localizePath } from "@/i18n/routing";
 import { getActiveGotwWeek, type ActiveGotwSummary } from "@/lib/gotw";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -22,9 +24,19 @@ interface HomeLiveSectionsProps {
 
 export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsProps) {
   const { locale } = useTranslation();
+  const { user, openAuthModal } = useAuth();
+  const { livePlayers, liveCount } = useArcadePresence();
   const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
   const [isLoadingStats, setIsLoadingStats] = React.useState(!initialStats);
   const [activeGotw, setActiveGotw] = React.useState<ActiveGotwSummary | null>(null);
+  const [pulseScope, setPulseScope] = React.useState<"global" | "following" | "clan">("global");
+  const [pulseData, setPulseData] = React.useState<{
+    hotBounties: Array<{ id: string; title: string; potAp: number; href: string }>;
+    recentMedals: Array<{ id: string; label: string; username: string }>;
+    newPlayers: Array<{ username: string; tag?: string }>;
+    newGames: Array<{ slug: string; title: string; system: string }>;
+    recent1cc: Array<{ id: string; title: string; username: string; score: string; href: string }>;
+  } | null>(null);
 
   React.useEffect(() => {
     let active = true;
@@ -57,8 +69,60 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
     };
   }, []);
 
+  React.useEffect(() => {
+    let active = true;
+    const numLocale = locale === "en" ? "en-US" : "es-ES";
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .rpc("get_arcade_pulse", { p_scope: pulseScope })
+      .then(({ data }) => {
+        if (!active || !data || typeof data !== "object") return;
+        const pulse = data as {
+          recent_1cc?: Array<{ id?: string; title?: string; slug?: string; username?: string; score?: number }>;
+          hot_bounties?: Array<{ id?: string; title?: string; slug?: string; pot_ap?: number }>;
+          recent_medals?: Array<{ id?: string; label?: string; username?: string }>;
+          new_games?: Array<{ slug?: string; title?: string; system?: string }>;
+          new_players?: Array<{ username?: string; tag?: string }>;
+        };
+        setPulseData({
+          recent1cc: (pulse.recent_1cc ?? []).map((r, i) => ({
+            id: String(r.id ?? i),
+            title: String(r.title ?? "Arcade"),
+            username: String(r.username ?? "player"),
+            score: Number(r.score ?? 0).toLocaleString(numLocale),
+            href: r.slug ? localizePath(`/games/${r.slug}`, locale) : localizePath("/rankings", locale),
+          })),
+          hotBounties: (pulse.hot_bounties ?? []).map((b, i) => ({
+            id: String(b.id ?? i),
+            title: String(b.title ?? "Arcade"),
+            potAp: Number(b.pot_ap ?? 0),
+            href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/bounties", locale),
+          })),
+          recentMedals: (pulse.recent_medals ?? []).map((m, i) => ({
+            id: String(m.id ?? i),
+            label: String(m.label ?? "Medal"),
+            username: String(m.username ?? "player"),
+          })),
+          newGames: (pulse.new_games ?? []).map((g) => ({
+            slug: String(g.slug ?? ""),
+            title: String(g.title ?? "Arcade"),
+            system: String(g.system ?? "ARCADE"),
+          })),
+          newPlayers: (pulse.new_players ?? [])
+            .filter((p) => Boolean(p.username))
+            .map((p) => ({ username: String(p.username), tag: p.tag ?? undefined })),
+        });
+      })
+      .catch(() => {
+        // Non-fatal fallback to stats
+      });
+    return () => {
+      active = false;
+    };
+  }, [locale, pulseScope]);
+
   const numLocale = locale === "en" ? "en-US" : "es-ES";
-  const recent1cc = React.useMemo(
+  const fallbackRecent1cc = React.useMemo(
     () =>
       (stats?.latest_replays ?? []).slice(0, 4).map((r) => ({
         id: r.id,
@@ -70,7 +134,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
     [stats?.latest_replays, locale, numLocale]
   );
 
-  const newGames = React.useMemo(
+  const fallbackNewGames = React.useMemo(
     () =>
       (stats?.top_played ?? []).slice(0, 3).map((g) => ({
         slug: g.slug,
@@ -79,6 +143,14 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
       })),
     [stats?.top_played]
   );
+
+  const handleScopeChange = (next: "global" | "following" | "clan") => {
+    if (next !== "global" && !user) {
+      openAuthModal("login", `pulse_${next}`);
+      return;
+    }
+    setPulseScope(next);
+  };
 
   return (
     <>
@@ -101,8 +173,15 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 pt-8 sm:pt-10">
         <ArcadePulseBento
           locale={locale}
-          recent1cc={recent1cc}
-          newGames={newGames}
+          scope={pulseScope}
+          onScopeChange={handleScopeChange}
+          liveCount={liveCount}
+          livePlayers={livePlayers}
+          recent1cc={pulseData?.recent1cc?.length ? pulseData.recent1cc : fallbackRecent1cc}
+          hotBounties={pulseData?.hotBounties ?? []}
+          recentMedals={pulseData?.recentMedals ?? []}
+          newGames={pulseData?.newGames?.length ? pulseData.newGames : fallbackNewGames}
+          newPlayers={pulseData?.newPlayers ?? []}
         />
       </div>
       <GameRankings
