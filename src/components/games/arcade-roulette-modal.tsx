@@ -61,7 +61,7 @@ export function ArcadeRouletteModal({
       only1cc,
       system,
       genre,
-      excludeSlugs: onlyUnplayed ? playedSlugs : undefined,
+      excludeSlugs: onlyUnplayed ? new Set(playedSlugs) : undefined,
     });
     setSpinning(true);
     window.setTimeout(() => {
