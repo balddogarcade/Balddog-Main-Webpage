@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-26
+
+### Security
+- Dropped direct client write RLS policies `"Owner manages collections"` (`FOR ALL` on `public.collections`, closing the `60 AP` burn bypass and `is_official = true` spoofing while keeping `"Public collections readable"` `SELECT` access) and `"Users manage own reports"` (`INSERT` on `public.content_reports`, forcing all reports through `public.report_content()` so 3-unique-report auto-hide always executes).
+
+### Docs
+- Aligned `#🍿milestones` description in `docs/DISCORD_WEBHOOKS.md` with the active automated webhook events (`milestone_rank` and `milestone_streak`).
+
 ## [0.9.1] - 2026-12-26
 
 ### Fixed
