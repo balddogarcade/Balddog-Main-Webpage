@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { Icon } from "@iconify/react";
-import { Clock, Coins, Flame, Plus } from "lucide-react";
+import { Clock, Coins, Download, Flame, Plus } from "lucide-react";
 import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { computeBountySettlement } from "@/lib/economy-config";
+import { downloadShareCardPng } from "@/lib/share-card-png";
+import { trackMissionEvent } from "@/lib/mission-events";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
@@ -108,18 +110,42 @@ export function BountyCard({
           <Clock className="h-3 w-3" aria-hidden="true" />
           {expiresLabel} · {contributorsCount} {isEn ? "backers" : "aportantes"}
         </span>
-        {status === "active" && onFund ? (
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={onFund}
-            className="inline-flex items-center gap-1 px-2.5 py-1 bg-arcade-magenta text-pure-white font-bold uppercase hover:opacity-90 rounded-none cursor-pointer"
+            onClick={() => {
+              downloadShareCardPng({
+                filename: `balddog-bounty-${gameTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`,
+                kicker: "WANTED - COMMUNITY BOUNTY",
+                title: gameTitle,
+                subtitle:
+                  bountyType === "dethrone_rank1"
+                    ? "Dethrone #1 verified 1CC record"
+                    : `Target: ${Number(targetScore ?? 0).toLocaleString("en-US")} pts (1CC)`,
+                metric: `${totalPotAp.toLocaleString("en-US")} AP`,
+                accentColor: "#FF2A85",
+              });
+              trackMissionEvent("share_link", { source: "bounty_png_card" });
+            }}
+            title={isEn ? "Download WANTED PNG card" : "Descargar cartel WANTED PNG"}
+            aria-label={isEn ? "Download WANTED PNG card" : "Descargar cartel WANTED PNG"}
+            className="inline-flex items-center justify-center p-1.5 bg-obsidian border border-charcoal hover:border-arcade-magenta text-muted-gray hover:text-pure-white rounded-none cursor-pointer"
           >
-            <Plus className="h-3 w-3" aria-hidden="true" />
-            {isEn ? "Add AP" : "Aportar"}
+            <Download className="h-3 w-3" aria-hidden="true" />
           </button>
-        ) : winnerUsername ? (
-          <span className="text-emerald-400 font-bold">@{winnerUsername}</span>
-        ) : null}
+          {status === "active" && onFund ? (
+            <button
+              type="button"
+              onClick={onFund}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-arcade-magenta text-pure-white font-bold uppercase hover:opacity-90 rounded-none cursor-pointer"
+            >
+              <Plus className="h-3 w-3" aria-hidden="true" />
+              {isEn ? "Add AP" : "Aportar"}
+            </button>
+          ) : winnerUsername ? (
+            <span className="text-emerald-400 font-bold">@{winnerUsername}</span>
+          ) : null}
+        </div>
       </div>
     </article>
   );
