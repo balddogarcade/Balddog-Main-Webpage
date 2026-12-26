@@ -24,3 +24,24 @@ dig @1.1.1.1 TXT bald.dog +short
 dig @1.1.1.1 MX send.bald.dog +short
 dig @1.1.1.1 TXT send.bald.dog +short
 ```
+
+---
+
+## 2. Reglas Activas de Cloudflare Email Routing
+
+- **Dirección de destino verificada:** `bald.dog.arcade@gmail.com` (`id: aef5938942c14ad3939b798d92bd8206`, estado: `verified`, auto-verificada al ser la cuenta dueña de la zona).
+- **Reglas configuradas en la zona `bald.dog`:**
+
+| Regla | ID | Matcher | Acción | Prioridad | Estado |
+|---|---|---|---|---|---|
+| **Contacto directo** | `94ec9fe2b5fd4d069813540a8ccd2953` | `to == "hola@bald.dog"` | `forward` → `bald.dog.arcade@gmail.com` | `0` | `enabled: true` |
+| **Catch-all global** | `ebc799bb0c44465bb7cfb84469f337ff` | `all` (`*@bald.dog`) | `forward` → `bald.dog.arcade@gmail.com` | `2147483647` | `enabled: true` |
+
+> **Nota operativa:** Con `catch_all` activo en modo `forward`, **cualquier** dirección `@bald.dog` (incluida `hola@bald.dog`) se reenvía a `bald.dog.arcade@gmail.com`. Si en el futuro aumenta el spam en alias arbitrarios, basta con cambiar la acción de `catch_all` a `drop` sin afectar la regla explícita de `hola@bald.dog`.
+
+### Auditoría vía Cloudflare API
+
+```bash
+curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  "https://api.cloudflare.com/client/v4/zones/6a220c1b027e1971d6087e7417197ba3/email/routing/rules"
+```
