@@ -105,4 +105,29 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(sql.includes("clears_1cc >= 3"), "Missing minimum clears_1cc >= 3 guard in batch formula");
     assert.ok(sql.includes("* 0.6 + rev_avg * 0.4"), "Batch formula must match 0.6/0.4 weighting");
   });
+
+  it("caps 1CC mint_1cc rewards per game/day and globally in handle_high_score_rewards_and_notifications", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.handle_high_score_rewards_and_notifications()");
+    assert.ok(sql.includes("200 - v_minted_today"), "Missing 200 AP/day UTC cap");
+    assert.ok(sql.includes("account_type = 'user'"), "Must sum points_ledger where account_type = 'user'");
+    assert.ok(sql.includes("NEW.game_id::text || ':' || v_today::text"), "Missing daily per-game idempotency key");
+  });
+
+  it("revokes direct anon/authenticated execute on record_referral_visit", () => {
+    const sql = findLatestMigrationDefining("REVOKE ALL ON FUNCTION public.record_referral_visit(");
+    assert.ok(sql.includes("anon"), "Must revoke from anon");
+    assert.ok(sql.includes("authenticated"), "Must revoke from authenticated");
+    assert.ok(sql.includes("TO service_role"), "Must grant execute to service_role");
+  });
+
+  it("restricts claim_my_referral to new accounts with zero high_scores", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.claim_my_referral(");
+    assert.ok(sql.includes("interval '7 days'"), "Missing 7-day account age guard");
+    assert.ok(sql.includes("FROM public.high_scores WHERE user_id = v_uid"), "Missing zero prior 1CC guard");
+  });
+
+  it("auto-hides replay_comments at 3 unique reports in report_content", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.report_content(");
+    assert.ok(sql.includes("UPDATE public.replay_comments SET is_hidden = true"), "Missing replay_comments auto-hide");
+  });
 });
