@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getArcadeRank,
   getArcadeRankProgress,
+  getArcadePrestigeLevel,
   computeArcadeBadges,
   sanitizeSocialLinks,
   toReplayModalItem,
@@ -10,7 +11,7 @@ import {
 } from "./arcade-profile.ts";
 
 describe("getArcadeRank", () => {
-  it("returns correct rank thresholds", () => {
+  it("returns correct rank thresholds including extended tiers beyond LEYENDA", () => {
     assert.equal(getArcadeRank(0).title, "NOVATO");
     assert.equal(getArcadeRank(0).emoji, "🍼");
     assert.equal(getArcadeRank(0).iconName, "joystick");
@@ -30,7 +31,22 @@ describe("getArcadeRank", () => {
     assert.equal(getArcadeRank(2000).title, "LEYENDA");
     assert.equal(getArcadeRank(2000).emoji, "🎸");
     assert.equal(getArcadeRank(2000).iconName, "guitar");
-    assert.equal(getArcadeRank(5000).title, "LEYENDA");
+    assert.equal(getArcadeRank(3500).title, "TITÁN");
+    assert.equal(getArcadeRank(3500).emoji, "⚡");
+    assert.equal(getArcadeRank(5500).title, "SEÑOR DEL ARCADE");
+    assert.equal(getArcadeRank(8500).title, "INMORTAL");
+    assert.equal(getArcadeRank(13000).title, "MITO VIVIENTE");
+    assert.equal(getArcadeRank(19000).title, "DEIDAD 1CC");
+    assert.equal(getArcadeRank(25000).title, "PERRO CALVO SUPREMO");
+    assert.equal(getArcadeRank(40000).title, "PERRO CALVO SUPREMO");
+  });
+
+  it("computes infinite prestige levels above 25,000 points", () => {
+    assert.equal(getArcadePrestigeLevel(25000), 0);
+    assert.equal(getArcadePrestigeLevel(29999), 0);
+    assert.equal(getArcadePrestigeLevel(30000), 1);
+    assert.equal(getArcadePrestigeLevel(35000), 2);
+    assert.equal(getArcadePrestigeLevel(50000), 5);
   });
 });
 
@@ -55,14 +71,16 @@ describe("getArcadeRankProgress", () => {
 
     const legend = getArcadeRankProgress(2000);
     assert.equal(legend.current.title, "LEYENDA");
-    assert.equal(legend.next, null);
-    assert.equal(legend.pointsRemaining, 0);
-    assert.equal(legend.progressPct, 100);
-    assert.equal(legend.isMaxRank, true);
+    assert.equal(legend.next?.title, "TITÁN");
+    assert.equal(legend.pointsRemaining, 1500);
+    assert.equal(legend.isMaxRank, false);
 
-    const overLegend = getArcadeRankProgress(5200);
-    assert.equal(overLegend.isMaxRank, true);
-    assert.equal(overLegend.progressPct, 100);
+    const supreme = getArcadeRankProgress(25000);
+    assert.equal(supreme.current.title, "PERRO CALVO SUPREMO");
+    assert.equal(supreme.next, null);
+    assert.equal(supreme.pointsRemaining, 0);
+    assert.equal(supreme.progressPct, 100);
+    assert.equal(supreme.isMaxRank, true);
   });
 });
 

@@ -79,7 +79,13 @@ export interface ArcadeRank {
     | "fist"
     | "black-belt"
     | "wizard-staff"
-    | "guitar";
+    | "guitar"
+    | "lightning-trio"
+    | "crowned-skull"
+    | "flame"
+    | "dragon-head"
+    | "vortex"
+    | "meteor-impact";
   accentClass: string;
 }
 
@@ -90,7 +96,22 @@ export const ARCADE_RANKS: ArcadeRank[] = [
   { title: "MAESTRO", minPoints: 900, emoji: "🥋", iconName: "black-belt", accentClass: "text-arcade-amber" },
   { title: "GRAN MAESTRO", minPoints: 1500, emoji: "🧙‍♂️", iconName: "wizard-staff", accentClass: "text-arcade-magenta" },
   { title: "LEYENDA", minPoints: 2000, emoji: "🎸", iconName: "guitar", accentClass: "text-arcade-amber" },
+  { title: "TITÁN", minPoints: 3500, emoji: "⚡", iconName: "lightning-trio", accentClass: "text-arcade-cyan" },
+  { title: "SEÑOR DEL ARCADE", minPoints: 5500, emoji: "👑", iconName: "crowned-skull", accentClass: "text-arcade-amber" },
+  { title: "INMORTAL", minPoints: 8500, emoji: "🔥", iconName: "flame", accentClass: "text-arcade-magenta" },
+  { title: "MITO VIVIENTE", minPoints: 13000, emoji: "🐉", iconName: "dragon-head", accentClass: "text-arcade-cyan" },
+  { title: "DEIDAD 1CC", minPoints: 19000, emoji: "🌌", iconName: "vortex", accentClass: "text-arcade-magenta" },
+  { title: "PERRO CALVO SUPREMO", minPoints: 25000, emoji: "☄️", iconName: "meteor-impact", accentClass: "text-arcade-amber" },
 ];
+
+export const PRESTIGE_START_POINTS = 25000;
+export const PRESTIGE_STEP_POINTS = 5000;
+
+export function getArcadePrestigeLevel(points: number): number {
+  const safePoints = Math.max(0, Math.floor(Number.isFinite(points) ? points : 0));
+  if (safePoints < PRESTIGE_START_POINTS + PRESTIGE_STEP_POINTS) return 0;
+  return Math.floor((safePoints - PRESTIGE_START_POINTS) / PRESTIGE_STEP_POINTS);
+}
 
 export function getArcadeRank(points: number): ArcadeRank {
   let current = ARCADE_RANKS[0];
