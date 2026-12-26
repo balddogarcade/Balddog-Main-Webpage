@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-26
+
+### Fixed
+- **Live presence privacy (`show_live_presence`):** Persisted `show_live_presence` end-to-end via `public.update_my_profile(..., p_show_live_presence)` (dropping the old 6-arg overload and revoking `PUBLIC, anon`), selected the column in `AuthContext` (`MyProfile` + both `.select()` queries), and bound the `/profile` checkbox to the form `draft` instead of a silent RLS-blocked direct `UPDATE`.
+- **Exact-once GOTW Discord announcements:** Added `gotw_weeks.discord_announced_at` + service-role-only `public.mark_gotw_week_announced(uuid)`, updated `rollover_gotw_week()` and `.github/workflows/gotw-rollover.yml` to trigger on `needs_announcement == 'true'` with full podium payload fallback, and rescheduled `pg_cron` `balddog-gotw-rollover` from `1 0 * * 1` to `30 0 * * 1` (Monday `00:30 UTC`).
+
 ## [0.9.0] - 2026-12-26
 
 ### Added
