@@ -1,4 +1,5 @@
 import { jsonResponse, type PagesContext } from "../_lib/env";
+import { getSupabasePublicConfig } from "../_lib/og-meta";
 import {
   sendDiscordWebhook,
   type DiscordWebhookChannel,
@@ -36,21 +37,21 @@ const EVENT_COLOR_MAP: Record<CommunityEventType, number> = {
 async function verifySupabaseJwt(
   env: PagesContext["env"],
   bearerToken: string
-): Promise<boolean> {
-  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey || !bearerToken) return false;
+): Promise<"ok" | "invalid" | "unconfigured"> {
+  const config = getSupabasePublicConfig(env);
+  if (!config) return "unconfigured";
+  if (!bearerToken) return "invalid";
   try {
-    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    const res = await fetch(`${config.supabaseUrl}/auth/v1/user`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${bearerToken}`,
-        apikey: anonKey,
+        apikey: config.anonKey,
       },
     });
-    return res.ok;
+    return res.ok ? "ok" : "invalid";
   } catch {
-    return false;
+    return "invalid";
   }
 }
 
@@ -77,8 +78,11 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
   const token = authHeader.slice(7).trim();
-  const isValid = await verifySupabaseJwt(context.env, token);
-  if (!isValid) {
+  const status = await verifySupabaseJwt(context.env, token);
+  if (status === "unconfigured") {
+    return jsonResponse({ error: "Supabase auth verification not configured" }, 500);
+  }
+  if (status !== "ok") {
     return jsonResponse({ error: "Invalid session token" }, 401);
   }
 
