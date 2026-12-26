@@ -49,4 +49,7 @@ next-env.d.ts
 .dev.vars*
 !.dev.vars.example
 
+# supabase cli local cache
+supabase/.temp/
+
 !.env.example
