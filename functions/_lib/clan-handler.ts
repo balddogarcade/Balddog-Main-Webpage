@@ -40,12 +40,13 @@ export async function handleClanRequest(
     if (!clan?.name) return shellRes;
 
     const html = await shellRes.text();
+    const ogUrl = `https://bald.dog/api/og?type=clan&title=${encodeURIComponent(`[${clan.tag || "CLAN"}] ${clan.name}`)}`;
     const enriched = injectOpenGraphMeta(html, {
       title: `[${clan.tag || "CLAN"}] ${clan.name} — Mecha Clan | bald.dog ARCADE`,
       description:
         clan.description?.trim() ||
         `${clan.mecha_name || "Voxel-Bot Mecha"} · ${Number(clan.accumulated_power ?? 0)} PWR on bald.dog ARCADE.`,
-      image: "https://bald.dog/images/og-default.png",
+      image: ogUrl,
       url: url.toString(),
     });
 
