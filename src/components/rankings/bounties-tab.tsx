@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { BountyCard } from "@/components/bounties/bounty-card";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
+import { mergeUserBountyIds } from "@/lib/bounties-filter";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const FundBountyModal = dynamic(
@@ -28,7 +29,7 @@ export function BountiesTab({ locale = "es" }: { locale?: Locale }) {
   const isEn = locale === "en";
   const { user, openAuthModal } = useAuth();
   const [loading, setLoading] = React.useState(true);
-  const [statusFilter, setStatusFilter] = React.useState<"active" | "settled" | "expired">("active");
+  const [statusFilter, setStatusFilter] = React.useState<"active" | "settled" | "expired" | "mine">("active");
   const [items, setItems] = React.useState<BountyRow[]>([]);
   const [feedback, setFeedback] = React.useState<string | null>(null);
   const [fundingTarget, setFundingTarget] = React.useState<{
@@ -37,10 +38,38 @@ export function BountiesTab({ locale = "es" }: { locale?: Locale }) {
     currentPotAp: number;
   } | null>(null);
 
+  const userId = user?.id;
   const load = React.useCallback(async () => {
     setLoading(true);
     try {
       const supabase = getSupabaseBrowserClient();
+      if (statusFilter === "mine") {
+        if (!userId) {
+          setItems([]);
+          return;
+        }
+        const [createdRes, contribRes] = await Promise.all([
+          supabase.from("bounties").select("id").eq("creator_id", userId),
+          supabase.from("bounty_contributions").select("bounty_id").eq("user_id", userId),
+        ]);
+        const myIds = mergeUserBountyIds(
+          Array.isArray(createdRes.data) ? createdRes.data.map((r) => String(r.id)) : [],
+          Array.isArray(contribRes.data) ? contribRes.data.map((r) => String(r.bounty_id)) : []
+        );
+        if (myIds.length === 0) {
+          setItems([]);
+          return;
+        }
+        const { data } = await supabase
+          .from("bounties")
+          .select("id, bounty_type, target_score, total_pot, status, expires_at, games(title, slug), bounty_contributions(count)")
+          .in("id", myIds)
+          .order("total_pot", { ascending: false })
+          .limit(30);
+        setItems(Array.isArray(data) ? (data as unknown as BountyRow[]) : []);
+        return;
+      }
+
       const { data } = await supabase
         .from("bounties")
         .select("id, bounty_type, target_score, total_pot, status, expires_at, games(title, slug), bounty_contributions(count)")
@@ -53,7 +82,7 @@ export function BountiesTab({ locale = "es" }: { locale?: Locale }) {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, userId]);
 
   React.useEffect(() => {
     void Promise.resolve().then(() => load());
@@ -74,12 +103,18 @@ export function BountiesTab({ locale = "es" }: { locale?: Locale }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex border border-charcoal bg-obsidian p-0.5 gap-0.5">
-          {(["active", "settled", "expired"] as const).map((st) => (
+        <div className="inline-flex border border-charcoal bg-obsidian p-0.5 gap-0.5 flex-wrap">
+          {(["active", "settled", "expired", "mine"] as const).map((st) => (
             <button
               key={st}
               type="button"
-              onClick={() => setStatusFilter(st)}
+              onClick={() => {
+                if (st === "mine" && !user) {
+                  openAuthModal("login", "my_bounties");
+                  return;
+                }
+                setStatusFilter(st);
+              }}
               className={`px-3 py-1 font-mono text-[11px] uppercase rounded-none cursor-pointer ${
                 statusFilter === st
                   ? "bg-arcade-magenta text-pure-white font-bold"
@@ -90,7 +125,9 @@ export function BountiesTab({ locale = "es" }: { locale?: Locale }) {
                 ? isEn ? "Active" : "Activos"
                 : st === "settled"
                   ? isEn ? "Claimed" : "Reclamados"
-                  : isEn ? "Expired" : "Expirados"}
+                  : st === "expired"
+                    ? isEn ? "Expired" : "Expirados"
+                    : isEn ? "My Bounties" : "Mis Bounties"}
             </button>
           ))}
         </div>
