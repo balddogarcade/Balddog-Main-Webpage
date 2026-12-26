@@ -13,9 +13,12 @@ import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   buildCatalogUrl,
+  matchesDifficultyFilter,
   normalizeGenreParam,
+  resolveCatalogDifficultyFilter,
   resolveCatalogSort,
   sortCatalogGames,
+  type CatalogDifficultyFilter,
   type CatalogSort,
 } from "@/lib/catalog-url-utils";
 
@@ -54,6 +57,7 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
 
   const sortParam = searchParams.get("sort");
   const genreParam = searchParams.get("genre");
+  const diffParam = searchParams.get("difficulty");
   const queryParam = searchParams.get("q");
 
   const genres = React.useMemo(() => {
@@ -81,9 +85,13 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
   const [selectedGenre, setSelectedGenre] = React.useState(() =>
     resolveGenre(genreParam)
   );
+  const [selectedDifficulty, setSelectedDifficulty] = React.useState<CatalogDifficultyFilter>(() =>
+    resolveCatalogDifficultyFilter(diffParam)
+  );
 
   const [prevSortParam, setPrevSortParam] = React.useState<string | null>(sortParam);
   const [prevGenreParam, setPrevGenreParam] = React.useState<string | null>(genreParam);
+  const [prevDiffParam, setPrevDiffParam] = React.useState<string | null>(diffParam);
   const [prevQueryParam, setPrevQueryParam] = React.useState<string | null>(queryParam);
   const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
   const [difficultyMap, setDifficultyMap] = React.useState<Record<string, number>>({});
@@ -99,6 +107,11 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
     setSelectedGenre(resolveGenre(genreParam));
     setVisibleCount(PAGE_SIZE);
   }
+  if (diffParam !== prevDiffParam) {
+    setPrevDiffParam(diffParam);
+    setSelectedDifficulty(resolveCatalogDifficultyFilter(diffParam));
+    setVisibleCount(PAGE_SIZE);
+  }
   if (queryParam !== prevQueryParam) {
     setPrevQueryParam(queryParam);
     setQuery(queryParam ?? "");
@@ -110,20 +123,22 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
   });
 
   const syncUrl = React.useCallback(
-    (next: { sort?: CatalogSort; genre?: string; query?: string }) => {
+    (next: { sort?: CatalogSort; genre?: string; difficulty?: CatalogDifficultyFilter; query?: string }) => {
       const nextSort = next.sort ?? selectedSort;
       const nextGenre = next.genre ?? selectedGenre;
+      const nextDiff = next.difficulty ?? selectedDifficulty;
       const nextQuery = next.query ?? query;
       router.replace(
         buildCatalogUrl(pathname, {
           sort: nextSort,
           genre: nextGenre,
+          difficulty: nextDiff,
           query: nextQuery,
         }),
         { scroll: false }
       );
     },
-    [pathname, query, router, selectedGenre, selectedSort]
+    [pathname, query, router, selectedDifficulty, selectedGenre, selectedSort]
   );
 
   React.useEffect(() => {
@@ -140,6 +155,9 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
     const filtered = games.filter((g) => {
       const matchesGenre = selectedGenre === "ALL" || g.genre === selectedGenre;
       if (!matchesGenre) return false;
+      if (selectedDifficulty !== "ALL" && !matchesDifficultyFilter(difficultyMap[g.id], selectedDifficulty)) {
+        return false;
+      }
       if (!q) return true;
       return (
         g.title.toLowerCase().includes(q) ||
@@ -148,17 +166,22 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
         (g.serie?.toLowerCase().includes(q) ?? false)
       );
     });
-    return sortCatalogGames(filtered, selectedSort);
-  }, [games, query, selectedGenre, selectedSort]);
+    return sortCatalogGames(filtered, selectedSort, difficultyMap);
+  }, [difficultyMap, games, query, selectedDifficulty, selectedGenre, selectedSort]);
 
   const hasMore = visibleCount < filteredAndSorted.length;
   const visibleGames = filteredAndSorted.slice(0, visibleCount);
   const visibleIdsKey = visibleGames.map((g) => g.id).join(",");
+  const needsFullDifficultyBatch =
+    selectedDifficulty !== "ALL" ||
+    selectedSort === "difficulty_asc" ||
+    selectedSort === "difficulty_desc";
 
   React.useEffect(() => {
-    const missingIds = visibleGames
-      .map((g) => g.id)
-      .filter((id) => !fetchedDiffIdsRef.current.has(id));
+    const sourceIds = needsFullDifficultyBatch
+      ? games.map((g) => g.id)
+      : visibleGames.map((g) => g.id);
+    const missingIds = sourceIds.filter((id) => !fetchedDiffIdsRef.current.has(id));
     if (missingIds.length === 0) return;
 
     for (const id of missingIds) fetchedDiffIdsRef.current.add(id);
@@ -188,7 +211,7 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleIdsKey]);
+  }, [visibleIdsKey, needsFullDifficultyBatch]);
 
   React.useEffect(() => {
     if (!inView || !hasMore) return;
@@ -234,6 +257,33 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
           <option value="newest">{t.games.sortNewest}</option>
           <option value="downloads">{t.games.sortDownloads}</option>
           <option value="playtime">{t.games.sortPlaytime}</option>
+          <option value="difficulty_asc">
+            {locale === "en" ? "1CC: Easiest first" : "1CC: Más accesibles"}
+          </option>
+          <option value="difficulty_desc">
+            {locale === "en" ? "1CC: Hardest first" : "1CC: Infierno primero"}
+          </option>
+        </select>
+        <select
+          aria-label={locale === "en" ? "Filter by 1CC difficulty" : "Filtrar por dificultad 1CC"}
+          value={selectedDifficulty}
+          onChange={(e) => {
+            const nextDiff = resolveCatalogDifficultyFilter(e.target.value);
+            setSelectedDifficulty(nextDiff);
+            setVisibleCount(PAGE_SIZE);
+            trackFilter("difficulty", nextDiff, "games_catalog");
+            syncUrl({ difficulty: nextDiff });
+          }}
+          className="bg-carbon border border-charcoal focus:border-steel outline-none px-4 py-2.5 text-sm font-mono text-silver-gray rounded-none cursor-pointer"
+        >
+          <option value="ALL">
+            {locale === "en" ? "All 1CC levels" : "Dificultad 1CC: Todas"}
+          </option>
+          <option value="accessible">{locale === "en" ? "Accessible (1.0–1.9)" : "Accesible (1.0–1.9)"}</option>
+          <option value="challenging">{locale === "en" ? "Challenging (2.0–2.9)" : "Retador (2.0–2.9)"}</option>
+          <option value="hard">{locale === "en" ? "Hard (3.0–3.9)" : "Duro (3.0–3.9)"}</option>
+          <option value="brutal">{locale === "en" ? "Brutal (4.0–4.5)" : "Brutal (4.0–4.5)"}</option>
+          <option value="hell">{locale === "en" ? "1CC Hell (4.6–5.0)" : "Infierno 1CC (4.6–5.0)"}</option>
         </select>
         <select
           aria-label={t.games.filterGenreAriaLabel}
