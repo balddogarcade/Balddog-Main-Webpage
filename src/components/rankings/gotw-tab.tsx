@@ -1,22 +1,63 @@
 "use client";
 
 import * as React from "react";
-import { Check, Loader2, Vote } from "lucide-react";
+import Link from "next/link";
+import { Icon } from "@iconify/react";
+import { AlertCircle, Check, Loader2, RefreshCw, Trophy, Vote } from "lucide-react";
 import { GotwBanner } from "@/components/gotw/gotw-banner";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/routing";
+import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface GotwCandidateRow {
   game_id: string;
+  slot_kind: "popular" | "underplayed" | "random";
   votes_count: number;
-  games: { title?: string; slug?: string; system?: string } | null;
+  games: {
+    title?: string;
+    slug?: string;
+    system?: string;
+    year?: string | null;
+    genre?: string | null;
+    cover_url?: string | null;
+  } | null;
+}
+
+interface GotwLeaderboardEntry {
+  user_id: string;
+  username: string;
+  avatar_seed: string | null;
+  clan_tag: string | null;
+  score: number;
+  achieved_at: string;
+  rank: number;
+  projected_medal: string;
+}
+
+function getMedalIcon(medalId: string): { icon: string; colorClass: string; labelEs: string; labelEn: string } {
+  switch (medalId) {
+    case "gotw_gold":
+      return { icon: "game-icons:laurel-crown", colorClass: "text-arcade-amber", labelEs: "Oro", labelEn: "Gold" };
+    case "gotw_silver":
+      return { icon: "game-icons:podium-second", colorClass: "text-silver-gray", labelEs: "Plata", labelEn: "Silver" };
+    case "gotw_bronze":
+      return { icon: "game-icons:podium-third", colorClass: "text-amber-600", labelEs: "Bronce", labelEn: "Bronze" };
+    default:
+      return { icon: "game-icons:laurels", colorClass: "text-arcade-cyan", labelEs: "Participante", labelEn: "Participant" };
+  }
 }
 
 export function GotwTab({ locale = "es" }: { locale?: Locale }) {
+  ensureGameIconsRegistered();
   const isEn = locale === "en";
+  const numLocale = isEn ? "en-US" : "es-ES";
   const { user, openAuthModal } = useAuth();
   const [loading, setLoading] = React.useState(true);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [week, setWeek] = React.useState<{
     id: string;
     iso_week: string;
@@ -25,14 +66,18 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
     game_title: string;
   } | null>(null);
   const [candidates, setCandidates] = React.useState<GotwCandidateRow[]>([]);
+  const [leaderboard, setLeaderboard] = React.useState<GotwLeaderboardEntry[]>([]);
+  const [myEntry, setMyEntry] = React.useState<GotwLeaderboardEntry | null>(null);
+  const [totalPlayers, setTotalPlayers] = React.useState(0);
   const [myVote, setMyVote] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       const supabase = getSupabaseBrowserClient();
-      const { data: weekRow } = await supabase
+      const { data: weekRow, error: weekError } = await supabase
         .from("gotw_weeks")
         .select("id, iso_week, ends_at, games(slug, title)")
         .eq("status", "active")
@@ -40,8 +85,16 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
         .limit(1)
         .maybeSingle();
 
+      if (weekError) {
+        setErrorMsg(weekError.message);
+        return;
+      }
+
       if (!weekRow) {
         setWeek(null);
+        setCandidates([]);
+        setLeaderboard([]);
+        setMyEntry(null);
         return;
       }
 
@@ -54,29 +107,52 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
         game_title: g?.title || "Arcade",
       });
 
-      const { data: candRows } = await supabase
-        .from("gotw_candidates")
-        .select("game_id, votes_count, games(title, slug, system)")
-        .eq("week_id", weekRow.id)
-        .order("votes_count", { ascending: false });
-
-      if (Array.isArray(candRows)) {
-        setCandidates(candRows as unknown as GotwCandidateRow[]);
-      }
-
-      if (user?.id) {
-        const { data: voteRow } = await supabase
-          .from("gotw_votes")
-          .select("game_id")
+      const [candRes, lbRes, voteRes] = await Promise.all([
+        supabase
+          .from("gotw_candidates")
+          .select("game_id, slot_kind, votes_count, games(title, slug, system, year, genre, cover_url)")
           .eq("week_id", weekRow.id)
-          .eq("user_id", user.id)
-          .maybeSingle();
-        setMyVote(voteRow?.game_id ? String(voteRow.game_id) : null);
+          .order("votes_count", { ascending: false }),
+        supabase.rpc("get_gotw_weekly_leaderboard", {
+          p_week_id: weekRow.id,
+          p_limit: 10,
+        }),
+        user?.id
+          ? supabase
+              .from("gotw_votes")
+              .select("game_id")
+              .eq("week_id", weekRow.id)
+              .eq("user_id", user.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+
+      if (candRes.error) {
+        setErrorMsg(candRes.error.message);
+        return;
       }
+      if (Array.isArray(candRes.data)) {
+        setCandidates(candRes.data as unknown as GotwCandidateRow[]);
+      }
+
+      if (!lbRes.error && lbRes.data) {
+        const payload = lbRes.data as {
+          entries?: GotwLeaderboardEntry[];
+          my_entry?: GotwLeaderboardEntry | null;
+          total_players?: number;
+        };
+        setLeaderboard(Array.isArray(payload.entries) ? payload.entries : []);
+        setMyEntry(payload.my_entry ?? null);
+        setTotalPlayers(Number(payload.total_players ?? 0));
+      }
+
+      setMyVote(voteRes.data?.game_id ? String(voteRes.data.game_id) : null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : isEn ? "Failed to load GOTW." : "Error al cargar GOTW.");
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, isEn]);
 
   React.useEffect(() => {
     void Promise.resolve().then(() => load());
@@ -110,6 +186,30 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
     );
   }
 
+  if (errorMsg) {
+    return (
+      <div className="bg-carbon border border-arcade-magenta/50 p-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-none">
+        <div className="flex items-center gap-3 text-sm text-silver-gray">
+          <AlertCircle className="h-5 w-5 text-arcade-magenta shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-display font-bold text-pure-white">
+              {isEn ? "Could not load Game of the Week" : "No se pudo cargar el Juego de la Semana"}
+            </p>
+            <p className="text-xs font-mono text-muted-gray mt-0.5">{errorMsg}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-obsidian border border-steel hover:border-arcade-amber text-xs font-mono text-pure-white uppercase rounded-none cursor-pointer"
+        >
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          {isEn ? "Retry" : "Reintentar"}
+        </button>
+      </div>
+    );
+  }
+
   if (!week) {
     return (
       <div className="bg-carbon border border-charcoal p-8 text-center text-sm text-muted-gray">
@@ -117,6 +217,8 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
       </div>
     );
   }
+
+  const userInTop = myEntry ? leaderboard.some((e) => e.user_id === myEntry.user_id) : false;
 
   return (
     <div className="space-y-6">
@@ -127,6 +229,97 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
         endsAtIso={week.ends_at}
         locale={locale}
       />
+
+      {/* Weekly Top 10 Leaderboard */}
+      <section className="bg-carbon border border-charcoal rounded-none overflow-hidden">
+        <div className="px-4 py-3 border-b border-charcoal flex items-center justify-between gap-2 flex-wrap">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white flex items-center gap-2">
+            <Trophy className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
+            {isEn ? `Weekly Leaderboard · ${week.iso_week}` : `Tabla Semanal · ${week.iso_week}`}
+          </h3>
+          <span className="font-mono text-[11px] text-muted-gray tabular-nums">
+            {totalPlayers} {isEn ? "players this week" : "jugadores esta semana"}
+          </span>
+        </div>
+
+        {leaderboard.length === 0 ? (
+          <div className="p-6 text-center text-xs text-muted-gray">
+            {isEn
+              ? `No scores recorded yet this week. Be the first to set a run in ${week.game_title}!`
+              : `Aún no hay puntajes esta semana. ¡Sé el primero en registrar una partida en ${week.game_title}!`}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-charcoal bg-obsidian/60 font-mono text-[10px] uppercase tracking-wider text-muted-gray">
+                  <th className="py-2 px-3 w-12">#</th>
+                  <th className="py-2 px-3">{isEn ? "Player" : "Jugador"}</th>
+                  <th className="py-2 px-3">{isEn ? "Projected Medal" : "Medalla Proyectada"}</th>
+                  <th className="py-2 px-3 text-right">{isEn ? "Score" : "Puntaje"}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-charcoal/70 text-xs">
+                {leaderboard.map((entry) => {
+                  const medal = getMedalIcon(entry.projected_medal);
+                  const isMe = user?.id === entry.user_id;
+                  return (
+                    <tr
+                      key={entry.user_id}
+                      className={isMe ? "bg-arcade-amber/10" : "hover:bg-obsidian/40"}
+                    >
+                      <td className="py-2.5 px-3 font-mono font-bold text-pure-white tabular-nums">
+                        {entry.rank}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <Link
+                          href={localizePath(`/u/${encodeURIComponent(entry.username)}`, locale)}
+                          className="inline-flex items-center gap-2 hover:text-arcade-amber transition-colors"
+                        >
+                          <DiceBearAvatar seed={entry.avatar_seed || entry.username} size={22} />
+                          <UsernameWithBadge
+                            username={entry.username}
+                            clanTag={entry.clan_tag}
+                            className="font-mono text-pure-white"
+                          />
+                        </Link>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className={`inline-flex items-center gap-1 font-mono text-[11px] ${medal.colorClass}`}>
+                          <Icon icon={medal.icon} width={15} height={15} aria-hidden="true" />
+                          {isEn ? medal.labelEn : medal.labelEs}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-arcade-amber tabular-nums">
+                        {Number(entry.score).toLocaleString(numLocale)}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {myEntry && !userInTop && (
+                  <tr className="bg-arcade-amber/10 border-t-2 border-arcade-amber/40">
+                    <td className="py-2.5 px-3 font-mono font-bold text-arcade-amber tabular-nums">
+                      #{myEntry.rank}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <span className="inline-flex items-center gap-2 font-mono text-pure-white">
+                        <DiceBearAvatar seed={myEntry.avatar_seed || myEntry.username} size={22} />
+                        {myEntry.username} ({isEn ? "You" : "Tú"})
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-arcade-cyan">
+                      {isEn ? "Participant (+25 AP)" : "Participante (+25 AP)"}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-arcade-amber tabular-nums">
+                      {Number(myEntry.score).toLocaleString(numLocale)}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {feedback && (
         <p className="text-xs font-mono text-arcade-amber">{feedback}</p>
