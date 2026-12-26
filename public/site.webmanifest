@@ -31,7 +31,7 @@
       "name": "Juego de la Semana",
       "short_name": "GOTW",
       "description": "Ranking y votación semanal del GOTW",
-      "url": "/es/rankings/?tab=gotw"
+      "url": "/es/gotw/"
     }
   ]
 }
