@@ -98,4 +98,11 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(sql.includes("v_active_gotw_game_id"), "weekly_gotw_entry must verify active GOTW game play/score");
     assert.ok(sql.includes("match_history"), "weekly_three_games must include match_history");
   });
+
+  it("unifies get_games_1cc_difficulty_batch formula with get_game_1cc_difficulty", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.get_games_1cc_difficulty_batch(");
+    assert.ok(sql.includes("total_play_seconds"), "Missing total_play_seconds weighting in batch formula");
+    assert.ok(sql.includes("clears_1cc >= 3"), "Missing minimum clears_1cc >= 3 guard in batch formula");
+    assert.ok(sql.includes("* 0.6 + rev_avg * 0.4"), "Batch formula must match 0.6/0.4 weighting");
+  });
 });
