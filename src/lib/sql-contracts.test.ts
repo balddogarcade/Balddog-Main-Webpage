@@ -64,4 +64,17 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(updateSql.includes("is_official = false"), "update_my_collection must guard is_official = false");
     assert.ok(deleteSql.includes("is_official = false"), "delete_my_collection must guard is_official = false");
   });
+
+  it("exposes recent_ranks and last_downloaded_at inside get_arcade_pulse", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.get_arcade_pulse(");
+    assert.ok(sql.includes("'recent_ranks'"), "Missing recent_ranks in get_arcade_pulse");
+    assert.ok(sql.includes("last_downloaded_at"), "Missing last_downloaded_at ordering in get_arcade_pulse");
+    assert.ok(sql.includes("UNION ALL"), "Missing UNION ALL unified recent_medals in get_arcade_pulse");
+  });
+
+  it("defines public.get_gotw_history RPC for closed GOTW podiums", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.get_gotw_history(");
+    assert.ok(sql.includes("status = 'closed'"), "Missing closed weeks filter in get_gotw_history");
+    assert.ok(sql.includes("GRANT EXECUTE ON FUNCTION public.get_gotw_history("), "Missing GRANT EXECUTE");
+  });
 });
