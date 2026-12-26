@@ -21,6 +21,7 @@ import { useAccount, useConnect, useDisconnect, useSignMessage } from "wagmi";
 import { injected } from "wagmi/connectors";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth/auth-context";
+import { Web3Provider } from "@/components/web3/web3-provider";
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
   trackDonationAddressCopy,
@@ -82,7 +83,15 @@ function formatDate(iso: string | null | undefined, locale: string): string {
   }).format(d);
 }
 
-export function SupporterTab({
+export function SupporterTab(props: SupporterTabProps) {
+  return (
+    <Web3Provider>
+      <SupporterTabInner {...props} />
+    </Web3Provider>
+  );
+}
+
+function SupporterTabInner({
   userId,
   isSupporter,
   supporterSince,
