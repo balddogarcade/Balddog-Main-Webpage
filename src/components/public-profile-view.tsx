@@ -28,6 +28,8 @@ import {
   type RivalryScoreEntry,
 } from "@/lib/rivalry-utils";
 import { downloadShareCardPng } from "@/lib/share-card-png";
+import { buildShareUrlWithRef } from "@/lib/share-url";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
 import { trackMissionEvent } from "@/lib/mission-events";
 import {
   extractThemeAccentColor,
@@ -207,7 +209,8 @@ export function PublicProfileView({
   );
 
   const handleShareProfile = async () => {
-    const url = `${window.location.origin}${localizePath(`/u/${encodeURIComponent(profile.username)}`, locale)}`;
+    const rawUrl = `${window.location.origin}${localizePath(`/u/${encodeURIComponent(profile.username)}`, locale)}`;
+    const url = buildShareUrlWithRef(rawUrl, myProfile?.username);
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
@@ -215,25 +218,23 @@ export function PublicProfileView({
           url,
         });
         trackShare("profile", profile.username, "native");
+        if (myProfile?.username) trackMissionEvent("share_link", { source: "public_profile" });
         return;
       } catch {
         // Fallback to clipboard
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedProfile(true);
-      setTimeout(() => setCopiedProfile(false), 2000);
-      trackShare("profile", profile.username, "clipboard");
-    } catch {
-      // Ignore clipboard errors
-    }
+    await copyShareUrlWithTracking(rawUrl, myProfile?.username, "public_profile");
+    setCopiedProfile(true);
+    setTimeout(() => setCopiedProfile(false), 2000);
+    trackShare("profile", profile.username, "clipboard");
   };
 
   const handleShareReplay = async (rec: PublicHighScoreItem) => {
     const replayItem = toReplayModalItem(profile, rec);
     if (!replayItem) return;
-    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(replayItem.id)}`, locale)}`;
+    const rawUrl = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(replayItem.id)}`, locale)}`;
+    const url = buildShareUrlWithRef(rawUrl, myProfile?.username);
     const text = t.home.latestReplays.shareTextTemplate
       .replace("{username}", replayItem.username)
       .replace("{game}", replayItem.game_title)
@@ -249,22 +250,19 @@ export function PublicProfileView({
           url,
         });
         trackShare("replay", replayItem.id, "native");
+        if (myProfile?.username) trackMissionEvent("share_link", { source: "profile_replay" });
         return;
       } catch {
         // Fallback to clipboard
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedReplayId(rec.game_id);
-      setTimeout(
-        () => setCopiedReplayId((prev) => (prev === rec.game_id ? null : prev)),
-        2000
-      );
-      trackShare("replay", replayItem.id, "clipboard");
-    } catch {
-      // Ignore clipboard errors
-    }
+    await copyShareUrlWithTracking(rawUrl, myProfile?.username, "profile_replay");
+    setCopiedReplayId(rec.game_id);
+    setTimeout(
+      () => setCopiedReplayId((prev) => (prev === rec.game_id ? null : prev)),
+      2000
+    );
+    trackShare("replay", replayItem.id, "clipboard");
   };
 
   const handlePlayReplay = (rec: PublicHighScoreItem) => {
