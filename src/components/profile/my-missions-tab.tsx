@@ -125,10 +125,24 @@ export function MyMissionsTab({
     const { data, error } = await supabase.rpc("claim_mission_reward", {
       p_mission_key: mission.key,
       p_period_key: periodKey,
-      p_reward_ap: mission.rewardAp,
     });
     if (error) {
-      setFeedback(error.message);
+      const msg = error.message;
+      setFeedback(
+        msg.includes("MISSION_NOT_COMPLETED")
+          ? isEn
+            ? "Mission requirements are not completed yet."
+            : "Aún no completas los requisitos de esta misión."
+          : msg.includes("INVALID_MISSION_PERIOD")
+            ? isEn
+              ? "This mission period has expired. Reload to see active missions."
+              : "El período de esta misión expiró. Recarga para ver las misiones activas."
+            : msg.includes("DAILY_MISSION_CAP_REACHED")
+              ? isEn
+                ? "Daily mission cap reached (120 AP / UTC day)."
+                : "Límite diario de misiones alcanzado (120 AP / día UTC)."
+              : msg
+      );
       return;
     }
     const nextClaimed = new Set(claimedKeys);
