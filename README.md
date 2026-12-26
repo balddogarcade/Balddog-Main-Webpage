@@ -1,38 +1,37 @@
-# bald.dog ARCADE — Official Landing Webpage
+# bald.dog ARCADE — Official Web Platform (`v0.8.0`)
 
 > **“El patio de recreo de los perros calvos.”**  
-> Official web portal and Android APK download center for **bald.dog ARCADE** (`dog.bald.arcade`), deployed to [bald.dog](https://bald.dog) on **Cloudflare Pages**.
+> 100% browser-native arcade preservation platform (**NeoGeo, CPS1/2, PGM**), cooperative **WebRTC Rollback Netplay**, RAM-verified **1CC leaderboards**, and bilingual (`es` / `en`) static-first Next.js app deployed to [bald.dog](https://bald.dog) on **Cloudflare Pages**.
 
 ---
 
-## Overview
+## Key Features
 
-This repository contains the Next.js web application for **bald.dog ARCADE**, built following the official Brand Manual (*High-Contrast Monochrome Editorial Arcade* with neon accents).
-
-### Key Features
-- **Full-Bleed Hero & Integrated Community Telemetry:** Unified WebP background (`/images/hero_web_bg.webp`) spanning the transparent `Navbar` (`transparentOnTop`) and tall `Hero` (`min-h-[82vh] lg:min-h-[88vh]`), showcasing left-aligned copy (Android app, offline & live co-op modalities, audited 1CC rankings), CTAs, and 6 live community metrics.
-- **Wide Unified Layout (`max-w-screen-2xl`):** Consistent `max-w-screen-2xl px-4 sm:px-5 lg:px-6` container alignment across `Navbar`, `Hero`, `GameRankings` (`#top-downloads`, `#most-played`), `LatestReplays`, `DownloadSection`, `Features`, `Philosophy`, `Footer`, and all internal pages.
-- **Direct APK Distribution & QR Code:** Direct download link to `app-release.apk` from GitHub Releases (`releases/latest/download/app-release.apk`), release notes link, and instant SVG QR code.
-- **Arcade Capabilities & Editorial Philosophy:** Details on Rust/FBNeo native emulation (NeoGeo, CPS1/2), 1CC RAM-probed leaderboards, P2P netplay, IPFS ROM distribution, and poster-first 3:4 aesthetics.
-- **Legal Pages:** `/privacy/` and `/terms/` routes plus `robots.txt` and `sitemap.xml`.
-- **Cloudflare Pages + Pages Functions Ready:** Static export (`output: "export"` in `out/`) served from Cloudflare CDN at 0ms CPU, paired with lightweight TypeScript Pages Functions (`functions/api/**`) for Flow Chile payments and Resend transactional emails, plus direct client-side IPFS image loading with gateway rotation (see [docs/IMAGE_CACHING_AND_COMPRESSION.md](docs/IMAGE_CACHING_AND_COMPRESSION.md)).
+- **100% Web / PWA Arcade:** Instant gameplay in desktop and mobile browsers via WebAssembly (`public/wasm/fbneo.wasm.gz`) with zero native app installation required.
+- **Cooperative WebRTC Netplay (`web-v1`, 2–4 players):** Dual DataChannels, Supabase Realtime Broadcast signaling, Cloudflare TURN credentials, Rollback Engine with Delay fallback, and FNV-1a desync detection. See [docs/NETPLAY_ARCHITECTURE.md](docs/NETPLAY_ARCHITECTURE.md).
+- **Verified 1CC Leaderboards & Replays:** Transparent `.bsv.zst` (Zstandard via `fzstd`) and `.bsv.gz` replay playback, paginated public profiles (`/u/[username]`), and global rankings.
+- **Performance-Optimized (`v0.8.0`):**
+  - On-demand `next/dynamic(..., { ssr: false })` code-splitting for all modals, emulator, replay player, Netplay, and `SupporterTab`.
+  - Lean `CatalogGameSummary` projection reducing `/games/` and `/rankings/` HTML by **73%**.
+  - Static lazy country flags (`public/flags/*.svg`, 0 KB JS), 14-icon subset (`src/lib/game-icons-data.ts`, replacing 6.3 MB bundle), 400px game flyer thumbnails (`flyer-thumb.webp`, **-70.5%**), and `brand-logo-arcade-128.webp` (**-94.2%**).
+  - Full report: [docs/PERFORMANCE_OPTIMIZATION.md](docs/PERFORMANCE_OPTIMIZATION.md).
+- **Native Deferred GA4 Analytics (No Firebase):** Cookie-free Cloudflare Web Analytics paired with deferred `gtag.js` (`G-9FEJSY8QNF`), Do Not Track support, `content_group` enrichment, native Core Web Vitals (`LCP`, `CLS`, `INP`), and typed Web/PWA event taxonomy. See [docs/ANALYTICS_AND_MAINTENANCE.md](docs/ANALYTICS_AND_MAINTENANCE.md).
+- **Technical SEO & Edge Open Graph:** `1200×630` `public/images/og-default.png`, `@graph` JSON-LD (`Organization`, `WebSite`, `WebApplication`), `VideoGame` + `BreadcrumbList` schemas, multilingual `sitemap.xml` with `x-default`, `Vary: Accept-Language` 302 edge redirects, and edge OG/canonical injection. See [docs/SEO_AND_SEARCH_CONSOLE.md](docs/SEO_AND_SEARCH_CONSOLE.md).
 
 ---
 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router, Turbopack, `output: "export"`)
-- **Hosting / Runtime:** **Cloudflare Pages** (`out/`) + **Cloudflare Pages Functions** (`functions/api/**` via `wrangler`)
-- **Language:** TypeScript 5
-- **Styling:** Tailwind CSS v4 with Brand Manual tokens (`ObsidianBlack`, `CarbonSurface`, `GraphiteSurface`, `CharcoalBorder`, `SteelBorder`)
-- **Typography:** `Space Grotesk` (Headings/Display), `Inter` (Body/UI), `JetBrains Mono` (Technical/Specs) via `next/font`
-- **UI Primitives:** Custom shadcn/ui components (`Button`, `Badge`, `Card`)
-- **Icons & QR:** `lucide-react` and `qrcode.react` (pure vector SVG)
-- **CI/CD:** GitHub Actions (`.github/workflows/deploy.yml`) deploying via `npm run deploy`
+- **Hosting / Edge:** **Cloudflare Pages** (Direct Upload, `out/`) + **Cloudflare Pages Functions** (`functions/`)
+- **Backend:** **Supabase** (`bd-android` — Postgres, RLS, Realtime, Edge Functions, Auth)
+- **Analytics:** **Google Analytics 4** (`gtag.js`, deferred) + **Cloudflare Web Analytics**
+- **Styling / Typography:** Tailwind CSS v4, `Space Grotesk`, `Inter`, `JetBrains Mono`
+- **Web3 (isolated to `SupporterTab`):** `wagmi`, `viem`, `@tanstack/react-query`
 
 ---
 
-## Local Development & Deployment
+## Scripts
 
 ```bash
 # Install dependencies
@@ -41,68 +40,66 @@ npm install
 # Run local development server
 npm run dev
 
-# Build Next.js production bundle
+# Run unit tests (114 tests)
+npm test
+
+# Run ESLint
+npm run lint
+
+# Build static export (`out/`)
 npm run build
 
-# Preview locally in Cloudflare Pages runtime
-npm run preview
+# Audit HTML, RSC, JS, CSS, SVGs, and asset budgets
+npm run audit:bundle
 
-# Build static export and deploy to Cloudflare Pages
+# Build & deploy to Cloudflare Pages (Direct Upload)
 npm run deploy
+
+# Regenerate 400px game flyer thumbnails (requires Python + Pillow)
+python3 scripts/generate-game-thumbnails.py
+
+# Regenerate 1200x630 Open Graph card (requires Python + Pillow)
+python3 scripts/generate-og-image.py
 ```
 
 ---
 
-## Production Deployment to Cloudflare Pages
+## Environment Variables
 
-Every push to `main` automatically triggers `.github/workflows/deploy.yml`, which builds the static bundle (`out/`) and deploys it together with `functions/` to Cloudflare Pages (`balddog-main-webpage`) using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from GitHub Repository Secrets.
+See [`.env.example`](.env.example). Never commit `.env.local` or `.dev.vars`.
 
-For full architecture, DNS setup, commands, and troubleshooting, see [docs/CLOUDFLARE_AND_RELEASES.md](docs/CLOUDFLARE_AND_RELEASES.md).
-
-## Contact & Email Routing
-
-- **Direct Email:** [`hola@bald.dog`](mailto:hola@bald.dog) (forwarded to `bald.dog.arcade@gmail.com` via Cloudflare Email Routing, including catch-all `*@bald.dog`).
-- **Contact Form:** Accessible from the footer (**Contact** / **Contacto**, directly above **Report a bug**), protected with Cloudflare Turnstile, honeypot, origin allowlist, and timing guard. Submits exclusively to a Discord forum webhook (`POST /api/contact`) with no email dispatch.
-- **Docs:** See [docs/EMAIL_ROUTING_AND_CONTACT.md](docs/EMAIL_ROUTING_AND_CONTACT.md).
-
----
-
-## License
-
-GPL-3.0 License. Open source arcade preservation.
+- **Client build-time (`NEXT_PUBLIC_*`):**
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+  - `NEXT_PUBLIC_GA_MEASUREMENT_ID` (e.g. `G-9FEJSY8QNF`)
+- **Server-only (Cloudflare Pages Secrets):**
+  - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+  - `TURNSTILE_SECRET_KEY`
+  - `RESEND_API_KEY`, `EMAIL_FROM`
+  - `DISCORD_BUG_WEBHOOK_URL`, `DISCORD_CONTACT_WEBHOOK_URL`
 
 ---
 
-## Analytics & Backend Maintenance
+## Documentation Index
 
-- **Cloudflare Web Analytics:** Cookie-free web analytics enabled automatically on `bald.dog` via Cloudflare (`auto_install: True`).
-- **Firebase Analytics (Web + Android):** Unified GA4 event tracking via `src/lib/analytics.ts` and `AnalyticsProvider` (configured with `NEXT_PUBLIC_FIREBASE_*` from `.env.example`).
-- **Supabase `pg_cron`:** Automated 5-minute maintenance job (`cleanup-stale-rooms`) closes orphaned netplay rooms inactive for over 30 minutes.
-- **Docs:** See [docs/ANALYTICS_AND_MAINTENANCE.md](docs/ANALYTICS_AND_MAINTENANCE.md).
-
----
-
-## Live Open Rooms & QR Magic Links
-
-- **`/rooms`:** Live public board of open `waiting` netplay rooms querying Supabase directly from the client (`OpenRoomsBoard`), with game filtering, real-time `searching` / `playing` metrics, DiceBear avatars, and scannable QR codes pointing to `https://bald.dog/room/<room_id>`.
-- **`/room/[id]` & `/.well-known/assetlinks.json`:** Android App Link verification and web fallback landing page for users without the app installed.
-
-
-## Replays
-El visor web de replays soporta `.bsv.zst` (Zstandard vía `fzstd`) y `.bsv.gz` (Gzip legacy) de forma transparente.
+- [Performance Optimization Report (`v0.8.0`)](docs/PERFORMANCE_OPTIMIZATION.md)
+- [GA4 Analytics & Database Maintenance](docs/ANALYTICS_AND_MAINTENANCE.md)
+- [SEO, Open Graph & Search Console](docs/SEO_AND_SEARCH_CONSOLE.md)
+- [Cloudflare Pages & Releases](docs/CLOUDFLARE_AND_RELEASES.md)
+- [Auth & Caching](docs/AUTH_AND_CACHING.md)
+- [Image Caching & Compression](docs/IMAGE_CACHING_AND_COMPRESSION.md)
+- [WASM Build & Cache Headers](docs/WASM_BUILD_AND_HEADERS.md)
+- [Netplay Architecture](docs/NETPLAY_ARCHITECTURE.md)
+- [Crypto Donations & Supporter Badge](docs/CRYPTO_DONATIONS.md)
+- [Email Routing & Contact Form](docs/EMAIL_ROUTING_AND_CONTACT.md)
+- [Internationalization (`es` / `en`)](docs/I18N.md)
+- [Layout & Design System](docs/LAYOUT_AND_DESIGN.md)
+- [Agent Engineering Rules](AGENTS.md)
 
 ---
 
-## Supporter Membership (`👑`) & Flow Chile
+## Contact & License
 
-- **Abonos acumulables:** Membresía voluntaria de `$5.000 CLP / mes` (`1` a `24` meses, `30 días` por mes) mediante `POST /payment/create` en Flow Chile (Producción), con acreditación idempotente (`/api/flow/payment-return` + `/api/flow/callback`), cron diario protegido con `FLOW_CRON_SECRET`, contador regresivo + barra de progreso en `/profile?tab=supporter` y medalla visual `👑` global (`UsernameWithBadge` + RPC `get_supporter_usernames`).
-- **Documentación:** [docs/FLOW_SUBSCRIPTION.md](docs/FLOW_SUBSCRIPTION.md).
-
----
-
-## SEO, Wiki Indexable y Search Console
-
-- **Sitemap & Robots:** `sitemap.xml` dinámico en build (`force-static`) con `/`, `/games/`, `/rankings/`, `/rooms/`, `/wiki/`, todas las guías `/wiki/[slug]/` y todas las fichas `/games/[slug]/`; `robots.txt` excluye rutas privadas y shells placeholder (`_`).
-- **Datos estructurados (JSON-LD):** `MobileApplication` (global), `VideoGame` + `BreadcrumbList` + `VideoObject` (`/games/[slug]/`), y `FAQPage` + `HowTo` / `TechArticle` (`/wiki/` y `/wiki/[slug]/`).
-- **OpenGraph Dinámico en Replays:** `functions/replays/[[path]].ts` inyecta título, descripción y portada del juego al compartir enlaces `/replays/<username>-<game_uuid>/`.
-- **Documentación:** [docs/SEO_AND_SEARCH_CONSOLE.md](docs/SEO_AND_SEARCH_CONSOLE.md).
+- **Direct Email:** [`hola@bald.dog`](mailto:hola@bald.dog) (Cloudflare Email Routing catch-all `*@bald.dog`).
+- **License:** GPL-3.0 License. Open source arcade preservation.
