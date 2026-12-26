@@ -44,6 +44,7 @@ interface ClanMemberRow {
   user_id: string;
   role: "leader" | "officer" | "member";
   joined_at: string;
+  contributed_power?: number;
   profiles?: { username?: string; avatar_seed?: string | null } | null;
 }
 
@@ -108,8 +109,9 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
 
       const { data: memberRows } = await supabase
         .from("clan_members")
-        .select("user_id, role, joined_at, profiles(username, avatar_seed)")
+        .select("user_id, role, joined_at, contributed_power, profiles(username, avatar_seed)")
         .eq("clan_id", detail.id)
+        .order("contributed_power", { ascending: false })
         .order("joined_at", { ascending: true });
       const parsedMembers = (Array.isArray(memberRows) ? memberRows : []) as unknown as ClanMemberRow[];
       setMembers(parsedMembers);
@@ -609,6 +611,9 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <span className="px-1.5 py-0.5 bg-obsidian border border-arcade-amber/40 font-mono text-[10px] font-bold text-arcade-amber tabular-nums">
+                    +{Number(m.contributed_power ?? 0).toLocaleString(isEn ? "en-US" : "es-ES")} PWR
+                  </span>
                   <span className="font-mono text-[10px] text-muted-gray">
                     {new Date(m.joined_at).toLocaleDateString(isEn ? "en-US" : "es-ES")}
                   </span>
