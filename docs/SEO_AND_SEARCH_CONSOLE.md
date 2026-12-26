@@ -55,4 +55,10 @@ Arquitectura SEO integral de **bald.dog ARCADE** (`https://bald.dog`), actualiza
 - **Google Search Console (`sc-domain:bald.dog`):** Verificado por DNS, vinculado a la propiedad GA4 `balddog` (`565823188`).
 - **Sitemap:** `https://bald.dog/sitemap.xml` (con `x-default`).
 - **Cloudflare (`bald.dog`):** `Always Use HTTPS`, redirección `www.*` → `https://bald.dog`, `Crawler Hints` (IndexNow), HTTP/3 y Brotli.
-- **Verificación post-despliegue (Fase 56):** _Se documentará tras ejecutar el despliegue y validación en `/browser`._
+- **Verificación post-despliegue (`v0.8.0` — 2026-12-25 vía `/browser`):**
+  - **Sitemap:** `https://bald.dog/sitemap.xml` reenviado el `25 dic 2026`, estado **`Correcto`**, páginas descubiertas: **148 → 370** (`x-default` presente en todas).
+  - **Inspección de URLs:**
+    - `https://bald.dog/es/`: **`La URL está en Google`** (indexada, canónica coincidente, HTTPS, crawl permitido).
+    - `https://bald.dog/es/games/`: **`La URL está en Google`** (indexada, canónica coincidente, HTTPS, crawl permitido).
+  - **Mejoras:** Breadcrumbs **44 válidas / 0 inválidas**, Videos **42 válidos / 0 inválidos**, HTTPS **68 / 0 no-HTTPS**.
+  - **Cobertura (`20/12/26`):** `202` indexadas, `282` no indexadas (`136` noindex, `72` redirecciones, `40` duplicadas sin canónica en validación iniciada, `11` rastreadas sin indexar, `8` alternativas con canónica, `7` robots.txt, `5` 404, `2` canónica distinta, `1` descubierta). Core Web Vitals aún sin suficientes datos de campo (`Sin datos`).
