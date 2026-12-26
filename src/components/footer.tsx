@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Mail, Package } from "lucide-react";
+import { ArrowUpRight, Crown, Mail, Package } from "lucide-react";
 import {
   AlternativeToIcon,
   DiscordIcon,
@@ -170,9 +170,10 @@ export function Footer() {
                   source="footer"
                   href={localizePath("/wiki/rol-supporter", locale)}
                   label={locale === "en" ? "Donate" : "Donar"}
-                  className="text-arcade-amber hover:text-amber-300 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-arcade-amber hover:text-amber-300 transition-colors"
                 >
-                  {locale === "en" ? "Donate" : "Donar"}
+                  <Crown className="h-3.5 w-3.5" />
+                  <span>{locale === "en" ? "Donate" : "Donar"}</span>
                 </TrackedLink>
               </li>
             </ul>
