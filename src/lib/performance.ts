@@ -1,87 +1,87 @@
-import {
-  getPerformance,
-  trace as createPerfTrace,
-  type FirebasePerformance,
-  type PerformanceTrace,
-} from "firebase/performance";
-import { getFirebaseApp } from "./firebase";
+import { trackEvent } from "./analytics";
 import { sanitizeTraceAttributes } from "./analytics-utils";
 
-let perfInstance: FirebasePerformance | null = null;
-
-/**
- * Lazily resolves Firebase Performance Monitoring on supported browser environments.
- */
-export function getFirebasePerformance(): FirebasePerformance | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  if (perfInstance) {
-    return perfInstance;
-  }
-
-  try {
-    const app = getFirebaseApp();
-    if (!app) return null;
-    perfInstance = getPerformance(app);
-    return perfInstance;
-  } catch {
-    return null;
-  }
+export interface PerformanceTraceHandle {
+  name: string;
+  putAttribute: (key: string, value: string) => void;
+  stop: () => number;
 }
 
 /**
- * Starts a custom Firebase Performance trace safely (no-op if unsupported/SSR).
+ * Starts a lightweight trace using the standard Web Performance API
+ * (`performance.now`, `performance.mark`, `performance.measure`) and
+ * optionally reports timing telemetry to GA4 (`web_perf_timing`).
  */
 export function startTrace(
   traceName: string,
   attributes?: Record<string, string | undefined>
-): PerformanceTrace | null {
-  const perf = getFirebasePerformance();
-  if (!perf) return null;
-
-  try {
-    const t = createPerfTrace(perf, traceName);
-    const cleaned = sanitizeTraceAttributes(attributes);
-    for (const [k, v] of Object.entries(cleaned)) {
-      t.putAttribute(k, v);
-    }
-    t.start();
-    return t;
-  } catch {
+): PerformanceTraceHandle | null {
+  if (typeof window === "undefined" || typeof performance === "undefined") {
     return null;
   }
+
+  const startedAt = performance.now();
+  const markStart = `bd:${traceName}:start:${Math.round(startedAt)}`;
+  const attrs = sanitizeTraceAttributes(attributes);
+  let stopped = false;
+
+  try {
+    performance.mark?.(markStart);
+  } catch {
+    // ignore mark errors in restricted contexts
+  }
+
+  return {
+    name: traceName,
+    putAttribute(key: string, value: string) {
+      const cleaned = sanitizeTraceAttributes({ [key]: value });
+      Object.assign(attrs, cleaned);
+    },
+    stop(): number {
+      if (stopped) return 0;
+      stopped = true;
+      const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+
+      try {
+        const markEnd = `bd:${traceName}:end:${Math.round(performance.now())}`;
+        performance.mark?.(markEnd);
+        performance.measure?.(`bd:${traceName}`, markStart, markEnd);
+      } catch {
+        // ignore measure errors
+      }
+
+      trackEvent("web_perf_timing", {
+        trace_name: traceName,
+        duration_ms: durationMs,
+        ...attrs,
+      });
+
+      return durationMs;
+    },
+  };
 }
 
 /**
- * Measures an asynchronous operation using Firebase Performance Monitoring.
+ * Measures an asynchronous operation using the standard Web Performance API
+ * and reports the elapsed time and outcome status to GA4.
  */
 export async function measureAsync<T>(
   traceName: string,
   fn: () => Promise<T>,
   attributes?: Record<string, string | undefined>
 ): Promise<T> {
-  const t = startTrace(traceName, attributes);
+  const trace = startTrace(traceName, attributes);
   try {
     const result = await fn();
-    if (t) {
-      try {
-        t.putAttribute("status", "ok");
-        t.stop();
-      } catch {
-        // ignore stop errors
-      }
+    if (trace) {
+      trace.putAttribute("status", "ok");
+      trace.stop();
     }
     return result;
   } catch (err) {
-    if (t) {
-      try {
-        t.putAttribute("status", "error");
-        t.stop();
-      } catch {
-        // ignore stop errors
-      }
+    if (trace) {
+      trace.putAttribute("status", "error");
+      trace.stop();
     }
     throw err;
   }
