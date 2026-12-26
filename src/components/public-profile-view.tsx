@@ -18,8 +18,15 @@ import {
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ArcadeRankProgress } from "@/components/ui/arcade-rank-progress";
 import { StreakBadge } from "@/components/ui/streak-badge";
+import { HeadToHeadRivalryCard } from "@/components/profile/head-to-head-rivalry-card";
+import { useAuth } from "@/components/auth/auth-context";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
+import {
+  computeHeadToHeadRivalry,
+  type HeadToHeadSummary,
+  type RivalryScoreEntry,
+} from "@/lib/rivalry-utils";
 import { downloadShareCardPng } from "@/lib/share-card-png";
 import { trackMissionEvent } from "@/lib/mission-events";
 import {
@@ -74,6 +81,8 @@ export function PublicProfileView({
 }) {
   const { locale, t } = useTranslation();
   ensureGameIconsRegistered();
+  const { user, profile: myProfile } = useAuth();
+  const [rivalry, setRivalry] = React.useState<HeadToHeadSummary | null>(null);
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedReplayId, setCopiedReplayId] = React.useState<string | null>(null);
@@ -115,6 +124,49 @@ export function PublicProfileView({
       active = false;
     };
   }, [profile.username]);
+
+  const userId = user?.id;
+  const myUsername = myProfile?.username;
+  React.useEffect(() => {
+    if (!userId || profile.is_private || !profile.high_scores?.length) {
+      void Promise.resolve().then(() => setRivalry(null));
+      return;
+    }
+    if (myUsername && myUsername.toLowerCase() === profile.username.toLowerCase()) {
+      void Promise.resolve().then(() => setRivalry(null));
+      return;
+    }
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .from("high_scores")
+      .select("score, games(slug, title)")
+      .eq("user_id", userId)
+      .limit(200)
+      .then(
+        ({ data, error }) => {
+          if (!active || error || !Array.isArray(data)) return;
+          const myScores: RivalryScoreEntry[] = data.map((row) => {
+            const g = row.games as unknown as { slug?: string; title?: string } | null;
+            return {
+              game_slug: g?.slug || "",
+              game_title: g?.title || "",
+              score: Number(row.score ?? 0),
+            };
+          });
+          const theirScores: RivalryScoreEntry[] = profile.high_scores.map((hs) => ({
+            game_slug: hs.game_slug,
+            game_title: hs.game_title,
+            score: Number(hs.score ?? 0),
+          }));
+          setRivalry(computeHeadToHeadRivalry(myScores, theirScores));
+        },
+        () => undefined
+      );
+    return () => {
+      active = false;
+    };
+  }, [userId, myUsername, profile.is_private, profile.username, profile.high_scores]);
 
   const equippedTitle = extras?.equipped_cosmetics?.find((c) => c.slot === "profile_title");
   const equippedFrame = extras?.equipped_cosmetics?.find((c) => c.slot === "avatar_frame");
@@ -479,6 +531,14 @@ export function PublicProfileView({
 
           {/* Columna derecha: Feed + Récords 1CC paginados */}
           <div className="lg:col-span-8 space-y-6">
+            {!profile.is_private && rivalry && rivalry.commonGamesCount > 0 && (
+              <HeadToHeadRivalryCard
+                rivalUsername={profile.username}
+                summary={rivalry}
+                locale={locale}
+              />
+            )}
+
             {!profile.is_private && (
               <ProfileActivityFeed
                 highScores={profile.high_scores}
