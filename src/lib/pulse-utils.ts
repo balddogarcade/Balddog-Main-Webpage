@@ -27,6 +27,17 @@ export interface PulseMedalItem {
   id: string;
   label: string;
   username: string;
+  kind?: "gotw" | "bounty" | "1cc";
+  eventAt?: string | null;
+}
+
+export interface PulseRecentRankItem {
+  userId: string;
+  username: string;
+  avatarSeed?: string | null;
+  clanTag?: string | null;
+  globalPoints: number;
+  achievedAt?: string | null;
 }
 
 export interface PulseRecentPlayItem {
@@ -44,6 +55,7 @@ export interface PulseDownloadItem {
   title: string;
   system: string;
   downloadCount: number;
+  lastDownloadedAt?: string | null;
   urlIcon?: string | null;
   coverUrl?: string | null;
 }
@@ -66,6 +78,7 @@ export interface ArcadePulsePayload {
   recent1cc: PulseRecent1ccItem[];
   hotBounties: PulseHotBountyItem[];
   recentMedals: PulseMedalItem[];
+  recentRanks: PulseRecentRankItem[];
   recentPlays: PulseRecentPlayItem[];
   recentDownloads: PulseDownloadItem[];
   newGames: PulseNewGameItem[];
@@ -92,6 +105,7 @@ export function parseArcadePulsePayload(
     recent1cc: [],
     hotBounties: [],
     recentMedals: [],
+    recentRanks: [],
     recentPlays: [],
     recentDownloads: [],
     newGames: [],
@@ -127,7 +141,22 @@ export function parseArcadePulsePayload(
       id: String(m.id ?? i),
       label: String(m.label ?? "Medal"),
       username: String(m.username ?? "player"),
+      kind:
+        m.kind === "gotw" || m.kind === "bounty" || m.kind === "1cc"
+          ? m.kind
+          : undefined,
+      eventAt: m.event_at ? String(m.event_at) : null,
     })),
+    recentRanks: arr("recent_ranks")
+      .filter((r) => Boolean(r.username))
+      .map((r, i) => ({
+        userId: String(r.user_id ?? i),
+        username: String(r.username),
+        avatarSeed: r.avatar_seed ? String(r.avatar_seed) : null,
+        clanTag: r.clan_tag ? String(r.clan_tag).toUpperCase() : null,
+        globalPoints: Number(r.global_points ?? 0),
+        achievedAt: r.achieved_at ? String(r.achieved_at) : null,
+      })),
     recentPlays: arr("recent_plays").map((p, i) => ({
       id: String(p.id ?? i),
       title: String(p.title ?? "Arcade"),
@@ -142,6 +171,7 @@ export function parseArcadePulsePayload(
       title: String(d.title ?? "Arcade"),
       system: String(d.system ?? "ARCADE"),
       downloadCount: Number(d.download_count ?? 0),
+      lastDownloadedAt: d.last_downloaded_at ? String(d.last_downloaded_at) : null,
       urlIcon: d.url_icon ? String(d.url_icon) : null,
       coverUrl: d.cover_url ? String(d.cover_url) : null,
     })),
