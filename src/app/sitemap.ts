@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { getPublicCatalog } from "@/lib/games";
-import { WIKI_ARTICLES } from "@/data/wiki";
+import { getAllWikiDocuments } from "@/lib/wiki-content";
 import { RANKINGS_TABS } from "@/lib/rankings-url-utils";
 import { LOCALES, localizePath } from "@/i18n";
 
@@ -45,6 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/", changeFrequency: "weekly", priority: 1.0 },
     { path: "/games/", changeFrequency: "daily", priority: 0.9 },
     { path: "/rankings/", changeFrequency: "daily", priority: 0.9 },
+    { path: "/pulse/", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/clans/", changeFrequency: "daily", priority: 0.8 },
+    { path: "/collections/", changeFrequency: "weekly", priority: 0.7 },
     { path: "/rooms/", changeFrequency: "always", priority: 0.8 },
     { path: "/wiki/", changeFrequency: "weekly", priority: 0.8 },
   ];
@@ -65,9 +68,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  const wikiRoutes = WIKI_ARTICLES.flatMap((article) =>
-    expandLocalizedEntries(`/wiki/${encodeURIComponent(article.slug)}/`, {
-      lastModified: new Date(article.updatedAt),
+  const wikiRoutes = getAllWikiDocuments("es").flatMap((doc) =>
+    expandLocalizedEntries(`/wiki/${encodeURIComponent(doc.meta.slug)}/`, {
+      lastModified: new Date(doc.meta.updatedAt),
       changeFrequency: "monthly",
       priority: 0.8,
     }),

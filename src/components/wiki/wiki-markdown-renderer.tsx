@@ -50,9 +50,17 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
     } else if (token.startsWith("`")) {
       nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
     } else if (token.startsWith("**")) {
-      nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
+      nodes.push(
+        <strong key={key}>
+          {renderInlineMarkdown(token.slice(2, -2), `${key}-b`)}
+        </strong>
+      );
     } else if (token.startsWith("*")) {
-      nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
+      nodes.push(
+        <em key={key}>
+          {renderInlineMarkdown(token.slice(1, -1), `${key}-i`)}
+        </em>
+      );
     }
 
     lastIndex = pattern.lastIndex;

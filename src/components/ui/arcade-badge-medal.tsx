@@ -28,6 +28,18 @@ function getBadgeIconName(badgeId: string): RegisteredGameIconName {
       return "hourglass";
     case "netplay":
       return "radio-tower";
+    case "streak":
+      return "flame";
+    case "gotw_gold":
+      return "laurel-crown";
+    case "gotw_silver":
+      return "podium-second";
+    case "gotw_bronze":
+      return "podium-third";
+    case "gotw_participant":
+      return "laurels";
+    case "bounty_hunter":
+      return "bullseye";
     default:
       return "star-medal";
   }
