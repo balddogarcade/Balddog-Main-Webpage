@@ -27,6 +27,7 @@ import { localizePath } from "@/i18n/routing";
 export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
   const { locale, t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
+  const [seekRequest, setSeekRequest] = React.useState<{ frame: number; nonce: number } | null>(null);
   const flag = countryCodeToFlagEmoji(replay.country_code);
 
   const formattedDate = React.useMemo(() => {
@@ -84,7 +85,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Reproductor embebido */}
           <div className="lg:col-span-8">
-            <ReplayPlayer replay={replay} />
+            <ReplayPlayer replay={replay} seekRequest={seekRequest} />
           </div>
 
           {/* Ficha técnica de la repetición */}
@@ -190,7 +191,11 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
               </div>
               <ReplayReactionsBar replayId={replay.id} />
             </div>
-            <ReplayCommentsSection replayId={replay.id} locale={locale} />
+            <ReplayCommentsSection
+              replayId={replay.id}
+              locale={locale}
+              onSeekFrame={(frame) => setSeekRequest({ frame, nonce: Date.now() })}
+            />
           </aside>
         </div>
       </main>
