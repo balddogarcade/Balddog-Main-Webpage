@@ -27,17 +27,22 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{}')
           echo "skipped=false" >> "$GITHUB_OUTPUT"
-          ALREADY=$(echo "$RESP" | jq -r '.already_active // false')
-          echo "already_active=${ALREADY}" >> "$GITHUB_OUTPUT"
+          NEEDS_ANN=$(echo "$RESP" | jq -r '.needs_announcement // false')
+          WEEK_ID=$(echo "$RESP" | jq -r '.week_id // ""')
+          echo "needs_announcement=${NEEDS_ANN}" >> "$GITHUB_OUTPUT"
+          echo "week_id=${WEEK_ID}" >> "$GITHUB_OUTPUT"
           echo "payload<<EOF" >> "$GITHUB_OUTPUT"
           echo "$RESP" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
 
       - name: Notify #game-of-the-week webhook (English only)
-        if: steps.rollover_rpc.outputs.skipped == 'false' && steps.rollover_rpc.outputs.already_active == 'false'
+        if: steps.rollover_rpc.outputs.skipped == 'false' && steps.rollover_rpc.outputs.needs_announcement == 'true'
         env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DISCORD_GOTW_WEBHOOK_URL: ${{ secrets.DISCORD_GOTW_WEBHOOK_URL }}
           ROLLOVER_PAYLOAD: ${{ steps.rollover_rpc.outputs.payload }}
+          WEEK_ID: ${{ steps.rollover_rpc.outputs.week_id }}
         run: |
           if [ -z "$DISCORD_GOTW_WEBHOOK_URL" ]; then
             echo "DISCORD_GOTW_WEBHOOK_URL not configured; skipping notification."
@@ -67,3 +72,10 @@ jobs:
           curl -fsSL -X POST "$DISCORD_GOTW_WEBHOOK_URL" \
             -H "Content-Type: application/json" \
             -d "$BODY"
+          if [ -n "$WEEK_ID" ]; then
+            curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/mark_gotw_week_announced" \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "$(jq -nc --arg id "$WEEK_ID" '{ p_week_id: $id }')"
+          fi
