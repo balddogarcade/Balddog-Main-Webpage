@@ -10,7 +10,7 @@ export function resolveSupportedLocale(value: unknown): SupportedLocale | null {
 }
 
 export function buildLocalizedShellPath(
-  baseRoute: "replays" | "room" | "u" | "games",
+  baseRoute: "replays" | "room" | "u" | "games" | "clan",
   locale?: SupportedLocale | null
 ): string {
   return locale ? `/${locale}/${baseRoute}/_/` : `/${baseRoute}/_/`;
