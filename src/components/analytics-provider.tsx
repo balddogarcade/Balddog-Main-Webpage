@@ -117,6 +117,28 @@ function AnalyticsRouteTracker() {
     const locale = pathname.startsWith("/en/") || pathname === "/en" ? "en" : "es";
     addBreadcrumb("navigation", fullPath);
     trackPageView(fullPath, undefined, locale);
+
+    // Hybrid viral referral capture (?ref=username)
+    const refParam = searchParams?.get("ref")?.trim().toLowerCase();
+    if (refParam && /^[a-z0-9_.-]{2,32}$/.test(refParam) && typeof window !== "undefined") {
+      const storageKey = `bd_ref_seen:${refParam}:${new Date().toISOString().slice(0, 10)}`;
+      if (!window.localStorage.getItem(storageKey)) {
+        window.localStorage.setItem(storageKey, "1");
+        let vid = window.localStorage.getItem("bd_visitor_id");
+        if (!vid) {
+          vid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+          window.localStorage.setItem("bd_visitor_id", vid);
+        }
+        void import("@/lib/supabase/client").then(({ getSupabaseBrowserClient }) => {
+          const supabase = getSupabaseBrowserClient();
+          void supabase.rpc("record_referral_visit", {
+            p_referrer_username: refParam,
+            p_visitor_hash: vid,
+            p_target_path: pathname,
+          });
+        });
+      }
+    }
   }, [pathname, searchParams]);
 
   return null;

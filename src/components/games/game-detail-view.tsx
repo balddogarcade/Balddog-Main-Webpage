@@ -47,6 +47,7 @@ import {
   GameDetailStatsGrid,
   GameDetailVideoPanel,
 } from "@/components/games/game-detail-parts";
+import { GameReviewsSection } from "@/components/reviews/game-reviews-section";
 import { trackModal, trackNavigation } from "@/lib/analytics";
 import { addBreadcrumb } from "@/lib/diagnostics";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -151,6 +152,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             <GameDetailMediaGallery game={game} />
           </aside>
         </div>
+        <GameReviewsSection gameId={game.id} locale={locale} />
       </main>
 
       <CreateRoomModal

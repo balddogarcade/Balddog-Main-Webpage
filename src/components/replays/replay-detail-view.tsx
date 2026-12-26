@@ -17,6 +17,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { ReplayPlayer } from "@/components/replay-player-modal";
+import { ReplayReactionsBar } from "@/components/replays/replay-reactions-bar";
 import { countryCodeToFlagEmoji } from "@/lib/arcade-profile";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -186,6 +187,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
                   )}
                 </button>
               </div>
+              <ReplayReactionsBar replayId={replay.id} />
             </div>
           </aside>
         </div>
