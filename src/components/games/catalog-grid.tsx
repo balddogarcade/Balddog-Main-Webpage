@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Search } from "lucide-react";
+import { Layers, Loader2, Search } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 import type { CatalogGameSummary } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackFilter, trackSearch } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
+import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   buildCatalogUrl,
@@ -20,7 +22,30 @@ import {
 const PAGE_SIZE = 12;
 
 export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
+  const [officialCols, setOfficialCols] = React.useState<Array<{ slug: string; title: string }>>([]);
+
+  React.useEffect(() => {
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .from("collections")
+      .select("slug, title")
+      .eq("is_official", true)
+      .order("title", { ascending: true })
+      .limit(6)
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setOfficialCols(data as Array<{ slug: string; title: string }>);
+        }
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -228,6 +253,24 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
             ))}
         </select>
       </div>
+
+      {officialCols.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-gray shrink-0">
+            <Layers className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />
+            {locale === "en" ? "Curated" : "Curadas"}:
+          </span>
+          {officialCols.map((col) => (
+            <Link
+              key={col.slug}
+              href={localizePath(`/collections?collection=${encodeURIComponent(col.slug)}`, locale)}
+              className="px-2.5 py-1 bg-carbon border border-charcoal hover:border-arcade-amber font-mono text-[11px] text-silver-gray hover:text-pure-white whitespace-nowrap shrink-0 rounded-none transition-colors"
+            >
+              {col.title}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {filteredAndSorted.length === 0 ? (
         <div className="bg-carbon border border-charcoal p-10 text-center text-sm font-mono text-muted-gray rounded-none">

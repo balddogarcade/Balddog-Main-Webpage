@@ -50,6 +50,7 @@ import {
 import { GameReviewsSection } from "@/components/reviews/game-reviews-section";
 import { Difficulty1ccBadge } from "@/components/games/difficulty-1cc-badge";
 import { BountyCard } from "@/components/bounties/bounty-card";
+import { SaveToCollectionButton } from "@/components/games/save-to-collection-button";
 
 const CreateBountyModal = dynamic(
   () => import("@/components/bounties/create-bounty-modal").then((m) => m.CreateBountyModal),
@@ -239,13 +240,16 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               <span className="font-mono text-xs text-arcade-amber">{bountyMsg}</span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={handleOpenCreateBounty}
-            className="px-3 py-1.5 bg-arcade-magenta text-pure-white font-display text-xs font-bold uppercase tracking-wider hover:opacity-90 rounded-none cursor-pointer"
-          >
-            {locale === "en" ? "Create Bounty" : "Crear Bounty"}
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <SaveToCollectionButton gameId={game.id} gameTitle={game.title} locale={locale} />
+            <button
+              type="button"
+              onClick={handleOpenCreateBounty}
+              className="px-3 py-1.5 bg-arcade-magenta text-pure-white font-display text-xs font-bold uppercase tracking-wider hover:opacity-90 rounded-none cursor-pointer"
+            >
+              {locale === "en" ? "Create Bounty" : "Crear Bounty"}
+            </button>
+          </div>
         </div>
 
         {gameBounties.length > 0 && (
