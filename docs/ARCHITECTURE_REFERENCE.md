@@ -1,6 +1,6 @@
 # Architecture & Configuration Reference — bald.dog ARCADE
 
-> **Baseline:** `v0.8.1` + Full Closure (`main` @ `f2dbf9e`) · **Last updated:** 2026-12-26  
+> **Baseline:** `v0.8.1` + Full Closure & Audits (`main` @ `1300f72`) · **Last updated:** 2026-12-26  
 > **Audience:** Maintainers, future sessions, and contributors.  
 > **Security invariant:** Never store real secrets, webhook tokens, JWTs, or `SUPABASE_SERVICE_ROLE_KEY` in this file or any tracked document.
 
@@ -32,7 +32,7 @@ flowchart TB
 | **Emulation & Replays** | FBNeo WASM (`public/wasm/fbneo.wasm.gz`), `fzstd` + gzip | Formats: `.bsv.zst` and `.bsv.gz` |
 | **Analytics** | Deferred GA4 (`G-9FEJSY8QNF`) + Cloudflare Web Analytics | No Firebase (completely removed) |
 | **Web3 (isolated)** | `wagmi`, `viem`, `@tanstack/react-query` | Loaded only inside `SupporterTab` |
-| **Tests** | Node 25 native test runner (`node --no-warnings --test src/**/*.test.ts`) | **163/163 passing** (51 suites) + edge unit tests (`functions/_lib/*.test.ts`) |
+| **Tests** | Node 25 native test runner (`node --no-warnings --test src/**/*.test.ts`) | **168/168 passing** (52 suites, incl. `src/lib/sql-contracts.test.ts`) + edge unit tests (`functions/_lib/*.test.ts`) |
 | **Component Lab** | Storybook `11.1.0` (`@storybook/nextjs-vite`) | `src/stories/{ui,cards,lab,fixtures}/` |
 
 ---
@@ -49,12 +49,12 @@ flowchart TB
 | `/[locale]/games/[slug]/` | SSG | Full game detail + `Difficulty1ccBadge` + `SaveToCollectionButton` + active `BountyCard` list + lazy `CreateBountyModal`/`FundBountyModal` + `GameReviewsSection` (4-category reviews, play-gate, helpful votes, author avatars, report) |
 | `/[locale]/gotw/` | SSG | Dedicated **Game of the Week** page (`GotwTab`: `GotwBanner`, weekly Top 10 leaderboard, projected medals, enriched 4-candidate voting cards with covers, `slot_kind` badges, vote `%` bars) |
 | `/[locale]/bounties/` | SSG | Dedicated **Community Bounties** board (`BountiesTab`: real contributor counts, `active`/`settled`/`expired` filter tabs, `FundBountyModal`) |
-| `/[locale]/rankings/` & `/rankings/[tab]/` | SSG | Global (with `[TAG]`), game, replays, and platform stats rankings + active `GotwBanner` |
+| `/[locale]/rankings/` & `/rankings/[tab]/` | SSG | Global (with `[TAG]`), game, replays (`ReplaysTab` with batch clan `[TAG]` on `ReplayCard`), and platform stats rankings + active `GotwBanner` |
 | `/[locale]/pulse/` | SSG | Dedicated live **Arcade Pulse** Bento Grid (`PulseLiveView` subscribed to `arcade:presence`) |
 | `/[locale]/clans/` | SSG | **Mecha Clans** directory + **Found Clan (`100 AP`)** modal with live `voxel-bot` |
 | `/[locale]/clan/[slug]/` | Shell `_` | Dynamic SPA fallback via `functions/_lib/clan-handler.ts` (edge `/api/og?type=clan` PNG injection) + Mecha PNG card + full member roster (`0/50`) & leader/officer panel (rename, settings/`join_policy`, approve/reject, promote/demote officer, kick, transfer leadership) |
 | `/[locale]/collections/` | SSG | Official (seeded, 6 items each) & community curated collections + detail/editor modal (`?collection=<slug>`) |
-| `/[locale]/profile/` | SSG | Account, **`Arcade Points`** ledger (`tx_group_id` double-entry trace modal + JSON/CSV export), **`Missions`** (+ `StreakBadge`, shield purchase, personal `?ref=` referral card & conversion stats, red-dot indicator), **`Cosmetics`** (4 slots incl. 4 banners, slot filters, remove/unequip), scores, history, social (**`FriendsOnlinePanel`**), supporter |
+| `/[locale]/profile/` | SSG | Account (`MyMedalsStrip` summary + link to `/u/[username]`), **`Arcade Points`** ledger (`ledger_trace_lifecycle` balanced double-entry table with `Δ = 0` check, Copy JSON & JSON/CSV export), **`Missions`** (+ `StreakBadge`, shield purchase, personal `?ref=` referral card & conversion stats, red-dot indicator), **`Cosmetics`** (4 slots incl. 4 banners, slot filters, remove/unequip), scores, history, social (**`FriendsOnlinePanel`**), supporter |
 | `/[locale]/u/[username]/` | Shell `_` | Public profile with edge `/api/og?type=milestone` PNG injection, `get_public_profile_extras` (visual avatar frame, cover banner, desktop & mobile `profileTitle`, `--profile-accent`, clan `[TAG]`, `StreakBadge`, extended badges, **public collections**, always-visible **PNG Card** button) |
 | `/[locale]/replays/[id]/` | Shell `_` | Replay player (with deterministic silent turbo **`seekRequest`**) + `ReplayReactionsBar` + `ReplayCommentsSection` (author avatar, clickable `@MM:SS` seek into `ReplayPlayer`, report) |
 | `/[locale]/rooms/` & `/room/[id]/` | SSG / Shell `_` | **Hidden from Navbar** by ADR (internal Netplay QA only) |
@@ -72,7 +72,7 @@ flowchart TB
 | `functions/api/auth/welcome-email.ts` | Welcome email sender (Resend) |
 | `functions/api/bug-report.ts` | Bug report → Discord forum webhook (`DISCORD_BUG_WEBHOOK_URL`) |
 | `functions/api/contact.ts` | Contact form → Discord forum webhook (`DISCORD_CONTACT_WEBHOOK_URL`) |
-| `functions/api/community-event.ts` | **JWT-verified** (`${SUPABASE_URL}/auth/v1/user`) dispatcher for English Discord community embeds (`bounty_created`, `bounty_settled`, `clan_created`, `clan_tier_up`, `milestone_rank`, `milestone_streak`, `content_reported`) with color map per channel |
+| `functions/api/community-event.ts` | **JWT-verified** (`getSupabasePublicConfig(context.env)` → `${supabaseUrl}/auth/v1/user`, returning `500` if env vars missing vs `401` on invalid/missing JWT) dispatcher for English Discord community embeds (`bounty_created`, `bounty_settled`, `clan_created`, `clan_tier_up`, `milestone_rank`, `milestone_streak`, `content_reported`) with color map per channel |
 | `functions/api/wallets/link.ts` | SIWE wallet linking for Supporter badge |
 | `functions/api/og.ts` | Dynamic **`image/png`** Edge OG card endpoint (`Cache-Control: public, max-age=3600, s-maxage=86400`, fallback redirect to `/images/og-default.png`) |
 | `functions/_lib/og-png.ts` | Zero-dependency pure-JS RFC 2083 PNG encoder with embedded **`5×7` arcade bitmap font** (`kicker`, `title`, `subtitle`, `metric`, `tag`; `600×315` RGB, magic header `89 50 4E 47 0D 0A 1A 0A`) |
@@ -86,7 +86,7 @@ flowchart TB
 
 ## 3. Supabase Database Schema & Migrations (`supabase/migrations/`)
 
-All **24 migrations** below are applied to production (`bd-android` / `ypsienauihfrzesknwvt`) with `NOTIFY pgrst, 'reload schema';`.
+All **26 migrations** below are applied to production (`bd-android` / `ypsienauihfrzesknwvt`) with `NOTIFY pgrst, 'reload schema';`.
 
 | Migration File | Objects Created / Modified |
 |---|---|
@@ -114,6 +114,8 @@ All **24 migrations** below are applied to production (`bd-android` / `ypsienaui
 | `20261226161000_bounties_anti_self_claim.sql` | Hardened `settle_matching_bounties()` blocking creator self-claim (`creator_id <> p_winner_id`) and self-dethrone (`dethrone_rank1` requires strictly beating another player's prior `#1`); normalized notification hrefs (`/profile?tab=points`, `/bounties/`) |
 | `20261226162000_pulse_full_bento_payload.sql` | Upgraded `get_arcade_pulse(p_scope)` to return `recent_medals`, `recent_plays`, `recent_downloads`, `url_icon`, `cover_url`, `clan_tag`, and `avatar_seed` |
 | `20261226163000_normalize_notification_hrefs.sql` | Backfilled existing `public.notifications.href` rows to locale-neutral routes and remapped legacy `?tab=bounties`/`?tab=gotw` links |
+| `20261226170000_restore_bounty_settlement_in_trigger.sql` | Restored `PERFORM public.settle_matching_bounties(...)` inside `handle_high_score_rewards_and_notifications()` while keeping `clans.leader_last_active_at = now()` refresh (guarded by `src/lib/sql-contracts.test.ts`) |
+| `20261226170500_normalize_expire_bounties_href.sql` | Normalized `expire_overdue_bounties()` refund notification `href` to locale-neutral `'/profile?tab=points'` |
 
 ### 3.1 Key RPC Access Matrix
 
@@ -148,7 +150,9 @@ All **24 migrations** below are applied to production (`bd-android` / `ypsienaui
 | `src/lib/pulse-utils.ts` | Shared `parseArcadePulsePayload()` & `formatShortDuration()` used by Home and `/pulse/` |
 | `src/lib/referrals.ts` | `?ref=` parser, persistent visitor hash, pending referrer storage (`localStorage`) for post-login `claim_my_referral` |
 | `src/lib/cosmetics-styles.ts` | `extractThemeAccentColor()`, `resolveAvatarFrameClasses()`, `resolveBannerVisual()` |
-| `src/lib/notifications-utils.ts` | `localizeNotificationHref(href, locale)` stripping legacy `/es/` or `/en/` prefixes and remapping deprecated tabs |
+| `src/lib/notifications-utils.ts` | `localizeNotificationHref(href, locale)` stripping legacy `/es/` or `/en/` prefixes and remapping deprecated tabs + `markNotificationReadById()` for individual `read_at` persistence |
+| `src/lib/arcade-points.ts` | Double-entry helpers including `summarizeLedgerTrace()` (computes `sumDelta`, `isBalanced` `Δ = 0`, entry count) |
+| `src/lib/sql-contracts.test.ts` | Automated regression guards verifying `settle_matching_bounties` + `leader_last_active_at` in `handle_high_score_rewards_and_notifications()`, anti-self-claim guard in `settle_matching_bounties()`, and `"ledger_trace_lifecycle"` RPC name in `MyPointsTab` |
 | `src/lib/replay-utils.ts` | `parseTimestampToFrame`, `formatFrameToTimestamp`, `clampSeekFrame` for deterministic `@MM:SS` replay seek |
 | `src/lib/mission-events.ts` | Fire-and-forget `trackMissionEvent("share_link" \| "roulette_spin" \| "play_session_3min")` |
 | `src/lib/community-events.ts` | Fire-and-forget `dispatchCommunityEvent()` posting JWT-authenticated payloads to `/api/community-event` |
@@ -232,6 +236,16 @@ supabase db query --remote --yes "NOTIFY pgrst, 'reload schema';"
 # Verify /api/og returns real PNG
 curl -sD - -o /dev/null "https://bald.dog/api/og?type=record&title=TEST" | grep -iE "^HTTP/|content-type:"
 ```
+
+## 8. Session Implementation Summary (Rounds 1–3)
+
+This session executed the full 82-phase expansion plus 3 audit-closure rounds, all migrated to Supabase (`bd-android`), tested, pushed to `origin/main`, and deployed to Cloudflare Pages (`https://bald.dog`):
+
+- **Round 1 (`da9c621`):** GOTW rollover & weekly Top 10 leaderboard, shared `arcade:presence` singleton hub, `FriendsOnlinePanel`, `CreateBountyModal`/`FundBountyModal`, `PublicProfileView` extras, extended `computeArcadeBadges()`, batch `clanTag` helper, `Difficulty1ccBadge` batch on `GameCard`, `ClanDetailView` roster & management, seeded official collections (6 games each) + `SaveToCollectionButton`, reviews play-gate + helpful voting, `user_mission_events`, real post-match telemetry & `onShare`, `ReplayCommentsSection` author + `onSeekFrame`, JWT-verified `/api/community-event`, pure-JS PNG `/api/og`, legacy Wiki files removed.
+- **Round 2 (`3d5b5f0`):** Referral AP rewards (`user_referrals`, `+10 AP` visit cap `5/day`, `+25 AP` first-1CC) + `AnalyticsProvider` capture + `MyMissionsTab` referral card; 4 `profile_banner` + 2 `profile_theme` seeds + `unequip_cosmetic` + `cosmetics-styles.ts` (`--profile-accent`) + visual banner/frame/title + slot filters; `extras.collections` on `/u/[username]`; deterministic silent turbo `seekRequest` in `ReplayPlayer` wired from `ReplayDetailView`; `5×7` arcade bitmap font in `functions/_lib/og-png.ts` wired into `u-handler.ts`, `replays-handler.ts`, `clan-handler.ts` (`og:image:type="image/png"`) + PNG card download buttons; rich `gotw-rollover.yml` parsing JSON podium + `/en/gotw/`; `site.webmanifest` GOTW shortcut fixed to `/es/gotw/`; `SUPABASE_URL || NEXT_PUBLIC_SUPABASE_URL` fallback in cron workflows; `create_clan(..., p_join_policy)` + `update_clan_settings` + `set_clan_member_role`; `clanTag` across rankings/replays/game detail; scoped `livePlayers` filtering in Pulse/Home; `MyPointsTab` JSON/CSV export; `StreakBadge` in `MyProfileView`; Storybook stories.
+- **Round 3 (`1300f72`):** Restored `PERFORM public.settle_matching_bounties(...)` inside `handle_high_score_rewards_and_notifications()` while keeping `leader_last_active_at` refresh; normalized `expire_overdue_bounties()` href to `'/profile?tab=points'`; added `src/lib/sql-contracts.test.ts`; fixed `MyPointsTab` RPC to `ledger_trace_lifecycle` with error banner, structured double-entry table, `summarizeLedgerTrace()` (`Δ = 0` badge), and Copy JSON; batch `clan_tag` lookup in `ReplaysTab`; `markNotificationReadById()` individual `read_at` persistence in `NotificationBell`/`LiveNotificationBell`; `getSupabasePublicConfig(context.env)` fallback (distinct `500` vs `401`) in `functions/api/community-event.ts`; `MyMedalsStrip` + Storybook story in `MyProfileView`.
+
+---
 
 ### Related Documentation Index
 - [ROADMAP_AND_DECISIONS.md](ROADMAP_AND_DECISIONS.md)

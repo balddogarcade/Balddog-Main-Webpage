@@ -51,4 +51,4 @@ icon: "money-stack"
 
 Every movement is stored in an immutable, **append-only double-entry ledger (`points_ledger`)**. No entry can ever be edited or deleted, keeping the full lifecycle auditable for future on-chain redemption.
 
-From your profile's **Arcade Points** tab you can inspect any transaction's double-entry trace (`tx_group_id`) and **export your history as JSON or CSV**. A nightly automated job also verifies ledger invariants (`verify_ledger_invariants()`).
+From your profile's **Arcade Points** tab you can inspect any transaction's double-entry trace (`tx_group_id`) in a structured table with balance verification (`Δ = 0`), **copy JSON**, and **export your history as JSON or CSV**. A nightly automated job also verifies ledger invariants (`verify_ledger_invariants()`).

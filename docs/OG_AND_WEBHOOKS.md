@@ -19,7 +19,7 @@ For client-side downloads, [`src/lib/share-card-png.ts`](../src/lib/share-card-p
 ## 2. Community Event Webhook API (`POST /api/community-event`)
 
 - Implemented in [`functions/api/community-event.ts`](../functions/api/community-event.ts) and dispatched fire-and-forget from [`src/lib/community-events.ts`](../src/lib/community-events.ts).
-- Validates the caller's Supabase session JWT against `${SUPABASE_URL}/auth/v1/user` (rejects missing/invalid tokens with `401`).
+- Validates the caller's Supabase session JWT via `getSupabasePublicConfig(context.env)` against `${supabaseUrl}/auth/v1/user` (returns `500` if Supabase env vars are missing, `401` on missing/invalid tokens).
 - Event routing: `bounty_created`/`bounty_settled` → `#🎯community-bounties`, `clan_created`/`clan_tier_up` → `#🤖guilds`, `milestone_rank`/`milestone_streak` → `#🍿milestones`, `content_reported` → `#⛔moderation`.
 - All webhook messages are **English-only** with `allowed_mentions: { parse: [] }`.
 

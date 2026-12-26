@@ -19,6 +19,7 @@ A single compact dashboard combining live salon activity (with **game pixel icon
 Always accessible **to the left of your user badge** on desktop and **directly in the mobile top bar** (never tucked inside the drawer). Alerts you when:
 - You are overtaken in **Top 10 / Podium / #1**.
 - You gain new followers, replay reactions/comments, or clan invites.
+- Clicking a notification marks only that item as read (`read_at`).
 
 ## Friends Online & Presence Privacy
 

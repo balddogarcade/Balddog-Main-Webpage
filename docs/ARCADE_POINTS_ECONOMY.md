@@ -53,7 +53,8 @@
 - **Daily soft cap (missions + social):** **`120 AP / UTC day`**. Core competitive rewards (1CC, GOTW, Bounties) are exempt from this cap.
 
 ### 3.2.1 Traceability & Automated Audit
-- `MyPointsTab` exposes clickable `tx_group_id` inspection (`ledger_trace_lifecycle`) showing the full double-entry rows, plus **Export JSON** and **Export CSV** buttons for user-auditable history.
+- `MyPointsTab` exposes clickable `tx_group_id` inspection (`ledger_trace_lifecycle`) showing a structured double-entry table with `summarizeLedgerTrace()` (`Δ = 0` balanced badge), error feedback, **Copy JSON**, and **Export JSON / CSV** buttons for user-auditable history.
+- `src/lib/sql-contracts.test.ts` guards the RPC contract (`ledger_trace_lifecycle`), anti-self-claim guard, and `settle_matching_bounties` trigger call against future regressions.
 - `.github/workflows/bounties-expiry.yml` runs `verify_ledger_invariants()` daily at `02:00 UTC` and alerts `#⛔moderation` only if `ok != true`.
 
 ### 3.3 Weekly Streak (ISO Week `YYYY-Www`)

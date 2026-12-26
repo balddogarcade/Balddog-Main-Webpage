@@ -19,6 +19,7 @@ Reúne en un solo tablero compacto la actividad viva del salón (con **iconos y 
 Aparece **a la izquierda de tu perfil** tanto en escritorio como en la **barra superior móvil** (sin abrir el menú). Te avisa sobre:
 - Si alguien te quita un puesto en el **Top 10 / Podio / #1**.
 - Nuevos seguidores, reacciones/comentarios en tus replays e invitaciones de clan.
+- Al hacer clic en una notificación, solo esa alerta se marca como leída (`read_at`).
 
 ## Amigos Online y Privacidad de Presencia
 

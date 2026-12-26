@@ -51,4 +51,4 @@ Los **Arcade Points (`AP`)** son el saldo canjeable y trazable de **bald.dog ARC
 
 Cada movimiento queda registrado en un **libro mayor de partida doble (`points_ledger`)** estrictamente *append-only*. Ningún registro puede editarse ni borrarse, preparando la plataforma para una futura etapa de redención on-chain.
 
-Desde la pestaña **Arcade Points** de tu perfil puedes inspeccionar la trazabilidad completa de cualquier transacción (`tx_group_id`) y **exportar tu historial en JSON o CSV**. Además, un proceso automático nocturno verifica la integridad matemática del ledger (`verify_ledger_invariants()`).
+Desde la pestaña **Arcade Points** de tu perfil puedes inspeccionar la trazabilidad completa de cualquier transacción (`tx_group_id`) en una tabla de partida doble con verificación matemática (`Δ = 0`), **copiar el JSON** y **exportar tu historial en JSON o CSV**. Además, un proceso automático nocturno verifica la integridad del ledger (`verify_ledger_invariants()`).

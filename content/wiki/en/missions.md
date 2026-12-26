@@ -14,11 +14,11 @@ icon: "bullseye"
 
 Every UTC day activates **3 daily missions** (`10–20 AP`) and every ISO week activates **3 weekly missions** (`25–40 AP`). Selection is deterministic with zero manual maintenance.
 
-## Hybrid Viral Sharing (`?ref=username`)
+## Viral Referrals (`?ref=username`)
 
 When you share a **bald.dog** link with `?ref=username`:
-- **Immediate reward:** `+10 AP` upon confirming the share action (max 1/day).
-- **Unique visitor bonus:** `+25 AP` extra when at least **1 unique visitor** opens your shared link.
+- **Unique daily visit:** **`+10 AP`** per unique visit (cap `5/day`, no self-referrals).
+- **Referred player's first 1CC:** **`+25 AP`** one-time bonus when your referred friend logs their first verified 1CC run.
 
 > [!NOTE]
 > Missions and social actions share a **`120 AP / UTC day`** soft cap to keep the economy balanced.
