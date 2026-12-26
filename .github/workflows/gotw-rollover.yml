@@ -11,28 +11,59 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Execute rollover_gotw_week() RPC on Supabase
+        id: rollover_rpc
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "Supabase secrets not set; skipping RPC call."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/rollover_gotw_week" \
+          RESP=$(curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/rollover_gotw_week" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
-            -d '{}'
+            -d '{}')
+          echo "skipped=false" >> "$GITHUB_OUTPUT"
+          ALREADY=$(echo "$RESP" | jq -r '.already_active // false')
+          echo "already_active=${ALREADY}" >> "$GITHUB_OUTPUT"
+          echo "payload<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$RESP" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
 
       - name: Notify #game-of-the-week webhook (English only)
+        if: steps.rollover_rpc.outputs.skipped == 'false' && steps.rollover_rpc.outputs.already_active == 'false'
         env:
           DISCORD_GOTW_WEBHOOK_URL: ${{ secrets.DISCORD_GOTW_WEBHOOK_URL }}
+          ROLLOVER_PAYLOAD: ${{ steps.rollover_rpc.outputs.payload }}
         run: |
           if [ -z "$DISCORD_GOTW_WEBHOOK_URL" ]; then
             echo "DISCORD_GOTW_WEBHOOK_URL not configured; skipping notification."
             exit 0
           fi
+          BODY=$(echo "$ROLLOVER_PAYLOAD" | jq -c '{
+            username: "bald.dog ARCADE",
+            allowed_mentions: { parse: [] },
+            embeds: [{
+              title: ("🏅 Game of the Week · " + (.new_week.iso_week // .iso_week // "NEW WEEK")),
+              description: (
+                "**Now Playing:** [" + (.new_week.game_title // "Arcade") + "](https://bald.dog/en/games/" + (.new_week.game_slug // "") + "/)\n" +
+                (if (.winners | length) > 0 then
+                  "\n**Previous Week Podium (" + (.closed_week // "") + "):**\n" +
+                  (.winners | map(
+                    (if .rank == 1 then "🥇" elif .rank == 2 then "🥈" else "🥉" end) +
+                    " @" + (.username // "Player") + " — **" + ((.score // 0) | tostring) + " pts** (+" + ((.reward_ap // 0) | tostring) + " AP)"
+                  ) | join("\n")) + "\n"
+                else "" end) +
+                "\nCast your vote for next week at https://bald.dog/en/gotw/"
+              ),
+              url: "https://bald.dog/en/gotw/",
+              color: 16747008,
+              footer: { text: "bald.dog ARCADE · Automated Monday 00:00 UTC" }
+            }]
+          }')
           curl -fsSL -X POST "$DISCORD_GOTW_WEBHOOK_URL" \
             -H "Content-Type: application/json" \
-            -d '{"username":"bald.dog ARCADE","allowed_mentions":{"parse":[]},"embeds":[{"title":"🏅 Weekly GOTW Rollover Complete","description":"A new Game of the Week cycle is live! Check the standings and cast your vote for next week at https://bald.dog/en/rankings/?tab=gotw","color":16747008,"footer":{"text":"bald.dog ARCADE · Automated Monday 00:00 UTC"}}]}'
+            -d "$BODY"
