@@ -186,7 +186,7 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(cleanupSql.includes("PUBLIC, anon, authenticated"), "Must revoke PUBLIC, anon, authenticated");
     assert.ok(cleanupSql.includes("TO service_role"), "Must grant execute to service_role");
 
-    const aclSql = findLatestMigrationDefining("FROM PUBLIC, anon;");
+    const aclSql = findLatestMigrationDefining("v_targets text[]");
     assert.ok(aclSql.includes("create_bounty") && aclSql.includes("cast_gotw_vote"), "Missing target RPCs in ACL hardening");
     assert.ok(aclSql.includes("TO authenticated, service_role"), "Must grant authenticated, service_role");
   });
