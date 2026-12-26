@@ -48,6 +48,8 @@ export function MechaAvatar({
           alt={alt}
           width={size}
           height={size}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain"
           draggable={false}
         />
