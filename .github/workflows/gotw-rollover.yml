@@ -17,7 +17,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "Supabase secrets not set; skipping RPC call."
+            echo "::warning::Missing Supabase secrets; pg_cron handles GOTW rollover in DB, but Discord announcement is skipped."
             echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi

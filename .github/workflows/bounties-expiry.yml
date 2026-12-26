@@ -14,9 +14,10 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCORD_GUILDS_WEBHOOK_URL: ${{ secrets.DISCORD_GUILDS_WEBHOOK_URL }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "Supabase secrets not configured; skipping RPC calls."
+            echo "::warning::Missing Supabase secrets; pg_cron handles DB state transitions, but Discord dispatch is skipped."
             exit 0
           fi
           curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/expire_overdue_bounties" \
@@ -24,11 +25,30 @@ jobs:
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
             -d '{}'
-          curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/auto_succeed_inactive_leaders" \
+          SUCC_RES=$(curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/auto_succeed_inactive_leaders_detailed" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
-            -d '{}'
+            -d '{}')
+          echo "Clan succession result: ${SUCC_RES}"
+          SUCC_COUNT=$(echo "$SUCC_RES" | jq -r '.succeeded_count // 0')
+          if [ "$SUCC_COUNT" -gt 0 ] && [ -n "$DISCORD_GUILDS_WEBHOOK_URL" ]; then
+            echo "$SUCC_RES" | jq -c '.events[]' | while read -r ev; do
+              BODY=$(echo "$ev" | jq -c '{
+                username: "bald.dog ARCADE",
+                allowed_mentions: { parse: [] },
+                embeds: [{
+                  title: ("🤖 Clan Leadership Handover · [" + .clan_tag + "] " + .clan_name),
+                  description: ("After 30 days of leader inactivity, @" + .new_leader_username + " automatically assumed leadership from @" + .previous_leader_username + "."),
+                  url: ("https://bald.dog/en/clan/" + .clan_slug + "/"),
+                  color: 432084
+                }]
+              }')
+              curl -fsSL -X POST "$DISCORD_GUILDS_WEBHOOK_URL" \
+                -H "Content-Type: application/json" \
+                -d "$BODY" || true
+            done
+          fi
 
       - name: Audit Arcade Points ledger invariants
         id: ledger_audit
