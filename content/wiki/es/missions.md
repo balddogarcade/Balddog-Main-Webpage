@@ -21,4 +21,4 @@ Todos los botones de compartir en perfiles, juegos, replays, rankings y resumen 
 - **Primer 1CC del referido:** **`+25 AP`** adicionales una sola vez cuando una cuenta nueva (`<= 7 días` de antigüedad y `0` récords previos) se registra con tu enlace y logra su primer 1CC verificado.
 
 > [!NOTE]
-> Las misiones y acciones sociales comparten un **tope suave diario de `120 AP / día UTC`** para proteger la economía.
+> Las misiones y acciones sociales comparten un **tope suave diario de `120 AP / día UTC`** para proteger la economía. La misión de juego diario (`3 min`) se verifica directamente desde telemetría real de partidas (`match_history`), y el reclamo (`claim_mission_reward`) se valida 100% en servidor.

@@ -21,4 +21,4 @@ Every share button across profiles, games, replays, rankings, and post-match sum
 - **Referred player's first 1CC:** **`+25 AP`** one-time bonus when a new account (`<= 7 days` old and `0` prior 1CCs) joins via your link and logs its first verified 1CC run.
 
 > [!NOTE]
-> Missions and social actions share a **`120 AP / UTC day`** soft cap to keep the economy balanced.
+> Missions and social actions share a **`120 AP / UTC day`** soft cap to keep the economy balanced. The daily play mission (`3 min`) is verified strictly from real `match_history` telemetry, and reward claims (`claim_mission_reward`) are validated 100% server-side.
