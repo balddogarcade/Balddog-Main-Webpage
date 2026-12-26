@@ -4,7 +4,9 @@ import {
   dispatchGtagEvent,
   dispatchGtagUser,
   ensureGtagInitialized,
+  isDoNotTrackEnabled,
   resetGtagStateForTests,
+  resolveContentGroup,
   sanitizeAnalyticsParams,
   sanitizeDiagnosticString,
   sanitizeTraceAttributes,
@@ -55,7 +57,21 @@ describe("analytics helpers", () => {
     assert.deepEqual(result, { game_slug: "mslug3" });
   });
 
-  it("ensureGtagInitialized injects script once and configures send_page_view: false", () => {
+  it("resolveContentGroup maps localized paths cleanly", () => {
+    assert.equal(resolveContentGroup("/es/"), "home");
+    assert.equal(resolveContentGroup("/en/"), "home");
+    assert.equal(resolveContentGroup("/es/games/"), "catalog");
+    assert.equal(resolveContentGroup("/en/games/mslug3/"), "game_detail");
+    assert.equal(resolveContentGroup("/es/rankings/1cc/"), "rankings");
+    assert.equal(resolveContentGroup("/es/rooms/"), "rooms");
+    assert.equal(resolveContentGroup("/en/room/abc/"), "rooms");
+    assert.equal(resolveContentGroup("/es/profile/"), "profile");
+    assert.equal(resolveContentGroup("/es/u/cjbaezilla/"), "profile");
+    assert.equal(resolveContentGroup("/es/wiki/intro/"), "wiki");
+    assert.equal(resolveContentGroup("/en/replays/123/"), "replay");
+  });
+
+  it("ensureGtagInitialized queues dataLayer immediately and injects script once", () => {
     resetGtagStateForTests();
     const appendedScripts: Array<{ async: boolean; src: string }> = [];
     const mockWindow: { dataLayer?: unknown[]; gtag?: unknown } = {};
@@ -82,8 +98,12 @@ describe("analytics helpers", () => {
     (globalThis as Record<string, unknown>).document = mockDocument;
 
     try {
-      const gtag1 = ensureGtagInitialized("G-9FEJSY8QNF");
-      const gtag2 = ensureGtagInitialized("G-9FEJSY8QNF");
+      const gtag1 = ensureGtagInitialized("G-9FEJSY8QNF", {
+        immediateScript: true,
+      });
+      const gtag2 = ensureGtagInitialized("G-9FEJSY8QNF", {
+        immediateScript: true,
+      });
 
       assert.ok(gtag1);
       assert.equal(gtag1, gtag2);
@@ -105,7 +125,8 @@ describe("analytics helpers", () => {
       ]);
 
       const sent = dispatchGtagEvent("G-9FEJSY8QNF", "page_view", {
-        page_path: "/",
+        page_path: "/es/",
+        content_group: "home",
       });
       assert.equal(sent, true);
 
@@ -120,7 +141,7 @@ describe("analytics helpers", () => {
       assert.deepEqual(allEntries[2], [
         "event",
         "page_view",
-        { page_path: "/", send_to: "G-9FEJSY8QNF" },
+        { page_path: "/es/", content_group: "home", send_to: "G-9FEJSY8QNF" },
       ]);
       assert.deepEqual(allEntries[3], [
         "config",
@@ -145,5 +166,9 @@ describe("analytics helpers", () => {
       }
       resetGtagStateForTests();
     }
+  });
+
+  it("isDoNotTrackEnabled returns false when navigator is absent or DNT is unset", () => {
+    assert.equal(isDoNotTrackEnabled(), false);
   });
 });
