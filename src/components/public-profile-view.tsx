@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,8 +13,15 @@ import {
   Trophy,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { ArcadeRankProgress } from "@/components/ui/arcade-rank-progress";
+
+const ReplayPlayerModal = dynamic(
+  () =>
+    import("@/components/replay-player-modal").then(
+      (m) => m.ReplayPlayerModal
+    ),
+  { ssr: false }
+);
 import { ActivityHeatmap } from "@/components/ui/activity-heatmap";
 import {
   ProfileActivityFeed,

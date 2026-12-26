@@ -1,11 +1,19 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 import { ReplayCard } from "@/components/replays/replay-card";
-import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { trackModal, trackShare } from "@/lib/analytics";
+
+const ReplayPlayerModal = dynamic(
+  () =>
+    import("@/components/replay-player-modal").then(
+      (m) => m.ReplayPlayerModal
+    ),
+  { ssr: false }
+);
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 import type { LatestReplayItem } from "@/lib/arcade-stats";

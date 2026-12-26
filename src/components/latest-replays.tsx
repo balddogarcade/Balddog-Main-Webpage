@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { Film, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,8 +9,15 @@ import { TrackedLink } from "@/components/tracked-link";
 import { ReplayCard } from "@/components/replays/replay-card";
 import { trackModal, trackShare } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
-import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { useTranslation } from "@/components/i18n/locale-context";
+
+const ReplayPlayerModal = dynamic(
+  () =>
+    import("@/components/replay-player-modal").then(
+      (m) => m.ReplayPlayerModal
+    ),
+  { ssr: false }
+);
 import { localizePath } from "@/i18n/routing";
 
 export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {

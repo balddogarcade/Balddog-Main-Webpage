@@ -1,14 +1,22 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BarChart3, Check, Film, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
-import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { PlatformStatsTab } from "@/components/rankings/platform-stats-tab";
+
+const ReplayPlayerModal = dynamic(
+  () =>
+    import("@/components/replay-player-modal").then(
+      (m) => m.ReplayPlayerModal
+    ),
+  { ssr: false }
+);
 import { ReplaysTab } from "@/components/rankings/replays-tab";
 import { FollowButton } from "@/components/social/follow-button";
 import { trackFilter, trackModal, trackShare } from "@/lib/analytics";
