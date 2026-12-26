@@ -1,0 +1,441 @@
+{
+  "generatedAt": "2026-12-26T02:20:43.502Z",
+  "totals": {
+    "htmlPageCount": 573,
+    "outDirMB": 202.52,
+    "publicImagesMB": 47.75,
+    "publicFlagsCount": 0,
+    "publicWasmMB": 10.29,
+    "largestChunk": {
+      "file": "_next/static/chunks/14q7cyotb1lv_.js",
+      "bytes": 6500762,
+      "kb": 6348.4
+    },
+    "logoFullKB": 99.8,
+    "logo128KB": null,
+    "ogDefaultKB": null
+  },
+  "pages": [
+    {
+      "page": "es/index.html",
+      "htmlBytes": 371199,
+      "htmlKB": 362.5,
+      "rscBytes": 65017,
+      "rscKB": 63.5,
+      "svgCount": 219,
+      "svgBytes": 112223,
+      "svgKB": 109.6,
+      "jsCount": 16,
+      "jsBytes": 1644156,
+      "jsKB": 1605.6,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "en/index.html",
+      "htmlBytes": 369551,
+      "htmlKB": 360.9,
+      "rscBytes": 63361,
+      "rscKB": 61.9,
+      "svgCount": 219,
+      "svgBytes": 112923,
+      "svgKB": 110.3,
+      "jsCount": 16,
+      "jsBytes": 1644156,
+      "jsKB": 1605.6,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "es/games/index.html",
+      "htmlBytes": 890216,
+      "htmlKB": 869.4,
+      "rscBytes": 856467,
+      "rscKB": 836.4,
+      "svgCount": 31,
+      "svgBytes": 16797,
+      "svgKB": 16.4,
+      "jsCount": 13,
+      "jsBytes": 1471389,
+      "jsKB": 1436.9,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "es/rankings/index.html",
+      "htmlBytes": 890088,
+      "htmlKB": 869.2,
+      "rscBytes": 856463,
+      "rscKB": 836.4,
+      "svgCount": 31,
+      "svgBytes": 16797,
+      "svgKB": 16.4,
+      "jsCount": 14,
+      "jsBytes": 1536482,
+      "jsKB": 1500.5,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "es/profile/index.html",
+      "htmlBytes": 76982,
+      "htmlKB": 75.2,
+      "rscBytes": 43200,
+      "rscKB": 42.2,
+      "svgCount": 31,
+      "svgBytes": 16797,
+      "svgKB": 16.4,
+      "jsCount": 16,
+      "jsBytes": 1663925,
+      "jsKB": 1624.9,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "es/wiki/index.html",
+      "htmlBytes": 76268,
+      "htmlKB": 74.5,
+      "rscBytes": 42642,
+      "rscKB": 41.6,
+      "svgCount": 31,
+      "svgBytes": 16797,
+      "svgKB": 16.4,
+      "jsCount": 14,
+      "jsBytes": 1510084,
+      "jsKB": 1474.7,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "es/rooms/index.html",
+      "htmlBytes": 83091,
+      "htmlKB": 81.1,
+      "rscBytes": 42365,
+      "rscKB": 41.4,
+      "svgCount": 39,
+      "svgBytes": 19858,
+      "svgKB": 19.4,
+      "jsCount": 13,
+      "jsBytes": 1498694,
+      "jsKB": 1463.6,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        },
+        {
+          "file": "0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "kb": 110
+        }
+      ]
+    },
+    {
+      "page": "es/u/_/index.html",
+      "htmlBytes": 73675,
+      "htmlKB": 71.9,
+      "rscBytes": 41192,
+      "rscKB": 40.2,
+      "svgCount": 30,
+      "svgBytes": 16531,
+      "svgKB": 16.1,
+      "jsCount": 15,
+      "jsBytes": 8007518,
+      "jsKB": 7819.8,
+      "cssCount": 2,
+      "cssBytes": 125970,
+      "cssKB": 123,
+      "largestJs": [
+        {
+          "file": "14q7cyotb1lv_.js",
+          "bytes": 6500762,
+          "kb": 6348.4
+        },
+        {
+          "file": "09dxeyvk67o2q.js",
+          "bytes": 370529,
+          "kb": 361.8
+        },
+        {
+          "file": "291jned97uvaf.js",
+          "bytes": 314364,
+          "kb": 307
+        },
+        {
+          "file": "092r-mewpaf3q.js",
+          "bytes": 229052,
+          "kb": 223.7
+        },
+        {
+          "file": "25wkosk8h-g07.js",
+          "bytes": 164568,
+          "kb": 160.7
+        }
+      ]
+    }
+  ],
+  "topChunks": [
+    {
+      "file": "_next/static/chunks/14q7cyotb1lv_.js",
+      "bytes": 6500762,
+      "kb": 6348.4
+    },
+    {
+      "file": "_next/static/chunks/09dxeyvk67o2q.js",
+      "bytes": 370529,
+      "kb": 361.8
+    },
+    {
+      "file": "_next/static/chunks/291jned97uvaf.js",
+      "bytes": 314364,
+      "kb": 307
+    },
+    {
+      "file": "_next/static/chunks/092r-mewpaf3q.js",
+      "bytes": 229052,
+      "kb": 223.7
+    },
+    {
+      "file": "_next/static/chunks/25wkosk8h-g07.js",
+      "bytes": 164568,
+      "kb": 160.7
+    },
+    {
+      "file": "_next/static/chunks/0ciquelf706j_.css",
+      "bytes": 113626,
+      "kb": 111
+    },
+    {
+      "file": "_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594,
+      "kb": 110
+    },
+    {
+      "file": "_next/static/chunks/1jrnyw-qr6li7.js",
+      "bytes": 80062,
+      "kb": 78.2
+    },
+    {
+      "file": "_next/static/chunks/1n03ilat2vr7a.js",
+      "bytes": 79733,
+      "kb": 77.9
+    },
+    {
+      "file": "_next/static/chunks/28s_qpqv6njxe.js",
+      "bytes": 70725,
+      "kb": 69.1
+    },
+    {
+      "file": "_next/static/chunks/3ly14hm09gq2x.js",
+      "bytes": 68537,
+      "kb": 66.9
+    },
+    {
+      "file": "_next/static/chunks/3bmk2z9dlyzwx.js",
+      "bytes": 56024,
+      "kb": 54.7
+    },
+    {
+      "file": "_next/static/chunks/24j1txefmd_id.js",
+      "bytes": 52674,
+      "kb": 51.4
+    },
+    {
+      "file": "_next/static/chunks/1405guqyhse0c.js",
+      "bytes": 48853,
+      "kb": 47.7
+    },
+    {
+      "file": "_next/static/chunks/3vcfzo-w2gy6k.js",
+      "bytes": 47015,
+      "kb": 45.9
+    }
+  ]
+}
