@@ -318,18 +318,25 @@ export function ProfileIdentityHeader({
       {/* Centro: bloque superior (nombre + rango/PTS/rank + Follow) y debajo bio a ancho completo */}
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="hidden md:flex items-stretch border-b border-charcoal bg-pure-black">
-          <div className="flex-1 min-w-0 px-4 py-3 flex items-center gap-2.5">
-            <CountryFlag code={countryCode} className="h-4 w-6 shrink-0 border border-charcoal" />
-            <h1 className="font-display text-xl lg:text-2xl font-bold text-pure-white truncate tracking-tight">
-              <UsernameWithBadge
-                username={username}
-                clanTag={clanTag}
-                isSupporter={isSupporter}
-                globalPoints={globalPoints}
-              />
-            </h1>
-            {isPrivate && (
-              <Lock className="h-4 w-4 text-muted-gray shrink-0" aria-label="Perfil privado" />
+          <div className="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <CountryFlag code={countryCode} className="h-4 w-6 shrink-0 border border-charcoal" />
+              <h1 className="font-display text-xl lg:text-2xl font-bold text-pure-white truncate tracking-tight">
+                <UsernameWithBadge
+                  username={username}
+                  clanTag={clanTag}
+                  isSupporter={isSupporter}
+                  globalPoints={globalPoints}
+                />
+              </h1>
+              {isPrivate && (
+                <Lock className="h-4 w-4 text-muted-gray shrink-0" aria-label="Perfil privado" />
+              )}
+            </div>
+            {profileTitle && (
+              <div className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-arcade-amber truncate">
+                {profileTitle}
+              </div>
             )}
           </div>
 

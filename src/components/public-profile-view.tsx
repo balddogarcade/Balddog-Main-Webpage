@@ -288,53 +288,51 @@ export function PublicProfileView({
               setFollowersCount((c) => Math.max(0, c + (isNowFollowing ? 1 : -1)))
             }
           />
-          {(equippedTitle || equippedBanner || extras?.clan || (extras?.streak?.current_weeks ?? 0) > 0) && (
-            <div className="px-4 sm:px-5 py-2.5 border-t border-charcoal bg-obsidian/70 flex flex-wrap items-center gap-2.5">
-              {extras?.clan && (
-                <Link
-                  href={localizePath(`/clan/${encodeURIComponent(extras.clan.slug)}`, locale)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-arcade-cyan/50 hover:border-arcade-cyan font-mono text-[11px] font-bold text-arcade-cyan"
-                >
-                  [{extras.clan.tag}] {extras.clan.name}
-                </Link>
-              )}
-              {equippedTitle && (
-                <span className="px-2.5 py-1 bg-carbon border border-arcade-amber/50 font-mono text-[11px] font-bold text-arcade-amber uppercase">
-                  {locale === "en" ? equippedTitle.label_en : equippedTitle.label_es}
-                </span>
-              )}
-              {equippedBanner && (
-                <span className="px-2 py-1 bg-carbon border border-charcoal font-mono text-[10px] text-silver-gray uppercase">
-                  {locale === "en" ? equippedBanner.label_en : equippedBanner.label_es}
-                </span>
-              )}
-              {(extras?.streak?.current_weeks ?? 0) > 0 && (
-                <StreakBadge
-                  currentWeeks={extras?.streak?.current_weeks ?? 0}
-                  locale={locale}
-                  isSafeThisWeek
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  downloadShareCardPng({
-                    filename: `balddog-profile-${profile.username}.png`,
-                    kicker: "ARCADE PLAYER PROFILE",
-                    title: `@${profile.username}`,
-                    subtitle: `${extras?.clan ? `[${extras.clan.tag}] ` : ""}${profile.total_1cc} 1CC · ${extras?.streak?.current_weeks ?? 0}w streak`,
-                    metric: `${profile.global_points.toLocaleString(locale === "en" ? "en-US" : "es-ES")} PTS`,
-                    accentColor: themeAccent || "#FF8A00",
-                  });
-                  trackMissionEvent("share_link", { source: "profile_png_card" });
-                }}
-                className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-charcoal hover:border-arcade-amber font-mono text-[10px] uppercase text-silver-gray hover:text-pure-white rounded-none cursor-pointer"
+          <div className="px-4 sm:px-5 py-2.5 border-t border-charcoal bg-obsidian/70 flex flex-wrap items-center gap-2.5">
+            {extras?.clan && (
+              <Link
+                href={localizePath(`/clan/${encodeURIComponent(extras.clan.slug)}`, locale)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-arcade-cyan/50 hover:border-arcade-cyan font-mono text-[11px] font-bold text-arcade-cyan"
               >
-                <Download className="h-3 w-3" aria-hidden="true" />
-                {locale === "en" ? "PNG Card" : "Tarjeta PNG"}
-              </button>
-            </div>
-          )}
+                [{extras.clan.tag}] {extras.clan.name}
+              </Link>
+            )}
+            {equippedTitle && (
+              <span className="px-2.5 py-1 bg-carbon border border-arcade-amber/50 font-mono text-[11px] font-bold text-arcade-amber uppercase">
+                {locale === "en" ? equippedTitle.label_en : equippedTitle.label_es}
+              </span>
+            )}
+            {equippedBanner && (
+              <span className="px-2 py-1 bg-carbon border border-charcoal font-mono text-[10px] text-silver-gray uppercase">
+                {locale === "en" ? equippedBanner.label_en : equippedBanner.label_es}
+              </span>
+            )}
+            {(extras?.streak?.current_weeks ?? 0) > 0 && (
+              <StreakBadge
+                currentWeeks={extras?.streak?.current_weeks ?? 0}
+                locale={locale}
+                isSafeThisWeek
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                downloadShareCardPng({
+                  filename: `balddog-profile-${profile.username}.png`,
+                  kicker: "ARCADE PLAYER PROFILE",
+                  title: `@${profile.username}`,
+                  subtitle: `${extras?.clan ? `[${extras.clan.tag}] ` : ""}${profile.total_1cc} 1CC · ${extras?.streak?.current_weeks ?? 0}w streak`,
+                  metric: `${profile.global_points.toLocaleString(locale === "en" ? "en-US" : "es-ES")} PTS`,
+                  accentColor: themeAccent || "#FF8A00",
+                });
+                trackMissionEvent("share_link", { source: "profile_png_card" });
+              }}
+              className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-charcoal hover:border-arcade-amber font-mono text-[10px] uppercase text-silver-gray hover:text-pure-white rounded-none cursor-pointer"
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              {locale === "en" ? "PNG Card" : "Tarjeta PNG"}
+            </button>
+          </div>
           {profile.is_private && (
             <div className="grid grid-cols-[44px_1fr] items-stretch divide-x divide-charcoal bg-obsidian">
               <div className="flex items-center justify-center bg-pure-black">
