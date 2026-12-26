@@ -6,6 +6,7 @@ import {
   formatArcadePoints,
   getLedgerEntryLabel,
   previewOneCcApForRank,
+  summarizeLedgerTrace,
 } from "./arcade-points.ts";
 
 describe("arcade-points helpers", () => {
@@ -33,5 +34,17 @@ describe("arcade-points helpers", () => {
     assert.equal(bal.lifetime_earned, 0);
     assert.equal(bal.lifetime_burned, 0);
     assert.equal(bal.escrow_locked, 0);
+  });
+
+  it("summarizes balanced and unbalanced double-entry ledger traces", () => {
+    assert.deepEqual(
+      summarizeLedgerTrace([{ delta: -100 }, { delta: 95 }, { delta: 5 }]),
+      { legsCount: 3, netDelta: 0, isBalanced: true }
+    );
+    assert.deepEqual(
+      summarizeLedgerTrace([{ delta: 100 }, { delta: -50 }]),
+      { legsCount: 2, netDelta: 50, isBalanced: false }
+    );
+    assert.deepEqual(summarizeLedgerTrace([]), { legsCount: 0, netDelta: 0, isBalanced: false });
   });
 });

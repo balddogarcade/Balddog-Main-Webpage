@@ -85,6 +85,27 @@ export function emptyBalance(userId: string): UserPointBalance {
   };
 }
 
+export interface LedgerTraceSummary {
+  legsCount: number;
+  netDelta: number;
+  isBalanced: boolean;
+}
+
+export function summarizeLedgerTrace(
+  rows: Array<{ delta?: number | string | null }>
+): LedgerTraceSummary {
+  let netDelta = 0;
+  for (const row of rows) {
+    const val = Number(row.delta ?? 0);
+    if (Number.isFinite(val)) netDelta += val;
+  }
+  return {
+    legsCount: rows.length,
+    netDelta,
+    isBalanced: rows.length > 0 && netDelta === 0,
+  };
+}
+
 export async function fetchMyPointBalance(
   supabase: SupabaseClient,
   userId: string
