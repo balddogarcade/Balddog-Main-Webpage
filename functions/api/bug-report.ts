@@ -7,6 +7,7 @@ import {
   getSupabaseUserFromRequest,
   SupabaseRestAdmin,
 } from "../_lib/supabase-rest";
+import { verifyTurnstile } from "../_lib/turnstile";
 import {
   BUG_CATEGORY_LABELS,
   buildBugReportThreadName,
@@ -16,14 +17,6 @@ import {
   type BugReportInput,
 } from "../../src/lib/bug-report";
 
-const TURNSTILE_VERIFY_URL =
-  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-
-interface TurnstileVerifyResponse {
-  success: boolean;
-  "error-codes"?: string[];
-}
-
 const CATEGORY_COLORS: Record<BugCategory, number> = {
   game_rom: 0xef4444, // Rojo
   leaderboard: 0xf59e0b, // Ámbar
@@ -31,45 +24,6 @@ const CATEGORY_COLORS: Record<BugCategory, number> = {
   netplay: 0xa855f7, // Violeta
   other: 0x64748b, // Gris
 };
-
-async function verifyTurnstile(
-  token: string,
-  secret: string,
-  remoteIp: string
-): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
-  if (!token) {
-    return { ok: false, status: 400, error: "missing_captcha_token" };
-  }
-
-  const form = new URLSearchParams();
-  form.set("secret", secret);
-  form.set("response", token);
-  if (remoteIp) form.set("remoteip", remoteIp);
-
-  const verifyRes = await fetch(TURNSTILE_VERIFY_URL, {
-    method: "POST",
-    body: form,
-  });
-
-  if (!verifyRes.ok) {
-    return {
-      ok: false,
-      status: 502,
-      error: "captcha_service_error",
-    };
-  }
-
-  const result = (await verifyRes.json()) as TurnstileVerifyResponse;
-  if (!result.success) {
-    return {
-      ok: false,
-      status: 403,
-      error: "captcha_failed",
-    };
-  }
-
-  return { ok: true };
-}
 
 async function resolveReporterLabel(
   env: PagesEnv,
