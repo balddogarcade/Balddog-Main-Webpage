@@ -77,4 +77,25 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(sql.includes("status = 'closed'"), "Missing closed weeks filter in get_gotw_history");
     assert.ok(sql.includes("GRANT EXECUTE ON FUNCTION public.get_gotw_history("), "Missing GRANT EXECUTE");
   });
+
+  it("hardens claim_mission_reward with server-side catalog, period and progress checks", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.claim_mission_reward(");
+    assert.ok(sql.includes("UNKNOWN_MISSION_KEY"), "Missing UNKNOWN_MISSION_KEY guard");
+    assert.ok(sql.includes("INVALID_MISSION_PERIOD"), "Missing INVALID_MISSION_PERIOD guard");
+    assert.ok(sql.includes("MISSION_NOT_COMPLETED"), "Missing MISSION_NOT_COMPLETED guard");
+    assert.ok(sql.includes("get_my_mission_progress("), "Missing server-side progress verification");
+    assert.ok(sql.includes("daily_try_1cc"), "Missing canonical daily_try_1cc mission key");
+  });
+
+  it("computes exact ISO-week gap in record_weekly_activity before using freeze tokens", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.record_weekly_activity(");
+    assert.ok(sql.includes("iso_week_monday("), "Missing iso_week_monday helper call");
+    assert.ok(sql.includes("v_missed <= v_streak.freeze_tokens"), "Missing exact freeze token gap guard");
+  });
+
+  it("aligns weekly_gotw_entry and weekly_three_games in get_my_mission_progress", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.get_my_mission_progress(");
+    assert.ok(sql.includes("v_active_gotw_game_id"), "weekly_gotw_entry must verify active GOTW game play/score");
+    assert.ok(sql.includes("match_history"), "weekly_three_games must include match_history");
+  });
 });
