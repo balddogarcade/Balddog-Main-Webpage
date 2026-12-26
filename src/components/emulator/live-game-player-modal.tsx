@@ -25,6 +25,8 @@ import { joinArcadePresence } from "@/lib/presence";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { dispatchCommunityEvent } from "@/lib/community-events";
 import { getArcadeRank } from "@/lib/arcade-profile";
+import { detectClanTierUpgrade } from "@/lib/clans";
+import { fetchRecentlySettledBounties } from "@/lib/bounties-utils";
 import { trackMissionEvent } from "@/lib/mission-events";
 import { downloadShareCardPng } from "@/lib/share-card-png";
 import type { PostMatchSummaryData } from "@/lib/post-match-utils";
@@ -858,17 +860,23 @@ export function LiveGamePlayerModal({
     let newRank: number | null = null;
     let closestRival: { username: string; score: number; rank: number } | null = null;
     let apBefore: number | null = null;
+    let clanPowerBefore: number | null = null;
     let apEarned = is1cc ? 25 : 0;
 
     if (user && finalScore > 0) {
       try {
         const supabase = getSupabaseBrowserClient();
-        const [balRes, lbRes] = await Promise.all([
+        const [balRes, lbRes, clanRes] = await Promise.all([
           supabase.from("user_point_balances").select("available_balance").eq("user_id", user.id).maybeSingle(),
           supabase.rpc("get_game_leaderboard_v2", { p_game_id: game.id }),
+          supabase.rpc("get_my_clan_power"),
         ]);
         if (typeof balRes.data?.available_balance === "number") {
           apBefore = balRes.data.available_balance;
+        }
+        const clanBeforeObj = clanRes.data as { accumulated_power?: number } | null;
+        if (typeof clanBeforeObj?.accumulated_power === "number") {
+          clanPowerBefore = clanBeforeObj.accumulated_power;
         }
         if (Array.isArray(lbRes.data)) {
           const rows = lbRes.data as Array<{ user_id?: string; username?: string; score?: number }>;
@@ -922,21 +930,44 @@ export function LiveGamePlayerModal({
       if (user && finalScore > 0) {
         try {
           const supabase = getSupabaseBrowserClient();
-          const [balAfterRes, lbAfterRes] = await Promise.all([
+          const [balAfterRes, lbAfterRes, clanAfterRes, settledBounties] = await Promise.all([
             supabase.from("user_point_balances").select("available_balance").eq("user_id", user.id).maybeSingle(),
             supabase.rpc("get_game_leaderboard_v2", { p_game_id: game.id }),
+            supabase.rpc("get_my_clan_power"),
+            fetchRecentlySettledBounties(supabase, game.id, user.id, 90),
           ]);
           if (apBefore !== null && typeof balAfterRes.data?.available_balance === "number") {
             const delta = balAfterRes.data.available_balance - apBefore;
             if (delta >= 0) apEarned = delta;
           }
-          if (is1cc && previousRank !== null && newRank !== null && newRank === 1 && previousRank > 1) {
+          if (settledBounties.length > 0) {
+            const totalSettledPot = settledBounties.reduce((sum, b) => sum + b.total_pot, 0);
             dispatchCommunityEvent({
               type: "bounty_settled",
-              title: `New #1 Crowned on ${game.title}!`,
-              description: `@${profile?.username || "Player"} posted **${finalScore.toLocaleString("en-US")}** (1CC) — check active bounties!`,
-              url: `https://bald.dog/en/games/${encodeURIComponent(game.slug)}/`,
+              title: `Bounty Claimed on ${game.title}! (${totalSettledPot.toLocaleString("en-US")} AP)`,
+              description: `@${profile?.username || "Player"} claimed ${settledBounties.length} bounty(s) with **${finalScore.toLocaleString("en-US")}** pts (95% payout / 5% burned).`,
+              url: `https://bald.dog/en/bounties/`,
             });
+          }
+          const clanAfterObj = clanAfterRes.data as {
+            name?: string;
+            tag?: string;
+            slug?: string;
+            mecha_name?: string;
+            accumulated_power?: number;
+          } | null;
+          if (clanPowerBefore !== null && typeof clanAfterObj?.accumulated_power === "number") {
+            const upgradedTier = detectClanTierUpgrade(clanPowerBefore, clanAfterObj.accumulated_power);
+            if (upgradedTier) {
+              dispatchCommunityEvent({
+                type: "clan_tier_up",
+                title: `Mecha Evolution: [${clanAfterObj.tag || "CLAN"}] ${clanAfterObj.name || "Clan"} → ${upgradedTier.code}!`,
+                description: `**${clanAfterObj.mecha_name || "Voxel-Bot"}** upgraded to **${upgradedTier.code} ${upgradedTier.name}** (${clanAfterObj.accumulated_power.toLocaleString("en-US")} PWR)!`,
+                url: clanAfterObj.slug
+                  ? `https://bald.dog/en/clan/${encodeURIComponent(clanAfterObj.slug)}/`
+                  : "https://bald.dog/en/clans/",
+              });
+            }
           }
           const prevPoints = Number((profile as { global_points?: number } | null)?.global_points ?? 0);
           if (apEarned > 0 && getArcadeRank(prevPoints).title !== getArcadeRank(prevPoints + apEarned).title) {
