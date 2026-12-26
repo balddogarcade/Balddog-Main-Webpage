@@ -198,4 +198,13 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(sql.includes("is_official = false"));
     assert.ok(sql.includes("FROM PUBLIC, anon") && sql.includes("TO authenticated, service_role"));
   });
+
+  it("revokes PUBLIC and anon execute on legacy social and room rpcs", () => {
+    const sql = findLatestMigrationDefining("v_legacy_targets text[]");
+    assert.ok(sql.includes("remove_follower"), "Missing remove_follower");
+    assert.ok(sql.includes("create_web_room"), "Missing create_web_room");
+    assert.ok(sql.includes("update_room_slot"), "Missing update_room_slot");
+    assert.ok(sql.includes("FROM PUBLIC, anon;"), "Must revoke PUBLIC, anon");
+    assert.ok(sql.includes("TO authenticated, service_role;"), "Must grant authenticated, service_role");
+  });
 });
