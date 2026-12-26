@@ -164,4 +164,20 @@ describe("SQL & RPC regression contracts", () => {
     const revSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.review_clan_request(");
     assert.ok(revSql.includes("INSERT INTO public.notifications"), "review_clan_request must emit notification");
   });
+
+  it("allows solo clan leader to disband and notifies officers on join requests", () => {
+    const leaveSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.leave_clan()");
+    assert.ok(leaveSql.includes("disbanded"), "leave_clan must support solo leader disband");
+    assert.ok(leaveSql.includes("v_member_count > 1"), "leave_clan must still block multi-member leader exit");
+    const joinSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.join_or_request_clan(");
+    assert.ok(joinSql.includes("clan_join_request"), "join_or_request_clan must notify leader/officers");
+  });
+
+  it("allows owner deletes on game_reviews and replay_comments and locks _ensure_user_point_balance", () => {
+    const delSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.delete_my_game_review(");
+    assert.ok(delSql.includes("user_id = v_uid"), "delete_my_game_review must scope to owner");
+    assert.ok(delSql.includes("FOR DELETE"), "Missing FOR DELETE policy on replay_comments");
+    const balSql = findLatestMigrationDefining("REVOKE ALL ON FUNCTION public._ensure_user_point_balance(");
+    assert.ok(balSql.includes("anon") && balSql.includes("authenticated") && balSql.includes("service_role"));
+  });
 });
