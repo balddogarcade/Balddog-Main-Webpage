@@ -10,6 +10,8 @@ import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { PlatformStatsTab } from "@/components/rankings/platform-stats-tab";
 import { PulseLiveView } from "@/components/pulse/pulse-live-view";
+import { GotwBanner } from "@/components/gotw/gotw-banner";
+import { getActiveGotwWeek, type ActiveGotwSummary } from "@/lib/gotw";
 
 const ReplayPlayerModal = dynamic(
   () =>
@@ -92,6 +94,22 @@ export function RankingsView({
   );
 
   const [mode, setMode] = React.useState<RankingsTab>(resolvedTab);
+  const [activeGotw, setActiveGotw] = React.useState<ActiveGotwSummary | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    getActiveGotwWeek(supabase as unknown as Parameters<typeof getActiveGotwWeek>[0])
+      .then((row) => {
+        if (active && row) setActiveGotw(row);
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [selectedGameId, setSelectedGameId] = React.useState<string>(resolvedGameId);
   const [prevTabKey, setPrevTabKey] = React.useState<string>(
     `${tabParam ?? ""}|${initialTab ?? ""}`
@@ -297,6 +315,15 @@ export function RankingsView({
 
   return (
     <div className="space-y-6">
+      {activeGotw && (
+        <GotwBanner
+          isoWeek={activeGotw.iso_week}
+          gameSlug={activeGotw.game_slug}
+          gameTitle={activeGotw.game_title}
+          endsAtIso={activeGotw.ends_at}
+          locale={locale}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-charcoal pb-3">
         <div className="flex flex-wrap gap-2">
           <button

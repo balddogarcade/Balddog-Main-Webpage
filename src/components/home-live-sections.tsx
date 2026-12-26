@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import { Hero } from "@/components/hero";
+import { GotwBanner } from "@/components/gotw/gotw-banner";
 import { GameRankings } from "@/components/game-rankings";
 import { LatestReplays } from "@/components/latest-replays";
 import { ArcadePulseBento } from "@/components/pulse/arcade-pulse-bento";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
+import { getActiveGotwWeek, type ActiveGotwSummary } from "@/lib/gotw";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   getPublicArcadeStats,
   type PublicArcadeStats,
@@ -21,6 +24,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
   const { locale } = useTranslation();
   const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
   const [isLoadingStats, setIsLoadingStats] = React.useState(!initialStats);
+  const [activeGotw, setActiveGotw] = React.useState<ActiveGotwSummary | null>(null);
 
   React.useEffect(() => {
     let active = true;
@@ -38,6 +42,16 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
           setIsLoadingStats(false);
         }
       });
+
+    const supabase = getSupabaseBrowserClient();
+    getActiveGotwWeek(supabase as unknown as Parameters<typeof getActiveGotwWeek>[0])
+      .then((row) => {
+        if (active && row) setActiveGotw(row);
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+
     return () => {
       active = false;
     };
@@ -73,6 +87,17 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
         isLoadingStats={isLoadingStats}
         gameSlugs={gameSlugs}
       />
+      {activeGotw && (
+        <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 pt-8 sm:pt-10">
+          <GotwBanner
+            isoWeek={activeGotw.iso_week}
+            gameSlug={activeGotw.game_slug}
+            gameTitle={activeGotw.game_title}
+            endsAtIso={activeGotw.ends_at}
+            locale={locale}
+          />
+        </div>
+      )}
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 pt-8 sm:pt-10">
         <ArcadePulseBento
           locale={locale}
