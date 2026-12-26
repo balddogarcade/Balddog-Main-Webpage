@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import { ExternalLink, Loader2, Plus, Trash2, X } from "lucide-react";
+import { ExternalLink, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { GameImage } from "@/components/games/game-image";
 import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { useAuth } from "@/components/auth/auth-context";
@@ -47,6 +47,11 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
   const [selected, setSelected] = React.useState<CollectionRow | null>(null);
   const [selectedGames, setSelectedGames] = React.useState<CollectionGameItem[]>([]);
   const [loadingItems, setLoadingItems] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
+  const [editTitle, setEditTitle] = React.useState("");
+  const [editDesc, setEditDesc] = React.useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
+  const [busyOwnerAction, setBusyOwnerAction] = React.useState(false);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -117,6 +122,59 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
       .eq("game_id", gameId);
     await loadCollectionGames(selected.id);
     await load();
+  };
+
+  const handleUpdateCollection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    setBusyOwnerAction(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("update_my_collection", {
+        p_collection_id: selected.id,
+        p_title: editTitle.trim(),
+        p_description: editDesc.trim(),
+      });
+      if (error) {
+        setMsg(error.message);
+        return;
+      }
+      const nextTitle = editTitle.trim();
+      const nextDesc = editDesc.trim();
+      setSelected({ ...selected, title: nextTitle, description: nextDesc });
+      setEditing(false);
+      setMsg(isEn ? "Collection updated." : "Colección actualizada.");
+      await load();
+    } finally {
+      setBusyOwnerAction(false);
+    }
+  };
+
+  const handleDeleteCollection = async (colId: string) => {
+    if (confirmDeleteId !== colId) {
+      setConfirmDeleteId(colId);
+      return;
+    }
+    setBusyOwnerAction(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("delete_my_collection", {
+        p_collection_id: colId,
+      });
+      if (error) {
+        setMsg(error.message);
+        return;
+      }
+      setConfirmDeleteId(null);
+      setSelected(null);
+      setEditing(false);
+      setMsg(isEn ? "Collection deleted." : "Colección eliminada.");
+      await load();
+    } finally {
+      setBusyOwnerAction(false);
+    }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -216,21 +274,101 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
         >
           <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-carbon border border-steel p-5 space-y-4 rounded-none">
             <div className="flex items-start justify-between gap-3 border-b border-charcoal pb-3">
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="font-display text-lg font-bold text-pure-white">{selected.title}</h3>
                 {selected.description && (
                   <p className="text-xs text-silver-gray mt-0.5">{selected.description}</p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="text-muted-gray hover:text-pure-white cursor-pointer"
-                aria-label={isEn ? "Close" : "Cerrar"}
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {Boolean(user?.id && selected.owner_id === user.id && !selected.is_official) && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditTitle(selected.title);
+                        setEditDesc(selected.description || "");
+                        setEditing((prev) => !prev);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-1 bg-obsidian border border-charcoal hover:border-arcade-amber text-[10px] font-mono uppercase text-silver-gray hover:text-pure-white cursor-pointer"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      {isEn ? "Edit" : "Editar"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyOwnerAction}
+                      onClick={() => void handleDeleteCollection(selected.id)}
+                      className={`inline-flex items-center gap-1 px-2 py-1 border text-[10px] font-mono uppercase cursor-pointer ${
+                        confirmDeleteId === selected.id
+                          ? "bg-arcade-magenta/20 border-arcade-magenta text-arcade-magenta font-bold"
+                          : "bg-obsidian border-charcoal text-muted-gray hover:border-arcade-magenta hover:text-arcade-magenta"
+                      }`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      {confirmDeleteId === selected.id
+                        ? isEn ? "Confirm?" : "¿Confirmar?"
+                        : isEn ? "Delete" : "Eliminar"}
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(null);
+                    setEditing(false);
+                    setConfirmDeleteId(null);
+                  }}
+                  className="text-muted-gray hover:text-pure-white cursor-pointer"
+                  aria-label={isEn ? "Close" : "Cerrar"}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
+
+            {editing && (
+              <form
+                onSubmit={(e) => void handleUpdateCollection(e)}
+                className="bg-obsidian border border-charcoal p-3 space-y-2.5"
+              >
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={80}
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder={isEn ? "Collection title" : "Título de la colección"}
+                  className="w-full bg-carbon border border-charcoal px-2.5 py-1.5 text-xs text-pure-white rounded-none"
+                />
+                <textarea
+                  rows={2}
+                  maxLength={240}
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  placeholder={isEn ? "Short description (optional)" : "Descripción breve (opcional)"}
+                  className="w-full bg-carbon border border-charcoal px-2.5 py-1.5 text-xs text-pure-white rounded-none"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(false)}
+                    className="px-2.5 py-1 border border-charcoal text-[10px] font-mono uppercase text-muted-gray hover:text-pure-white cursor-pointer"
+                  >
+                    {isEn ? "Cancel" : "Cancelar"}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={busyOwnerAction}
+                    className="px-3 py-1 bg-arcade-amber text-pure-black font-mono text-[10px] font-bold uppercase cursor-pointer"
+                  >
+                    {isEn ? "Save" : "Guardar"}
+                  </button>
+                </div>
+              </form>
+            )}
 
             {loadingItems ? (
               <div className="py-10 flex justify-center">
