@@ -1,14 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShieldPlus } from "lucide-react";
 import { MissionCard } from "@/components/missions/mission-card";
 import { StreakBadge } from "@/components/ui/streak-badge";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
-import { getActiveDailyMissions, getActiveWeeklyMissions } from "@/lib/missions";
-import { getIsoWeekKey, isStreakSafeThisWeek } from "@/lib/streaks";
+import { canBuyFreezeToken, getIsoWeekKey, isStreakSafeThisWeek } from "@/lib/streaks";
+import { getActiveDailyMissions, getActiveWeeklyMissions, type MissionTemplate } from "@/lib/missions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function MyMissionsTab({
@@ -18,9 +18,12 @@ export function MyMissionsTab({
   userId: string;
   locale?: Locale;
 }) {
+  const isEn = locale === "en";
   const t = getExpansionDictionary(locale).missions;
   const [loading, setLoading] = React.useState(true);
   const [claimedKeys, setClaimedKeys] = React.useState<Set<string>>(new Set());
+  const [feedback, setFeedback] = React.useState<string | null>(null);
+  const [buyingFreeze, setBuyingFreeze] = React.useState(false);
   const [streak, setStreak] = React.useState({
     current_weeks: 0,
     freeze_tokens: 0,
@@ -74,6 +77,53 @@ export function MyMissionsTab({
     };
   }, [userId, utcDate, isoWeek]);
 
+  const handleClaim = async (mission: MissionTemplate, periodKey: string) => {
+    setFeedback(null);
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase.rpc("claim_mission_reward", {
+      p_mission_key: mission.key,
+      p_period_key: periodKey,
+      p_reward_ap: mission.rewardAp,
+    });
+    if (error) {
+      setFeedback(error.message);
+      return;
+    }
+    setClaimedKeys((prev) => {
+      const next = new Set(prev);
+      next.add(`${mission.key}:${periodKey}`);
+      return next;
+    });
+    const reward = Number((data as { reward_ap?: number } | null)?.reward_ap ?? mission.rewardAp);
+    setFeedback(
+      isEn ? `Claimed +${reward} AP!` : `¡Reclamaste +${reward} AP!`
+    );
+  };
+
+  const handleBuyFreeze = async () => {
+    setFeedback(null);
+    setBuyingFreeze(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data, error } = await supabase.rpc("purchase_streak_freeze");
+      if (error) {
+        setFeedback(
+          error.message.includes("INSUFFICIENT_AP")
+            ? isEn ? "Insufficient AP balance (80 AP required)." : "Saldo insuficiente (requiere 80 AP)."
+            : error.message
+        );
+        return;
+      }
+      const nextTokens = Number((data as { freeze_tokens?: number } | null)?.freeze_tokens ?? streak.freeze_tokens + 1);
+      setStreak((prev) => ({ ...prev, freeze_tokens: nextTokens }));
+      setFeedback(
+        isEn ? "Streak Freeze shield purchased!" : "¡Escudo de racha adquirido!"
+      );
+    } finally {
+      setBuyingFreeze(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12 bg-carbon border border-charcoal">
@@ -91,27 +141,55 @@ export function MyMissionsTab({
           </h2>
           <InfoTooltip title={t.tooltipTitle} content={t.tooltipBody} />
         </div>
-        <StreakBadge
-          currentWeeks={streak.current_weeks}
-          freezeTokens={streak.freeze_tokens}
-          isSafeThisWeek={isStreakSafeThisWeek(streak.last_active_iso_week)}
-          locale={locale}
-        />
+        <div className="flex items-center gap-2 flex-wrap">
+          <StreakBadge
+            currentWeeks={streak.current_weeks}
+            freezeTokens={streak.freeze_tokens}
+            isSafeThisWeek={isStreakSafeThisWeek(streak.last_active_iso_week)}
+            locale={locale}
+          />
+          {canBuyFreezeToken(streak.freeze_tokens) && (
+            <button
+              type="button"
+              disabled={buyingFreeze}
+              onClick={() => void handleBuyFreeze()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-obsidian border border-arcade-cyan/50 hover:border-arcade-cyan text-arcade-cyan font-mono text-[11px] uppercase rounded-none cursor-pointer disabled:opacity-50"
+            >
+              <ShieldPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              {isEn ? "Buy Shield (80 AP)" : "Comprar Escudo (80 AP)"}
+            </button>
+          )}
+        </div>
       </div>
+
+      {feedback && (
+        <div className="bg-carbon border border-arcade-amber/50 px-3.5 py-2 text-xs font-mono text-arcade-amber">
+          {feedback}
+        </div>
+      )}
 
       <section className="space-y-3">
         <h3 className="font-display text-sm font-bold uppercase tracking-wider text-arcade-magenta">
           {t.dailyTitle} · {utcDate}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {daily.map((m) => (
-            <MissionCard
-              key={m.key}
-              mission={m}
-              locale={locale}
-              claimed={claimedKeys.has(`${m.key}:${utcDate}`)}
-            />
-          ))}
+          {daily.map((m) => {
+            const isClaimed = claimedKeys.has(`${m.key}:${utcDate}`);
+            return (
+              <MissionCard
+                key={m.key}
+                mission={m}
+                locale={locale}
+                claimed={isClaimed}
+                progress={isClaimed ? m.target : 0}
+                onClaim={
+                  m.category === "viral" && !isClaimed
+                    ? () => void handleClaim(m, utcDate)
+                    : undefined
+                }
+              />
+            );
+          })}
         </div>
       </section>
 
@@ -120,14 +198,18 @@ export function MyMissionsTab({
           {t.weeklyTitle} · {isoWeek}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {weekly.map((m) => (
-            <MissionCard
-              key={m.key}
-              mission={m}
-              locale={locale}
-              claimed={claimedKeys.has(`${m.key}:${isoWeek}`)}
-            />
-          ))}
+          {weekly.map((m) => {
+            const isClaimed = claimedKeys.has(`${m.key}:${isoWeek}`);
+            return (
+              <MissionCard
+                key={m.key}
+                mission={m}
+                locale={locale}
+                claimed={isClaimed}
+                progress={isClaimed ? m.target : 0}
+              />
+            );
+          })}
         </div>
       </section>
     </div>

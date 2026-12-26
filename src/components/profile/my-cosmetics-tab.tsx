@@ -18,61 +18,92 @@ export function MyCosmeticsTab({
   userId: string;
   locale?: Locale;
 }) {
+  const isEn = locale === "en";
   const t = getExpansionDictionary(locale).cosmetics;
   const [items, setItems] = React.useState<CosmeticItem[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [feedback, setFeedback] = React.useState<string | null>(null);
+
+  const load = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const [catalogRes, ownedRes] = await Promise.all([
+        supabase
+          .from("cosmetics_catalog")
+          .select("id, slot, label_es, label_en, unlock_type, ap_cost")
+          .order("slot", { ascending: true }),
+        supabase
+          .from("user_cosmetics")
+          .select("cosmetic_id, equipped")
+          .eq("user_id", userId),
+      ]);
+
+      const ownedMap = new Map<string, boolean>();
+      if (!ownedRes.error && Array.isArray(ownedRes.data)) {
+        for (const row of ownedRes.data) {
+          ownedMap.set(String(row.cosmetic_id), Boolean(row.equipped));
+        }
+      }
+      if (!catalogRes.error && Array.isArray(catalogRes.data)) {
+        setItems(
+          catalogRes.data.map((row) => {
+            const id = String(row.id);
+            const unlocked = ownedMap.has(id);
+            return {
+              id,
+              slot: row.slot as CosmeticItem["slot"],
+              labelEs: String(row.label_es),
+              labelEn: String(row.label_en),
+              unlockType: row.unlock_type as CosmeticItem["unlockType"],
+              apCost: Number(row.ap_cost ?? 0),
+              unlocked,
+              equipped: ownedMap.get(id) ?? false,
+            };
+          })
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [userId]);
 
   React.useEffect(() => {
-    let active = true;
-    async function load() {
-      setLoading(true);
-      try {
-        const supabase = getSupabaseBrowserClient();
-        const [catalogRes, ownedRes] = await Promise.all([
-          supabase
-            .from("cosmetics_catalog")
-            .select("id, slot, label_es, label_en, unlock_type, ap_cost")
-            .order("slot", { ascending: true }),
-          supabase
-            .from("user_cosmetics")
-            .select("cosmetic_id, equipped")
-            .eq("user_id", userId),
-        ]);
+    void Promise.resolve().then(() => load());
+  }, [load]);
 
-        if (!active) return;
-        const ownedMap = new Map<string, boolean>();
-        if (!ownedRes.error && Array.isArray(ownedRes.data)) {
-          for (const row of ownedRes.data) {
-            ownedMap.set(String(row.cosmetic_id), Boolean(row.equipped));
-          }
-        }
-        if (!catalogRes.error && Array.isArray(catalogRes.data)) {
-          setItems(
-            catalogRes.data.map((row) => {
-              const id = String(row.id);
-              const unlocked = ownedMap.has(id);
-              return {
-                id,
-                slot: row.slot as CosmeticItem["slot"],
-                labelEs: String(row.label_es),
-                labelEn: String(row.label_en),
-                unlockType: row.unlock_type as CosmeticItem["unlockType"],
-                apCost: Number(row.ap_cost ?? 0),
-                unlocked,
-                equipped: ownedMap.get(id) ?? false,
-              };
-            })
-          );
-        }
-      } finally {
-        if (active) setLoading(false);
+  const handleAction = async (item: CosmeticItem) => {
+    setFeedback(null);
+    const supabase = getSupabaseBrowserClient();
+    if (!item.unlocked) {
+      const { error } = await supabase.rpc("unlock_cosmetic", {
+        p_cosmetic_id: item.id,
+      });
+      if (error) {
+        setFeedback(
+          error.message.includes("INSUFFICIENT_AP")
+            ? isEn ? "Insufficient Arcade Points." : "Arcade Points insuficientes."
+            : error.message.includes("MILESTONE_NOT_REACHED")
+              ? isEn ? "Milestone not reached yet." : "Aún no alcanzas el hito requerido."
+              : error.message
+        );
+        return;
       }
+      setFeedback(isEn ? "Cosmetic unlocked!" : "¡Cosmético desbloqueado!");
+      await load();
+      return;
     }
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+
+    const { error } = await supabase.rpc("equip_cosmetic", {
+      p_cosmetic_id: item.id,
+    });
+    if (error) {
+      setFeedback(error.message);
+      return;
+    }
+    setFeedback(isEn ? "Cosmetic equipped!" : "¡Cosmético equipado!");
+    await load();
+  };
 
   return (
     <div className="space-y-4">
@@ -83,6 +114,12 @@ export function MyCosmeticsTab({
         <InfoTooltip title={t.tooltipTitle} content={t.tooltipBody} />
       </div>
 
+      {feedback && (
+        <div className="bg-carbon border border-arcade-amber/50 px-3.5 py-2 text-xs font-mono text-arcade-amber">
+          {feedback}
+        </div>
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center py-12 bg-carbon border border-charcoal">
           <Loader2 className="h-5 w-5 animate-spin text-muted-gray" aria-hidden="true" />
@@ -90,7 +127,12 @@ export function MyCosmeticsTab({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map((item) => (
-            <CosmeticCard key={item.id} item={item} locale={locale} />
+            <CosmeticCard
+              key={item.id}
+              item={item}
+              locale={locale}
+              onAction={() => void handleAction(item)}
+            />
           ))}
         </div>
       )}
