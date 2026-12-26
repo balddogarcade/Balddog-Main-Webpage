@@ -30,6 +30,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
   const [isLoadingStats, setIsLoadingStats] = React.useState(!initialStats);
   const [activeGotw, setActiveGotw] = React.useState<ActiveGotwSummary | null>(null);
   const [pulseScope, setPulseScope] = React.useState<"global" | "following" | "clan">("global");
+  const [scopeUserIds, setScopeUserIds] = React.useState<Set<string> | null>(null);
   const [pulseData, setPulseData] = React.useState<{
     hotBounties: Array<{ id: string; title: string; potAp: number; href: string }>;
     recentMedals: Array<{ id: string; label: string; username: string }>;
@@ -73,6 +74,39 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
     let active = true;
     const numLocale = locale === "en" ? "en-US" : "es-ES";
     const supabase = getSupabaseBrowserClient();
+    const userId = user?.id;
+    if (pulseScope === "following" && userId) {
+      void supabase
+        .from("user_follows")
+        .select("following_id")
+        .eq("follower_id", userId)
+        .then(({ data: fRows }) => {
+          if (active) setScopeUserIds(new Set((fRows ?? []).map((r) => String(r.following_id))));
+        });
+    } else if (pulseScope === "clan" && userId) {
+      void supabase
+        .from("clan_members")
+        .select("clan_id")
+        .eq("user_id", userId)
+        .maybeSingle()
+        .then(({ data: myClan }) => {
+          if (!myClan?.clan_id) {
+            if (active) setScopeUserIds(new Set());
+            return;
+          }
+          void supabase
+            .from("clan_members")
+            .select("user_id")
+            .eq("clan_id", myClan.clan_id)
+            .then(({ data: members }) => {
+              if (active) setScopeUserIds(new Set((members ?? []).map((m) => String(m.user_id))));
+            });
+        });
+    } else {
+      void Promise.resolve().then(() => {
+        if (active) setScopeUserIds(null);
+      });
+    }
     supabase
       .rpc("get_arcade_pulse", { p_scope: pulseScope })
       .then(
@@ -121,7 +155,12 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
     return () => {
       active = false;
     };
-  }, [locale, pulseScope]);
+  }, [locale, pulseScope, user?.id]);
+
+  const filteredLivePlayers = React.useMemo(() => {
+    if (!scopeUserIds) return livePlayers;
+    return livePlayers.filter((p) => scopeUserIds.has(p.user_id));
+  }, [livePlayers, scopeUserIds]);
 
   const numLocale = locale === "en" ? "en-US" : "es-ES";
   const fallbackRecent1cc = React.useMemo(
@@ -177,8 +216,8 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
           locale={locale}
           scope={pulseScope}
           onScopeChange={handleScopeChange}
-          liveCount={liveCount}
-          livePlayers={livePlayers}
+          liveCount={scopeUserIds ? filteredLivePlayers.length : liveCount}
+          livePlayers={filteredLivePlayers}
           recent1cc={pulseData?.recent1cc?.length ? pulseData.recent1cc : fallbackRecent1cc}
           hotBounties={pulseData?.hotBounties ?? []}
           recentMedals={pulseData?.recentMedals ?? []}

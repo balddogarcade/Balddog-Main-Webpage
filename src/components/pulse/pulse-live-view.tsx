@@ -3,14 +3,17 @@
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { ArcadePulseBento } from "@/components/pulse/arcade-pulse-bento";
+import { useAuth } from "@/components/auth/auth-context";
 import { useArcadePresence } from "@/hooks/use-arcade-presence";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function PulseLiveView({ locale }: { locale: Locale }) {
-  const { livePlayers, liveCount } = useArcadePresence();
+  const { user } = useAuth();
+  const { livePlayers } = useArcadePresence();
   const [scope, setScope] = React.useState<"global" | "following" | "clan">("global");
+  const [scopeUserIds, setScopeUserIds] = React.useState<Set<string> | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [recent1cc, setRecent1cc] = React.useState<
     Array<{ id: string; title: string; username: string; score: string; href: string }>
@@ -31,6 +34,34 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
       setLoading(true);
       try {
         const supabase = getSupabaseBrowserClient();
+        if (scope === "following" && user?.id) {
+          const { data: fRows } = await supabase
+            .from("user_follows")
+            .select("following_id")
+            .eq("follower_id", user.id);
+          if (active) {
+            setScopeUserIds(new Set((fRows ?? []).map((r) => String(r.following_id))));
+          }
+        } else if (scope === "clan" && user?.id) {
+          const { data: myClan } = await supabase
+            .from("clan_members")
+            .select("clan_id")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (myClan?.clan_id) {
+            const { data: members } = await supabase
+              .from("clan_members")
+              .select("user_id")
+              .eq("clan_id", myClan.clan_id);
+            if (active) {
+              setScopeUserIds(new Set((members ?? []).map((m) => String(m.user_id))));
+            }
+          } else if (active) {
+            setScopeUserIds(new Set());
+          }
+        } else if (active) {
+          setScopeUserIds(null);
+        }
         const { data } = await supabase.rpc("get_arcade_pulse", { p_scope: scope });
         if (!active || !data || typeof data !== "object") return;
         const numLocale = locale === "en" ? "en-US" : "es-ES";
@@ -77,7 +108,12 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
     return () => {
       active = false;
     };
-  }, [locale, scope]);
+  }, [locale, scope, user?.id]);
+
+  const filteredLivePlayers = React.useMemo(() => {
+    if (!scopeUserIds) return livePlayers;
+    return livePlayers.filter((p) => scopeUserIds.has(p.user_id));
+  }, [livePlayers, scopeUserIds]);
 
   if (loading) {
     return (
@@ -92,8 +128,8 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
       locale={locale}
       showHeaderLink={false}
       scope={scope}
-      liveCount={liveCount}
-      livePlayers={livePlayers}
+      liveCount={filteredLivePlayers.length}
+      livePlayers={filteredLivePlayers}
       recent1cc={recent1cc}
       hotBounties={hotBounties}
       newGames={newGames}
