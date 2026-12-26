@@ -58,8 +58,10 @@ flowchart LR
 - **RPCs públicos verificados:** `get_public_arcade_stats()`, `get_global_leaderboard(...)`, `create_web_room(...)` (47 funciones `SECURITY DEFINER` en `public`).
 - **Edge Functions (3):** `notify-discord-record`, `send-welcome-email`, `turn-credentials`.
 - **Triggers `public` (4):** `trg_high_scores_discord_verified_insert/update`, `trg_snapshot_playing_room_del/insupd`.
-- **Auth URLs:** Site URL `https://bald.dog`. Redirect URLs (8) incluyen los 2 deep links legacy Android (`dog.bald.arcade://login-callback`, `dog.bald.arcade://reset-password`).
-- **Posibles huérfanos / legacy (solo reportados, sin borrado destructivo):** deep links `dog.bald.arcade://*`, tablas vacías `friendships` / `game_bios`, RPCs duplicados/legacy (`get_game_leaderboard` vs `_v2`, `get_public_profile` vs `get_public_web_profile`, `post_room_message` vs `send_room_message`, `increment_game_download`).
+- **Auth URLs:** Site URL `https://bald.dog`. Los 2 deep links legacy Android (`dog.bald.arcade://login-callback`, `dog.bald.arcade://reset-password`) fueron **eliminados** en `v0.8.1`; los 6 URLs web permanecen intactos.
+- **Limpieza de huérfanos ejecutada (`2026-12-26` — `docs/sql/2026-12-supabase-orphan-cleanup.sql`):**
+  - Eliminada tabla `public.friendships` (`0` filas, `0` FKs) y los **7 RPCs sin uso**: `get_follow_list(uuid, text, integer, integer)`, `get_game_leaderboard(uuid, integer, integer)`, `get_public_profile(uuid)`, `send_room_message(uuid, text)`, `find_or_enqueue_match(text, text, text)`, `cancel_matchmaking()`, `touch_matchmaking_heartbeat()`.
+  - Verificado post-cleanup: `public.game_bios` (con FK activa `games_bios_id_fkey`), `get_follow_list(uuid, text)`, `get_game_leaderboard_v2`, `get_public_web_profile` y `post_room_message` siguen intactos.
 
 ## Registro de Checkpoints por Bloque
 
