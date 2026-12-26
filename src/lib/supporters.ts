@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export async function getSupporterUsernames(
@@ -10,8 +11,20 @@ export async function getSupporterUsernames(
   if (unique.length === 0) return new Set();
 
   try {
-    const { url, anonKey } = getSupabaseConfig();
-    const supabase = createClient(url, anonKey);
+    const supabase =
+      typeof window !== "undefined"
+        ? getSupabaseBrowserClient()
+        : (() => {
+            const { url, anonKey } = getSupabaseConfig();
+            return createClient(url, anonKey, {
+              auth: {
+                persistSession: false,
+                autoRefreshToken: false,
+                detectSessionInUrl: false,
+              },
+            });
+          })();
+
     const { data } = await supabase.rpc("get_supporter_usernames", {
       p_usernames: unique,
     });
