@@ -336,7 +336,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com/balddogarcade/Balddog-Android-App/releases"
+                  href="https://github.com/balddogarcade/Balddog-Main-Webpage/releases"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-pure-white transition-colors inline-flex items-center gap-1.5"

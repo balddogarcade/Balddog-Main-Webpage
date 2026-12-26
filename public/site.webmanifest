@@ -1,7 +1,7 @@
 {
   "name": "bald.dog ARCADE",
   "short_name": "bald.dog",
-  "description": "El patio de recreo de los perros calvos. Preservación arcade en Android.",
+  "description": "El patio de recreo de los perros calvos. Preservación arcade 100% web.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050506",
