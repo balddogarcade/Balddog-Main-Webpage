@@ -29,6 +29,13 @@ import { FriendsOnlinePanel } from "@/components/social/friends-online-panel";
 import { StreakBadge } from "@/components/ui/streak-badge";
 import { MyMedalsStrip, type MyMedalSummaryItem } from "@/components/profile/my-medals-strip";
 import { isStreakSafeThisWeek } from "@/lib/streaks";
+import {
+  buildProfileAccentBorderStyle,
+  buildProfileAccentTintStyle,
+  resolveAvatarFrameClasses,
+  resolveBannerVisual,
+  resolveProfileAccent,
+} from "@/lib/cosmetics-styles";
 
 const SupporterTab = dynamic(
   () =>
@@ -150,6 +157,54 @@ export function MyProfileView() {
     last_active_iso_week: string | null;
   } | null>(null);
   const [headerMedals, setHeaderMedals] = React.useState<MyMedalSummaryItem[]>([]);
+  const [equippedCosmetics, setEquippedCosmetics] = React.useState<
+    Array<{
+      cosmetic_id: string;
+      slot: string;
+      label_es: string;
+      label_en: string;
+      css_token: string | null;
+    }>
+  >([]);
+
+  const userId = user?.id;
+  const loadEquippedCosmetics = React.useCallback(async () => {
+    if (!userId) {
+      setEquippedCosmetics([]);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase
+      .from("user_cosmetics")
+      .select("cosmetic_id, cosmetics_catalog(slot, label_es, label_en, css_token)")
+      .eq("user_id", userId)
+      .eq("equipped", true);
+    if (!error && Array.isArray(data)) {
+      const mapped = data
+        .map((row) => {
+          const cat = row.cosmetics_catalog as unknown as {
+            slot?: string;
+            label_es?: string;
+            label_en?: string;
+            css_token?: string | null;
+          } | null;
+          if (!cat?.slot) return null;
+          return {
+            cosmetic_id: String(row.cosmetic_id),
+            slot: String(cat.slot),
+            label_es: String(cat.label_es ?? ""),
+            label_en: String(cat.label_en ?? ""),
+            css_token: cat.css_token ? String(cat.css_token) : null,
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+      setEquippedCosmetics(mapped);
+    }
+  }, [userId]);
+
+  React.useEffect(() => {
+    void Promise.resolve().then(() => loadEquippedCosmetics());
+  }, [loadEquippedCosmetics]);
 
   React.useEffect(() => {
     if (!user?.id) return;
@@ -492,19 +547,81 @@ export function MyProfileView() {
 
   return (
     <div className="space-y-6">
-      {(profileUsername || (headerStreak && headerStreak.current_weeks > 0)) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-carbon border border-charcoal px-4 py-2.5">
-          <MyMedalsStrip username={profileUsername} medals={headerMedals} locale={locale} />
-          {headerStreak && headerStreak.current_weeks > 0 && (
-            <StreakBadge
-              currentWeeks={headerStreak.current_weeks}
-              freezeTokens={headerStreak.freeze_tokens}
-              isSafeThisWeek={isStreakSafeThisWeek(headerStreak.last_active_iso_week)}
-              locale={locale}
-            />
-          )}
-        </div>
-      )}
+      {(() => {
+        const eqFrame = equippedCosmetics.find((c) => c.slot === "avatar_frame");
+        const eqTitle = equippedCosmetics.find((c) => c.slot === "profile_title");
+        const eqBanner = equippedCosmetics.find((c) => c.slot === "profile_banner");
+        const eqTheme = equippedCosmetics.find((c) => c.slot === "profile_theme");
+        const accentHex = resolveProfileAccent(eqTheme?.css_token);
+        const bannerVisual = resolveBannerVisual(eqBanner?.cosmetic_id);
+        const avatarFrameClass = resolveAvatarFrameClasses(
+          eqFrame?.cosmetic_id,
+          eqFrame?.css_token
+        );
+        const titleLabel = eqTitle
+          ? locale === "en"
+            ? eqTitle.label_en
+            : eqTitle.label_es
+          : null;
+
+        return (
+          <div
+            className="relative overflow-hidden bg-carbon border border-charcoal px-4 py-3.5"
+            style={
+              {
+                "--profile-accent": accentHex,
+                ...buildProfileAccentBorderStyle(),
+              } as React.CSSProperties
+            }
+          >
+            {bannerVisual && (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 ${bannerVisual.overlayClass} border-b ${bannerVisual.accentBorderClass}`}
+                style={{ backgroundImage: bannerVisual.backgroundImage }}
+              />
+            )}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`shrink-0 ${avatarFrameClass}`}>
+                  <DiceBearAvatar
+                    seed={avatarSeed || username || "balddog"}
+                    size={48}
+                    className="block"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-display text-base font-bold text-pure-white truncate">
+                      @{profileUsername || username || "player"}
+                    </span>
+                    {titleLabel && (
+                      <span
+                        className="px-2 py-0.5 border font-mono text-[10px] uppercase tracking-wider text-pure-white"
+                        style={{
+                          ...buildProfileAccentBorderStyle(),
+                          ...buildProfileAccentTintStyle(),
+                        }}
+                      >
+                        {titleLabel}
+                      </span>
+                    )}
+                  </div>
+                  <MyMedalsStrip username={profileUsername} medals={headerMedals} locale={locale} />
+                </div>
+              </div>
+              {headerStreak && headerStreak.current_weeks > 0 && (
+                <StreakBadge
+                  currentWeeks={headerStreak.current_weeks}
+                  freezeTokens={headerStreak.freeze_tokens}
+                  isSafeThisWeek={isStreakSafeThisWeek(headerStreak.last_active_iso_week)}
+                  locale={locale}
+                />
+              )}
+            </div>
+          </div>
+        );
+      })()}
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-charcoal pb-3">
         {(
@@ -875,7 +992,11 @@ export function MyProfileView() {
       )}
 
       {tab === "cosmetics" && user?.id && (
-        <MyCosmeticsTab userId={user.id} locale={locale} />
+        <MyCosmeticsTab
+          userId={user.id}
+          locale={locale}
+          onCosmeticChanged={() => void loadEquippedCosmetics()}
+        />
       )}
 
       {tab === "supporter" && user?.id && (

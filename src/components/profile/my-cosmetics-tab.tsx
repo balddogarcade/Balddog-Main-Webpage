@@ -14,9 +14,11 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 export function MyCosmeticsTab({
   userId,
   locale = "es",
+  onCosmeticChanged,
 }: {
   userId: string;
   locale?: Locale;
+  onCosmeticChanged?: () => void;
 }) {
   const isEn = locale === "en";
   const t = getExpansionDictionary(locale).cosmetics;
@@ -105,6 +107,7 @@ export function MyCosmeticsTab({
     }
     setFeedback(isEn ? "Cosmetic equipped!" : "¡Cosmético equipado!");
     await load();
+    onCosmeticChanged?.();
   };
 
   const handleUnequip = async (slot: CosmeticItem["slot"]) => {
@@ -117,6 +120,7 @@ export function MyCosmeticsTab({
     }
     setFeedback(isEn ? "Cosmetic removed." : "Cosmético desequipado.");
     await load();
+    onCosmeticChanged?.();
   };
 
   const visibleItems =
