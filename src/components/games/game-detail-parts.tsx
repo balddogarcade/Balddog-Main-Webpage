@@ -46,6 +46,7 @@ import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 import { formatPlayDuration, type LatestReplayItem } from "@/lib/arcade-stats";
 import { getGlobalPointsByUsernames } from "@/lib/arcade-profile";
+import { fetchClanTagsForUsers } from "@/lib/clan-tags";
 import { formatRelativeDate } from "@/lib/profile-data";
 import {
   buildLeaderboardReplayItem,
@@ -509,6 +510,7 @@ export function GameDetailStatsGrid({ game }: { game: PublicGame }) {
 
 interface GameLeaderRow extends LeaderboardReplayRow {
   rank: number;
+  clan_tag?: string | null;
 }
 
 export function GameDetailLeaderboard({
@@ -547,9 +549,10 @@ export function GameDetailLeaderboard({
         const missingReplayPaths =
           isAuthenticated && rawRows.some((r) => !r.replay_path);
 
-        const [supporters, globalPointsMap, fallbackScores] = await Promise.all([
+        const [supporters, globalPointsMap, clanTags, fallbackScores] = await Promise.all([
           getSupporterUsernames(usernames).catch(() => new Set<string>()),
           getGlobalPointsByUsernames(usernames).catch(() => new Map<string, number>()),
+          fetchClanTagsForUsers(supabase, rawRows.map((r) => r.user_id)),
           missingReplayPaths
             ? supabase
                 .from("high_scores")
@@ -586,6 +589,7 @@ export function GameDetailLeaderboard({
               achieved_at: r.achieved_at ?? hs?.achieved_at ?? null,
               is_supporter: supporters.has(r.username),
               global_points: globalPointsMap.get(r.username) ?? null,
+              clan_tag: clanTags.get(r.user_id) ?? null,
             };
           })
         );
@@ -689,6 +693,7 @@ export function GameDetailLeaderboard({
                   >
                     <UsernameWithBadge
                       username={rec.username}
+                      clanTag={rec.clan_tag}
                       isSupporter={rec.is_supporter}
                       globalPoints={rec.global_points ?? undefined}
                     />

@@ -20,6 +20,7 @@ import { ReplayPlayer } from "@/components/replay-player-modal";
 import { ReplayReactionsBar } from "@/components/replays/replay-reactions-bar";
 import { ReplayCommentsSection } from "@/components/replays/replay-comments-section";
 import { countryCodeToFlagEmoji } from "@/lib/arcade-profile";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
@@ -28,7 +29,25 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
   const { locale, t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
   const [seekRequest, setSeekRequest] = React.useState<{ frame: number; nonce: number } | null>(null);
+  const [clanTag, setClanTag] = React.useState<string | null>(null);
   const flag = countryCodeToFlagEmoji(replay.country_code);
+
+  React.useEffect(() => {
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .rpc("get_public_profile_extras", { p_username: replay.username })
+      .then(
+        ({ data }) => {
+          const tag = (data as { clan?: { tag?: string } | null } | null)?.clan?.tag;
+          if (active && tag) setClanTag(tag.toUpperCase());
+        },
+        () => undefined
+      );
+    return () => {
+      active = false;
+    };
+  }, [replay.username]);
 
   const formattedDate = React.useMemo(() => {
     try {
@@ -125,6 +144,7 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
                     />
                     <UsernameWithBadge
                       username={replay.username}
+                      clanTag={clanTag}
                       isSupporter={replay.is_supporter}
                       globalPoints={replay.global_points}
                     />

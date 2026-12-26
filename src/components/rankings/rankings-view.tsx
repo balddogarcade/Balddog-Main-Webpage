@@ -265,9 +265,10 @@ export function RankingsView({
             const rowUsernames = rows.map((r) => r.username);
             const missingReplayPaths = isAuthenticated && rows.some((r) => !r.replay_path);
 
-            const [supporters, globalPointsMap, fallbackScores] = await Promise.all([
+            const [supporters, globalPointsMap, clanTags, fallbackScores] = await Promise.all([
               getSupporterUsernames(rowUsernames),
               getGlobalPointsByUsernames(rowUsernames),
+              fetchClanTagsForUsers(supabase, rows.map((r) => r.user_id)),
               missingReplayPaths
                 ? supabase
                     .from("high_scores")
@@ -301,6 +302,7 @@ export function RankingsView({
                     achieved_at: r.achieved_at ?? hs?.achieved_at ?? null,
                     is_supporter: supporters.has(r.username),
                     global_points: globalPointsMap.get(r.username) ?? null,
+                    clan_tag: clanTags.get(r.user_id) ?? null,
                   };
                 })
               );
@@ -509,6 +511,7 @@ export function RankingsView({
                   >
                     @<UsernameWithBadge
                       username={row.username}
+                      clanTag={row.clan_tag}
                       isSupporter={row.is_supporter}
                       globalPoints={row.global_points}
                     />
