@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-25
+
+### Added
+- Wired remaining GA4 Web/PWA events: `replay_watch_start`, `replay_watch_complete` (`ReplayPlayerModal`), `emulator_error` (`LiveGamePlayerModal`), and `play_web_cta_click` (`Hero`, `MobileWebSection`).
+- Added idempotent SQL cleanup script (`docs/sql/2026-12-supabase-orphan-cleanup.sql`) for verified unused legacy Android objects (explicitly preserving `public.game_bios` due to `games_bios_id_fkey`).
+
+### Changed
+- Quantized `public/images/og-default.png` (`1200×630`) from **684.4 KB → 155.3 KB (`-77.3%`)** for faster social crawler fetches.
+- Code-split `ControlRemapModal` via `next/dynamic(..., { ssr: false })` inside `LiveGamePlayerModal`.
+- Unmarked legacy `apk_download_click` as a GA4 Key Event and removed legacy Android Auth Redirect URLs (`dog.bald.arcade://login-callback`, `dog.bald.arcade://reset-password`) from Supabase Auth.
+- Synchronized all 8 secondary documentation files (`AUTH_AND_CACHING.md`, `CLOUDFLARE_AND_RELEASES.md`, `EMAIL_ROUTING_AND_CONTACT.md`, `NETPLAY_ARCHITECTURE.md`, `I18N.md`, `LAYOUT_AND_DESIGN.md`, `WASM_BUILD_AND_HEADERS.md`, `IMAGE_CACHING_AND_COMPRESSION.md`, `CRYPTO_DONATIONS.md`) plus `ANALYTICS_AND_MAINTENANCE.md` and `SEO_AND_SEARCH_CONSOLE.md`.
+
+### Fixed
+- Resolved the final ESLint warning (`jsx-a11y/role-has-required-aria-props`) by adding `aria-controls="create-room-game-listbox"` to `CreateRoomModal` (**0 errors, 0 warnings**).
+
 ## [0.8.0] - 2026-12-25
 
 ### Added
