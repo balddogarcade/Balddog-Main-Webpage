@@ -171,3 +171,18 @@ Actualizar también `.dev.vars` y `local.properties` (nunca commitearlos).
 - **Error `500 webhook_not_configured`:** confirmar que `DISCORD_CONTACT_WEBHOOK_URL` existe en *Cloudflare Pages → `balddog-main-webpage` → Settings → Variables and Secrets*.
 - **Error `403 captcha_failed`:** verificar que `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build) y `TURNSTILE_SECRET_KEY` (runtime Pages) correspondan al mismo widget de Turnstile en la cuenta `Bald.dog.arcade@gmail.com`.
 - **Error `502 discord_delivery_failed`:** si el canal tipo foro de Discord exige *tags* obligatorios en el futuro, desactivar *Require tag* en los ajustes del foro o añadir `applied_tags` al payload.
+
+---
+
+## 9. Evidencia de Verificación en Producción
+
+- **Fecha de despliegue:** `2026-12-26` (UTC)
+- **Cloudflare Pages Deployment:** `https://217fd426.balddog-main-webpage.pages.dev` (`balddog-main-webpage`, cuenta `07eb9bd90af35a7a0e9afb4b666e33b3`)
+- **Discord Forum Webhook:** `HTTP 200` (hilo de verificación `1586183304955043861` creado sin requerir `applied_tags`).
+- **Smoke tests en `https://bald.dog`:**
+  - `GET /es/` → `HTTP/2 200` (`Contacto` posicionado antes de `Reportar bug`).
+  - `GET /en/` → `HTTP/2 200` (`Contact` posicionado antes de `Report a bug`).
+  - `POST /api/contact` (`topic: "nope"`) → `HTTP 400 {"ok":false,"error":"invalid_topic"}`.
+  - `POST /api/contact` (honeypot relleno) → `HTTP 200 {"ok":true,"skipped":true}`.
+  - `POST /api/contact` (`Origin: https://evil.example`) → `HTTP 403 {"ok":false,"error":"forbidden_origin"}`.
+- **Calidad CI local:** `eslint` (`0` errores), `npm test` (`109/109`), `tsc --noEmit` (`0` errores), `next build` (`576/576` páginas estáticas).
