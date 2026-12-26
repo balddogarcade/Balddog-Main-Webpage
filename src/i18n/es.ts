@@ -388,6 +388,18 @@ export const es: Dictionary = {
         description:
           "Mira repeticiones reales de partidas 1CC auditadas cuadro a cuadro directamente desde tu navegador en bald.dog ARCADE.",
       },
+      gotw: {
+        label: "GOTW",
+        title: "Juego de la Semana (GOTW) — Ranking y Votación",
+        description:
+          "Participa en el Juego de la Semana autogestionado y vota por el próximo título clásico de bald.dog ARCADE.",
+      },
+      bounties: {
+        label: "Bounties",
+        title: "Tablón de Bounties — Retos en Arcade Points",
+        description:
+          "Explora recompensas comunitarias en Arcade Points (AP) con escrow automático y quema deflacionaria del 5%.",
+      },
       pulse: {
         label: "Pulso",
         title: "Pulso del Arcade — Actividad en Vivo",

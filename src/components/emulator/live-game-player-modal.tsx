@@ -22,6 +22,7 @@ import {
 import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { joinArcadePresence } from "@/lib/presence";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PostMatchSummaryData } from "@/lib/post-match-utils";
 
 const PostMatchSummaryModal = dynamic(
@@ -103,7 +104,7 @@ export function LiveGamePlayerModal({
   onClose: () => void;
 }) {
   const { locale, t } = useTranslation();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const userRef = React.useRef(user);
   React.useEffect(() => {
     userRef.current = user;
