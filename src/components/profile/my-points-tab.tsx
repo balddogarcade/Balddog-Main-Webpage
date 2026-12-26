@@ -11,6 +11,7 @@ import {
   fetchMyLedgerHistory,
   fetchMyPointBalance,
   formatArcadePoints,
+  summarizeLedgerTrace,
   type LedgerHistoryFilter,
   type LedgerHistoryItem,
   type UserPointBalance,
@@ -33,16 +34,25 @@ export function MyPointsTab({
   const [loading, setLoading] = React.useState(true);
   const [traceTxId, setTraceTxId] = React.useState<string | null>(null);
   const [traceRows, setTraceRows] = React.useState<Array<Record<string, unknown>>>([]);
+  const [traceError, setTraceError] = React.useState<string | null>(null);
+  const [traceCopied, setTraceCopied] = React.useState(false);
   const [traceLoading, setTraceLoading] = React.useState(false);
 
   const handleInspectTrace = async (txGroupId: string) => {
     setTraceTxId(txGroupId);
+    setTraceError(null);
+    setTraceCopied(false);
     setTraceLoading(true);
     try {
       const supabase = getSupabaseBrowserClient();
-      const { data } = await supabase.rpc("trace_points_lifecycle", {
+      const { data, error } = await supabase.rpc("ledger_trace_lifecycle", {
         p_tx_group_id: txGroupId,
       });
+      if (error) {
+        setTraceRows([]);
+        setTraceError(error.message);
+        return;
+      }
       setTraceRows(Array.isArray(data) ? (data as Array<Record<string, unknown>>) : []);
     } finally {
       setTraceLoading(false);
@@ -268,10 +278,79 @@ export function MyPointsTab({
               <div className="py-8 flex justify-center">
                 <Loader2 className="h-5 w-5 animate-spin text-arcade-cyan" />
               </div>
+            ) : traceError ? (
+              <div className="bg-obsidian border border-arcade-magenta/50 p-3 text-xs font-mono text-arcade-magenta">
+                {traceError}
+              </div>
             ) : (
-              <pre className="max-h-72 overflow-auto bg-obsidian border border-charcoal p-3 text-[11px] font-mono text-silver-gray">
-                {JSON.stringify(traceRows, null, 2)}
-              </pre>
+              (() => {
+                const summary = summarizeLedgerTrace(traceRows);
+                return (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span
+                        className={cn(
+                          "px-2 py-0.5 border font-mono text-[10px] font-bold uppercase",
+                          summary.isBalanced
+                            ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400"
+                            : "border-arcade-magenta/50 bg-arcade-magenta/10 text-arcade-magenta"
+                        )}
+                      >
+                        {summary.isBalanced
+                          ? isEn ? `Balanced (Δ = 0 · ${summary.legsCount} legs)` : `Cuadrado (Δ = 0 · ${summary.legsCount} asientos)`
+                          : isEn ? `Net Δ = ${summary.netDelta}` : `Suma neta Δ = ${summary.netDelta}`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(JSON.stringify(traceRows, null, 2));
+                          setTraceCopied(true);
+                          window.setTimeout(() => setTraceCopied(false), 1800);
+                        }}
+                        className="px-2 py-0.5 bg-obsidian border border-charcoal hover:border-arcade-cyan font-mono text-[10px] uppercase text-silver-gray hover:text-pure-white rounded-none cursor-pointer"
+                      >
+                        {traceCopied ? (isEn ? "Copied" : "Copiado") : isEn ? "Copy JSON" : "Copiar JSON"}
+                      </button>
+                    </div>
+                    <div className="max-h-60 overflow-auto border border-charcoal bg-obsidian">
+                      <table className="w-full text-left border-collapse font-mono text-[10px]">
+                        <thead>
+                          <tr className="border-b border-charcoal bg-pure-black/60 text-muted-gray uppercase">
+                            <th className="py-1.5 px-2">{isEn ? "Account" : "Cuenta"}</th>
+                            <th className="py-1.5 px-2">{isEn ? "Type" : "Tipo"}</th>
+                            <th className="py-1.5 px-2 text-right">Delta</th>
+                            <th className="py-1.5 px-2 text-right">{isEn ? "After" : "Saldo"}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-charcoal/60">
+                          {traceRows.map((row, idx) => {
+                            const delta = Number(row.delta ?? 0);
+                            return (
+                              <tr key={String(row.id ?? idx)}>
+                                <td className="py-1.5 px-2 text-silver-gray">{String(row.account_type ?? "")}</td>
+                                <td className="py-1.5 px-2 text-pure-white">{String(row.entry_type ?? "")}</td>
+                                <td
+                                  className={cn(
+                                    "py-1.5 px-2 text-right font-bold tabular-nums",
+                                    delta >= 0 ? "text-emerald-400" : "text-arcade-magenta"
+                                  )}
+                                >
+                                  {delta >= 0 ? `+${delta}` : delta}
+                                </td>
+                                <td className="py-1.5 px-2 text-right text-muted-gray tabular-nums">
+                                  {row.balance_after === null || row.balance_after === undefined
+                                    ? "—"
+                                    : String(row.balance_after)}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()
             )}
           </div>
         </div>
