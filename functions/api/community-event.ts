@@ -23,6 +23,37 @@ const EVENT_CHANNEL_MAP: Record<CommunityEventType, DiscordWebhookChannel> = {
   content_reported: "moderation",
 };
 
+const EVENT_COLOR_MAP: Record<CommunityEventType, number> = {
+  bounty_created: 0xff2a85,
+  bounty_settled: 0x10b981,
+  clan_created: 0x06b6d4,
+  clan_tier_up: 0xff8a00,
+  milestone_rank: 0xff8a00,
+  milestone_streak: 0xf59e0b,
+  content_reported: 0xef4444,
+};
+
+async function verifySupabaseJwt(
+  env: PagesContext["env"],
+  bearerToken: string
+): Promise<boolean> {
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !anonKey || !bearerToken) return false;
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${bearerToken}`,
+        apikey: anonKey,
+      },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequestPost(context: PagesContext): Promise<Response> {
   let body: {
     type?: CommunityEventType;
@@ -45,6 +76,11 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   if (!authHeader.startsWith("Bearer ")) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
+  const token = authHeader.slice(7).trim();
+  const isValid = await verifySupabaseJwt(context.env, token);
+  if (!isValid) {
+    return jsonResponse({ error: "Invalid session token" }, 401);
+  }
 
   const channel = EVENT_CHANNEL_MAP[eventType];
   const title = String(body.title || `Arcade Event: ${eventType}`).slice(0, 200);
@@ -60,6 +96,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         title,
         description,
         url: targetUrl,
+        color: EVENT_COLOR_MAP[eventType],
       },
     ],
   });

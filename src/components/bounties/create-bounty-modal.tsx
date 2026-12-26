@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Coins, Crosshair, Loader2, X } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-context";
+import { dispatchCommunityEvent } from "@/lib/community-events";
 import type { Locale } from "@/i18n/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -99,6 +100,15 @@ export function CreateBountyModal({
         return;
       }
       const createdId = String((data as { bounty_id?: string } | null)?.bounty_id ?? "");
+      dispatchCommunityEvent({
+        type: "bounty_created",
+        title: `New Bounty: ${gameTitle} (${Math.floor(amountAp)} AP)`,
+        description:
+          bountyType === "dethrone_rank1"
+            ? `Objective: Dethrone the current #1 verified 1CC record.`
+            : `Objective: Reach ${Number(parsedTarget ?? 0).toLocaleString("en-US")} pts (1CC).`,
+        url: `https://bald.dog/en/bounties/`,
+      });
       onCreated?.(createdId, Math.floor(amountAp), bountyType);
       onClose();
     } finally {

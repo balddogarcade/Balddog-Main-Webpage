@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Flag, MessageSquare, Send } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
+import { dispatchCommunityEvent } from "@/lib/community-events";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -84,6 +85,12 @@ export function ReplayCommentsSection({
       p_target_type: "replay_comment",
       p_target_id: commentId,
       p_reason: "Community report",
+    });
+    dispatchCommunityEvent({
+      type: "content_reported",
+      title: "Replay Comment Reported",
+      description: `Comment ID \`${commentId}\` was flagged for review.`,
+      url: `https://bald.dog/en/replays/${encodeURIComponent(replayId)}/`,
     });
   };
 

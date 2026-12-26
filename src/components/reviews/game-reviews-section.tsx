@@ -6,6 +6,7 @@ import { Flag, ShieldCheck, Star, ThumbsUp } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { getExpansionDictionary } from "@/i18n/expansion";
+import { dispatchCommunityEvent } from "@/lib/community-events";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -143,6 +144,12 @@ export function GameReviewsSection({
       p_target_type: "game_review",
       p_target_id: reviewId,
       p_reason: "Community report",
+    });
+    dispatchCommunityEvent({
+      type: "content_reported",
+      title: "Review Reported for Moderation",
+      description: `Review ID \`${reviewId}\` was flagged by a community member.`,
+      url: "https://bald.dog/en/",
     });
     setFeedback(isEn ? "Report submitted." : "Reporte enviado.");
     await load();
