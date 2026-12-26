@@ -144,8 +144,21 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
     }
     if (!clan) return;
     const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.rpc("join_or_request_clan", { p_clan_id: clan.id });
-    setMsg(error ? error.message : isEn ? "Welcome to the clan!" : "¡Bienvenido al clan!");
+    const { data, error } = await supabase.rpc("join_or_request_clan", { p_clan_id: clan.id });
+    if (error) {
+      setMsg(error.message);
+    } else {
+      const res = data as { joined?: boolean; requested?: boolean } | null;
+      if (res?.requested && !res?.joined) {
+        setMsg(
+          isEn
+            ? "Join request sent. A clan leader or officer must approve it."
+            : "Solicitud enviada. Un líder u oficial del clan debe aprobarla."
+        );
+      } else {
+        setMsg(isEn ? "Welcome to the clan!" : "¡Bienvenido al clan!");
+      }
+    }
     await load();
   };
 
