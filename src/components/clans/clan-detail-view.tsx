@@ -11,6 +11,7 @@ import {
   LogOut,
   Pencil,
   Shield,
+  Trash2,
   UserMinus,
   UserPlus,
   Users,
@@ -77,6 +78,7 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
   const [editMechaName, setEditMechaName] = React.useState("");
   const [editMechaSeed, setEditMechaSeed] = React.useState("");
   const [editPolicy, setEditPolicy] = React.useState<"open" | "approval">("open");
+  const [confirmDisband, setConfirmDisband] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
@@ -177,8 +179,23 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
 
   const handleLeave = async () => {
     const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.rpc("leave_clan");
-    setMsg(error ? error.message : isEn ? "Left clan." : "Saliste del clan.");
+    const { data, error } = await supabase.rpc("leave_clan");
+    if (error) {
+      setMsg(error.message);
+      await load();
+      return;
+    }
+    const disbanded = Boolean((data as { disbanded?: boolean } | null)?.disbanded);
+    if (disbanded) {
+      setConfirmDisband(false);
+      setMsg(isEn ? "Clan disbanded." : "Clan disuelto.");
+      if (typeof window !== "undefined") {
+        window.location.href = localizePath("/clans", locale);
+        return;
+      }
+    } else {
+      setMsg(isEn ? "Left clan." : "Saliste del clan.");
+    }
     await load();
   };
 
@@ -444,6 +461,28 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
               >
                 <LogOut className="h-3.5 w-3.5" />
                 {isEn ? "Leave Clan" : "Salir"}
+              </button>
+            ) : members.length === 1 ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (!confirmDisband) {
+                    setConfirmDisband(true);
+                    return;
+                  }
+                  void handleLeave();
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 border font-mono text-xs uppercase rounded-none cursor-pointer ${
+                  confirmDisband
+                    ? "bg-arcade-magenta/20 border-arcade-magenta text-arcade-magenta font-bold"
+                    : "bg-obsidian border-charcoal hover:border-arcade-magenta text-muted-gray hover:text-arcade-magenta"
+                }`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {confirmDisband
+                  ? isEn ? "Confirm Disband?" : "¿Confirmar Disolución?"
+                  : isEn ? "Disband Clan" : "Disolver Clan"}
               </button>
             ) : null}
             {isLeader && (
