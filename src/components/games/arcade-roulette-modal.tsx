@@ -20,6 +20,8 @@ export interface ArcadeRouletteModalProps {
   games: RouletteCandidate[];
   playedSlugs?: string[];
   locale?: Locale;
+  isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
   onPlayGame?: (game: RouletteCandidate) => void;
   onClose: () => void;
 }
@@ -28,6 +30,8 @@ export function ArcadeRouletteModal({
   games,
   playedSlugs = [],
   locale = "es",
+  isAuthenticated,
+  onRequireAuth,
   onPlayGame,
   onClose,
 }: ArcadeRouletteModalProps) {
@@ -35,6 +39,7 @@ export function ArcadeRouletteModal({
   const t = getExpansionDictionary(locale).roulette;
   const [only1cc, setOnly1cc] = React.useState(false);
   const [onlyUnplayed, setOnlyUnplayed] = React.useState(false);
+  const [guestHint, setGuestHint] = React.useState(false);
   const [system, setSystem] = React.useState("all");
   const [genre, setGenre] = React.useState("all");
   const [spinning, setSpinning] = React.useState(false);
@@ -56,13 +61,19 @@ export function ArcadeRouletteModal({
     return ["all", ...Array.from(set).sort()];
   }, [games]);
 
+  const matchingPool = React.useMemo(
+    () =>
+      filterRouletteCandidates(games, {
+        only1cc,
+        system,
+        genre,
+        excludeSlugs: onlyUnplayed ? new Set(playedSlugs) : undefined,
+      }),
+    [games, only1cc, system, genre, onlyUnplayed, playedSlugs]
+  );
+
   const handleSpin = () => {
-    const pool = filterRouletteCandidates(games, {
-      only1cc,
-      system,
-      genre,
-      excludeSlugs: onlyUnplayed ? new Set(playedSlugs) : undefined,
-    });
+    const pool = matchingPool;
     setSpinning(true);
     window.setTimeout(() => {
       if (pool.length === 0) {
@@ -133,7 +144,18 @@ export function ArcadeRouletteModal({
             </button>
             <button
               type="button"
-              onClick={() => setOnlyUnplayed((v) => !v)}
+              onClick={() => {
+                if (isAuthenticated === false) {
+                  if (onRequireAuth) {
+                    onRequireAuth();
+                  } else {
+                    setGuestHint(true);
+                  }
+                  return;
+                }
+                setGuestHint(false);
+                setOnlyUnplayed((v) => !v);
+              }}
               className={cn(
                 "px-2.5 py-1 border font-mono text-[11px] uppercase rounded-none cursor-pointer",
                 onlyUnplayed
@@ -143,7 +165,26 @@ export function ArcadeRouletteModal({
             >
               {t.filterUnplayed}
             </button>
+            <span
+              className={cn(
+                "ml-auto font-mono text-[10px] uppercase tracking-wider tabular-nums px-2 py-0.5 border",
+                matchingPool.length === 0
+                  ? "border-arcade-magenta/60 text-arcade-magenta bg-arcade-magenta/10"
+                  : "border-charcoal text-silver-gray bg-obsidian"
+              )}
+            >
+              {matchingPool.length}{" "}
+              {isEn ? "matching games" : "juegos coinciden"}
+            </span>
           </div>
+
+          {guestHint && (
+            <p className="text-[11px] font-mono text-arcade-amber bg-obsidian border border-arcade-amber/40 px-2.5 py-1.5">
+              {isEn
+                ? "Sign in to filter by games you have not played yet."
+                : "Inicia sesión para filtrar por juegos que aún no has jugado."}
+            </p>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <select
