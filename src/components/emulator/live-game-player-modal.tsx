@@ -23,6 +23,8 @@ import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { joinArcadePresence } from "@/lib/presence";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { trackMissionEvent } from "@/lib/mission-events";
+import { downloadShareCardPng } from "@/lib/share-card-png";
 import type { PostMatchSummaryData } from "@/lib/post-match-utils";
 
 const PostMatchSummaryModal = dynamic(
@@ -849,6 +851,36 @@ export function LiveGamePlayerModal({
     isPausedRef.current = true;
     const finalScore = Math.max(liveScoreRef.current, peak1ccScoreRef.current);
     const is1cc = !is1ccDisqualifiedRef.current && creditsUsedRef.current === 1;
+    let previousBest: number | null = null;
+    let previousRank: number | null = null;
+    let newRank: number | null = null;
+    let closestRival: { username: string; score: number } | null = null;
+    let apBefore: number | null = null;
+    let apEarned = is1cc ? 25 : 0;
+
+    if (user && finalScore > 0) {
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const [balRes, lbRes] = await Promise.all([
+          supabase.from("user_point_balances").select("available_balance").eq("user_id", user.id).maybeSingle(),
+          supabase.rpc("get_game_leaderboard_v2", { p_game_id: game.id }),
+        ]);
+        if (typeof balRes.data?.available_balance === "number") {
+          apBefore = balRes.data.available_balance;
+        }
+        if (Array.isArray(lbRes.data)) {
+          const rows = lbRes.data as Array<{ user_id?: string; username?: string; score?: number }>;
+          const idx = rows.findIndex((r) => r.user_id === user.id);
+          if (idx >= 0) {
+            previousBest = Number(rows[idx]?.score ?? 0);
+            previousRank = idx + 1;
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
     try {
       await Promise.race([
         triggerReplayExportAndSubmit(),
@@ -870,6 +902,37 @@ export function LiveGamePlayerModal({
         const supabase = getSupabaseBrowserClient();
         void supabase.rpc("record_my_weekly_activity");
       }
+      if (user && activeSecondsRef.current >= 180) {
+        trackMissionEvent("play_session_3min", { game_slug: game.slug });
+      }
+      if (user && finalScore > 0) {
+        try {
+          const supabase = getSupabaseBrowserClient();
+          const [balAfterRes, lbAfterRes] = await Promise.all([
+            supabase.from("user_point_balances").select("available_balance").eq("user_id", user.id).maybeSingle(),
+            supabase.rpc("get_game_leaderboard_v2", { p_game_id: game.id }),
+          ]);
+          if (apBefore !== null && typeof balAfterRes.data?.available_balance === "number") {
+            const delta = balAfterRes.data.available_balance - apBefore;
+            if (delta >= 0) apEarned = delta;
+          }
+          if (Array.isArray(lbAfterRes.data)) {
+            const rows = lbAfterRes.data as Array<{ user_id?: string; username?: string; score?: number }>;
+            const idx = rows.findIndex((r) => r.user_id === user.id);
+            if (idx >= 0) {
+              newRank = idx + 1;
+              if (idx > 0 && rows[idx - 1]?.username) {
+                closestRival = {
+                  username: String(rows[idx - 1].username),
+                  score: Number(rows[idx - 1].score ?? 0),
+                };
+              }
+            }
+          }
+        } catch {
+          // Non-fatal
+        }
+      }
     } finally {
       if (finalScore > 0) {
         setIsExiting(false);
@@ -877,12 +940,12 @@ export function LiveGamePlayerModal({
           gameSlug: game.slug,
           gameTitle: game.title,
           finalScore,
-          previousBest: null,
-          previousRank: null,
-          newRank: null,
-          apEarned: is1cc ? 25 : 0,
+          previousBest,
+          previousRank,
+          newRank,
+          apEarned,
           is1ccQualified: is1cc,
-          closestRival: null,
+          closestRival,
         });
       } else {
         onClose();
@@ -1456,6 +1519,19 @@ export function LiveGamePlayerModal({
         <PostMatchSummaryModal
           data={postMatchData}
           locale={locale}
+          onShare={() => {
+            trackMissionEvent("share_link", { source: "post_match", game_slug: postMatchData.gameSlug });
+            downloadShareCardPng({
+              filename: `balddog-${postMatchData.gameSlug}-${postMatchData.finalScore}.png`,
+              kicker: postMatchData.is1ccQualified ? "VERIFIED 1CC RUN" : "ARCADE RUN",
+              title: postMatchData.gameTitle,
+              subtitle: postMatchData.newRank
+                ? `Rank #${postMatchData.newRank} · bald.dog ARCADE`
+                : "bald.dog ARCADE",
+              metric: postMatchData.finalScore.toLocaleString(locale === "en" ? "en-US" : "es-ES"),
+              accentColor: "#FF8A00",
+            });
+          }}
           onPlayAgain={() => {
             setPostMatchData(null);
             isPausedRef.current = false;
