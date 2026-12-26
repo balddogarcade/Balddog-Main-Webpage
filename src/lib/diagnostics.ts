@@ -18,7 +18,7 @@ export {
 let handlersInstalled = false;
 
 /**
- * Records a non-fatal error to Firebase Analytics (`web_nonfatal_error`) without PII.
+ * Records a non-fatal error to GA4 (`web_nonfatal_error`) without PII.
  */
 export function recordNonFatal(
   error: unknown,
