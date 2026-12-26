@@ -16,6 +16,10 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ArcadeRankProgress } from "@/components/ui/arcade-rank-progress";
 import { StreakBadge } from "@/components/ui/streak-badge";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  extractThemeAccentColor,
+  resolveAvatarFrameClasses,
+} from "@/lib/cosmetics-styles";
 
 const ReplayPlayerModal = dynamic(
   () =>
@@ -109,7 +113,11 @@ export function PublicProfileView({
   const equippedFrame = extras?.equipped_cosmetics?.find((c) => c.slot === "avatar_frame");
   const equippedBanner = extras?.equipped_cosmetics?.find((c) => c.slot === "profile_banner");
   const equippedTheme = extras?.equipped_cosmetics?.find((c) => c.slot === "profile_theme");
-  const themeAccent = equippedTheme?.css_token || undefined;
+  const themeAccent = extractThemeAccentColor(equippedTheme?.css_token);
+  const avatarFrameClass = resolveAvatarFrameClasses(equippedFrame?.id, equippedFrame?.css_token);
+  const equippedTitleLabel = equippedTitle
+    ? locale === "en" ? equippedTitle.label_en : equippedTitle.label_es
+    : null;
 
   const recordsSectionRef = React.useRef<HTMLElement | null>(null);
 
@@ -256,6 +264,7 @@ export function PublicProfileView({
         >
           <ProfileCoverBanner
             username={profile.username}
+            bannerCosmeticId={equippedBanner?.id ?? null}
             copied={copiedProfile}
             onShareProfile={() => void handleShareProfile()}
           />
@@ -267,6 +276,8 @@ export function PublicProfileView({
             globalPoints={profile.global_points}
             globalRank={profile.global_rank}
             clanTag={extras?.clan?.tag ?? null}
+            avatarFrameClass={avatarFrameClass}
+            profileTitle={equippedTitleLabel}
             isSupporter={resolvedSupporter}
             isPrivate={profile.is_private}
             onFollowChange={(isNowFollowing) =>

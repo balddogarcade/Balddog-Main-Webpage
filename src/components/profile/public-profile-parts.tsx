@@ -58,6 +58,7 @@ import { formatPlayDuration } from "@/lib/arcade-stats";
 import { formatRelativeDate } from "@/lib/profile-data";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
+import { resolveBannerVisual } from "@/lib/cosmetics-styles";
 import { cn } from "@/lib/utils";
 
 const FALLBACK_GRID_STYLE: React.CSSProperties = {
@@ -148,19 +149,27 @@ export function ProfileSectionHeader({
 export function ProfileCoverBanner({
   username,
   bannerUrl = DEFAULT_PROFILE_BANNER_URL,
+  bannerCosmeticId,
   copied = false,
   onShareProfile,
 }: {
   username: string;
   bannerUrl?: string | null;
+  bannerCosmeticId?: string | null;
   copied?: boolean;
   onShareProfile?: () => void;
 }) {
   const { t } = useTranslation();
   const [failed, setFailed] = React.useState(false);
+  const bannerVisual = resolveBannerVisual(bannerCosmeticId);
 
   return (
-    <div className="relative h-24 sm:h-28 lg:h-32 w-full bg-pure-black border-b border-charcoal overflow-hidden select-none rounded-none">
+    <div
+      className={cn(
+        "relative h-24 sm:h-28 lg:h-32 w-full bg-pure-black border-b border-charcoal overflow-hidden select-none rounded-none",
+        bannerVisual?.accentBorderClass
+      )}
+    >
       {!failed && bannerUrl ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,6 +186,17 @@ export function ProfileCoverBanner({
         </>
       ) : (
         <div className="h-full w-full bg-obsidian" style={FALLBACK_GRID_STYLE} />
+      )}
+
+      {bannerVisual && (
+        <div
+          aria-hidden="true"
+          className={cn("pointer-events-none absolute inset-0 z-10", bannerVisual.overlayClass)}
+          style={{
+            backgroundImage: bannerVisual.backgroundImage,
+            backgroundSize: bannerCosmeticId === "banner-neogeo-grid" ? "24px 24px" : undefined,
+          }}
+        />
       )}
 
       {onShareProfile && (
@@ -215,6 +235,8 @@ export function ProfileIdentityHeader({
   globalPoints,
   globalRank,
   clanTag,
+  avatarFrameClass,
+  profileTitle,
   isSupporter,
   isPrivate,
   onFollowChange,
@@ -226,6 +248,8 @@ export function ProfileIdentityHeader({
   globalPoints: number;
   globalRank: number | null;
   clanTag?: string | null;
+  avatarFrameClass?: string;
+  profileTitle?: string | null;
   isSupporter?: boolean;
   isPrivate?: boolean;
   onFollowChange: (isNowFollowing: boolean) => void;
@@ -238,7 +262,12 @@ export function ProfileIdentityHeader({
     <div className="flex flex-col md:flex-row md:items-stretch bg-carbon border-b border-charcoal rounded-none">
       {/* Avatar sobresaliente grande flush izquierda */}
       <div className="flex items-end md:items-stretch shrink-0 border-b md:border-b-0 md:border-r border-charcoal">
-        <div className="relative z-20 -mt-12 sm:-mt-16 md:-mt-20 ml-4 md:ml-0 border-t-2 border-r md:border-r-0 border-carbon ring-1 ring-inset ring-pure-white/20 bg-pure-black w-28 sm:w-36 md:w-40 lg:w-44 shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] overflow-hidden">
+        <div
+          className={cn(
+            "relative z-20 -mt-12 sm:-mt-16 md:-mt-20 ml-4 md:ml-0 border-t-2 border-r md:border-r-0 border-carbon bg-pure-black w-28 sm:w-36 md:w-40 lg:w-44 shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] overflow-hidden",
+            avatarFrameClass || "ring-1 ring-inset ring-pure-white/20"
+          )}
+        >
           <DiceBearAvatar
             seed={avatarSeed}
             fallbackSeed={username}
@@ -264,6 +293,11 @@ export function ProfileIdentityHeader({
               <Lock className="h-3.5 w-3.5 text-muted-gray shrink-0" aria-label="Perfil privado" />
             )}
           </div>
+          {profileTitle && (
+            <div className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-arcade-amber truncate">
+              {profileTitle}
+            </div>
+          )}
           <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-gray tabular-nums">
             <span className="inline-flex items-center gap-1 text-pure-white font-bold">
               <ArcadeRankIcon rank={rank} size={13} />
