@@ -59,6 +59,14 @@ Every push to `main` automatically triggers `.github/workflows/deploy.yml`, whic
 
 For full architecture, DNS setup, commands, and troubleshooting, see [docs/CLOUDFLARE_AND_RELEASES.md](docs/CLOUDFLARE_AND_RELEASES.md).
 
+## Contact & Email Routing
+
+- **Direct Email:** [`hola@bald.dog`](mailto:hola@bald.dog) (forwarded to `bald.dog.arcade@gmail.com` via Cloudflare Email Routing, including catch-all `*@bald.dog`).
+- **Contact Form:** Accessible from the footer (**Contact** / **Contacto**, directly above **Report a bug**), protected with Cloudflare Turnstile, honeypot, origin allowlist, and timing guard. Submits exclusively to a Discord forum webhook (`POST /api/contact`) with no email dispatch.
+- **Docs:** See [docs/EMAIL_ROUTING_AND_CONTACT.md](docs/EMAIL_ROUTING_AND_CONTACT.md).
+
+---
+
 ## License
 
 GPL-3.0 License. Open source arcade preservation.

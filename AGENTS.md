@@ -113,7 +113,8 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 ## 8. Donaciones Cripto Directas y Supporter Vitalicio (`👑`)
 
 - **Documentación:** Consulta [docs/CRYPTO_DONATIONS.md](file:///media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage/docs/CRYPTO_DONATIONS.md) para el catálogo de las 18 redes, direcciones oficiales, watcher periódico en GitHub Actions (`.github/workflows/donations-watcher.yml`), notificación a `bald.dog.arcade@gmail.com` y autenticación Web3 (SIWE).
-- **Invariante de Seguridad:** **NUNCA** expongas `SUPABASE_SERVICE_ROLE_KEY` ni `RESEND_API_KEY` en componentes cliente (`"use client"`). El flujo legacy de Flow Chile fue purgado completamente.
+- **Invariante de Seguridad:** **NUNCA** expongas `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DISCORD_BUG_WEBHOOK_URL` ni `DISCORD_CONTACT_WEBHOOK_URL` en componentes cliente (`"use client"`), documentación ni commits. El flujo legacy de Flow Chile fue purgado completamente.
+- **Contacto y Email Routing (`hola@bald.dog`):** Consulta [docs/EMAIL_ROUTING_AND_CONTACT.md](file:///media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage/docs/EMAIL_ROUTING_AND_CONTACT.md). El formulario de contacto (`POST /api/contact`) y el reporte de bugs (`POST /api/bug-report`) comparten `functions/_lib/turnstile.ts` y publican únicamente en webhooks de foros de Discord (`allowed_mentions: { parse: [] }`).
 - **Rutas Dinámicas Estáticas:** Las rutas infinitas (`/u/*`, `/replays/*`, `/room/*`, y fallback `/games/*`) se sirven mediante `functions/{u,replays,room,games}/[[path]].ts` (`functions/_lib/spa-fallback.ts`) usando `env.ASSETS.fetch()`.
 - **Insignia `👑` Global:** Usa `<UsernameWithBadge />` (`src/components/ui/username-with-badge.tsx`) y `getSupporterUsernames()` (`src/lib/supporters.ts`, vía RPC `get_supporter_usernames`) en cualquier vista nueva que muestre nombres de usuario.
 
