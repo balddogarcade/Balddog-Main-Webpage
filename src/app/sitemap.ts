@@ -12,6 +12,7 @@ function buildLanguageAlternates(path: string): Record<string, string> {
   return {
     es: `${BASE_URL}${localizePath(path, "es")}`,
     en: `${BASE_URL}${localizePath(path, "en")}`,
+    "x-default": `${BASE_URL}${localizePath(path, "es")}`,
   };
 }
 
