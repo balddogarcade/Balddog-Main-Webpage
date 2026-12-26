@@ -1,0 +1,194 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { Dices, ExternalLink, Play, RefreshCw, X } from "lucide-react";
+import { getExpansionDictionary } from "@/i18n/expansion";
+import type { Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/routing";
+import {
+  filterRouletteCandidates,
+  pickRandomRouletteGame,
+  type RouletteCandidate,
+} from "@/lib/roulette-utils";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export interface ArcadeRouletteModalProps {
+  games: RouletteCandidate[];
+  locale?: Locale;
+  onPlayGame?: (game: RouletteCandidate) => void;
+  onClose: () => void;
+}
+
+export function ArcadeRouletteModal({
+  games,
+  locale = "es",
+  onPlayGame,
+  onClose,
+}: ArcadeRouletteModalProps) {
+  const t = getExpansionDictionary(locale).roulette;
+  const [only1cc, setOnly1cc] = React.useState(false);
+  const [system, setSystem] = React.useState("all");
+  const [spinning, setSpinning] = React.useState(false);
+  const [picked, setPicked] = React.useState<RouletteCandidate | null>(() =>
+    pickRandomRouletteGame(games)
+  );
+
+  const systems = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const g of games) set.add(g.system);
+    return ["all", ...Array.from(set).sort()];
+  }, [games]);
+
+  const handleSpin = () => {
+    const pool = filterRouletteCandidates(games, { only1cc, system });
+    if (pool.length === 0) return;
+    setSpinning(true);
+    window.setTimeout(() => {
+      const next = pickRandomRouletteGame(pool, picked?.slug ?? null);
+      setPicked(next);
+      setSpinning(false);
+    }, 550);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-obsidian/85 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.title}
+    >
+      <div className="w-full max-w-md bg-carbon border border-steel shadow-2xl rounded-none overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-charcoal bg-pure-black">
+          <div className="flex items-center gap-2">
+            <Dices className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
+            <h2 className="font-display text-base font-bold uppercase tracking-wider text-pure-white">
+              {t.title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="p-1.5 text-muted-gray hover:text-pure-white border border-charcoal bg-carbon rounded-none cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          <p className="text-xs text-silver-gray">{t.subtitle}</p>
+
+          {/* Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setOnly1cc(false)}
+              className={cn(
+                "px-2.5 py-1 border font-mono text-[11px] uppercase rounded-none cursor-pointer",
+                !only1cc
+                  ? "border-arcade-magenta bg-arcade-magenta/15 text-pure-white"
+                  : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
+              )}
+            >
+              {t.filterAll}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnly1cc(true)}
+              className={cn(
+                "px-2.5 py-1 border font-mono text-[11px] uppercase rounded-none cursor-pointer",
+                only1cc
+                  ? "border-arcade-amber bg-arcade-amber/15 text-arcade-amber"
+                  : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
+              )}
+            >
+              {t.filter1ccOnly}
+            </button>
+            <select
+              value={system}
+              onChange={(e) => setSystem(e.target.value)}
+              className="ml-auto bg-obsidian border border-charcoal px-2.5 py-1 font-mono text-[11px] text-pure-white rounded-none focus:outline-none"
+            >
+              {systems.map((s) => (
+                <option key={s} value={s}>
+                  {s === "all" ? t.filterAll : s}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Result card */}
+          <div className="bg-obsidian border border-charcoal p-4 text-center space-y-2 min-h-[120px] flex flex-col items-center justify-center">
+            {spinning ? (
+              <div className="flex items-center gap-2 font-mono text-xs text-arcade-amber">
+                <RefreshCw className="h-4 w-4 animate-spin" />
+                <span>{t.spinning}</span>
+              </div>
+            ) : picked ? (
+              <>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-arcade-cyan">
+                  {picked.system}
+                  {picked.has_leaderboard ? " · 1CC" : ""}
+                </span>
+                <div className="font-display text-xl font-bold text-pure-white">
+                  {picked.title}
+                </div>
+                {picked.genre && (
+                  <span className="font-mono text-[11px] text-muted-gray">
+                    {picked.genre}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-xs text-muted-gray">—</span>
+            )}
+          </div>
+
+          {/* 3 Direct Actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {picked && onPlayGame ? (
+              <Button
+                type="button"
+                onClick={() => onPlayGame(picked)}
+                className="justify-center gap-1.5 bg-arcade-magenta hover:bg-arcade-magenta/90 text-pure-white text-xs font-display font-bold uppercase rounded-none"
+              >
+                <Play className="h-3.5 w-3.5" />
+                {t.playNow}
+              </Button>
+            ) : (
+              <Link
+                href={picked ? localizePath(`/games/${picked.slug}`, locale) : localizePath("/games", locale)}
+                onClick={onClose}
+                className="inline-flex items-center justify-center gap-1.5 bg-arcade-magenta hover:bg-arcade-magenta/90 text-pure-white px-3 py-2 text-xs font-display font-bold uppercase rounded-none"
+              >
+                <Play className="h-3.5 w-3.5" />
+                {t.playNow}
+              </Link>
+            )}
+
+            <Link
+              href={picked ? localizePath(`/games/${picked.slug}`, locale) : localizePath("/games", locale)}
+              onClick={onClose}
+              className="inline-flex items-center justify-center gap-1.5 border border-charcoal bg-obsidian hover:border-steel px-3 py-2 text-xs font-mono text-silver-gray hover:text-pure-white rounded-none transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              {t.viewGame}
+            </Link>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleSpin}
+              className="justify-center gap-1.5 text-xs font-mono rounded-none"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              {t.spinAgain}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

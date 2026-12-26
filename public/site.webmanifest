@@ -13,5 +13,25 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ruleta Arcade",
+      "short_name": "Ruleta",
+      "description": "Deja que el salón elija tu próxima partida",
+      "url": "/?roulette=1"
+    },
+    {
+      "name": "Pulso del Arcade",
+      "short_name": "Pulso",
+      "description": "Actividad en vivo, récords 1CC, bounties y clanes",
+      "url": "/es/pulse/"
+    },
+    {
+      "name": "Juego de la Semana",
+      "short_name": "GOTW",
+      "description": "Ranking y votación semanal del GOTW",
+      "url": "/es/rankings/?tab=gotw"
+    }
   ]
 }
