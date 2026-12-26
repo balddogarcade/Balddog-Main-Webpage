@@ -12,7 +12,8 @@
     "deploy": "npm run build && wrangler pages deploy out --project-name=balddog-main-webpage",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "audit:bundle": "node scripts/audit-bundle.mjs"
   },
   "dependencies": {
     "@iconify-json/game-icons": "^1.2.4",
