@@ -1,11 +1,26 @@
 "use client";
 
 import * as React from "react";
-import { Dices, Loader2, LogOut, UserPlus } from "lucide-react";
+import Link from "next/link";
+import {
+  Check,
+  Crown,
+  Dices,
+  Loader2,
+  LogOut,
+  Pencil,
+  Shield,
+  UserMinus,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 import { MechaAvatar } from "@/components/clans/mecha-avatar";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
-import { stripLocalePrefix } from "@/i18n/routing";
+import { localizePath, stripLocalePrefix } from "@/i18n/routing";
 import { formatClanTag, getMechaTier } from "@/lib/clans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -21,15 +36,33 @@ interface ClanDetail {
   leader_id: string;
 }
 
+interface ClanMemberRow {
+  user_id: string;
+  role: "leader" | "officer" | "member";
+  joined_at: string;
+  profiles?: { username?: string; avatar_seed?: string | null } | null;
+}
+
+interface ClanJoinRequestRow {
+  id: string;
+  user_id: string;
+  created_at: string;
+  profiles?: { username?: string; avatar_seed?: string | null } | null;
+}
+
 export function ClanDetailView({ locale }: { locale: Locale }) {
   const isEn = locale === "en";
   const { user, openAuthModal } = useAuth();
   const [slug, setSlug] = React.useState("");
   const [clan, setClan] = React.useState<ClanDetail | null>(null);
-  const [memberCount, setMemberCount] = React.useState(0);
-  const [isMember, setIsMember] = React.useState(false);
+  const [members, setMembers] = React.useState<ClanMemberRow[]>([]);
+  const [requests, setRequests] = React.useState<ClanJoinRequestRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [msg, setMsg] = React.useState<string | null>(null);
+  const [renameOpen, setRenameOpen] = React.useState(false);
+  const [newName, setNewName] = React.useState("");
+  const [newTag, setNewTag] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -53,15 +86,35 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
         .maybeSingle();
       if (!data) {
         setClan(null);
+        setMembers([]);
+        setRequests([]);
         return;
       }
-      setClan(data as ClanDetail);
-      const { data: members } = await supabase
+      const detail = data as ClanDetail;
+      setClan(detail);
+      setNewName(detail.name);
+      setNewTag(detail.tag);
+
+      const { data: memberRows } = await supabase
         .from("clan_members")
-        .select("user_id")
-        .eq("clan_id", data.id);
-      setMemberCount(Array.isArray(members) ? members.length : 0);
-      setIsMember(Boolean(user?.id && members?.some((m) => m.user_id === user.id)));
+        .select("user_id, role, joined_at, profiles(username, avatar_seed)")
+        .eq("clan_id", detail.id)
+        .order("joined_at", { ascending: true });
+      const parsedMembers = (Array.isArray(memberRows) ? memberRows : []) as unknown as ClanMemberRow[];
+      setMembers(parsedMembers);
+
+      const myRole = user?.id ? parsedMembers.find((m) => m.user_id === user.id)?.role : undefined;
+      if (myRole === "leader" || myRole === "officer") {
+        const { data: reqRows } = await supabase
+          .from("clan_join_requests")
+          .select("id, user_id, created_at, profiles(username, avatar_seed)")
+          .eq("clan_id", detail.id)
+          .eq("status", "pending")
+          .order("created_at", { ascending: true });
+        setRequests((Array.isArray(reqRows) ? reqRows : []) as unknown as ClanJoinRequestRow[]);
+      } else {
+        setRequests([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -102,6 +155,106 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
     if (!error) await load();
   };
 
+  const handleRename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clan) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("rename_clan_or_tag", {
+        p_clan_id: clan.id,
+        p_new_name: newName.trim(),
+        p_new_tag: newTag.trim().toUpperCase(),
+      });
+      if (error) {
+        setMsg(
+          error.message.includes("INSUFFICIENT_AP")
+            ? isEn ? "Renaming requires 75 AP." : "Renombrar requiere 75 AP."
+            : error.message
+        );
+        return;
+      }
+      setRenameOpen(false);
+      setMsg(isEn ? "Clan updated (75 AP burned)." : "Clan actualizado (75 AP quemados).");
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReviewRequest = async (requestId: string, approve: boolean) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("review_clan_request", {
+        p_request_id: requestId,
+        p_approve: approve,
+      });
+      setMsg(
+        error
+          ? error.message
+          : approve
+            ? isEn ? "Request approved." : "Solicitud aprobada."
+            : isEn ? "Request rejected." : "Solicitud rechazada."
+      );
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleKick = async (targetUserId: string, username: string) => {
+    if (!clan) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("kick_clan_member", {
+        p_clan_id: clan.id,
+        p_target_user_id: targetUserId,
+      });
+      setMsg(
+        error
+          ? error.message
+          : isEn ? `Removed @${username}.` : `Se expulsó a @${username}.`
+      );
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTransferLeadership = async (targetUserId: string, username: string) => {
+    if (!clan) return;
+    const confirmed =
+      typeof window === "undefined" ||
+      window.confirm(
+        isEn
+          ? `Transfer clan leadership to @${username}? You will become an officer.`
+          : `¿Transferir liderazgo del clan a @${username}? Pasarás a ser oficial.`
+      );
+    if (!confirmed) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("transfer_clan_leadership", {
+        p_clan_id: clan.id,
+        p_new_leader_id: targetUserId,
+      });
+      setMsg(
+        error
+          ? error.message
+          : isEn ? `Leadership transferred to @${username}.` : `Liderazgo transferido a @${username}.`
+      );
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16 bg-carbon border border-charcoal">
@@ -119,14 +272,17 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
   }
 
   const tier = getMechaTier(clan.accumulated_power);
+  const myMembership = user?.id ? members.find((m) => m.user_id === user.id) : undefined;
+  const isMember = Boolean(myMembership);
   const isLeader = user?.id === clan.leader_id;
+  const canManage = isLeader || myMembership?.role === "officer";
 
   return (
     <div className="space-y-6">
       <div className="bg-carbon border border-charcoal p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6">
         <div className="flex flex-col items-center gap-2">
           <MechaAvatar seed={clan.mecha_seed} accumulatedPower={clan.accumulated_power} size={96} showTierBadge />
-          {isLeader && (
+          {canManage && (
             <button
               type="button"
               onClick={() => void handleRandomizeMecha()}
@@ -143,13 +299,13 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
             <h1 className="font-display text-2xl font-bold text-pure-white">{clan.name}</h1>
           </div>
           <p className="text-xs font-mono text-muted-gray">
-            {clan.mecha_name} · {tier.code} {tier.name} · {memberCount}/50 {isEn ? "members" : "miembros"}
+            {clan.mecha_name} · {tier.code} {tier.name} · {members.length}/50 {isEn ? "members" : "miembros"}
           </p>
           {clan.description && <p className="text-sm text-silver-gray max-w-xl">{clan.description}</p>}
           <p className="font-mono text-sm text-arcade-amber font-bold tabular-nums">
             {Number(clan.accumulated_power).toLocaleString(isEn ? "en-US" : "es-ES")} PWR
           </p>
-          <div className="pt-2 flex items-center justify-center sm:justify-start gap-2">
+          <div className="pt-2 flex items-center justify-center sm:justify-start gap-2 flex-wrap">
             {!isMember ? (
               <button
                 type="button"
@@ -169,10 +325,184 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                 {isEn ? "Leave Clan" : "Salir"}
               </button>
             ) : null}
+            {isLeader && (
+              <button
+                type="button"
+                onClick={() => setRenameOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-obsidian border border-charcoal hover:border-arcade-amber text-xs font-mono text-silver-gray hover:text-pure-white uppercase rounded-none cursor-pointer"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                {isEn ? "Rename / Tag (75 AP)" : "Renombrar / Tag (75 AP)"}
+              </button>
+            )}
           </div>
           {msg && <p className="text-xs font-mono text-arcade-amber pt-1">{msg}</p>}
         </div>
       </div>
+
+      {/* Leader Rename Form */}
+      {isLeader && renameOpen && (
+        <form
+          onSubmit={(e) => void handleRename(e)}
+          className="bg-carbon border border-arcade-amber/50 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
+        >
+          <label className="space-y-1 text-[10px] font-mono uppercase text-muted-gray">
+            {isEn ? "Clan name" : "Nombre del clan"}
+            <input
+              required
+              minLength={3}
+              maxLength={40}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
+            />
+          </label>
+          <label className="space-y-1 text-[10px] font-mono uppercase text-muted-gray">
+            {isEn ? "Tag (2-4 chars)" : "Tag (2-4 caract.)"}
+            <input
+              required
+              minLength={2}
+              maxLength={4}
+              value={newTag}
+              onChange={(e) => setNewTag(e.target.value.toUpperCase())}
+              className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white font-mono uppercase rounded-none"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={busy}
+            className="py-2 px-4 bg-arcade-amber text-pure-black font-display text-xs font-bold uppercase rounded-none cursor-pointer disabled:opacity-50"
+          >
+            {isEn ? "Save (75 AP)" : "Guardar (75 AP)"}
+          </button>
+        </form>
+      )}
+
+      {/* Pending Join Requests (Leader / Officer) */}
+      {canManage && requests.length > 0 && (
+        <section className="bg-carbon border border-arcade-cyan/50 p-4 space-y-3">
+          <h2 className="font-display text-sm font-bold uppercase text-pure-white">
+            {isEn ? `Pending Requests (${requests.length})` : `Solicitudes Pendientes (${requests.length})`}
+          </h2>
+          <div className="space-y-2">
+            {requests.map((req) => {
+              const uname = req.profiles?.username || "player";
+              return (
+                <div
+                  key={req.id}
+                  className="flex items-center justify-between gap-2 bg-obsidian border border-charcoal px-3 py-2"
+                >
+                  <Link
+                    href={localizePath(`/u/${encodeURIComponent(uname)}`, locale)}
+                    className="inline-flex items-center gap-2 text-xs font-mono text-pure-white hover:text-arcade-cyan"
+                  >
+                    <DiceBearAvatar seed={req.profiles?.avatar_seed || uname} size={22} />
+                    @{uname}
+                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleReviewRequest(req.id, true)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 font-mono text-[10px] uppercase cursor-pointer"
+                    >
+                      <Check className="h-3 w-3" />
+                      {isEn ? "Approve" : "Aprobar"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleReviewRequest(req.id, false)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-obsidian border border-charcoal text-arcade-magenta font-mono text-[10px] uppercase cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                      {isEn ? "Reject" : "Rechazar"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Full Member Roster */}
+      <section className="bg-carbon border border-charcoal rounded-none overflow-hidden">
+        <div className="px-4 py-3 border-b border-charcoal flex items-center justify-between gap-2">
+          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white flex items-center gap-2">
+            <Users className="h-4 w-4 text-arcade-cyan" aria-hidden="true" />
+            {isEn ? `Roster (${members.length}/50)` : `Miembros (${members.length}/50)`}
+          </h2>
+        </div>
+        <div className="divide-y divide-charcoal/70">
+          {members.map((m) => {
+            const uname = m.profiles?.username || "player";
+            const isSelf = m.user_id === user?.id;
+            const roleBadge =
+              m.role === "leader" ? (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-arcade-amber/50 bg-arcade-amber/10 text-arcade-amber font-mono text-[10px] uppercase">
+                  <Crown className="h-3 w-3" /> {isEn ? "Leader" : "Líder"}
+                </span>
+              ) : m.role === "officer" ? (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-arcade-cyan/50 bg-arcade-cyan/10 text-arcade-cyan font-mono text-[10px] uppercase">
+                  <Shield className="h-3 w-3" /> {isEn ? "Officer" : "Oficial"}
+                </span>
+              ) : (
+                <span className="font-mono text-[10px] uppercase text-muted-gray">
+                  {isEn ? "Member" : "Miembro"}
+                </span>
+              );
+
+            return (
+              <div
+                key={m.user_id}
+                className="px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap hover:bg-obsidian/40"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Link
+                    href={localizePath(`/u/${encodeURIComponent(uname)}`, locale)}
+                    className="inline-flex items-center gap-2 text-xs font-mono text-pure-white hover:text-arcade-amber"
+                  >
+                    <DiceBearAvatar seed={m.profiles?.avatar_seed || uname} size={26} />
+                    <UsernameWithBadge username={uname} clanTag={clan.tag} />
+                  </Link>
+                  {roleBadge}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] text-muted-gray">
+                    {new Date(m.joined_at).toLocaleDateString(isEn ? "en-US" : "es-ES")}
+                  </span>
+                  {canManage && !isSelf && m.role !== "leader" && (
+                    <>
+                      {isLeader && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleTransferLeadership(m.user_id, uname)}
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-obsidian border border-charcoal hover:border-arcade-amber text-[10px] font-mono text-arcade-amber uppercase cursor-pointer"
+                          title={isEn ? "Transfer leadership" : "Transferir liderazgo"}
+                        >
+                          <Crown className="h-3 w-3" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleKick(m.user_id, uname)}
+                        className="inline-flex items-center gap-1 px-2 py-1 bg-obsidian border border-charcoal hover:border-arcade-magenta text-[10px] font-mono text-arcade-magenta uppercase cursor-pointer"
+                        title={isEn ? "Remove member" : "Expulsar"}
+                      >
+                        <UserMinus className="h-3 w-3" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
