@@ -1,0 +1,24 @@
+---
+id: "cosmetics"
+slug: "cosmetics"
+category: "user-guides"
+order: 15
+title: "Cosméticos de Perfil (Sin Pay-to-Win)"
+summary: "Personaliza tu marco de avatar, título equipable, banner y tema de color por hitos o quemando AP."
+readTime: "2 min"
+updatedAt: "2026-12-26"
+icon: "crown"
+---
+
+## 100% Visual y Sin Pay-to-Win
+
+Todos los cosméticos son puramente estéticos y se aplican en tu perfil público `/u/tu-usuario`. Existen **4 slots equipables**:
+1. **Marco de avatar** (estilo gabinete arcade).
+2. **Título bajo el username** (*Cazador de 1CC*, *Cazarrecompensas*, *Piloto de Mecha*).
+3. **Banner alternativo**.
+4. **Tema de acento** del perfil.
+
+## Cómo Desbloquearlos
+
+- **Hitos gratuitos (`0 AP`):** Ej. ganar un GOTW o alcanzar 10× 1CC verificados.
+- **Tienda por quema de `AP`:** Canjeables quemando **Arcade Points** ganados jugando (`burn_cosmetic`).
