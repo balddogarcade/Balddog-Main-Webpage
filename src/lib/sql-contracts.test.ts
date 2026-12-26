@@ -180,4 +180,22 @@ describe("SQL & RPC regression contracts", () => {
     const balSql = findLatestMigrationDefining("REVOKE ALL ON FUNCTION public._ensure_user_point_balance(");
     assert.ok(balSql.includes("anon") && balSql.includes("authenticated") && balSql.includes("service_role"));
   });
+
+  it("revokes public execute on cleanup_stale_rooms and anon execute on authenticated expansion rpcs", () => {
+    const cleanupSql = findLatestMigrationDefining("REVOKE ALL ON FUNCTION public.cleanup_stale_rooms()");
+    assert.ok(cleanupSql.includes("PUBLIC, anon, authenticated"), "Must revoke PUBLIC, anon, authenticated");
+    assert.ok(cleanupSql.includes("TO service_role"), "Must grant execute to service_role");
+
+    const aclSql = findLatestMigrationDefining("FROM PUBLIC, anon;");
+    assert.ok(aclSql.includes("create_bounty") && aclSql.includes("cast_gotw_vote"), "Missing target RPCs in ACL hardening");
+    assert.ok(aclSql.includes("TO authenticated, service_role"), "Must grant authenticated, service_role");
+  });
+
+  it("allows toggling is_public in update_my_collection while dropping old 3-arg overload", () => {
+    const sql = findLatestMigrationDefining("p_is_public boolean DEFAULT NULL");
+    assert.ok(sql.includes("DROP FUNCTION IF EXISTS public.update_my_collection(uuid, text, text);"));
+    assert.ok(sql.includes("is_public = COALESCE(p_is_public, is_public)"));
+    assert.ok(sql.includes("is_official = false"));
+    assert.ok(sql.includes("FROM PUBLIC, anon") && sql.includes("TO authenticated, service_role"));
+  });
 });
