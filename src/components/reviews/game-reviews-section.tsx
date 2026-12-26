@@ -7,6 +7,7 @@ import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import { dispatchCommunityEvent } from "@/lib/community-events";
+import { computeReviewCategoryAverages, ratingToPercent } from "@/lib/reviews-utils";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -225,6 +226,49 @@ export function GameReviewsSection({
         </p>
       ) : (
         <div className="space-y-3">
+          {(() => {
+            const summary = computeReviewCategoryAverages(reviews);
+            const categories = [
+              { label: t.catGameplay, val: summary.gameplay, barClass: "bg-arcade-cyan" },
+              { label: t.catArtSound, val: summary.art_sound, barClass: "bg-arcade-magenta" },
+              { label: t.catDifficulty1cc, val: summary.difficulty_1cc, barClass: "bg-arcade-amber" },
+              { label: t.catAddiction, val: summary.addiction, barClass: "bg-emerald-400" },
+            ];
+            return (
+              <div className="bg-obsidian border border-charcoal p-4 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-4 items-center rounded-none">
+                <div className="flex flex-col items-center justify-center sm:border-r sm:border-charcoal sm:pr-4">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-gray">
+                    {isEn ? "Community Avg" : "Promedio"}
+                  </span>
+                  <div className="inline-flex items-center gap-1.5 mt-1">
+                    <Star className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
+                    <span className="font-display text-2xl font-bold text-pure-white tabular-nums">
+                      {summary.overallAverage.toFixed(1)}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-muted-gray tabular-nums">
+                    {summary.count} {isEn ? (summary.count === 1 ? "review" : "reviews") : (summary.count === 1 ? "reseña" : "reseñas")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                  {categories.map((cat) => (
+                    <div key={cat.label} className="space-y-1">
+                      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                        <span className="text-silver-gray truncate">{cat.label}</span>
+                        <span className="text-pure-white font-bold tabular-nums">{cat.val.toFixed(1)} / 5</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-pure-black overflow-hidden">
+                        <div
+                          className={`h-full ${cat.barClass} transition-[width] duration-300`}
+                          style={{ width: `${ratingToPercent(cat.val)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           {reviews.map((rev) => {
             const avg =
               (rev.gameplay + rev.art_sound + rev.difficulty_1cc + rev.addiction) / 4;
