@@ -13,6 +13,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TrackedLink } from "@/components/tracked-link";
+import { trackPlayWebCtaClick } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 
@@ -151,6 +152,12 @@ export function MobileWebSection() {
                       href={catalogPath}
                       source="mobile_web_section"
                       label={t.home.mobileWeb.openCatalog}
+                      onClick={() =>
+                        trackPlayWebCtaClick(
+                          "mobile_web_section",
+                          t.home.mobileWeb.openCatalog
+                        )
+                      }
                       className="w-full sm:w-auto"
                     >
                       <Button

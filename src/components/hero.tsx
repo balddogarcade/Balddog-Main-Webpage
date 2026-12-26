@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { TrackedLink } from "@/components/tracked-link";
+import { trackPlayWebCtaClick } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 import {
@@ -166,7 +167,12 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
                   <span>{t.home.hero.mobileWeb}</span>
                 </Button>
               </TrackedLink>
-              <TrackedLink href={localizePath("/games", locale)} source="hero_cta" label={t.home.hero.play}>
+              <TrackedLink
+                href={localizePath("/games", locale)}
+                source="hero_cta"
+                label={t.home.hero.play}
+                onClick={() => trackPlayWebCtaClick("hero_cta", t.home.hero.play)}
+              >
                 <Button variant="secondary" size="lg" className="gap-2.5 w-full sm:w-auto h-12 px-6 text-base">
                   <Gamepad2 className="h-5 w-5" />
                   <span>{t.home.hero.play}</span>

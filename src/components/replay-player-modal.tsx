@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { trackEvent } from "@/lib/analytics";
+import {
+  trackEvent,
+  trackReplayWatchComplete,
+  trackReplayWatchStart,
+} from "@/lib/analytics";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { measureAsync } from "@/lib/performance";
 import {
@@ -228,6 +232,7 @@ export function ReplayPlayer({
         };
 
         addBreadcrumb("replay_player", `ready_${replay.game_slug}`);
+        trackReplayWatchStart(replay.id, replay.game_slug);
         setStage("ready");
         setIsPlaying(true);
 
@@ -255,6 +260,11 @@ export function ReplayPlayer({
             if (idx >= rep.totalFrames) {
               setIsPlaying(false);
               setIsFinished(true);
+              trackReplayWatchComplete(
+                replay.id,
+                rep.totalFrames / 60,
+                replay.game_slug
+              );
               break;
             }
             const base = idx * 4;

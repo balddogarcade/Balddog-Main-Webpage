@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -20,15 +21,26 @@ import {
 } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
-import { ControlRemapModal } from "@/components/emulator/control-remap-modal";
 import { InGameQuickMenu } from "@/components/emulator/in-game-quick-menu";
+
+const ControlRemapModal = dynamic(
+  () =>
+    import("@/components/emulator/control-remap-modal").then(
+      (m) => m.ControlRemapModal
+    ),
+  { ssr: false }
+);
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
   RotateDeviceOverlay,
   TouchOverlay,
   useIsTouchDevice,
 } from "@/components/emulator/touch-overlay";
-import { trackGameLaunch, trackModal } from "@/lib/analytics";
+import {
+  trackEmulatorError,
+  trackGameLaunch,
+  trackModal,
+} from "@/lib/analytics";
 import { parseCrc32Hex } from "@/lib/bsv-encoder";
 import { getLiveGameScoreConfig } from "@/lib/games";
 import {
@@ -630,6 +642,7 @@ export function LiveGamePlayerModal({
               area: "live_player",
               action: "worker_runtime",
             });
+            trackEmulatorError(game.slug, "worker_runtime", msg.message);
           }
         };
 
@@ -760,6 +773,11 @@ export function LiveGamePlayerModal({
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         recordNonFatal(err, { area: "live_player", action: "boot" });
+        trackEmulatorError(
+          game.slug,
+          "boot",
+          err instanceof Error ? err.message : "unexpected_boot_error"
+        );
         setErrorMsg(
           err instanceof Error ? err.message : "Error inesperado cargando el juego."
         );
