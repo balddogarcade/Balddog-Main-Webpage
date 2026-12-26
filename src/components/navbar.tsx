@@ -166,7 +166,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         </nav>
 
         {/* Auth Action / User Menu (Desktop) */}
-        <div className="hidden sm:flex items-center gap-2 relative">
+        <div className="hidden md:flex items-center gap-2 relative">
           <LanguageSwitcher variant="desktop" />
           {!isLoading && user && (
             <NavbarPointsBadge userId={user.id} locale={locale} />
