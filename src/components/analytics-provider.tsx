@@ -7,7 +7,6 @@ import { addBreadcrumb, installGlobalErrorHandlers } from "@/lib/diagnostics";
 import {
   consumePendingReferrer,
   extractReferralParam,
-  getOrCreateVisitorHash,
   peekPendingReferrer,
   persistPendingReferrer,
 } from "@/lib/referrals";
@@ -132,15 +131,14 @@ function AnalyticsRouteTracker() {
       const storageKey = `bd_ref_seen:${refParam}:${new Date().toISOString().slice(0, 10)}`;
       if (!window.localStorage.getItem(storageKey)) {
         window.localStorage.setItem(storageKey, "1");
-        const vid = getOrCreateVisitorHash();
-        void import("@/lib/supabase/client").then(({ getSupabaseBrowserClient }) => {
-          const supabase = getSupabaseBrowserClient();
-          void supabase.rpc("record_referral_visit", {
-            p_referrer_username: refParam,
-            p_visitor_hash: vid,
-            p_target_path: pathname,
-          });
-        });
+        void fetch("/api/referral-visit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            referrer: refParam,
+            targetPath: pathname,
+          }),
+        }).catch(() => undefined);
       }
     }
 
