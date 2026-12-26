@@ -2,13 +2,21 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "./config";
 
-let browserClient: SupabaseClient | null = null;
+const GLOBAL_CLIENT_KEY = "__balddogSupabaseBrowserClient";
+
+type GlobalWithSupabase = typeof globalThis & {
+  [GLOBAL_CLIENT_KEY]?: SupabaseClient;
+};
 
 /**
  * Returns the singleton Supabase browser client using @supabase/ssr cookies.
+ * Cached on `globalThis` so multiple Turbopack/Next.js chunks share one GoTrueClient instance.
  */
 export function getSupabaseBrowserClient(): SupabaseClient {
-  if (browserClient) return browserClient;
+  const g = globalThis as GlobalWithSupabase;
+  if (typeof window !== "undefined" && g[GLOBAL_CLIENT_KEY]) {
+    return g[GLOBAL_CLIENT_KEY] as SupabaseClient;
+  }
 
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) {
@@ -17,6 +25,9 @@ export function getSupabaseBrowserClient(): SupabaseClient {
     );
   }
 
-  browserClient = createBrowserClient(url, anonKey);
-  return browserClient;
+  const client = createBrowserClient(url, anonKey);
+  if (typeof window !== "undefined") {
+    g[GLOBAL_CLIENT_KEY] = client;
+  }
+  return client;
 }
