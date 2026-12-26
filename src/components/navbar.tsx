@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
@@ -133,7 +134,9 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         <div className="hidden sm:flex items-center gap-3 relative">
           <LanguageSwitcher variant="desktop" />
           {!isLoading && user ? (
-            <div className="relative">
+            <div className="flex items-center gap-2">
+              <NotificationBell locale={locale} />
+              <div className="relative">
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
@@ -206,6 +209,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                 </div>
               )}
             </div>
+            </div>
           ) : (
             <Button
               variant="default"
@@ -222,16 +226,19 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         {/* Mobile menu trigger */}
         <div className="flex md:hidden items-center gap-2">
           {!isLoading && user ? (
-            <Link
-              href={profileHref}
-              onClick={() => trackNavigation(profileHref, "navbar_mobile_avatar", t.navbar.myProfile)}
-              className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal px-2 py-1 text-xs font-mono text-pure-white"
-            >
-              <DiceBearAvatar
-                seed={profile?.avatar_seed || displayUsername}
-                size={20}
-              />
-            </Link>
+            <>
+              <NotificationBell locale={locale} />
+              <Link
+                href={profileHref}
+                onClick={() => trackNavigation(profileHref, "navbar_mobile_avatar", t.navbar.myProfile)}
+                className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal px-2 py-1 text-xs font-mono text-pure-white"
+              >
+                <DiceBearAvatar
+                  seed={profile?.avatar_seed || displayUsername}
+                  size={20}
+                />
+              </Link>
+            </>
           ) : (
             <Button
               variant="default"

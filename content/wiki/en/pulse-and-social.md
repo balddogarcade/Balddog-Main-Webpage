@@ -1,0 +1,25 @@
+---
+id: "pulse-and-social"
+slug: "pulse-and-social"
+category: "user-guides"
+order: 14
+title: "Arcade Pulse, Presence & Notifications"
+summary: "How the live Bento Grid, 1P/1CC presence privacy, and the Navbar notification bell work."
+readTime: "3 min"
+updatedAt: "2026-12-26"
+icon: "radio-tower"
+---
+
+## Arcade Pulse (Bento Grid)
+
+A single compact dashboard combining **live 1P/1CC players**, latest **verified records**, **hot bounties**, **recent medals & ranks**, **new catalog games**, and **new clans**.
+
+## Notification Bell
+
+Always accessible **to the left of your user badge** on desktop and **directly in the mobile top bar** (never tucked inside the drawer). Alerts you when:
+- You are overtaken in **Top 10 / Podium / #1**.
+- You gain new followers, replay reactions/comments, or clan invites.
+
+## Live Presence Privacy
+
+Private profiles (`is_private`) are never shown in **Live now**. You can also toggle *"Show my live status"* anytime in your profile settings.

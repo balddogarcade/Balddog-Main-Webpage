@@ -1,0 +1,25 @@
+---
+id: "pulse-and-social"
+slug: "pulse-and-social"
+category: "user-guides"
+order: 14
+title: "Pulso del Arcade, Presencia y Notificaciones"
+summary: "Cómo funciona el Bento Grid en vivo, la privacidad de tu estado 1P/1CC y la campana de notificaciones."
+readTime: "3 min"
+updatedAt: "2026-12-26"
+icon: "radio-tower"
+---
+
+## Pulso del Arcade (Bento Grid)
+
+Reúne en un solo tablero compacto la actividad viva del salón: jugadores **en vivo (1P/1CC)**, últimos **récords verificados**, **bounties calientes**, **medallas/rangos recientes**, **nuevos juegos** y **nuevos clanes**.
+
+## Campana de Notificaciones
+
+Aparece **a la izquierda de tu perfil** tanto en escritorio como en la **barra superior móvil** (sin abrir el menú). Te avisa sobre:
+- Si alguien te quita un puesto en el **Top 10 / Podio / #1**.
+- Nuevos seguidores, reacciones/comentarios en tus replays e invitaciones de clan.
+
+## Privacidad de Presencia en Vivo
+
+Si tu perfil es privado (`is_private`), nunca apareces en **En vivo ahora**. Además puedes activar o desactivar *"Mostrar mi estado en vivo"* en cualquier momento desde tu perfil.
