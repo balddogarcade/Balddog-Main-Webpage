@@ -161,15 +161,16 @@ AS $function$
           p.username,
           p.avatar_seed,
           c.tag AS clan_tag,
-          COALESCE(p.global_points, 0) AS global_points,
+          COALESCE(s.global_points, 0) AS global_points,
           MAX(hs.updated_at) AS achieved_at
-        FROM public.profiles p
+        FROM public._compute_user_global_stats() s
+        JOIN public.profiles p ON p.id = s.user_id
         JOIN public.high_scores hs ON hs.user_id = p.id
         LEFT JOIN public.clan_members cm ON cm.user_id = p.id
         LEFT JOIN public.clans c ON c.id = cm.clan_id
         WHERE COALESCE(p.is_private, false) = false
           AND p.username IS NOT NULL
-          AND COALESCE(p.global_points, 0) > 0
+          AND COALESCE(s.global_points, 0) > 0
           AND (
             COALESCE(p_scope, 'global') = 'global'
             OR (p_scope = 'following' AND p.id IN (SELECT following_id FROM public.user_follows WHERE follower_id = auth.uid()))
@@ -179,7 +180,7 @@ AS $function$
               WHERE m1.user_id = auth.uid()
             ))
           )
-        GROUP BY p.id, p.username, p.avatar_seed, c.tag, p.global_points
+        GROUP BY p.id, p.username, p.avatar_seed, c.tag, s.global_points
         ORDER BY MAX(hs.updated_at) DESC
         LIMIT 4
       ) rr
