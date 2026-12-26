@@ -3,7 +3,7 @@ import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AnalyticsProvider } from "@/components/analytics-provider";
 import { AuthProvider } from "@/components/auth/auth-context";
-import { AuthModal } from "@/components/auth/auth-modal";
+import { AuthModalHost } from "@/components/auth/auth-modal-host";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -119,7 +119,7 @@ export default function RootLayout({
         <AnalyticsProvider />
         <AuthProvider>
           {children}
-          <AuthModal />
+          <AuthModalHost />
         </AuthProvider>
       </body>
     </html>
