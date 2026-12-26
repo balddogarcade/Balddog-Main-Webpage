@@ -4,15 +4,10 @@ import {
   sendDiscordWebhook,
   type DiscordWebhookChannel,
 } from "../_lib/discord-webhooks";
-
-type CommunityEventType =
-  | "bounty_created"
-  | "bounty_settled"
-  | "clan_created"
-  | "clan_tier_up"
-  | "milestone_rank"
-  | "milestone_streak"
-  | "content_reported";
+import {
+  buildCommunityEventEmbed,
+  type CommunityEventType,
+} from "../_lib/community-event-templates";
 
 const EVENT_CHANNEL_MAP: Record<CommunityEventType, DiscordWebhookChannel> = {
   bounty_created: "bounties",
@@ -24,23 +19,29 @@ const EVENT_CHANNEL_MAP: Record<CommunityEventType, DiscordWebhookChannel> = {
   content_reported: "moderation",
 };
 
-const EVENT_COLOR_MAP: Record<CommunityEventType, number> = {
-  bounty_created: 0xff2a85,
-  bounty_settled: 0x10b981,
-  clan_created: 0x06b6d4,
-  clan_tier_up: 0xff8a00,
-  milestone_rank: 0xff8a00,
-  milestone_streak: 0xf59e0b,
-  content_reported: 0xef4444,
-};
+const RATE_WINDOW_MS = 5 * 60 * 1000;
+const RATE_MAX_EVENTS = 6;
+const userEventHits = new Map<string, number[]>();
+
+function isRateLimited(userId: string): boolean {
+  const now = Date.now();
+  const recent = (userEventHits.get(userId) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX_EVENTS) {
+    userEventHits.set(userId, recent);
+    return true;
+  }
+  recent.push(now);
+  userEventHits.set(userId, recent);
+  return false;
+}
 
 async function verifySupabaseJwt(
   env: PagesContext["env"],
   bearerToken: string
-): Promise<"ok" | "invalid" | "unconfigured"> {
+): Promise<{ status: "ok"; userId: string } | { status: "invalid" | "unconfigured" }> {
   const config = getSupabasePublicConfig(env);
-  if (!config) return "unconfigured";
-  if (!bearerToken) return "invalid";
+  if (!config) return { status: "unconfigured" };
+  if (!bearerToken) return { status: "invalid" };
   try {
     const res = await fetch(`${config.supabaseUrl}/auth/v1/user`, {
       method: "GET",
@@ -49,9 +50,12 @@ async function verifySupabaseJwt(
         apikey: config.anonKey,
       },
     });
-    return res.ok ? "ok" : "invalid";
+    if (!res.ok) return { status: "invalid" };
+    const user = (await res.json()) as { id?: string };
+    if (!user?.id) return { status: "invalid" };
+    return { status: "ok", userId: user.id };
   } catch {
-    return "invalid";
+    return { status: "invalid" };
   }
 }
 
@@ -78,31 +82,28 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
   const token = authHeader.slice(7).trim();
-  const status = await verifySupabaseJwt(context.env, token);
-  if (status === "unconfigured") {
+  const auth = await verifySupabaseJwt(context.env, token);
+  if (auth.status === "unconfigured") {
     return jsonResponse({ error: "Supabase auth verification not configured" }, 500);
   }
-  if (status !== "ok") {
+  if (auth.status !== "ok") {
     return jsonResponse({ error: "Invalid session token" }, 401);
   }
 
+  if (isRateLimited(auth.userId)) {
+    return jsonResponse({ error: "Too many community events. Please wait a few minutes." }, 429);
+  }
+
   const channel = EVENT_CHANNEL_MAP[eventType];
-  const title = String(body.title || `Arcade Event: ${eventType}`).slice(0, 200);
-  const description = String(body.description || "").slice(0, 1000);
-  const targetUrl =
-    typeof body.url === "string" && body.url.startsWith("https://bald.dog/")
-      ? body.url
-      : "https://bald.dog/en/";
+  const embed = buildCommunityEventEmbed({
+    eventType,
+    rawTitle: body.title,
+    rawDescription: body.description,
+    rawUrl: body.url,
+  });
 
   const result = await sendDiscordWebhook(context.env, channel, {
-    embeds: [
-      {
-        title,
-        description,
-        url: targetUrl,
-        color: EVENT_COLOR_MAP[eventType],
-      },
-    ],
+    embeds: [embed],
   });
 
   return jsonResponse({ ok: result.ok, skipped: result.skipped ?? false }, result.ok || result.skipped ? 200 : 502);
