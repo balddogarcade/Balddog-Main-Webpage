@@ -1,0 +1,169 @@
+export interface ExpansionDictionary {
+  wikiDocs: {
+    onThisPage: string;
+    searchPlaceholder: string;
+    noResults: string;
+    previous: string;
+    next: string;
+    categoriesTitle: string;
+    updatedLabel: string;
+    readTimeLabel: string;
+    quickStartTitle: string;
+    openMenu: string;
+    closeMenu: string;
+  };
+  arcadePoints: {
+    label: string;
+    symbol: string;
+    availableBalance: string;
+    earnedTotal: string;
+    burnedTotal: string;
+    escrowTotal: string;
+    historyTitle: string;
+    emptyHistory: string;
+    filterAll: string;
+    filterMint: string;
+    filterBurn: string;
+    filterBounty: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+  streaks: {
+    title: string;
+    weeksLabel: string;
+    bestLabel: string;
+    freezeShields: string;
+    buyFreeze: string;
+    atRisk: string;
+    safe: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+  postMatch: {
+    title: string;
+    newPersonalBest: string;
+    rankChangeLabel: string;
+    closestRival: string;
+    pointsEarned: string;
+    playAgain: string;
+    shareCard: string;
+    watchTopReplay: string;
+  };
+  roulette: {
+    triggerLabel: string;
+    title: string;
+    subtitle: string;
+    spinButton: string;
+    spinning: string;
+    playNow: string;
+    viewGame: string;
+    spinAgain: string;
+    filterAll: string;
+    filter1ccOnly: string;
+    filterUnplayed: string;
+  };
+  missions: {
+    title: string;
+    dailyTitle: string;
+    weeklyTitle: string;
+    claimButton: string;
+    claimed: string;
+    dailyCapLabel: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+  gotw: {
+    title: string;
+    tabLabel: string;
+    voteTitle: string;
+    voteButton: string;
+    voted: string;
+    countdownLabel: string;
+    prizesTitle: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+  bounties: {
+    title: string;
+    tabLabel: string;
+    wantedLabel: string;
+    createButton: string;
+    fundButton: string;
+    totalPot: string;
+    winnerReceives: string;
+    burnFeeLabel: string;
+    expiresLabel: string;
+    emptyState: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+  clans: {
+    title: string;
+    navLabel: string;
+    createButton: string;
+    mechaTitle: string;
+    editMecha: string;
+    membersLabel: string;
+    powerLabel: string;
+    joinButton: string;
+    requestButton: string;
+    leaveButton: string;
+    tagLabel: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+  pulse: {
+    title: string;
+    subtitle: string;
+    scopeGlobal: string;
+    scopeFollowing: string;
+    scopeClan: string;
+    liveNow: string;
+    latest1cc: string;
+    hotBounties: string;
+    recentMedals: string;
+    newGames: string;
+    newPlayers: string;
+    viewFullPulse: string;
+  };
+  notifications: {
+    title: string;
+    markAllRead: string;
+    empty: string;
+    openAriaLabel: string;
+  };
+  reviews: {
+    title: string;
+    writeReview: string;
+    submitReview: string;
+    catGameplay: string;
+    catArtSound: string;
+    catDifficulty1cc: string;
+    catAddiction: string;
+    helpful: string;
+    report: string;
+    verified1ccBadge: string;
+    playRequiredHint: string;
+  };
+  collections: {
+    title: string;
+    myArcadeList: string;
+    saveToList: string;
+    createExtra: string;
+    officialLabel: string;
+    communityLabel: string;
+  };
+  cosmetics: {
+    title: string;
+    slotFrame: string;
+    slotTitle: string;
+    slotBanner: string;
+    slotTheme: string;
+    unlockMilestone: string;
+    unlockBurnAp: string;
+    equip: string;
+    equipped: string;
+    tooltipTitle: string;
+    tooltipBody: string;
+  };
+}
