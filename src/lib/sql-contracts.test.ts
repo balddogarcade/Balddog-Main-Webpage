@@ -43,4 +43,25 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(source.includes('"ledger_trace_lifecycle"'));
     assert.ok(!source.includes("trace_points_lifecycle"));
   });
+
+  it("exposes authenticated SELECT policy on public.game_review_votes", () => {
+    const sql = findLatestMigrationDefining("ON public.game_review_votes");
+    assert.ok(sql.includes("FOR SELECT"), "Missing FOR SELECT policy on game_review_votes");
+    assert.ok(sql.includes("user_id = auth.uid()"), "Missing user_id = auth.uid() guard");
+  });
+
+  it("keeps defensive ELSE MILESTONE_NOT_REACHED guard in unlock_cosmetic", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.unlock_cosmetic(");
+    assert.ok(
+      /ELSE\s+RAISE EXCEPTION 'MILESTONE_NOT_REACHED';/i.test(sql),
+      "Missing defensive ELSE RAISE EXCEPTION 'MILESTONE_NOT_REACHED' in unlock_cosmetic"
+    );
+  });
+
+  it("guards update_my_collection and delete_my_collection against official collections", () => {
+    const updateSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.update_my_collection(");
+    const deleteSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.delete_my_collection(");
+    assert.ok(updateSql.includes("is_official = false"), "update_my_collection must guard is_official = false");
+    assert.ok(deleteSql.includes("is_official = false"), "delete_my_collection must guard is_official = false");
+  });
 });
