@@ -56,7 +56,7 @@ Para hacer la interfaz más amigable y temática sin perder limpieza visual:
   - Usar para **géneros**, **controles retro**, **modos de juego**, **logros/insignias** y **estados arcade** donde un icono genérico resulte plano.
   - Ejemplos sugeridos para géneros del catálogo:
     - Beat 'em up: `boxing-glove` / `fist`
-    - Shoot 'em up / Shooter: `space-shuttle` / `retro-controller`
+    - Shoot 'em up / Shooter / Flying: `space-shuttle` / `retro-controller`
     - Run 'n Gun: `pistol-gun` / `submachine`
     - Fighting: `swords-emblem` / `crossed-swords`
     - Platformer / Action: `running-ninja` / `jump-across`

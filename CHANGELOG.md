@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Unified flying/aircraft shooter genre taxonomy under `Shooter / Flying` (matching database migration `126_unify_flying_shooter_genres.sql` for 27 titles), registered `"shooter / flying"` in `src/i18n/taxonomy.ts`, and added `normalizeGenreParam()` in `src/lib/catalog-url-utils.ts` so legacy `?genre=Shooter / Flying ...` URLs remain backward-compatible in `/games/`.
+
 ## [0.8.1] - 2026-12-25
 
 ### Added

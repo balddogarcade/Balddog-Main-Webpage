@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildCatalogUrl,
+  normalizeGenreParam,
   resolveCatalogSort,
   sortCatalogGames,
 } from "./catalog-url-utils.ts";
@@ -17,6 +18,29 @@ describe("catalog-url-utils", () => {
     assert.equal(resolveCatalogSort("descargas"), "downloads");
     assert.equal(resolveCatalogSort("playtime"), "playtime");
     assert.equal(resolveCatalogSort("tiempo-jugado"), "playtime");
+  });
+
+  it("normalizes legacy flying shooter genre params to Shooter / Flying", () => {
+    assert.equal(normalizeGenreParam(null), null);
+    assert.equal(normalizeGenreParam("   "), null);
+    assert.equal(
+      normalizeGenreParam("Shooter / Flying Vertical"),
+      "Shooter / Flying"
+    );
+    assert.equal(
+      normalizeGenreParam("shooter / flying horizontal"),
+      "Shooter / Flying"
+    );
+    assert.equal(
+      normalizeGenreParam("Shooter / Flying Diagonal"),
+      "Shooter / Flying"
+    );
+    assert.equal(
+      normalizeGenreParam("Shooter / Flying (chase view)"),
+      "Shooter / Flying"
+    );
+    assert.equal(normalizeGenreParam("Shooter / Flying"), "Shooter / Flying");
+    assert.equal(normalizeGenreParam("Fighter / 2.5D"), "Fighter / 2.5D");
   });
 
   it("builds concatenable catalog URLs omitting default values", () => {

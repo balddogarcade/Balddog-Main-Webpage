@@ -22,6 +22,23 @@ const SORT_ALIASES: Record<string, CatalogSort> = {
   "mas-jugados": "playtime",
 };
 
+const GENRE_ALIASES: Record<string, string> = {
+  "shooter / flying vertical": "Shooter / Flying",
+  "shooter / flying horizontal": "Shooter / Flying",
+  "shooter / flying diagonal": "Shooter / Flying",
+  "shooter / flying (chase view)": "Shooter / Flying",
+};
+
+/**
+ * Normalizes a `?genre=` query parameter, mapping legacy flying shooter subgenres
+ * to the canonical `"Shooter / Flying"` genre.
+ */
+export function normalizeGenreParam(param: string | null | undefined): string | null {
+  const trimmed = param?.trim();
+  if (!trimmed) return null;
+  return GENRE_ALIASES[trimmed.toLowerCase()] ?? trimmed;
+}
+
 /**
  * Resolves a `?sort=` query parameter (including Spanish aliases) into a valid CatalogSort,
  * defaulting to `"title"`.

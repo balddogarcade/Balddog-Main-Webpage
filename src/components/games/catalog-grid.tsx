@@ -10,6 +10,7 @@ import { trackFilter, trackSearch } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
   buildCatalogUrl,
+  normalizeGenreParam,
   resolveCatalogSort,
   sortCatalogGames,
   type CatalogSort,
@@ -37,8 +38,8 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
 
   const resolveGenre = React.useCallback(
     (param: string | null) => {
-      if (!param) return "ALL";
-      const normalized = param.trim().toLowerCase();
+      const normalized = normalizeGenreParam(param)?.toLowerCase();
+      if (!normalized) return "ALL";
       const match = genres.find((g) => g.toLowerCase() === normalized);
       return match ?? "ALL";
     },

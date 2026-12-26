@@ -3,6 +3,7 @@ import type { Locale } from "./config";
 const GENRE_TRANSLATIONS: Record<string, { es: string; en: string }> = {
   "beat 'em up": { es: "Beat 'em up", en: "Beat 'em up" },
   "shoot 'em up": { es: "Shoot 'em up", en: "Shoot 'em up" },
+  "shooter / flying": { es: "Shooter / Flying", en: "Shooter / Flying" },
   "run and gun": { es: "Run and Gun", en: "Run and Gun" },
   lucha: { es: "Lucha", en: "Fighting" },
   fighting: { es: "Lucha", en: "Fighting" },

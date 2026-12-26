@@ -101,6 +101,8 @@ describe("i18n taxonomy and seo", () => {
   it("translates known genres to es and en and falls back to raw value", () => {
     assert.equal(translateGenre("Lucha", "en"), "Fighting");
     assert.equal(translateGenre("Fighting", "es"), "Lucha");
+    assert.equal(translateGenre("Shooter / Flying", "es"), "Shooter / Flying");
+    assert.equal(translateGenre("Shooter / Flying", "en"), "Shooter / Flying");
     assert.equal(translateGenre("Custom Genre", "en"), "Custom Genre");
   });
 
