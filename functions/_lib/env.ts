@@ -13,6 +13,11 @@ export interface PagesEnv {
   TURNSTILE_SECRET_KEY?: string;
   DISCORD_BUG_WEBHOOK_URL?: string;
   DISCORD_CONTACT_WEBHOOK_URL?: string;
+  DISCORD_GOTW_WEBHOOK_URL?: string;
+  DISCORD_BOUNTIES_WEBHOOK_URL?: string;
+  DISCORD_GUILDS_WEBHOOK_URL?: string;
+  DISCORD_MILESTONES_WEBHOOK_URL?: string;
+  DISCORD_MODERATION_WEBHOOK_URL?: string;
 }
 
 export interface PagesContext<E = PagesEnv> {
