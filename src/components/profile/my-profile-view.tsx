@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -16,10 +17,22 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { SupporterTab } from "@/components/profile/supporter-tab";
 import { MyScoresTab } from "@/components/profile/my-scores-tab";
 import { MyHistoryTab } from "@/components/profile/my-history-tab";
-import { ReplayPlayerModal } from "@/components/replay-player-modal";
+
+const SupporterTab = dynamic(
+  () =>
+    import("@/components/profile/supporter-tab").then((m) => m.SupporterTab),
+  { ssr: false }
+);
+
+const ReplayPlayerModal = dynamic(
+  () =>
+    import("@/components/replay-player-modal").then(
+      (m) => m.ReplayPlayerModal
+    ),
+  { ssr: false }
+);
 import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { getCommonCountries, CountryFlag } from "@/components/country-flag";
