@@ -5,6 +5,7 @@ import { MobileWebSection } from "@/components/mobile-web-section";
 import { Philosophy } from "@/components/philosophy";
 import { Footer } from "@/components/footer";
 import { getPublicArcadeStats } from "@/lib/arcade-stats";
+import { getPublicGameSlugs } from "@/lib/games";
 import { isValidLocale, DEFAULT_LOCALE, getDictionary } from "@/i18n";
 
 export async function generateMetadata({
@@ -31,13 +32,16 @@ export async function generateMetadata({
 }
 
 export default async function LocalizedHome() {
-  const stats = await getPublicArcadeStats();
+  const [stats, gameSlugs] = await Promise.all([
+    getPublicArcadeStats(),
+    getPublicGameSlugs(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-obsidian">
       <Navbar transparentOnTop />
       <main className="flex-1">
-        <HomeLiveSections initialStats={stats} />
+        <HomeLiveSections initialStats={stats} gameSlugs={gameSlugs} />
         <MobileWebSection />
         <Philosophy />
       </main>

@@ -162,7 +162,7 @@ export const en: Dictionary = {
       description:
         "Play NeoGeo and CPS2 classics straight from your browser on desktop or mobile, zero installs required. Enjoy customizable touch controls, smooth 60 FPS WebGL2 rendering, and climb anti-cheat audited 1CC leaderboards.",
       mobileWeb: "Play on Mobile",
-      play: "Play",
+      play: "Surprise Me!",
       rankings1cc: "1CC Rankings",
       loadingStatsAria: "Loading statistics",
       metricPlayers: "Players",

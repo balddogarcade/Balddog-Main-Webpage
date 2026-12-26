@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Clock,
   Coins,
+  Dices,
   Download,
-  Gamepad2,
   Loader2,
   Smartphone,
   Timer,
@@ -16,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { TrackedLink } from "@/components/tracked-link";
-import { trackPlayWebCtaClick } from "@/lib/analytics";
+import { trackNavigation, trackPlayWebCtaClick } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 import {
@@ -28,6 +29,7 @@ import {
 interface HeroProps {
   stats?: ArcadeSummaryStats | null;
   isLoadingStats?: boolean;
+  gameSlugs?: string[];
 }
 
 const EMPTY_SUMMARY_STATS: ArcadeSummaryStats = {
@@ -41,9 +43,29 @@ const EMPTY_SUMMARY_STATS: ArcadeSummaryStats = {
   verified_replays: 0,
 };
 
-export function Hero({ stats, isLoadingStats = false }: HeroProps) {
+export function Hero({
+  stats,
+  isLoadingStats = false,
+  gameSlugs = [],
+}: HeroProps) {
   const { locale, t } = useTranslation();
+  const router = useRouter();
   const resolvedStats = !isLoadingStats && stats ? stats : EMPTY_SUMMARY_STATS;
+
+  const handleRandomGameClick = () => {
+    const validSlugs = gameSlugs.filter(Boolean);
+    const randomSlug =
+      validSlugs.length > 0
+        ? validSlugs[Math.floor(Math.random() * validSlugs.length)]
+        : null;
+    const destination = randomSlug
+      ? localizePath(`/games/${encodeURIComponent(randomSlug)}`, locale)
+      : localizePath("/games", locale);
+
+    trackNavigation(destination, "hero_cta", t.home.hero.play, false);
+    trackPlayWebCtaClick("hero_cta", t.home.hero.play);
+    router.push(destination);
+  };
 
   const avgSessionSeconds =
     resolvedStats.total_sessions > 0
@@ -161,23 +183,26 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
-              <TrackedLink href="#mobile" source="hero_cta" label={t.home.hero.mobileWeb}>
+              <TrackedLink
+                href={localizePath("/games", locale)}
+                source="hero_cta"
+                label={t.home.hero.mobileWeb}
+              >
                 <Button variant="default" size="lg" className="gap-3 w-full sm:w-auto h-12 px-7 text-base">
                   <Smartphone className="h-5 w-5" />
                   <span>{t.home.hero.mobileWeb}</span>
                 </Button>
               </TrackedLink>
-              <TrackedLink
-                href={localizePath("/games", locale)}
-                source="hero_cta"
-                label={t.home.hero.play}
-                onClick={() => trackPlayWebCtaClick("hero_cta", t.home.hero.play)}
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                onClick={handleRandomGameClick}
+                className="gap-2.5 w-full sm:w-auto h-12 px-6 text-base"
               >
-                <Button variant="secondary" size="lg" className="gap-2.5 w-full sm:w-auto h-12 px-6 text-base">
-                  <Gamepad2 className="h-5 w-5" />
-                  <span>{t.home.hero.play}</span>
-                </Button>
-              </TrackedLink>
+                <Dices className="h-5 w-5" />
+                <span>{t.home.hero.play}</span>
+              </Button>
               <TrackedLink href={localizePath("/rankings", locale)} source="hero_cta" label={t.home.hero.rankings1cc}>
                 <Button
                   variant="secondary"

@@ -11,9 +11,13 @@ import {
 
 interface HomeLiveSectionsProps {
   initialStats: PublicArcadeStats | null;
+  gameSlugs?: string[];
 }
 
-export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
+export function HomeLiveSections({
+  initialStats,
+  gameSlugs = [],
+}: HomeLiveSectionsProps) {
   const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
   const [isLoadingStats, setIsLoadingStats] = React.useState(!initialStats);
 
@@ -40,7 +44,11 @@ export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
 
   return (
     <>
-      <Hero stats={stats?.summary ?? null} isLoadingStats={isLoadingStats} />
+      <Hero
+        stats={stats?.summary ?? null}
+        isLoadingStats={isLoadingStats}
+        gameSlugs={gameSlugs}
+      />
       <GameRankings
         topDownloaded={stats?.top_downloaded ?? []}
         topPlayed={stats?.top_played ?? []}

@@ -92,6 +92,15 @@ async function fetchGamesFromSupabase<T = PublicGame>(query: string): Promise<T[
   return Array.isArray(data) ? data : [];
 }
 
+export async function getPublicGameSlugs(): Promise<string[]> {
+  const rows = await fetchGamesFromSupabase<{ slug?: string | null }>(
+    "select=slug&order=slug.asc"
+  );
+  return rows
+    .map((row) => (typeof row.slug === "string" ? row.slug.trim() : ""))
+    .filter(Boolean);
+}
+
 export async function getPublicCatalog(): Promise<PublicGame[]> {
   return fetchGamesFromSupabase<PublicGame>(
     `select=${PUBLIC_GAME_SELECT}&order=title.asc`
