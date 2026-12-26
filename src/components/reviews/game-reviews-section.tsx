@@ -323,6 +323,22 @@ export function GameReviewsSection({
                     </button>
                   </div>
                 </div>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {[
+                    { label: t.catGameplay, val: rev.gameplay, cls: "border-arcade-cyan/35 text-arcade-cyan" },
+                    { label: t.catArtSound, val: rev.art_sound, cls: "border-arcade-magenta/35 text-arcade-magenta" },
+                    { label: t.catDifficulty1cc, val: rev.difficulty_1cc, cls: "border-arcade-amber/35 text-arcade-amber" },
+                    { label: t.catAddiction, val: rev.addiction, cls: "border-emerald-400/35 text-emerald-400" },
+                  ].map((pill) => (
+                    <span
+                      key={pill.label}
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 bg-carbon border font-mono text-[10px] tabular-nums rounded-none ${pill.cls}`}
+                    >
+                      <span className="text-muted-gray">{pill.label}</span>
+                      <span className="font-bold">{pill.val}/5</span>
+                    </span>
+                  ))}
+                </div>
                 {rev.comment && (
                   <p className="text-xs text-silver-gray leading-relaxed">{rev.comment}</p>
                 )}
