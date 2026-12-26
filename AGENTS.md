@@ -59,14 +59,22 @@ Toda página interna de navegación (ej. `/games`, `/rooms`, etc.) **DEBE** segu
 - **PROHIBIDO** omitir el botón `Volver` o el componente `<Breadcrumb />` en páginas internas.
 - **PROHIBIDO** alterar los paddings horizontales (`px-4 sm:px-5 lg:px-6`) o el ancho máximo (`max-w-screen-2xl`) respecto al resto de las páginas y secciones.
 
-## 3. Regla Mandatoria de Observabilidad Firebase (3 Pilares por Defecto)
+## 3. Regla Mandatoria de Observabilidad GA4 (Sin Firebase)
 
-- **SIEMPRE** que se construya un bloque fundacional (nuevas páginas, rutas API/callback, flujos Auth, descarga IPFS, Web Worker/WASM, flujos 1CC, perfil, rankings o acciones interactivas) se deben incorporar por defecto los **3 pilares de Firebase Web**:
-  1. **Analytics (`@/lib/analytics`):** `setAnalyticsUser(uid)` al autenticar y eventos tipados sin PII (`trackEvent`, `trackNavigation`, `trackDownload`, `trackModal`, `trackFilter`, `trackShare`, etc.) vía `@/lib/analytics`, `@/hooks/use-analytics` o `@/components/tracked-link`.
-  2. **Performance (`@/lib/performance`):** trazas personalizadas (`measureAsync` / `startTrace`) en operaciones críticas o de latencia (Auth callback, descarga/verificación IPFS, init/carga WASM, compresión `.bsv.zst`, subida de replays).
+- **Firebase está completamente eliminado del proyecto.** No reintroducir `firebase`, `firebase/analytics`, `firebase/performance` ni variables `NEXT_PUBLIC_FIREBASE_*`.
+- **SIEMPRE** que se construya un bloque fundacional (nuevas páginas, rutas API/callback, flujos Auth, descarga IPFS, Web Worker/WASM, flujos 1CC, perfil, rankings o acciones interactivas) se deben incorporar por defecto los **3 pilares sobre GA4 nativo (`gtag.js` diferido)**:
+  1. **Analytics (`@/lib/analytics`):** `setAnalyticsUser(uid)` al autenticar y eventos tipados sin PII (`trackEvent`, `trackNavigation`, `trackSearch`, `trackGameCardClick`, `trackLanguageSwitch`, `trackWikiArticleRead`, `trackPwaInstallClick`, `trackPlayWebCtaClick`, `trackModal`, `trackFilter`, `trackShare`, etc.) vía `@/lib/analytics`, `@/hooks/use-analytics` o `@/components/tracked-link`.
+  2. **Performance (`@/lib/performance`):** trazas ligeras sobre Web Performance API (`measureAsync` / `startTrace`) en operaciones críticas o de latencia, reportando `web_perf_timing` a GA4.
   3. **Diagnostics (`@/lib/diagnostics`):** breadcrumbs (`addBreadcrumb`) en transiciones de estado relevantes y `recordNonFatal(error, context)` en bloques `catch` críticos.
-- **PROHIBIDO** importar `firebase/analytics` o `firebase/performance` directamente en componentes UI; usar siempre los helpers SSR-safe de `src/lib/`.
 - **PROHIBIDO** enviar tokens, JWTs, contraseñas o PII en eventos, atributos de traza o breadcrumbs (sanear valores a `<= 100` caracteres).
+
+## 3.1 Reglas de Rendimiento y Sanidad de Infraestructura (`v0.8.0+`)
+
+- **Iconos y banderas:** PROHIBIDO importar JSONs completos de iconos (`@iconify-json/*`) o namespaces completos (`import * as Flags`). Usar `src/lib/game-icons-data.ts` (subset mínimo) y `<CountryFlag />` (`public/flags/*.svg` con `loading="lazy"`).
+- **Proyección liviana de catálogo:** Usar `getPublicCatalogSummary()` en listados (`/games/`, `/rankings/`) para no serializar `history` ni `score_config` en el HTML/RSC. Reservar `getPublicGameBySlug()` para fichas de detalle.
+- **Code-splitting obligatorio:** Todo modal pesado (`AuthModal`, `BugReportModal`, `ContactModal`, `LiveGamePlayerModal`, `ReplayPlayerModal`, `CreateRoomModal`, `NetplayGameModal`) y `SupporterTab` debe cargarse con `next/dynamic(..., { ssr: false })`. Mantener `Web3Provider` aislado dentro de `SupporterTab` (nunca en `RootLayout`).
+- **Imágenes:** Toda card de catálogo debe usar `preferThumb` en `<GameImage />` (`flyer-thumb.webp` 400px). Mantener `fetchPriority="high"` en el Hero LCP y `loading="lazy"` + `decoding="async"` debajo del fold.
+- **Sanidad Cloudflare y Supabase:** Antes de cerrar cambios que afecten variables, rutas, esquema o assets, verificar que no queden elementos huérfanos en Cloudflare Pages (`balddog-main-webpage`, Direct Upload) ni en Supabase (`bd-android`). No ejecutar borrados destructivos en Supabase sin confirmación explícita del usuario.
 
 ## 4. Replays (`.bsv.zst` + `.bsv.gz`) y Caché de Imágenes
 - `src/lib/bsv-parser.ts` utiliza `fzstd` para descomprimir `.bsv.zst` y `DecompressionStream("gzip")` para `.bsv.gz` mediante detección por *magic bytes*. Mantener ambos caminos al modificar el reproductor de replays.
