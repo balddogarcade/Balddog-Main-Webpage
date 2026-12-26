@@ -7,7 +7,10 @@ import {
 } from "@/components/notifications/notification-bell";
 import type { Locale } from "@/i18n/config";
 import { recordNonFatal } from "@/lib/diagnostics";
-import { localizeNotificationHref } from "@/lib/notifications-utils";
+import {
+  localizeNotificationHref,
+  markNotificationReadById,
+} from "@/lib/notifications-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function LiveNotificationBell({
@@ -75,6 +78,27 @@ export function LiveNotificationBell({
     };
   }, [userId, instanceId]);
 
+  const handleMarkRead = React.useCallback(
+    async (notificationId: string) => {
+      const target = items.find((i) => i.id === notificationId);
+      if (!target || target.read_at) return;
+      const nowIso = new Date().toISOString();
+      setItems((prev) => markNotificationReadById(prev, notificationId, nowIso));
+      try {
+        const supabase = getSupabaseBrowserClient();
+        await supabase
+          .from("notifications")
+          .update({ read_at: nowIso })
+          .eq("id", notificationId)
+          .eq("user_id", userId)
+          .is("read_at", null);
+      } catch (err) {
+        recordNonFatal(err, { area: "notifications", action: "mark_read" });
+      }
+    },
+    [items, userId]
+  );
+
   const handleMarkAllRead = React.useCallback(async () => {
     const unreadIds = items.filter((i) => !i.read_at).map((i) => i.id);
     if (unreadIds.length === 0) return;
@@ -107,6 +131,7 @@ export function LiveNotificationBell({
     <NotificationBell
       items={localizedItems}
       locale={locale}
+      onMarkRead={(id) => void handleMarkRead(id)}
       onMarkAllRead={() => void handleMarkAllRead()}
     />
   );

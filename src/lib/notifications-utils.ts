@@ -26,3 +26,14 @@ export function localizeNotificationHref(
 
   return localizePath(clean, locale);
 }
+
+/**
+ * Marks a single notification as read immutably without overwriting an existing `read_at`.
+ */
+export function markNotificationReadById<
+  T extends { id: string; read_at?: string | null },
+>(items: T[], id: string, nowIso: string): T[] {
+  return items.map((item) =>
+    item.id === id && !item.read_at ? { ...item, read_at: nowIso } : item
+  );
+}

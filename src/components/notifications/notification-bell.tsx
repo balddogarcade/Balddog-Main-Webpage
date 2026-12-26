@@ -19,6 +19,7 @@ export interface NotificationItem {
 export interface NotificationBellProps {
   items?: NotificationItem[];
   locale?: Locale;
+  onMarkRead?: (id: string) => void;
   onMarkAllRead?: () => void;
   className?: string;
 }
@@ -26,6 +27,7 @@ export interface NotificationBellProps {
 export function NotificationBell({
   items = [],
   locale = "es",
+  onMarkRead,
   onMarkAllRead,
   className,
 }: NotificationBellProps) {
@@ -109,11 +111,28 @@ export function NotificationBell({
                   </div>
                 );
                 return item.href ? (
-                  <Link key={item.id} href={item.href} onClick={() => setOpen(false)}>
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => {
+                      if (!item.read_at) onMarkRead?.(item.id);
+                      setOpen(false);
+                    }}
+                  >
                     {body}
                   </Link>
                 ) : (
-                  <div key={item.id}>{body}</div>
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      if (!item.read_at) onMarkRead?.(item.id);
+                      setOpen(false);
+                    }}
+                    className="w-full text-left cursor-pointer"
+                  >
+                    {body}
+                  </button>
                 );
               })
             )}
