@@ -41,12 +41,12 @@ npx wrangler pages secret put DISCORD_MODERATION_WEBHOOK_URL --project-name=bald
 
 ## 4. Pinned Welcome Messages
 
-Each channel has a welcome embed posted by `bald.dog ARCADE` explaining what is published automatically and how to participate:
+Each channel has a welcome embed posted by `bald.dog ARCADE` explaining what is published automatically and how to participate (**all 5 pinned & verified on 2026-12-26**):
 
-| Discord Channel | Message ID | Title |
-|---|---|---|
-| `#🥇game-of-the-week` | `1586383256876490856` | Bienvenidos a `#game-of-the-week` (GOTW) |
-| `#🎯community-bounties` | `1586383258122326033` | Bienvenidos a `#community-bounties` |
-| `#🤖guilds` | `1586383260479655937` | Bienvenidos a `#guilds` (Clanes Mecha) |
-| `#🍿milestones` | `1586383262203388098` | Bienvenidos a `#milestones` |
-| `#moderation` *(internal)* | `1586383265130881180` | Canal interno de `#moderation` |
+| Discord Channel | Message ID | Title | Status |
+|---|---|---|---|
+| `#🏅game-of-the-week` | `1586383256876490856` | Bienvenidos a `#game-of-the-week` (GOTW) | Pinned & verified |
+| `#🎯community-bounties` | `1586383258122326033` | Bienvenidos a `#community-bounties` | Pinned & verified |
+| `#🤖guilds` | `1586383260479655937` | Bienvenidos a `#guilds` (Clanes Mecha) | Pinned & verified |
+| `#🍿milestones` | `1586383262203388098` | Bienvenidos a `#milestones` | Pinned & verified |
+| `#⛔moderation` *(internal)* | `1586383265130881180` | Canal interno de `#moderation` | Pinned & verified |
