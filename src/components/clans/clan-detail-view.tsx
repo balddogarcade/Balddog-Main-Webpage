@@ -360,6 +360,17 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
           <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
             <span className="font-mono text-sm font-bold text-arcade-cyan">{formatClanTag(clan.tag)}</span>
             <h1 className="font-display text-2xl font-bold text-pure-white">{clan.name}</h1>
+            <span
+              className={
+                clan.join_policy === "approval"
+                  ? "px-2 py-0.5 border border-arcade-amber/50 bg-arcade-amber/10 text-arcade-amber font-mono text-[10px] font-bold uppercase"
+                  : "px-2 py-0.5 border border-emerald-500/50 bg-emerald-500/10 text-emerald-400 font-mono text-[10px] font-bold uppercase"
+              }
+            >
+              {clan.join_policy === "approval"
+                ? isEn ? "Approval required" : "Requiere aprobación"
+                : isEn ? "Open" : "Abierto"}
+            </span>
           </div>
           <p className="text-xs font-mono text-muted-gray">
             {clan.mecha_name} · {tier.code} {tier.name} · {members.length}/50 {isEn ? "members" : "miembros"}
@@ -376,7 +387,9 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-arcade-cyan text-pure-black font-display text-xs font-bold uppercase rounded-none cursor-pointer"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                {isEn ? "Join Clan" : "Unirse al Clan"}
+                {clan.join_policy === "approval"
+                  ? isEn ? "Request to Join" : "Solicitar Ingreso"
+                  : isEn ? "Join Clan" : "Unirse al Clan"}
               </button>
             ) : !isLeader ? (
               <button
