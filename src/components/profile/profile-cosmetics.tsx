@@ -4,6 +4,7 @@ import * as React from "react";
 import { Award, Check, Coins, Lock } from "lucide-react";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import type { Locale } from "@/i18n/config";
+import { extractThemeAccentColor } from "@/lib/cosmetics-styles";
 import { cn } from "@/lib/utils";
 
 export interface CosmeticItem {
@@ -13,6 +14,7 @@ export interface CosmeticItem {
   labelEn: string;
   unlockType: "milestone" | "burn_ap";
   apCost: number;
+  cssToken?: string | null;
   unlocked?: boolean;
   equipped?: boolean;
 }
@@ -29,6 +31,8 @@ export function CosmeticCard({
   onUnequip?: () => void;
 }) {
   const isEn = locale === "en";
+  const themeSwatch =
+    item.slot === "profile_theme" ? extractThemeAccentColor(item.cssToken) : undefined;
   return (
     <div
       className={cn(
@@ -39,10 +43,18 @@ export function CosmeticCard({
             ? "border-steel"
             : "border-charcoal"
       )}
+      style={themeSwatch ? { borderTopColor: themeSwatch, borderTopWidth: 3 } : undefined}
     >
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-gray">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-gray">
+            {themeSwatch && (
+              <span
+                className="inline-block h-2.5 w-2.5 border border-pure-white/30 shrink-0"
+                style={{ backgroundColor: themeSwatch }}
+                aria-hidden="true"
+              />
+            )}
             {item.slot.replace("_", " ")}
           </span>
           <InfoTooltip

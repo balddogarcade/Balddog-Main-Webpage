@@ -32,7 +32,7 @@ export function MyCosmeticsTab({
       const [catalogRes, ownedRes] = await Promise.all([
         supabase
           .from("cosmetics_catalog")
-          .select("id, slot, label_es, label_en, unlock_type, ap_cost")
+          .select("id, slot, label_es, label_en, unlock_type, ap_cost, css_token")
           .order("slot", { ascending: true }),
         supabase
           .from("user_cosmetics")
@@ -58,6 +58,7 @@ export function MyCosmeticsTab({
               labelEn: String(row.label_en),
               unlockType: row.unlock_type as CosmeticItem["unlockType"],
               apCost: Number(row.ap_cost ?? 0),
+              cssToken: row.css_token ? String(row.css_token) : null,
               unlocked,
               equipped: ownedMap.get(id) ?? false,
             };
