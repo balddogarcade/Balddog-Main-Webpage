@@ -5,13 +5,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  Coins,
   Crown,
   Dices,
   HardDrive,
   History,
   Loader2,
   Lock,
+  Palette,
   Save,
+  Target,
   Trash2,
   Trophy,
   Users,
@@ -19,6 +22,9 @@ import {
 } from "lucide-react";
 import { MyScoresTab } from "@/components/profile/my-scores-tab";
 import { MyHistoryTab } from "@/components/profile/my-history-tab";
+import { MyPointsTab } from "@/components/profile/my-points-tab";
+import { MyMissionsTab } from "@/components/profile/my-missions-tab";
+import { MyCosmeticsTab } from "@/components/profile/my-cosmetics-tab";
 
 const SupporterTab = dynamic(
   () =>
@@ -76,12 +82,15 @@ export function MyProfileView() {
     initialTabParam === "scores" ||
     initialTabParam === "history" ||
     initialTabParam === "social" ||
+    initialTabParam === "points" ||
+    initialTabParam === "missions" ||
+    initialTabParam === "cosmetics" ||
     initialTabParam === "supporter"
       ? initialTabParam
       : null;
-  const [tab, setTab] = React.useState<"profile" | "scores" | "history" | "social" | "supporter">(
-    validTabParam ?? "profile"
-  );
+  const [tab, setTab] = React.useState<
+    "profile" | "scores" | "history" | "social" | "points" | "missions" | "cosmetics" | "supporter"
+  >(validTabParam ?? "profile");
   const [prevTabParam, setPrevTabParam] = React.useState<string | null>(validTabParam);
 
   if (validTabParam !== prevTabParam) {
@@ -364,6 +373,9 @@ export function MyProfileView() {
         {(
           [
             { id: "profile", label: t.profile.tabAccount, icon: Save },
+            { id: "points", label: "Arcade Points", icon: Coins },
+            { id: "missions", label: locale === "en" ? "Missions" : "Misiones", icon: Target },
+            { id: "cosmetics", label: locale === "en" ? "Cosmetics" : "Cosméticos", icon: Palette },
             { id: "scores", label: t.profile.tabScores, icon: Trophy },
             { id: "history", label: t.profile.tabHistory, icon: History },
             { id: "social", label: locale === "en" ? "Followers" : "Seguidores", icon: Users },
@@ -672,6 +684,18 @@ export function MyProfileView() {
           onRetry={() => void loadHistory(0, false)}
           onLoadMore={() => void loadHistory(matches.length, true)}
         />
+      )}
+
+      {tab === "points" && user?.id && (
+        <MyPointsTab userId={user.id} locale={locale} />
+      )}
+
+      {tab === "missions" && user?.id && (
+        <MyMissionsTab userId={user.id} locale={locale} />
+      )}
+
+      {tab === "cosmetics" && user?.id && (
+        <MyCosmeticsTab userId={user.id} locale={locale} />
       )}
 
       {tab === "supporter" && user?.id && (
