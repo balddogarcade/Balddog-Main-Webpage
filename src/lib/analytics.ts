@@ -1,64 +1,33 @@
 import {
-  getAnalytics,
-  isSupported,
-  logEvent,
-  setUserId,
-  setUserProperties,
-  type Analytics,
-} from "firebase/analytics";
-import { getFirebaseApp, getFirebaseMeasurementId } from "./firebase";
-import {
   dispatchGtagEvent,
   dispatchGtagUser,
+  getGaMeasurementId,
+  isDoNotTrackEnabled,
+  resolveContentGroup,
   sanitizeAnalyticsParams,
   type AnalyticsParams,
 } from "./analytics-utils";
 
-export { sanitizeAnalyticsParams, type AnalyticsParams };
-
-let analyticsInstance: Analytics | null = null;
-let analyticsInitPromise: Promise<Analytics | null> | null = null;
-
-/**
- * Lazily resolves the Firebase Analytics instance on supported browser environments.
- */
-export async function getFirebaseAnalytics(): Promise<Analytics | null> {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  if (analyticsInstance) {
-    return analyticsInstance;
-  }
-
-  if (!analyticsInitPromise) {
-    analyticsInitPromise = (async () => {
-      try {
-        const app = getFirebaseApp();
-        if (!app) return null;
-
-        const supported = await isSupported();
-        if (!supported) return null;
-
-        analyticsInstance = getAnalytics(app);
-        return analyticsInstance;
-      } catch {
-        return null;
-      }
-    })();
-  }
-
-  return analyticsInitPromise;
-}
+export {
+  getGaMeasurementId,
+  isDoNotTrackEnabled,
+  resolveContentGroup,
+  sanitizeAnalyticsParams,
+  type AnalyticsParams,
+};
 
 /**
- * Sets or clears the Firebase Analytics user ID and non-PII user properties.
+ * Sets or clears the GA4 user ID and non-PII user properties.
+ * Safe to call during SSR, when Do Not Track is enabled, or without a Measurement ID.
  */
 export function setAnalyticsUser(
   uid: string | null,
   properties?: Record<string, string | undefined>
 ): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isDoNotTrackEnabled()) return;
+
+  const measurementId = getGaMeasurementId();
+  if (!measurementId) return;
 
   let stringProps: Record<string, string> | undefined;
   if (properties) {
@@ -71,44 +40,38 @@ export function setAnalyticsUser(
     }
   }
 
-  const measurementId = getFirebaseMeasurementId();
-  if (measurementId && dispatchGtagUser(measurementId, uid, stringProps)) {
-    return;
-  }
-
-  void getFirebaseAnalytics().then((analytics) => {
-    if (!analytics) return;
-    setUserId(analytics, uid);
-    if (stringProps) {
-      setUserProperties(analytics, stringProps);
-    }
-  });
+  dispatchGtagUser(measurementId, uid, stringProps);
 }
 
 /**
- * Logs a custom or recommended event to Firebase Analytics / GA4.
- * Safe to call in SSR or when Firebase is not configured.
+ * Logs a custom or recommended event to Google Analytics 4 (`gtag.js`).
+ * Events fired before the deferred `gtag.js` script finishes loading are
+ * buffered in `window.dataLayer`.
  */
 export function trackEvent(eventName: string, params?: AnalyticsParams): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isDoNotTrackEnabled()) return;
+
+  const measurementId = getGaMeasurementId();
+  if (!measurementId) return;
 
   const sanitized = sanitizeAnalyticsParams(params);
-  const measurementId = getFirebaseMeasurementId();
-  if (measurementId && dispatchGtagEvent(measurementId, eventName, sanitized)) {
-    return;
-  }
-
-  void getFirebaseAnalytics().then((analytics) => {
-    if (!analytics) return;
-    logEvent(analytics, eventName, sanitized);
-  });
+  dispatchGtagEvent(measurementId, eventName, sanitized);
 }
 
-export function trackPageView(pagePath: string, pageTitle?: string): void {
+export function trackPageView(
+  pagePath: string,
+  pageTitle?: string,
+  locale?: string
+): void {
+  const pathnameOnly = pagePath.split("?")[0] ?? pagePath;
   trackEvent("page_view", {
     page_path: pagePath,
-    page_title: pageTitle ?? (typeof document !== "undefined" ? document.title : undefined),
-    page_location: typeof window !== "undefined" ? window.location.href : undefined,
+    page_title:
+      pageTitle ?? (typeof document !== "undefined" ? document.title : undefined),
+    page_location:
+      typeof window !== "undefined" ? window.location.href : undefined,
+    locale,
+    content_group: resolveContentGroup(pathnameOnly),
   });
 }
 
@@ -126,15 +89,17 @@ export function trackNavigation(
   });
 }
 
-export function trackDownload(
-  assetName: string,
-  source: string,
-  url?: string
-): void {
-  trackEvent("apk_download_click", {
-    asset_name: assetName,
+export function trackPwaInstallClick(source: string, url?: string): void {
+  trackEvent("pwa_install_click", {
     source,
     url,
+  });
+}
+
+export function trackPlayWebCtaClick(source: string, label?: string): void {
+  trackEvent("play_web_cta_click", {
+    source,
+    label,
   });
 }
 
@@ -162,6 +127,13 @@ export function trackFilter(
   });
 }
 
+export function trackSearch(searchTerm: string, resultsCount: number): void {
+  trackEvent("search", {
+    search_term: searchTerm,
+    results_count: resultsCount,
+  });
+}
+
 export function trackShare(
   contentType: string,
   itemId: string,
@@ -181,6 +153,18 @@ export function trackAuth(
   const eventName =
     action === "login" || action === "sign_up" ? action : `auth_${action}`;
   trackEvent(eventName, { method: provider });
+}
+
+export function trackGameCardClick(
+  gameSlug: string,
+  source: string,
+  system?: string
+): void {
+  trackEvent("game_card_click", {
+    game_slug: gameSlug,
+    source,
+    system,
+  });
 }
 
 export function trackRomDownload(
@@ -212,6 +196,84 @@ export function trackGameSessionEnd(
     duration_seconds: durationSeconds,
     score,
     is_1cc: is1cc,
+  });
+}
+
+export function trackEmulatorError(
+  gameSlug: string,
+  stage: string,
+  reason: string
+): void {
+  trackEvent("emulator_error", {
+    game_slug: gameSlug,
+    stage,
+    reason,
+  });
+}
+
+export function trackReplayWatchStart(
+  replayId: string,
+  gameSlug?: string
+): void {
+  trackEvent("replay_watch_start", {
+    replay_id: replayId,
+    game_slug: gameSlug,
+  });
+}
+
+export function trackReplayWatchComplete(
+  replayId: string,
+  durationSeconds: number,
+  gameSlug?: string
+): void {
+  trackEvent("replay_watch_complete", {
+    replay_id: replayId,
+    duration_seconds: Math.round(durationSeconds),
+    game_slug: gameSlug,
+  });
+}
+
+export function trackWikiArticleRead(
+  slug: string,
+  locale: string,
+  category?: string
+): void {
+  trackEvent("wiki_article_read", {
+    slug,
+    locale,
+    category,
+  });
+}
+
+export function trackLanguageSwitch(
+  fromLocale: string,
+  toLocale: string,
+  path: string
+): void {
+  trackEvent("language_switch", {
+    from_locale: fromLocale,
+    to_locale: toLocale,
+    path,
+  });
+}
+
+export function trackSupporterWalletConnect(
+  network: string,
+  method = "injected"
+): void {
+  trackEvent("supporter_wallet_connect", {
+    network,
+    method,
+  });
+}
+
+export function trackDonationAddressCopy(
+  network: string,
+  symbol?: string
+): void {
+  trackEvent("donation_address_copy", {
+    network,
+    symbol,
   });
 }
 
@@ -249,4 +311,17 @@ export function trackControlRemap(device: "keyboard" | "gamepad"): void {
 
 export function trackCacheCleanup(freedBytes: number): void {
   trackEvent("rom_cache_cleanup", { freed_bytes: freedBytes });
+}
+
+export function trackWebVital(
+  name: "LCP" | "CLS" | "INP" | "FCP" | "TTFB",
+  value: number,
+  rating: "good" | "needs-improvement" | "poor"
+): void {
+  const roundedValue = name === "CLS" ? Math.round(value * 1000) / 1000 : Math.round(value);
+  trackEvent("web_vital", {
+    metric_name: name,
+    metric_value: roundedValue,
+    metric_rating: rating,
+  });
 }

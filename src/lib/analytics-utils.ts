@@ -36,7 +36,7 @@ export function sanitizeAnalyticsParams(
 }
 
 /**
- * Sanitizes custom trace attribute keys and values for Firebase Performance.
+ * Sanitizes custom performance trace attribute keys and values for GA4.
  */
 export function sanitizeTraceAttributes(
   attrs?: Record<string, string | undefined>
@@ -52,6 +52,48 @@ export function sanitizeTraceAttributes(
   return cleaned;
 }
 
+/**
+ * Resolves a logical GA4 `content_group` from a localized or unlocalized pathname.
+ */
+export function resolveContentGroup(pathname: string): string {
+  const normalized = pathname.replace(/^\/(?:es|en)(?=\/|$)/, "") || "/";
+  if (normalized === "/" || normalized === "") return "home";
+  if (normalized.startsWith("/games/")) return "game_detail";
+  if (normalized.startsWith("/games")) return "catalog";
+  if (normalized.startsWith("/rankings")) return "rankings";
+  if (normalized.startsWith("/rooms") || normalized.startsWith("/room/")) {
+    return "rooms";
+  }
+  if (normalized.startsWith("/profile") || normalized.startsWith("/u/")) {
+    return "profile";
+  }
+  if (normalized.startsWith("/wiki")) return "wiki";
+  if (normalized.startsWith("/replays/")) return "replay";
+  if (normalized.startsWith("/auth/")) return "auth";
+  return "other";
+}
+
+/**
+ * Returns true if the visitor has enabled Do Not Track in their browser.
+ */
+export function isDoNotTrackEnabled(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const win = typeof window !== "undefined" ? (window as unknown as { doNotTrack?: string }) : undefined;
+  return (
+    navigator.doNotTrack === "1" ||
+    win?.doNotTrack === "1" ||
+    (navigator as unknown as { msDoNotTrack?: string }).msDoNotTrack === "1"
+  );
+}
+
+/**
+ * Returns the configured GA4 Measurement ID (e.g. G-XXXXXXXXXX) if present.
+ */
+export function getGaMeasurementId(): string | undefined {
+  const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  return id ? id : undefined;
+}
+
 export type GtagCommand = "js" | "config" | "event" | "set";
 
 export type GtagFunction = (
@@ -63,10 +105,12 @@ export type GtagFunction = (
 interface GtagWindow extends Window {
   dataLayer?: unknown[];
   gtag?: GtagFunction;
+  requestIdleCallback?: (cb: () => void, options?: { timeout?: number }) => number;
 }
 
 const configuredMeasurementIds = new Set<string>();
 let gtagJsInitialized = false;
+let gtagScriptScheduled = false;
 
 /**
  * Resets internal gtag initialization state (intended for unit tests).
@@ -74,19 +118,38 @@ let gtagJsInitialized = false;
 export function resetGtagStateForTests(): void {
   configuredMeasurementIds.clear();
   gtagJsInitialized = false;
+  gtagScriptScheduled = false;
+}
+
+function injectGtagScriptOnce(measurementId: string): void {
+  if (typeof document === "undefined") return;
+  const existingScript = document.querySelector(
+    'script[src*="googletagmanager.com/gtag/js"]'
+  );
+  if (!existingScript && document.head) {
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
+      measurementId
+    )}`;
+    document.head.appendChild(script);
+  }
 }
 
 /**
- * Ensures `window.dataLayer`, `window.gtag`, and the `gtag.js` script tag are
- * initialized once for the given GA4 Measurement ID.
+ * Ensures `window.dataLayer` and `window.gtag` are initialized synchronously
+ * (so early events are queued without loss) and schedules `gtag.js` injection
+ * during idle time to avoid competing with critical rendering / LCP.
  */
 export function ensureGtagInitialized(
-  measurementId: string
+  measurementId: string,
+  options?: { immediateScript?: boolean }
 ): GtagFunction | null {
   if (
     !measurementId ||
     typeof window === "undefined" ||
-    typeof document === "undefined"
+    typeof document === "undefined" ||
+    isDoNotTrackEnabled()
   ) {
     return null;
   }
@@ -102,16 +165,20 @@ export function ensureGtagInitialized(
     };
   }
 
-  const existingScript = document.querySelector(
-    'script[src*="googletagmanager.com/gtag/js"]'
-  );
-  if (!existingScript && document.head) {
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
-      measurementId
-    )}`;
-    document.head.appendChild(script);
+  if (options?.immediateScript) {
+    injectGtagScriptOnce(measurementId);
+    gtagScriptScheduled = true;
+  } else if (!gtagScriptScheduled) {
+    gtagScriptScheduled = true;
+    if (typeof win.requestIdleCallback === "function") {
+      win.requestIdleCallback(() => injectGtagScriptOnce(measurementId), {
+        timeout: 2500,
+      });
+    } else if (typeof setTimeout === "function") {
+      setTimeout(() => injectGtagScriptOnce(measurementId), 1500);
+    } else {
+      injectGtagScriptOnce(measurementId);
+    }
   }
 
   if (!gtagJsInitialized) {
