@@ -3,12 +3,26 @@
  * Avoids dynamic Tailwind class concatenation and fixes `--profile-accent` parsing.
  */
 
+export const DEFAULT_PROFILE_ACCENT = "#FF8A00";
+
 export function extractThemeAccentColor(cssToken?: string | null): string | undefined {
   if (!cssToken) return undefined;
   const trimmed = cssToken.trim();
   const match = trimmed.match(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/);
   if (match) return `#${match[1]}`;
   return undefined;
+}
+
+export function resolveProfileAccent(cssToken?: string | null): string {
+  return extractThemeAccentColor(cssToken) ?? DEFAULT_PROFILE_ACCENT;
+}
+
+export function buildProfileAccentBorderStyle(): { borderColor: string } {
+  return { borderColor: `color-mix(in srgb, var(--profile-accent, ${DEFAULT_PROFILE_ACCENT}) 55%, transparent)` };
+}
+
+export function buildProfileAccentTintStyle(): { backgroundColor: string } {
+  return { backgroundColor: `color-mix(in srgb, var(--profile-accent, ${DEFAULT_PROFILE_ACCENT}) 14%, transparent)` };
 }
 
 export function resolveAvatarFrameClasses(

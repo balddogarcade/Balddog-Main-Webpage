@@ -1,9 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  DEFAULT_PROFILE_ACCENT,
+  buildProfileAccentBorderStyle,
+  buildProfileAccentTintStyle,
   extractThemeAccentColor,
   resolveAvatarFrameClasses,
   resolveBannerVisual,
+  resolveProfileAccent,
 } from "./cosmetics-styles.ts";
 
 describe("cosmetics-styles helpers", () => {
@@ -12,6 +16,13 @@ describe("cosmetics-styles helpers", () => {
     assert.equal(extractThemeAccentColor("#06B6D4"), "#06B6D4");
     assert.equal(extractThemeAccentColor(null), undefined);
     assert.equal(extractThemeAccentColor("invalid"), undefined);
+  });
+
+  it("resolves safe profile accent fallback and CSS var styles", () => {
+    assert.equal(resolveProfileAccent("--profile-accent:#06B6D4"), "#06B6D4");
+    assert.equal(resolveProfileAccent(null), DEFAULT_PROFILE_ACCENT);
+    assert.ok(buildProfileAccentBorderStyle().borderColor.includes("var(--profile-accent"));
+    assert.ok(buildProfileAccentTintStyle().backgroundColor.includes("var(--profile-accent"));
   });
 
   it("maps known avatar frames to arcade ring classes", () => {
