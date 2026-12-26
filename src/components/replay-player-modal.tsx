@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   trackEvent,
   trackReplayWatchComplete,
@@ -22,7 +23,10 @@ import {
   HardDriveDownload,
   Cpu,
   FileCode2,
+  MessageSquare,
 } from "lucide-react";
+import { ReplayReactionsBar } from "@/components/replays/replay-reactions-bar";
+import { localizePath } from "@/i18n/routing";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { fetchAndParseBsvGz, type ParsedBsvReplay } from "@/lib/bsv-parser";
 import {
@@ -673,10 +677,23 @@ export function ReplayPlayerModal({
   replay: LatestReplayItem;
   onClose: () => void;
 }) {
+  const { locale } = useTranslation();
+  const isEn = locale === "en";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-pure-black/85 backdrop-blur-md p-4">
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-4xl bg-carbon border border-charcoal">
         <ReplayPlayer replay={replay} onClose={onClose} />
+        <div className="px-4 py-2.5 border-t border-charcoal bg-obsidian/90 flex items-center justify-between gap-3 flex-wrap">
+          <ReplayReactionsBar replayId={replay.id} compact />
+          <Link
+            href={localizePath(`/replays/${encodeURIComponent(replay.id)}`, locale)}
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 px-3 py-1 bg-carbon border border-arcade-cyan/50 hover:border-arcade-cyan text-[11px] font-mono font-bold uppercase text-arcade-cyan hover:text-pure-white transition-colors rounded-none"
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            {isEn ? "Comment / View Replay Page" : "Comentar / Ver página del replay"}
+          </Link>
+        </div>
       </div>
     </div>
   );
