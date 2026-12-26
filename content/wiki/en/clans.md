@@ -30,7 +30,9 @@ Your Mecha evolves automatically using **accumulated power** earned by members *
 
 - Up to **50 members** per clan and 1 clan per player.
 - **Unique `[TAG]`** of `2–4` uppercase alphanumeric characters (shown across leaderboards, replays, pulse, and profiles).
-- **Configurable join policy:** *Open* (anyone can join) or *Approval required* (reviewed by leader/officers), displayed as a badge in the clan header.
+- **Configurable join policy:** *Open* (anyone can join) or *Approval required* (reviewed by leader/officers), displayed as a badge in the clan header. Applicants receive an **in-app notification** when approved or rejected.
+- **Strict 50-member cap:** Enforced atomically at the database level.
+- **Custom Voxel-Bot editor:** Under *Clan Settings*, type any custom seed or roll a random one with a **live preview** before saving.
 - **Roles & contribution:** Leader, Officers (promoted/demoted from the clan page), and Members, sorted by individual **contributed power (`+PWR`)**.
 - Founding a clan burns **`100 AP`**; renaming clan or `[TAG]` burns **`75 AP`**.
 - Playing or logging weekly activity keeps the **leader's activity timestamp** fresh; if inactive for **30 days**, leadership auto-transfers to the oldest active officer/member.
