@@ -27,6 +27,7 @@ import { MyMissionsTab } from "@/components/profile/my-missions-tab";
 import { MyCosmeticsTab } from "@/components/profile/my-cosmetics-tab";
 import { FriendsOnlinePanel } from "@/components/social/friends-online-panel";
 import { StreakBadge } from "@/components/ui/streak-badge";
+import { MyMedalsStrip, type MyMedalSummaryItem } from "@/components/profile/my-medals-strip";
 import { isStreakSafeThisWeek } from "@/lib/streaks";
 
 const SupporterTab = dynamic(
@@ -148,6 +149,7 @@ export function MyProfileView() {
     freeze_tokens: number;
     last_active_iso_week: string | null;
   } | null>(null);
+  const [headerMedals, setHeaderMedals] = React.useState<MyMedalSummaryItem[]>([]);
 
   React.useEffect(() => {
     if (!user?.id) return;
@@ -174,6 +176,42 @@ export function MyProfileView() {
       active = false;
     };
   }, [user?.id]);
+
+  const profileUsername = profile?.username;
+  React.useEffect(() => {
+    if (!profileUsername) return;
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .rpc("get_public_profile_extras", { p_username: profileUsername })
+      .then(
+        ({ data }) => {
+          if (!active || !data || typeof data !== "object") return;
+          const extras = data as {
+            clan?: { tag?: string } | null;
+            gotw_medals?: Array<{ medal_id: string }>;
+            bounties_won?: number;
+          };
+          const list: MyMedalSummaryItem[] = [];
+          if (extras.clan?.tag) {
+            list.push({ id: "clan", label: `[${extras.clan.tag}]`, tone: "cyan" });
+          }
+          const gold = (extras.gotw_medals ?? []).filter((m) => m.medal_id === "gotw_gold").length;
+          if (gold > 0) list.push({ id: "gotw_gold", label: `GOTW Oro ×${gold}`, tone: "amber" });
+          const silver = (extras.gotw_medals ?? []).filter((m) => m.medal_id === "gotw_silver").length;
+          if (silver > 0) list.push({ id: "gotw_silver", label: `GOTW Plata ×${silver}` });
+          const bronze = (extras.gotw_medals ?? []).filter((m) => m.medal_id === "gotw_bronze").length;
+          if (bronze > 0) list.push({ id: "gotw_bronze", label: `GOTW Bronce ×${bronze}`, tone: "emerald" });
+          const bounties = Number(extras.bounties_won ?? 0);
+          if (bounties > 0) list.push({ id: "bounty_hunter", label: `Bounties ×${bounties}`, tone: "magenta" });
+          setHeaderMedals(list);
+        },
+        () => undefined
+      );
+    return () => {
+      active = false;
+    };
+  }, [profileUsername]);
   const [claimableMissionsCount, setClaimableMissionsCount] = React.useState(0);
 
   const [cacheUsage, setCacheUsage] = React.useState<{
@@ -454,14 +492,17 @@ export function MyProfileView() {
 
   return (
     <div className="space-y-6">
-      {headerStreak && headerStreak.current_weeks > 0 && (
-        <div className="flex items-center justify-end">
-          <StreakBadge
-            currentWeeks={headerStreak.current_weeks}
-            freezeTokens={headerStreak.freeze_tokens}
-            isSafeThisWeek={isStreakSafeThisWeek(headerStreak.last_active_iso_week)}
-            locale={locale}
-          />
+      {(profileUsername || (headerStreak && headerStreak.current_weeks > 0)) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-carbon border border-charcoal px-4 py-2.5">
+          <MyMedalsStrip username={profileUsername} medals={headerMedals} locale={locale} />
+          {headerStreak && headerStreak.current_weeks > 0 && (
+            <StreakBadge
+              currentWeeks={headerStreak.current_weeks}
+              freezeTokens={headerStreak.freeze_tokens}
+              isSafeThisWeek={isStreakSafeThisWeek(headerStreak.last_active_iso_week)}
+              locale={locale}
+            />
+          )}
         </div>
       )}
       {/* Tabs */}
