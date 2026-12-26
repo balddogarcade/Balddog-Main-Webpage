@@ -1,0 +1,23 @@
+name: GOTW Weekly Rollover
+
+on:
+  schedule:
+    # Every Monday at 00:00 UTC
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+jobs:
+  rollover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify #game-of-the-week webhook (English only)
+        env:
+          DISCORD_GOTW_WEBHOOK_URL: ${{ secrets.DISCORD_GOTW_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_GOTW_WEBHOOK_URL" ]; then
+            echo "DISCORD_GOTW_WEBHOOK_URL not configured; skipping notification."
+            exit 0
+          fi
+          curl -fsSL -X POST "$DISCORD_GOTW_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{"username":"bald.dog ARCADE","allowed_mentions":{"parse":[]},"embeds":[{"title":"🏅 Weekly GOTW Rollover Complete","description":"A new Game of the Week cycle is live! Check the standings and cast your vote for next week at https://bald.dog/en/rankings/?tab=gotw","color":16747008,"footer":{"text":"bald.dog ARCADE · Automated Monday 00:00 UTC"}}]}'
