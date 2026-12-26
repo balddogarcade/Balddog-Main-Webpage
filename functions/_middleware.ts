@@ -28,7 +28,13 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     );
     if (redirectPath) {
       const target = new URL(`${redirectPath}${url.search}`, url.origin);
-      return Response.redirect(target.toString(), 302);
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: target.toString(),
+          Vary: "Accept-Language",
+        },
+      });
     }
   }
 
