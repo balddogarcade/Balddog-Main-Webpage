@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CalendarDays,
+  Layers,
   LayoutGrid,
   List,
   Lock,
@@ -364,6 +365,33 @@ export function PublicProfileView({
             )}
 
             <ProfileBadgesPanel badges={badges} />
+
+            {!profile.is_private && (extras?.collections?.length ?? 0) > 0 && (
+              <section className="border border-charcoal bg-carbon rounded-none">
+                <ProfileSectionHeader
+                  title={locale === "en" ? "Public Collections" : "Colecciones Públicas"}
+                  icon={<Layers className="h-3.5 w-3.5" aria-hidden="true" />}
+                />
+                <div className="divide-y divide-charcoal">
+                  {extras!.collections!.map((col) => (
+                    <Link
+                      key={col.id}
+                      href={localizePath(`/collections?collection=${encodeURIComponent(col.slug)}`, locale)}
+                      className="block px-4 py-3 hover:bg-obsidian transition-colors"
+                    >
+                      <div className="font-display text-xs font-bold text-pure-white hover:text-arcade-amber">
+                        {col.title}
+                      </div>
+                      {col.description && (
+                        <p className="text-[11px] text-muted-gray mt-0.5 line-clamp-2">
+                          {col.description}
+                        </p>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <ProfileSocialNetworkPanel
               targetUsername={profile.username}
