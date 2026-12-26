@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Crown, Mail, Package } from "lucide-react";
+import { ArrowUpRight, Package } from "lucide-react";
 import {
   AlternativeToIcon,
   DiscordIcon,
@@ -132,6 +132,46 @@ export function Footer() {
             <p className="text-xs sm:text-sm text-muted-gray leading-relaxed max-w-sm">
               {t.footer.brandDescription}
             </p>
+
+            <ul className="space-y-2.5 pt-2 text-sm sm:text-base font-medium">
+              <li>
+                <TrackedLink
+                  source="footer"
+                  href={localizePath("/wiki/rol-supporter", locale)}
+                  label={locale === "en" ? "Donate" : "Donar"}
+                  className="inline-flex items-center gap-2.5 text-arcade-amber hover:text-amber-300 transition-colors"
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">
+                    👑
+                  </span>
+                  <span>{locale === "en" ? "Donate" : "Donar"}</span>
+                </TrackedLink>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setIsContactModalOpen(true)}
+                  className="inline-flex items-center gap-2.5 text-arcade-cyan hover:text-pure-white transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">
+                    💌
+                  </span>
+                  <span>{t.footer.contact}</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={handleReportBugClick}
+                  className="inline-flex items-center gap-2.5 text-arcade-magenta hover:text-pure-white transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">
+                    🐞
+                  </span>
+                  <span>{t.footer.reportBug}</span>
+                </button>
+              </li>
+            </ul>
           </div>
 
           {/* Column: Navegación */}
@@ -165,17 +205,6 @@ export function Footer() {
                   {t.footer.navPhilosophy}
                 </TrackedLink>
               </li>
-              <li>
-                <TrackedLink
-                  source="footer"
-                  href={localizePath("/wiki/rol-supporter", locale)}
-                  label={locale === "en" ? "Donate" : "Donar"}
-                  className="inline-flex items-center gap-1.5 text-arcade-amber hover:text-amber-300 transition-colors"
-                >
-                  <Crown className="h-3.5 w-3.5" />
-                  <span>{locale === "en" ? "Donate" : "Donar"}</span>
-                </TrackedLink>
-              </li>
             </ul>
           </div>
 
@@ -199,28 +228,6 @@ export function Footer() {
                 <TrackedLink source="footer" href={gplHref} className="hover:text-pure-white transition-colors">
                   {t.footer.gplLicense}
                 </TrackedLink>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setIsContactModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-arcade-cyan hover:text-pure-white transition-colors cursor-pointer"
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  <span>{t.footer.contact}</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={handleReportBugClick}
-                  className="inline-flex items-center gap-1.5 text-arcade-magenta hover:text-pure-white transition-colors cursor-pointer"
-                >
-                  <span aria-hidden="true" className="text-sm leading-none">
-                    🐞
-                  </span>
-                  <span>{t.footer.reportBug}</span>
-                </button>
               </li>
             </ul>
           </div>
