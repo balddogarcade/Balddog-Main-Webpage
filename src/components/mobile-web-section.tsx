@@ -80,6 +80,7 @@ export function MobileWebSection() {
           alt=""
           fill
           unoptimized
+          loading="lazy"
           sizes="100vw"
           className="object-cover object-left lg:object-center"
         />

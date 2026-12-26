@@ -55,8 +55,18 @@ export function Footer() {
       {/* Background image + dark overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 z-0 bg-[url('/images/bg_footer.webp')] bg-cover bg-center bg-no-repeat"
-      />
+        className="pointer-events-none select-none absolute inset-0 z-0"
+      >
+        <Image
+          src="/images/bg_footer.webp"
+          alt=""
+          fill
+          unoptimized
+          loading="lazy"
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 z-0 bg-obsidian/80"
