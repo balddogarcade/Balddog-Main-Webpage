@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Dices, ExternalLink, Play, RefreshCw, X } from "lucide-react";
+import { GameImage } from "@/components/games/game-image";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 export interface ArcadeRouletteModalProps {
   games: RouletteCandidate[];
+  playedSlugs?: string[];
   locale?: Locale;
   onPlayGame?: (game: RouletteCandidate) => void;
   onClose: () => void;
@@ -24,13 +26,17 @@ export interface ArcadeRouletteModalProps {
 
 export function ArcadeRouletteModal({
   games,
+  playedSlugs = [],
   locale = "es",
   onPlayGame,
   onClose,
 }: ArcadeRouletteModalProps) {
+  const isEn = locale === "en";
   const t = getExpansionDictionary(locale).roulette;
   const [only1cc, setOnly1cc] = React.useState(false);
+  const [onlyUnplayed, setOnlyUnplayed] = React.useState(false);
   const [system, setSystem] = React.useState("all");
+  const [genre, setGenre] = React.useState("all");
   const [spinning, setSpinning] = React.useState(false);
   const [picked, setPicked] = React.useState<RouletteCandidate | null>(() =>
     pickRandomRouletteGame(games)
@@ -42,11 +48,28 @@ export function ArcadeRouletteModal({
     return ["all", ...Array.from(set).sort()];
   }, [games]);
 
+  const genres = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const g of games) {
+      if (g.genre) set.add(g.genre);
+    }
+    return ["all", ...Array.from(set).sort()];
+  }, [games]);
+
   const handleSpin = () => {
-    const pool = filterRouletteCandidates(games, { only1cc, system });
-    if (pool.length === 0) return;
+    const pool = filterRouletteCandidates(games, {
+      only1cc,
+      system,
+      genre,
+      excludeSlugs: onlyUnplayed ? playedSlugs : undefined,
+    });
     setSpinning(true);
     window.setTimeout(() => {
+      if (pool.length === 0) {
+        setPicked(null);
+        setSpinning(false);
+        return;
+      }
       const next = pickRandomRouletteGame(pool, picked?.slug ?? null);
       setPicked(next);
       setSpinning(false);
@@ -108,21 +131,49 @@ export function ArcadeRouletteModal({
             >
               {t.filter1ccOnly}
             </button>
+            <button
+              type="button"
+              onClick={() => setOnlyUnplayed((v) => !v)}
+              className={cn(
+                "px-2.5 py-1 border font-mono text-[11px] uppercase rounded-none cursor-pointer",
+                onlyUnplayed
+                  ? "border-arcade-cyan bg-arcade-cyan/15 text-arcade-cyan"
+                  : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
+              )}
+            >
+              {t.filterUnplayed}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
             <select
+              aria-label={isEn ? "System" : "Sistema"}
               value={system}
               onChange={(e) => setSystem(e.target.value)}
-              className="ml-auto bg-obsidian border border-charcoal px-2.5 py-1 font-mono text-[11px] text-pure-white rounded-none focus:outline-none"
+              className="w-full bg-obsidian border border-charcoal px-2.5 py-1.5 font-mono text-[11px] text-pure-white rounded-none focus:outline-none"
             >
               {systems.map((s) => (
                 <option key={s} value={s}>
-                  {s === "all" ? t.filterAll : s}
+                  {s === "all" ? (isEn ? "All systems" : "Todos los sistemas") : s}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={isEn ? "Genre" : "Género"}
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+              className="w-full bg-obsidian border border-charcoal px-2.5 py-1.5 font-mono text-[11px] text-pure-white rounded-none focus:outline-none"
+            >
+              {genres.map((g) => (
+                <option key={g} value={g}>
+                  {g === "all" ? (isEn ? "All genres" : "Todos los géneros") : g}
                 </option>
               ))}
             </select>
           </div>
 
           {/* Result card */}
-          <div className="bg-obsidian border border-charcoal p-4 text-center space-y-2 min-h-[120px] flex flex-col items-center justify-center">
+          <div className="bg-obsidian border border-charcoal p-4 text-center space-y-2.5 min-h-[156px] flex flex-col items-center justify-center">
             {spinning ? (
               <div className="flex items-center gap-2 font-mono text-xs text-arcade-amber">
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -130,11 +181,22 @@ export function ArcadeRouletteModal({
               </div>
             ) : picked ? (
               <>
+                {picked.cover_url && (
+                  <GameImage
+                    src={picked.cover_url}
+                    alt={picked.title}
+                    preferThumb
+                    loading="lazy"
+                    containerClassName="relative h-20 w-20 bg-pure-black border border-charcoal overflow-hidden"
+                    className="h-full w-full object-cover"
+                    fallbackText=""
+                  />
+                )}
                 <span className="font-mono text-[10px] uppercase tracking-wider text-arcade-cyan">
                   {picked.system}
                   {picked.has_leaderboard ? " · 1CC" : ""}
                 </span>
-                <div className="font-display text-xl font-bold text-pure-white">
+                <div className="font-display text-xl font-bold text-pure-white leading-tight">
                   {picked.title}
                 </div>
                 {picked.genre && (
@@ -144,7 +206,11 @@ export function ArcadeRouletteModal({
                 )}
               </>
             ) : (
-              <span className="text-xs text-muted-gray">—</span>
+              <span className="text-xs font-mono text-muted-gray">
+                {isEn
+                  ? "No games match these filters. Try relaxing them."
+                  : "Ningún juego coincide con estos filtros. Prueba relajándolos."}
+              </span>
             )}
           </div>
 
