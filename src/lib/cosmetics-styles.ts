@@ -36,6 +36,10 @@ export function resolveAvatarFrameClasses(
       return "ring-2 ring-arcade-amber shadow-[0_0_28px_rgba(255,138,0,0.5)]";
     case "frame-cyber-magenta":
       return "ring-2 ring-arcade-magenta shadow-[0_0_24px_rgba(255,42,133,0.45)]";
+    case "frame-neogeo-mvs":
+      return "ring-2 ring-red-500 shadow-[0_0_24px_rgba(239,68,68,0.45)]";
+    case "frame-candy-cab":
+      return "ring-2 ring-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.45)]";
     default:
       if (cssToken?.includes("cyan")) return "ring-2 ring-arcade-cyan";
       if (cssToken?.includes("amber")) return "ring-2 ring-arcade-amber";

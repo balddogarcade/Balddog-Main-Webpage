@@ -28,6 +28,8 @@ describe("cosmetics-styles helpers", () => {
   it("maps known avatar frames to arcade ring classes", () => {
     assert.ok(resolveAvatarFrameClasses("frame-arcade-gold").includes("ring-arcade-amber"));
     assert.ok(resolveAvatarFrameClasses("frame-crt-phosphor").includes("ring-arcade-cyan"));
+    assert.ok(resolveAvatarFrameClasses("frame-neogeo-mvs").includes("ring-red-500"));
+    assert.ok(resolveAvatarFrameClasses("frame-candy-cab").includes("ring-emerald-400"));
     assert.ok(resolveAvatarFrameClasses("unknown").includes("ring-pure-white"));
   });
 
