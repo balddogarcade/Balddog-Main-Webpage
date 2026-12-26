@@ -69,3 +69,24 @@ export function buildLeaderboardReplayItem(
     parent: row.parent ?? null,
   };
 }
+
+export function parseTimestampToFrame(text: string, fps: number = 60): number | null {
+  const m = text.match(/\b(\d{1,2}):([0-5]\d)\b/);
+  if (!m) return null;
+  const seconds = Number(m[1]) * 60 + Number(m[2]);
+  return Math.max(0, Math.floor(seconds * fps));
+}
+
+export function formatFrameToTimestamp(frame: number, fps: number = 60): string {
+  const safeFps = fps > 0 ? fps : 60;
+  const totalSec = Math.max(0, Math.floor(frame / safeFps));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export function clampSeekFrame(targetFrame: number, totalFrames: number): number {
+  if (!Number.isFinite(targetFrame) || targetFrame <= 0) return 0;
+  if (!Number.isFinite(totalFrames) || totalFrames <= 0) return 0;
+  return Math.min(Math.floor(targetFrame), Math.floor(totalFrames));
+}

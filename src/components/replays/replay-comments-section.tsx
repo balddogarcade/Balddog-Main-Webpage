@@ -8,6 +8,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { dispatchCommunityEvent } from "@/lib/community-events";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
+import { parseTimestampToFrame } from "@/lib/replay-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface CommentRow {
@@ -16,12 +17,6 @@ interface CommentRow {
   timestamp_frame: number | null;
   created_at: string;
   profiles?: { username?: string; avatar_seed?: string | null } | null;
-}
-
-function extractTimestampFrame(text: string): number | null {
-  const m = text.match(/\b(\d{1,2}):([0-5]\d)\b/);
-  if (!m) return null;
-  return (Number(m[1]) * 60 + Number(m[2])) * 60;
 }
 
 export function ReplayCommentsSection({
@@ -69,7 +64,7 @@ export function ReplayCommentsSection({
       replay_id: replayId,
       user_id: user.id,
       body: trimmed.slice(0, 300),
-      timestamp_frame: extractTimestampFrame(trimmed),
+      timestamp_frame: parseTimestampToFrame(trimmed),
     });
     setBody("");
     await load();
