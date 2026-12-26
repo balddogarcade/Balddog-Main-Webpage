@@ -1,0 +1,34 @@
+---
+id: "clans"
+slug: "clans"
+category: "user-guides"
+order: 13
+title: "Mecha Clans (Voxel-Bot)"
+summary: "How to found a 50-member guild, customize your Voxel-Bot mascot, and evolve your chassis from MK-I to MK-V."
+readTime: "4 min"
+updatedAt: "2026-12-26"
+icon: "robot-golem"
+---
+
+## Your Mascot Robot (`voxel-bot`)
+
+Every clan on **bald.dog ARCADE** is represented by its own **Voxel-Bot Mecha**. Leaders and officers can customize its seed and name anytime for **free**.
+
+## Chassis Evolution
+
+Your Mecha evolves automatically using **accumulated power** earned by members *while belonging to the clan*:
+
+| Tier | Name | Accumulated Power |
+| --- | --- | --- |
+| `MK-I` | Prototype | `0` |
+| `MK-II` | Street | `5,000` |
+| `MK-III` | Overclock | `20,000` |
+| `MK-IV` | Titan | `50,000` |
+| `MK-V` | Supreme Mecha | `150,000+` |
+
+## Key Rules
+
+- Up to **50 members** per clan and 1 clan per player.
+- **Unique `[TAG]`** of `2–4` uppercase alphanumeric characters.
+- Founding a clan burns **`100 AP`**; renaming clan or `[TAG]` burns **`75 AP`**.
+- If a leader is inactive for **30 days**, leadership auto-transfers to the oldest active officer/member.
