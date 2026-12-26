@@ -3,6 +3,10 @@
 import * as React from "react";
 import { Check, CheckCircle2, Copy, Loader2, Mail, X } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-context";
+import {
+  isTurnstileEnabled,
+  TurnstileWidget,
+} from "@/components/auth/turnstile-widget";
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
   CONTACT_EMAIL,
@@ -20,9 +24,10 @@ interface ContactModalProps {
 
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const { locale, t } = useTranslation();
-  const { user, profile } = useAuth();
+  const { user, profile, session } = useAuth();
   const copy = t.contact;
 
+  const openedAtRef = React.useRef<number>(Date.now());
   const [topic, setTopic] = React.useState<ContactTopic>("general");
   const [name, setName] = React.useState(
     () => profile?.username || user?.email?.split("@")[0] || ""
@@ -31,10 +36,18 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const [subject, setSubject] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [honeypot, setHoneypot] = React.useState("");
+  const [captchaToken, setCaptchaToken] = React.useState("");
+  const [captchaReset, setCaptchaReset] = React.useState(0);
   const [copiedEmail, setCopiedEmail] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [sent, setSent] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      openedAtRef.current = Date.now();
+    }
+  }, [isOpen]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -48,6 +61,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   }, [isOpen, isSubmitting, onClose]);
 
   if (!isOpen) return null;
+
+  const resetCaptcha = () => {
+    setCaptchaToken("");
+    setCaptchaReset((n) => n + 1);
+  };
 
   const handleClose = () => {
     if (isSubmitting) return;
@@ -83,9 +101,76 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
       return;
     }
 
+    if (isTurnstileEnabled && !captchaToken) {
+      setError(copy.errCaptcha);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      setSent(true);
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          topic,
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim() || undefined,
+          message: message.trim(),
+          pageUrl:
+            typeof window !== "undefined" ? window.location.href : undefined,
+          locale,
+          viewport:
+            typeof window !== "undefined"
+              ? `${window.innerWidth}x${window.innerHeight}`
+              : undefined,
+          captchaToken,
+          honeypot,
+          elapsedMs: Date.now() - openedAtRef.current,
+        }),
+      });
+
+      if (response.ok) {
+        setSent(true);
+        setSubject("");
+        setMessage("");
+        setHoneypot("");
+        resetCaptcha();
+        return;
+      }
+
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      const errCode = data?.error;
+
+      if (response.status === 429) {
+        setError(copy.errRateLimit);
+      } else if (
+        errCode === "missing_captcha_token" ||
+        errCode === "captcha_failed"
+      ) {
+        setError(copy.errCaptcha);
+      } else if (errCode === "invalid_email") {
+        setError(copy.errInvalidEmail);
+      } else if (errCode === "name_too_short") {
+        setError(copy.errNameShort);
+      } else if (errCode === "message_too_short") {
+        setError(copy.errMessageShort);
+      } else {
+        setError(copy.errGeneric);
+      }
+      resetCaptcha();
+    } catch {
+      setError(copy.errGeneric);
+      resetCaptcha();
     } finally {
       setIsSubmitting(false);
     }
@@ -317,6 +402,25 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               />
             </div>
 
+            {isTurnstileEnabled && (
+              <div className="space-y-1">
+                <TurnstileWidget
+                  onSuccess={(token) => {
+                    setCaptchaToken(token);
+                    setError(null);
+                  }}
+                  onExpire={() => setCaptchaToken("")}
+                  onError={() => setCaptchaToken("")}
+                  resetSignal={captchaReset}
+                />
+                {!captchaToken && (
+                  <p className="text-center text-[10px] text-muted-gray">
+                    {copy.captchaHint}
+                  </p>
+                )}
+              </div>
+            )}
+
             {error && (
               <div
                 role="alert"
@@ -337,7 +441,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || (isTurnstileEnabled && !captchaToken)}
                 className="inline-flex items-center gap-2 bg-arcade-cyan hover:bg-arcade-cyan/90 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-pure-black transition-colors rounded-none"
               >
                 {isSubmitting && (
