@@ -11,6 +11,10 @@ import { useTranslation } from "@/components/i18n/locale-context";
 import { useArcadePresence } from "@/hooks/use-arcade-presence";
 import { localizePath } from "@/i18n/routing";
 import { getActiveGotwWeek, type ActiveGotwSummary } from "@/lib/gotw";
+import {
+  parseArcadePulsePayload,
+  type ArcadePulsePayload,
+} from "@/lib/pulse-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   getPublicArcadeStats,
@@ -31,13 +35,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
   const [activeGotw, setActiveGotw] = React.useState<ActiveGotwSummary | null>(null);
   const [pulseScope, setPulseScope] = React.useState<"global" | "following" | "clan">("global");
   const [scopeUserIds, setScopeUserIds] = React.useState<Set<string> | null>(null);
-  const [pulseData, setPulseData] = React.useState<{
-    hotBounties: Array<{ id: string; title: string; potAp: number; href: string }>;
-    recentMedals: Array<{ id: string; label: string; username: string }>;
-    newPlayers: Array<{ username: string; tag?: string }>;
-    newGames: Array<{ slug: string; title: string; system: string }>;
-    recent1cc: Array<{ id: string; title: string; username: string; score: string; href: string }>;
-  } | null>(null);
+  const [pulseData, setPulseData] = React.useState<ArcadePulsePayload | null>(null);
 
   React.useEffect(() => {
     let active = true;
@@ -72,7 +70,6 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
 
   React.useEffect(() => {
     let active = true;
-    const numLocale = locale === "en" ? "en-US" : "es-ES";
     const supabase = getSupabaseBrowserClient();
     const userId = user?.id;
     if (pulseScope === "following" && userId) {
@@ -111,42 +108,16 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
       .rpc("get_arcade_pulse", { p_scope: pulseScope })
       .then(
         ({ data }) => {
-          if (!active || !data || typeof data !== "object") return;
-          const pulse = data as {
-            recent_1cc?: Array<{ id?: string; title?: string; slug?: string; username?: string; score?: number }>;
-            hot_bounties?: Array<{ id?: string; title?: string; slug?: string; pot_ap?: number }>;
-            recent_medals?: Array<{ id?: string; label?: string; username?: string }>;
-            new_games?: Array<{ slug?: string; title?: string; system?: string }>;
-            new_players?: Array<{ username?: string; tag?: string }>;
-          };
-          setPulseData({
-            recent1cc: (pulse.recent_1cc ?? []).map((r, i) => ({
-              id: String(r.id ?? i),
-              title: String(r.title ?? "Arcade"),
-              username: String(r.username ?? "player"),
-              score: Number(r.score ?? 0).toLocaleString(numLocale),
-              href: r.slug ? localizePath(`/games/${r.slug}`, locale) : localizePath("/rankings", locale),
-            })),
-            hotBounties: (pulse.hot_bounties ?? []).map((b, i) => ({
-              id: String(b.id ?? i),
-              title: String(b.title ?? "Arcade"),
-              potAp: Number(b.pot_ap ?? 0),
-              href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/bounties", locale),
-            })),
-            recentMedals: (pulse.recent_medals ?? []).map((m, i) => ({
-              id: String(m.id ?? i),
-              label: String(m.label ?? "Medal"),
-              username: String(m.username ?? "player"),
-            })),
-            newGames: (pulse.new_games ?? []).map((g) => ({
-              slug: String(g.slug ?? ""),
-              title: String(g.title ?? "Arcade"),
-              system: String(g.system ?? "ARCADE"),
-            })),
-            newPlayers: (pulse.new_players ?? [])
-              .filter((p) => Boolean(p.username))
-              .map((p) => ({ username: String(p.username), tag: p.tag ?? undefined })),
-          });
+          if (!active) return;
+          setPulseData(
+            parseArcadePulsePayload(
+              data,
+              locale,
+              (slug) => localizePath(`/games/${slug}`, locale),
+              localizePath("/bounties", locale),
+              localizePath("/rankings", locale)
+            )
+          );
         },
         () => {
           // Non-fatal fallback to stats
@@ -171,6 +142,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
         username: r.username,
         score: r.score.toLocaleString(numLocale),
         href: localizePath(`/replays/${encodeURIComponent(r.id)}`, locale),
+        coverUrl: r.cover_url ?? null,
       })),
     [stats?.latest_replays, locale, numLocale]
   );
@@ -181,8 +153,21 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
         slug: g.slug,
         title: g.title,
         system: g.system,
+        coverUrl: g.cover_url ?? null,
       })),
     [stats?.top_played]
+  );
+
+  const fallbackDownloads = React.useMemo(
+    () =>
+      (stats?.top_downloaded ?? []).slice(0, 4).map((g) => ({
+        slug: g.slug,
+        title: g.title,
+        system: g.system,
+        downloadCount: g.download_count,
+        coverUrl: g.cover_url ?? null,
+      })),
+    [stats?.top_downloaded]
   );
 
   const handleScopeChange = (next: "global" | "following" | "clan") => {
@@ -221,6 +206,8 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
           recent1cc={pulseData?.recent1cc?.length ? pulseData.recent1cc : fallbackRecent1cc}
           hotBounties={pulseData?.hotBounties ?? []}
           recentMedals={pulseData?.recentMedals ?? []}
+          recentPlays={pulseData?.recentPlays ?? []}
+          recentDownloads={pulseData?.recentDownloads?.length ? pulseData.recentDownloads : fallbackDownloads}
           newGames={pulseData?.newGames?.length ? pulseData.newGames : fallbackNewGames}
           newPlayers={pulseData?.newPlayers ?? []}
         />

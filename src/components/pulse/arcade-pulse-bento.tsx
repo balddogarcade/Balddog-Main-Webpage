@@ -2,11 +2,22 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Activity, Award, Coins, Gamepad2, Radio, Shield, Users } from "lucide-react";
+import { Activity, Award, Clock, Coins, Download, Gamepad2, Radio, Shield, Users } from "lucide-react";
+import { GameImage } from "@/components/games/game-image";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import type { LivePresencePayload } from "@/lib/presence";
+import type {
+  PulseDownloadItem,
+  PulseHotBountyItem,
+  PulseMedalItem,
+  PulseNewGameItem,
+  PulseNewPlayerItem,
+  PulseRecent1ccItem,
+  PulseRecentPlayItem,
+} from "@/lib/pulse-utils";
 import { cn } from "@/lib/utils";
 
 export interface ArcadePulseBentoProps {
@@ -14,13 +25,56 @@ export interface ArcadePulseBentoProps {
   showHeaderLink?: boolean;
   liveCount?: number;
   livePlayers?: LivePresencePayload[];
-  recent1cc?: Array<{ id: string; title: string; username: string; score: string; href: string }>;
-  hotBounties?: Array<{ id: string; title: string; potAp: number; href: string }>;
-  recentMedals?: Array<{ id: string; label: string; username: string }>;
-  newGames?: Array<{ slug: string; title: string; system: string }>;
-  newPlayers?: Array<{ username: string; tag?: string }>;
+  recent1cc?: PulseRecent1ccItem[];
+  hotBounties?: PulseHotBountyItem[];
+  recentMedals?: PulseMedalItem[];
+  recentPlays?: PulseRecentPlayItem[];
+  recentDownloads?: PulseDownloadItem[];
+  newGames?: PulseNewGameItem[];
+  newPlayers?: PulseNewPlayerItem[];
   scope?: "global" | "following" | "clan";
   onScopeChange?: (scope: "global" | "following" | "clan") => void;
+}
+
+function PulseThumb({
+  urlIcon,
+  coverUrl,
+  alt,
+}: {
+  urlIcon?: string | null;
+  coverUrl?: string | null;
+  alt: string;
+}) {
+  if (urlIcon) {
+    return (
+      <GameImage
+        src={urlIcon}
+        alt={alt}
+        loading="lazy"
+        containerClassName="relative h-6 w-6 shrink-0 bg-pure-black border border-charcoal flex items-center justify-center overflow-hidden"
+        className="h-5 w-5 object-contain [image-rendering:pixelated]"
+        fallbackText=""
+      />
+    );
+  }
+  if (coverUrl) {
+    return (
+      <GameImage
+        src={coverUrl}
+        alt={alt}
+        preferThumb
+        loading="lazy"
+        containerClassName="relative h-6 w-6 shrink-0 bg-pure-black border border-charcoal overflow-hidden"
+        className="h-full w-full object-cover"
+        fallbackText=""
+      />
+    );
+  }
+  return (
+    <span className="h-6 w-6 shrink-0 bg-pure-black border border-charcoal flex items-center justify-center text-muted-gray">
+      <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+    </span>
+  );
 }
 
 export function ArcadePulseBento({
@@ -31,11 +85,15 @@ export function ArcadePulseBento({
   recent1cc = [],
   hotBounties = [],
   recentMedals = [],
+  recentPlays = [],
+  recentDownloads = [],
   newGames = [],
   newPlayers = [],
   scope: controlledScope,
   onScopeChange,
 }: ArcadePulseBentoProps) {
+  const isEn = locale === "en";
+  const numLocale = isEn ? "en-US" : "es-ES";
   const t = getExpansionDictionary(locale).pulse;
   const [internalScope, setInternalScope] = React.useState<"global" | "following" | "clan">("global");
   const scope = controlledScope ?? internalScope;
@@ -99,7 +157,7 @@ export function ArcadePulseBento({
           </div>
           {livePlayers.length === 0 ? (
             <p className="text-[11px] text-muted-gray">
-              {locale === "en"
+              {isEn
                 ? "Active 1P & 1CC players respecting privacy settings."
                 : "Jugadores 1P y 1CC activos respetando su privacidad."}
             </p>
@@ -138,9 +196,17 @@ export function ArcadePulseBento({
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="flex items-center justify-between gap-2 px-3 py-2 bg-obsidian border border-charcoal hover:border-steel text-xs rounded-none"
+                  className="flex items-center justify-between gap-2 px-2.5 py-2 bg-obsidian border border-charcoal hover:border-steel text-xs rounded-none"
                 >
-                  <span className="truncate text-pure-white font-semibold">{item.title}</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <PulseThumb urlIcon={item.urlIcon} coverUrl={item.coverUrl} alt={item.title} />
+                    <div className="min-w-0">
+                      <div className="truncate text-pure-white font-semibold leading-tight">{item.title}</div>
+                      <div className="font-mono text-[10px] text-muted-gray truncate">
+                        {item.clanTag ? `[${item.clanTag}] ` : ""}@{item.username}
+                      </div>
+                    </div>
+                  </div>
                   <span className="font-mono text-[11px] text-arcade-amber shrink-0 tabular-nums">
                     {item.score}
                   </span>
@@ -166,8 +232,11 @@ export function ArcadePulseBento({
                   href={b.href}
                   className="flex items-center justify-between gap-2 text-xs text-silver-gray hover:text-pure-white"
                 >
-                  <span className="truncate">{b.title}</span>
-                  <span className="font-mono text-[11px] text-arcade-amber shrink-0">
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <PulseThumb urlIcon={b.urlIcon} coverUrl={b.coverUrl} alt={b.title} />
+                    <span className="truncate">{b.title}</span>
+                  </span>
+                  <span className="font-mono text-[11px] text-arcade-amber shrink-0 tabular-nums">
                     {b.potAp} AP
                   </span>
                 </Link>
@@ -176,7 +245,7 @@ export function ArcadePulseBento({
           </div>
         </div>
 
-        {/* Recent Medals */}
+        {/* Recent Medals & Milestones */}
         <div className="md:col-span-3 lg:col-span-4 bg-carbon border border-charcoal p-4 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-mono uppercase text-arcade-cyan font-bold">
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
@@ -187,10 +256,14 @@ export function ArcadePulseBento({
               <span className="text-xs text-muted-gray">—</span>
             ) : (
               recentMedals.slice(0, 3).map((m) => (
-                <div key={m.id} className="flex items-center justify-between text-xs">
+                <Link
+                  key={m.id}
+                  href={localizePath(`/u/${encodeURIComponent(m.username)}`, locale)}
+                  className="flex items-center justify-between gap-2 text-xs hover:text-arcade-cyan"
+                >
                   <span className="text-pure-white truncate">{m.label}</span>
-                  <span className="font-mono text-[11px] text-muted-gray">@{m.username}</span>
-                </div>
+                  <span className="font-mono text-[11px] text-muted-gray shrink-0">@{m.username}</span>
+                </Link>
               ))
             )}
           </div>
@@ -212,8 +285,72 @@ export function ArcadePulseBento({
                   href={localizePath(`/games/${g.slug}`, locale)}
                   className="flex items-center justify-between gap-2 text-xs text-silver-gray hover:text-pure-white"
                 >
-                  <span className="truncate">{g.title}</span>
-                  <span className="font-mono text-[10px] text-muted-gray">{g.system}</span>
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <PulseThumb urlIcon={g.urlIcon} coverUrl={g.coverUrl} alt={g.title} />
+                    <span className="truncate">{g.title}</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-gray shrink-0">{g.system}</span>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Recent Matches Played */}
+        <div className="md:col-span-3 lg:col-span-6 bg-carbon border border-charcoal p-4 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-mono uppercase text-emerald-400 font-bold">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isEn ? "Recent Plays" : "Últimas partidas"}</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {recentPlays.length === 0 ? (
+              <span className="text-xs text-muted-gray">—</span>
+            ) : (
+              recentPlays.slice(0, 4).map((p) => (
+                <Link
+                  key={p.id}
+                  href={localizePath(`/games/${p.slug}`, locale)}
+                  className="flex items-center justify-between gap-2 px-2 py-1.5 bg-obsidian border border-charcoal hover:border-steel text-xs"
+                >
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <PulseThumb urlIcon={p.urlIcon} coverUrl={p.coverUrl} alt={p.title} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-pure-white leading-tight">{p.title}</span>
+                      <span className="block font-mono text-[10px] text-muted-gray truncate">@{p.username}</span>
+                    </span>
+                  </span>
+                  <span className="font-mono text-[10px] text-emerald-400 shrink-0 tabular-nums">
+                    {p.durationLabel}
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Most Downloaded */}
+        <div className="md:col-span-3 lg:col-span-6 bg-carbon border border-charcoal p-4 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-mono uppercase text-arcade-amber font-bold">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isEn ? "Most Downloaded" : "Más descargados"}</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {recentDownloads.length === 0 ? (
+              <span className="text-xs text-muted-gray">—</span>
+            ) : (
+              recentDownloads.slice(0, 4).map((d) => (
+                <Link
+                  key={d.slug}
+                  href={localizePath(`/games/${d.slug}`, locale)}
+                  className="flex items-center justify-between gap-2 px-2 py-1.5 bg-obsidian border border-charcoal hover:border-steel text-xs"
+                >
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <PulseThumb urlIcon={d.urlIcon} coverUrl={d.coverUrl} alt={d.title} />
+                    <span className="truncate text-pure-white">{d.title}</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-arcade-amber shrink-0 tabular-nums">
+                    {d.downloadCount.toLocaleString(numLocale)}
+                  </span>
                 </Link>
               ))
             )}
@@ -232,9 +369,14 @@ export function ArcadePulseBento({
                 <Link
                   key={p.username}
                   href={localizePath(`/u/${encodeURIComponent(p.username)}`, locale)}
-                  className="px-2 py-0.5 bg-obsidian border border-charcoal hover:border-steel font-mono text-[11px] text-silver-gray hover:text-pure-white"
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-obsidian border border-charcoal hover:border-steel font-mono text-[11px] text-silver-gray hover:text-pure-white"
                 >
-                  {p.tag ? `[${p.tag}] ` : ""}@{p.username}
+                  <DiceBearAvatar
+                    seed={p.avatarSeed || p.username}
+                    size={16}
+                    className="!w-4 !h-4 !p-0 !border-0 !bg-transparent"
+                  />
+                  <span>{p.tag ? `[${p.tag}] ` : ""}@{p.username}</span>
                 </Link>
               ))}
             </div>

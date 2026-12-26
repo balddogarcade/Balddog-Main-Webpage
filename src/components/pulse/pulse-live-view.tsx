@@ -7,6 +7,10 @@ import { useAuth } from "@/components/auth/auth-context";
 import { useArcadePresence } from "@/hooks/use-arcade-presence";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
+import {
+  parseArcadePulsePayload,
+  type ArcadePulsePayload,
+} from "@/lib/pulse-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function PulseLiveView({ locale }: { locale: Locale }) {
@@ -15,18 +19,15 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
   const [scope, setScope] = React.useState<"global" | "following" | "clan">("global");
   const [scopeUserIds, setScopeUserIds] = React.useState<Set<string> | null>(null);
   const [loading, setLoading] = React.useState(true);
-  const [recent1cc, setRecent1cc] = React.useState<
-    Array<{ id: string; title: string; username: string; score: string; href: string }>
-  >([]);
-  const [hotBounties, setHotBounties] = React.useState<
-    Array<{ id: string; title: string; potAp: number; href: string }>
-  >([]);
-  const [newGames, setNewGames] = React.useState<
-    Array<{ slug: string; title: string; system: string }>
-  >([]);
-  const [newPlayers, setNewPlayers] = React.useState<
-    Array<{ username: string; tag?: string }>
-  >([]);
+  const [pulse, setPulse] = React.useState<ArcadePulsePayload>({
+    recent1cc: [],
+    hotBounties: [],
+    recentMedals: [],
+    recentPlays: [],
+    recentDownloads: [],
+    newGames: [],
+    newPlayers: [],
+  });
 
   React.useEffect(() => {
     let active = true;
@@ -63,42 +64,15 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
           setScopeUserIds(null);
         }
         const { data } = await supabase.rpc("get_arcade_pulse", { p_scope: scope });
-        if (!active || !data || typeof data !== "object") return;
-        const numLocale = locale === "en" ? "en-US" : "es-ES";
-        const pulse = data as {
-          recent_1cc?: Array<{ id?: string; title?: string; slug?: string; username?: string; score?: number }>;
-          hot_bounties?: Array<{ id?: string; title?: string; slug?: string; pot_ap?: number }>;
-          new_games?: Array<{ slug?: string; title?: string; system?: string }>;
-          new_players?: Array<{ username?: string; tag?: string }>;
-        };
-        setRecent1cc(
-          (pulse.recent_1cc ?? []).map((r, i) => ({
-            id: String(r.id ?? i),
-            title: String(r.title ?? "Arcade"),
-            username: String(r.username ?? "player"),
-            score: Number(r.score ?? 0).toLocaleString(numLocale),
-            href: r.slug ? localizePath(`/games/${r.slug}`, locale) : localizePath("/rankings", locale),
-          }))
-        );
-        setHotBounties(
-          (pulse.hot_bounties ?? []).map((b, i) => ({
-            id: String(b.id ?? i),
-            title: String(b.title ?? "Arcade"),
-            potAp: Number(b.pot_ap ?? 0),
-            href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/bounties", locale),
-          }))
-        );
-        setNewGames(
-          (pulse.new_games ?? []).map((g) => ({
-            slug: String(g.slug ?? ""),
-            title: String(g.title ?? "Arcade"),
-            system: String(g.system ?? "ARCADE"),
-          }))
-        );
-        setNewPlayers(
-          (pulse.new_players ?? [])
-            .filter((p) => Boolean(p.username))
-            .map((p) => ({ username: String(p.username), tag: p.tag ?? undefined }))
+        if (!active) return;
+        setPulse(
+          parseArcadePulsePayload(
+            data,
+            locale,
+            (slug) => localizePath(`/games/${slug}`, locale),
+            localizePath("/bounties", locale),
+            localizePath("/rankings", locale)
+          )
         );
       } finally {
         if (active) setLoading(false);
@@ -130,10 +104,13 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
       scope={scope}
       liveCount={filteredLivePlayers.length}
       livePlayers={filteredLivePlayers}
-      recent1cc={recent1cc}
-      hotBounties={hotBounties}
-      newGames={newGames}
-      newPlayers={newPlayers}
+      recent1cc={pulse.recent1cc}
+      hotBounties={pulse.hotBounties}
+      recentMedals={pulse.recentMedals}
+      recentPlays={pulse.recentPlays}
+      recentDownloads={pulse.recentDownloads}
+      newGames={pulse.newGames}
+      newPlayers={pulse.newPlayers}
       onScopeChange={(next) => setScope(next)}
     />
   );
