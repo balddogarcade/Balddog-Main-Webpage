@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  detectClanTierUpgrade,
   formatClanTag,
   getMechaAvatarUrl,
   getMechaTier,
@@ -29,5 +30,13 @@ describe("clans helpers", () => {
     assert.equal(isValidClanTag("TOOLONG"), false);
     assert.equal(isValidClanTag("BD-1"), false);
     assert.equal(formatClanTag("bdog"), "[BDOG]");
+  });
+
+  it("detects Mecha tier upgrades only when crossing upward", () => {
+    assert.equal(detectClanTierUpgrade(100, 4999), null);
+    assert.equal(detectClanTierUpgrade(4999, 5000)?.code, "MK-II");
+    assert.equal(detectClanTierUpgrade(19500, 20500)?.code, "MK-III");
+    assert.equal(detectClanTierUpgrade(20000, 19000), null);
+    assert.equal(detectClanTierUpgrade(149000, 150000)?.code, "MK-V");
   });
 });

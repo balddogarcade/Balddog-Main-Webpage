@@ -35,3 +35,22 @@ export function isValidClanTag(rawTag: string): boolean {
 export function formatClanTag(rawTag: string): string {
   return `[${rawTag.trim().toUpperCase()}]`;
 }
+
+/**
+ * Returns the new MechaTier when a clan's accumulated power crosses upward
+ * into a higher MK chassis tier; otherwise returns null.
+ */
+export function detectClanTierUpgrade(
+  prevPower: number,
+  nextPower: number
+): MechaTier | null {
+  if (!Number.isFinite(prevPower) || !Number.isFinite(nextPower) || nextPower <= prevPower) {
+    return null;
+  }
+  const prevTier = getMechaTier(prevPower);
+  const nextTier = getMechaTier(nextPower);
+  if (nextTier.code !== prevTier.code && nextTier.minPower > prevTier.minPower) {
+    return nextTier;
+  }
+  return null;
+}
