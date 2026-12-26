@@ -61,4 +61,9 @@ Arquitectura SEO integral de **bald.dog ARCADE** (`https://bald.dog`), actualiza
     - `https://bald.dog/es/`: **`La URL está en Google`** (indexada, canónica coincidente, HTTPS, crawl permitido).
     - `https://bald.dog/es/games/`: **`La URL está en Google`** (indexada, canónica coincidente, HTTPS, crawl permitido).
   - **Mejoras:** Breadcrumbs **44 válidas / 0 inválidas**, Videos **42 válidos / 0 inválidos**, HTTPS **68 / 0 no-HTTPS**.
-  - **Cobertura (`20/12/26`):** `202` indexadas, `282` no indexadas (`136` noindex, `72` redirecciones, `40` duplicadas sin canónica en validación iniciada, `11` rastreadas sin indexar, `8` alternativas con canónica, `7` robots.txt, `5` 404, `2` canónica distinta, `1` descubierta). Core Web Vitals aún sin suficientes datos de campo (`Sin datos`).
+  - **Cobertura (`20/12/26`):** `202` indexadas, `282` no indexadas.
+  - **Auditoría detallada de pendientes (`v0.8.1` vía `/browser`):**
+    - **5 URLs 404** (ruido externo/builds antiguos): 2 fuentes `.woff2` antiguas, `http://bald.dog/&`, `/día`, `/day`.
+    - **2 canónicas distintas:** `/es/games/nrallyx/` (Google había seleccionado `www.bald.dog/games/nrallyx/`, ya redirigida) y `/es/games/robocop/` (ya reconciliada en Inspección de URLs).
+    - **40 duplicadas sin canónica:** validación en curso desde el `14/12/26` (rutas legacy `www.bald.dog` y sin prefijo `/es/`).
+    - **114 videos no indexados:** motivo único `El vídeo no está en una página de visualización` (comportamiento esperado para embeds secundarios de YouTube en fichas de juego).

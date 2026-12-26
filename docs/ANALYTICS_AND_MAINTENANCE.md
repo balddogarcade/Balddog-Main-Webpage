@@ -10,7 +10,7 @@ Desde la versión **`0.8.0`**, **bald.dog ARCADE** eliminó por completo el SDK 
 - **Web Data Stream:** `bald.dog Web` (`https://bald.dog`, Stream ID `16431081575`).
 - **Measurement ID:** `G-9FEJSY8QNF` (configurado localmente en `.env.local` como `NEXT_PUBLIC_GA_MEASUREMENT_ID` para el build estático Direct Upload en Cloudflare Pages).
 - **Enhanced Measurement:** Los **7 toggles** activos (`page_view`, scrolls, outbound clicks, site search, form interactions, video engagement, file downloads).
-- **Vínculo legacy Firebase:** Existe un vínculo histórico al proyecto Firebase `balddog` (`362986791232`, vinculado el 25 nov 2026) con 4 grupos de acceso gestionados por Firebase; se dejó intacto para que el propietario decida si desvincularlo manualmente.
+- **Vínculo legacy Firebase:** Existe un vínculo histórico al proyecto Firebase `balddog` (`362986791232`, vinculado el 25 nov 2026). La UI de GA4 no ofrece botón de desvincular (se realiza desde Firebase Console → Project Settings → Integrations), lo cual requiere habilitar MFA/2SV en la cuenta Google `bald.dog.arcade@gmail.com`. El Web Data Stream `bald.dog Web` (`G-9FEJSY8QNF`) opera de forma independiente.
 
 ### Implementación Técnica en la Web
 
@@ -62,16 +62,16 @@ Desde la versión **`0.8.0`**, **bald.dog ARCADE** eliminó por completo el SDK 
 
 ## 3. Eventos Clave y Dimensiones Personalizadas (Verificados vía `/browser`)
 
-### Eventos clave (`Key Events` — 9 totales en propiedad `565823188`)
+### Eventos clave (`Key Events` — 8 activos en propiedad `565823188`)
 - `sign_up` *(preexistente, activo)*
 - `game_launch` *(preexistente, activo)*
 - `leaderboard_score_submit` *(preexistente)*
 - `new_record_achieved` *(preexistente)*
-- `netplay_room_created` *(creado en Fase 17)*
-- `supporter_wallet_connect` *(creado en Fase 17)*
-- `contact_submitted` *(creado en Fase 17)*
-- `apk_download_click` *(legacy preexistente — dejar o desmarcar tras transición 100% Web)*
+- `netplay_room_created` *(creado en v0.8.0)*
+- `supporter_wallet_connect` *(creado en v0.8.0)*
+- `contact_submitted` *(creado en v0.8.0)*
 - `purchase` *(default del sistema)*
+- ~~`apk_download_click`~~ *(desmarcado como Key Event en `v0.8.1` vía `/browser`)*
 
 ### Dimensiones personalizadas (ámbito `Evento` — 7 creadas en Fase 17)
 - `game_slug`
