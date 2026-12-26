@@ -1,0 +1,94 @@
+# Arcade Points (`AP`) Economy & Calibration Guide
+
+> **Single source of truth in code:** [`src/lib/economy-config.ts`](../src/lib/economy-config.ts)  
+> **Document purpose:** Reference manual for calibrating emissions, burns (*sinks*), daily caps, escrow rules, and future on-chain redemption invariants without losing context.
+
+---
+
+## 1. Two-Currency Separation (Critical Invariant)
+
+| Metric | Table / Column | Can Decrease? | Purpose |
+|---|---|---|---|
+| **Global Points** (XP / Reputation) | `profiles.global_points` | **Never** (monotonic) | Determines global leaderboard rank and tier (`NOVATO` → `PERRO CALVO SUPREMO` + infinite Prestige). |
+| **Arcade Points (`AP`)** | `points_ledger` → `user_point_balances.available_balance` | **Yes** (burn / escrow / redemption) | Redeemable balance with full double-entry lifecycle traceability for future on-chain token conversion. |
+
+- **Genesis balance:** Every existing and new user starts at **`0 AP`** (no genesis mint).
+- **Expiration:** `AP` **never expire**.
+- **Immutability:** `points_ledger` is strictly **append-only** (`UPDATE` and `DELETE` are blocked at database trigger level). Every operation writes a balanced `tx_group_id` where `SUM(delta) = 0`.
+
+---
+
+## 2. Ledger Accounts
+
+| `account_type` | Description |
+|---|---|
+| `user` | Individual player balance (`account_id = auth.users.id`). |
+| `treasury_mint` | Origin counter-account for all newly issued `AP` (always negative delta). |
+| `escrow_bounty` | Custody account holding locked `AP` for active community bounties (`account_id = bounty_id`). |
+| `burn_bounty_fee` | Deflationary burn sink for the 5% bounty settlement fee. |
+| `burn_clan` | Sink for clan creation and `[TAG]` / name changes. |
+| `burn_streak_freeze` | Sink for purchasing extra weekly streak freeze shields. |
+| `burn_collection` | Sink for creating additional public collections beyond `"Mi Recreativa"`. |
+| `burn_cosmetic` | Sink for unlocking profile cosmetics (frames, titles, banners, themes). |
+| `redemption_onchain` | Future settlement account linking `tx_group_id` to on-chain claims (`point_redemptions`). |
+
+---
+
+## 3. Emission Parameters (Balanced Mode)
+
+### 3.1 Verified 1CC High Scores
+- Awarded automatically and idempotently on verified 1CC submissions (`source_type = 'high_score'`).
+- Rank-based rewards:
+  - **#1 World Record:** `100 AP`
+  - **#2–#3 Podium:** `65 AP`
+  - **#4–#10 Top 10:** `40 AP`
+  - **#11+ Verified 1CC / Personal Best:** `25 AP`
+
+### 3.2 Daily & Weekly Missions (Anti-Grind Cap)
+- **Daily mission:** `10–20 AP` each (3 deterministic daily missions).
+- **Weekly mission:** `25–40 AP` each (3 deterministic weekly missions).
+- **Viral share mission (hybrid):**
+  - Immediate share action (`Web Share` / copy link): **`+10 AP`** (max 1/day).
+  - Bonus on ≥1 unique visitor opening `?ref=<username>`: **`+25 AP`** (max 1/day per referrer-mission).
+- **Daily soft cap (missions + social):** **`120 AP / UTC day`**. Core competitive rewards (1CC, GOTW, Bounties) are exempt from this cap.
+
+### 3.3 Weekly Streak (ISO Week `YYYY-Www`)
+- Minimum valid activity: **1 valid session (`>= 120 s`)**, **OR 1 verified 1CC score**, **OR 1 completed mission** during the ISO week.
+- Escalating reward:
+  - Weeks 1–3: `20 AP`
+  - Weeks 4–11: `35 AP`
+  - Weeks 12–25: `60 AP`
+  - Weeks 26–51: `80 AP`
+  - Weeks 52+: `100 AP`
+- **Free Streak Freeze:** `+1` shield awarded automatically every **`4` consecutive weeks** (capped at **`2`** held shields).
+
+### 3.4 Game of the Week (GOTW)
+- Automatic Monday `00:00 UTC` rollover; 4 mixed candidates (1 popular, 1 underplayed, 2 random with `has_leaderboard = true`, excluding last `16` weeks).
+- **#1 Champion:** `300 AP` + `gotw_gold` Iconify medal.
+- **#2 Runner-up:** `175 AP` + `gotw_silver` Iconify medal.
+- **#3 Third place:** `100 AP` + `gotw_bronze` Iconify medal.
+- **Any participant with valid 1CC score during GOTW week:** `25 AP` + `gotw_participant` medal.
+
+---
+
+## 4. Burn Sinks & Fees
+
+| Sink | `AP` Cost / Rule | Account | Notes |
+|---|---|---|---|
+| **Create Clan / Guild** | `100 AP` | `burn_clan` | Prevents ghost-clan spam. |
+| **Rename Clan or change `[TAG]`** | `75 AP` | `burn_clan` | Editing the `voxel-bot` Mecha seed & name is **free** anytime. |
+| **Buy extra Streak Freeze** | `80 AP` | `burn_streak_freeze` | Subject to max held shields cap (`2`). |
+| **Extra public Collection** | `60 AP` | `burn_collection` | First personal list (`"Mi Recreativa"`) is **free**. |
+| **Community Bounty settlement fee** | **`5%` of total pot** | `burn_bounty_fee` | Winner receives `95%` (`floor`); remainder (`ceil`) is burned. Minimum bounty creation: `50 AP`. |
+| **Profile Cosmetics** | `50–400 AP` (tiered) | `burn_cosmetic` | Non-pay-to-win; some cosmetics are milestone-exclusive (`0 AP`). |
+
+---
+
+## 5. Calibration Checklist
+
+When adjusting any constant in future releases:
+1. Update the value in [`src/lib/economy-config.ts`](../src/lib/economy-config.ts).
+2. Mirror the change in the corresponding Supabase RPC migration (never hardcode divergent magic numbers).
+3. Update this document (`docs/ARCADE_POINTS_ECONOMY.md`).
+4. Update the user-facing Wiki article (`content/wiki/{es,en}/arcade-points.md`).
+5. Run `npm test` and `verify_ledger_invariants()` against Supabase.
