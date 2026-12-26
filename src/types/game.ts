@@ -44,3 +44,33 @@ export interface PublicGame {
   url_icon: string | null;
   created_at: string;
 }
+
+/**
+ * Lean game projection used by listing and rankings pages so large fields
+ * (`history`, `score_config`, `ipfs_cid`, `sha256`, `crc32`, etc.) are never
+ * serialized into the static HTML/RSC payload.
+ */
+export type CatalogGameSummary = Pick<
+  PublicGame,
+  | "id"
+  | "slug"
+  | "title"
+  | "system"
+  | "cover_url"
+  | "max_players"
+  | "is_coop"
+  | "download_count"
+  | "total_play_seconds"
+  | "size_bytes"
+  | "manufacturer"
+  | "year"
+  | "genre"
+  | "serie"
+  | "players"
+  | "nplayers"
+  | "url_image_ingame"
+  | "url_image_title"
+  | "url_image_flyer"
+  | "url_icon"
+  | "created_at"
+>;
