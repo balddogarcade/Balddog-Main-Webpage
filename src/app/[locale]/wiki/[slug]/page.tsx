@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,8 +5,15 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { WikiBrowser } from "@/components/wiki-browser";
-import { getWikiArticleBySlug, WIKI_ARTICLES } from "@/data/wiki";
+import { WikiDocsShell } from "@/components/wiki/wiki-docs-shell";
+import { WikiMarkdownRenderer } from "@/components/wiki/wiki-markdown-renderer";
+import {
+  getAllWikiDocuments,
+  getWikiDocCategories,
+  getWikiDocumentBySlug,
+  getWikiNavIndex,
+  getWikiPrevNext,
+} from "@/lib/wiki-content";
 import {
   DEFAULT_LOCALE,
   getDictionary,
@@ -23,7 +29,7 @@ interface PageProps {
 
 export function generateStaticParams(): Array<{ locale: Locale; slug: string }> {
   return LOCALES.flatMap((locale) =>
-    WIKI_ARTICLES.map((article) => ({ locale, slug: article.slug })),
+    getAllWikiDocuments(locale).map((doc) => ({ locale, slug: doc.meta.slug }))
   );
 }
 
@@ -31,39 +37,39 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale: rawLocale, slug } = await params;
   const locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const t = getDictionary(locale);
-  const article = getWikiArticleBySlug(decodeURIComponent(slug), locale);
+  const doc = getWikiDocumentBySlug(decodeURIComponent(slug), locale);
 
-  if (!article) {
+  if (!doc) {
     return {
       title: t.wiki.notFoundTitle,
       robots: { index: false, follow: false },
     };
   }
 
-  const canonicalPath = `/${locale}/wiki/${article.slug}/`;
+  const canonicalPath = `/${locale}/wiki/${doc.meta.slug}/`;
   return {
-    title: article.title,
-    description: article.summary,
+    title: doc.meta.title,
+    description: doc.meta.summary,
     alternates: {
       canonical: canonicalPath,
       languages: {
-        es: `/es/wiki/${article.slug}/`,
-        en: `/en/wiki/${article.slug}/`,
-        "x-default": `/es/wiki/${article.slug}/`,
+        es: `/es/wiki/${doc.meta.slug}/`,
+        en: `/en/wiki/${doc.meta.slug}/`,
+        "x-default": `/es/wiki/${doc.meta.slug}/`,
       },
     },
     openGraph: {
       type: "article",
-      title: `${article.title} | ${t.common.brandName}`,
-      description: article.summary,
+      title: `${doc.meta.title} | ${t.common.brandName}`,
+      description: doc.meta.summary,
       url: `https://bald.dog${canonicalPath}`,
-      publishedTime: article.updatedAt,
-      modifiedTime: article.updatedAt,
+      publishedTime: doc.meta.updatedAt,
+      modifiedTime: doc.meta.updatedAt,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${article.title} | ${t.common.brandName}`,
-      description: article.summary,
+      title: `${doc.meta.title} | ${t.common.brandName}`,
+      description: doc.meta.summary,
     },
   };
 }
@@ -72,15 +78,20 @@ export default async function LocalizedWikiArticlePage({ params }: PageProps) {
   const { locale: rawLocale, slug } = await params;
   const locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const t = getDictionary(locale);
-  const article = getWikiArticleBySlug(decodeURIComponent(slug), locale);
+  const decodedSlug = decodeURIComponent(slug);
+  const doc = getWikiDocumentBySlug(decodedSlug, locale);
 
-  if (!article) {
+  if (!doc) {
     notFound();
   }
 
   const homeHref = localizePath("/", locale);
   const wikiHref = localizePath("/wiki", locale);
-  const pageUrl = `https://bald.dog/${locale}/wiki/${article.slug}/`;
+  const pageUrl = `https://bald.dog/${locale}/wiki/${doc.meta.slug}/`;
+
+  const categories = getWikiDocCategories(locale);
+  const navItems = getWikiNavIndex(locale);
+  const { prev, next } = getWikiPrevNext(doc.meta.slug, locale);
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -101,10 +112,25 @@ export default async function LocalizedWikiArticlePage({ params }: PageProps) {
       {
         "@type": "ListItem",
         position: 3,
-        name: article.title,
+        name: doc.meta.title,
         item: pageUrl,
       },
     ],
+  };
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: doc.meta.title,
+    description: doc.meta.summary,
+    datePublished: doc.meta.updatedAt,
+    dateModified: doc.meta.updatedAt,
+    mainEntityOfPage: pageUrl,
+    publisher: {
+      "@type": "Organization",
+      name: "bald.dog ARCADE",
+      url: "https://bald.dog",
+    },
   };
 
   return (
@@ -113,34 +139,47 @@ export default async function LocalizedWikiArticlePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <Navbar />
       <div className="border-b border-charcoal bg-pure-black">
         <div className="mx-auto max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               href={wikiHref}
-              className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal hover:border-steel px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-silver-gray hover:text-pure-white transition-colors rounded-none"
+              className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal hover:border-steel px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider text-silver-gray hover:text-pure-white transition-colors rounded-none shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {t.common.back}
             </Link>
             <span className="font-display text-sm font-bold uppercase tracking-wider text-pure-white truncate">
-              {article.title}
+              {t.wiki.headerTitle}
             </span>
           </div>
           <Breadcrumb
             items={[
               { label: t.navbar.home, href: homeHref },
               { label: t.navbar.wiki, href: wikiHref },
-              { label: article.title },
+              { label: doc.meta.title },
             ]}
           />
         </div>
       </div>
       <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
-        <Suspense fallback={null}>
-          <WikiBrowser initialSlug={article.slug} />
-        </Suspense>
+        <WikiDocsShell
+          locale={locale}
+          activeSlug={doc.meta.slug}
+          articleMeta={doc.meta}
+          categories={categories}
+          navItems={navItems}
+          toc={doc.toc}
+          prev={prev}
+          next={next}
+        >
+          <WikiMarkdownRenderer blocks={doc.blocks} />
+        </WikiDocsShell>
       </main>
       <Footer />
     </div>

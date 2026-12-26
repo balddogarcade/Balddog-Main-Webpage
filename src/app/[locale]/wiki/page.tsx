@@ -1,11 +1,14 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { WikiBrowser } from "@/components/wiki-browser";
+import { WikiHub } from "@/components/wiki/wiki-hub";
+import {
+  getWikiDocCategories,
+  getWikiSearchIndex,
+} from "@/lib/wiki-content";
 import {
   DEFAULT_LOCALE,
   getDictionary,
@@ -56,6 +59,8 @@ export default async function LocalizedWikiPage({
   const locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const t = getDictionary(locale);
   const homeHref = localizePath("/", locale);
+  const categories = getWikiDocCategories(locale);
+  const entries = getWikiSearchIndex(locale);
 
   return (
     <div className="min-h-screen flex flex-col bg-obsidian text-pure-white">
@@ -83,9 +88,7 @@ export default async function LocalizedWikiPage({
         </div>
       </div>
       <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
-        <Suspense fallback={null}>
-          <WikiBrowser />
-        </Suspense>
+        <WikiHub locale={locale} categories={categories} entries={entries} />
       </main>
       <Footer />
     </div>
