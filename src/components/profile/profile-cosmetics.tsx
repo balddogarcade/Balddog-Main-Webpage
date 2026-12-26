@@ -21,10 +21,12 @@ export function CosmeticCard({
   item,
   locale = "es",
   onAction,
+  onUnequip,
 }: {
   item: CosmeticItem;
   locale?: Locale;
   onAction?: () => void;
+  onUnequip?: () => void;
 }) {
   const isEn = locale === "en";
   return (
@@ -75,10 +77,21 @@ export function CosmeticCard({
         )}
 
         {item.equipped ? (
-          <span className="inline-flex items-center gap-1 text-emerald-400 font-mono text-[11px] font-bold uppercase">
-            <Check className="h-3.5 w-3.5" />
-            {isEn ? "Equipped" : "Equipado"}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-emerald-400 font-mono text-[11px] font-bold uppercase">
+              <Check className="h-3.5 w-3.5" />
+              {isEn ? "Equipped" : "Equipado"}
+            </span>
+            {onUnequip && (
+              <button
+                type="button"
+                onClick={onUnequip}
+                className="px-2 py-0.5 bg-obsidian border border-charcoal hover:border-arcade-magenta text-muted-gray hover:text-arcade-magenta font-mono text-[10px] uppercase rounded-none cursor-pointer"
+              >
+                {isEn ? "Remove" : "Quitar"}
+              </button>
+            )}
+          </div>
         ) : item.unlocked ? (
           <button
             type="button"

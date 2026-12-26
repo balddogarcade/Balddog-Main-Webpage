@@ -21,6 +21,7 @@ export function MyCosmeticsTab({
   const isEn = locale === "en";
   const t = getExpansionDictionary(locale).cosmetics;
   const [items, setItems] = React.useState<CosmeticItem[]>([]);
+  const [slotFilter, setSlotFilter] = React.useState<"all" | CosmeticItem["slot"]>("all");
   const [loading, setLoading] = React.useState(true);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
@@ -105,13 +106,54 @@ export function MyCosmeticsTab({
     await load();
   };
 
+  const handleUnequip = async (slot: CosmeticItem["slot"]) => {
+    setFeedback(null);
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.rpc("unequip_cosmetic", { p_slot: slot });
+    if (error) {
+      setFeedback(error.message);
+      return;
+    }
+    setFeedback(isEn ? "Cosmetic removed." : "Cosmético desequipado.");
+    await load();
+  };
+
+  const visibleItems =
+    slotFilter === "all" ? items : items.filter((item) => item.slot === slotFilter);
+
+  const slotTabs: Array<{ id: "all" | CosmeticItem["slot"]; labelEs: string; labelEn: string }> = [
+    { id: "all", labelEs: "Todos", labelEn: "All" },
+    { id: "avatar_frame", labelEs: "Marcos", labelEn: "Frames" },
+    { id: "profile_title", labelEs: "Títulos", labelEn: "Titles" },
+    { id: "profile_banner", labelEs: "Banners", labelEn: "Banners" },
+    { id: "profile_theme", labelEs: "Temas", labelEn: "Themes" },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <h2 className="font-display text-lg font-bold uppercase tracking-wider text-pure-white">
-          {t.title}
-        </h2>
-        <InfoTooltip title={t.tooltipTitle} content={t.tooltipBody} />
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold uppercase tracking-wider text-pure-white">
+            {t.title}
+          </h2>
+          <InfoTooltip title={t.tooltipTitle} content={t.tooltipBody} />
+        </div>
+        <div className="inline-flex border border-charcoal bg-obsidian p-0.5 gap-0.5 flex-wrap">
+          {slotTabs.map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setSlotFilter(st.id)}
+              className={`px-2.5 py-1 font-mono text-[10px] uppercase rounded-none cursor-pointer ${
+                slotFilter === st.id
+                  ? "bg-arcade-amber text-pure-black font-bold"
+                  : "text-muted-gray hover:text-pure-white"
+              }`}
+            >
+              {isEn ? st.labelEn : st.labelEs}
+            </button>
+          ))}
+        </div>
       </div>
 
       {feedback && (
@@ -126,12 +168,13 @@ export function MyCosmeticsTab({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <CosmeticCard
               key={item.id}
               item={item}
               locale={locale}
               onAction={() => void handleAction(item)}
+              onUnequip={item.equipped ? () => void handleUnequip(item.slot) : undefined}
             />
           ))}
         </div>
