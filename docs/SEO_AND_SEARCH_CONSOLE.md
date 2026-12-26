@@ -1,56 +1,58 @@
-# SEO Orgánico, Datos Estructurados y Search Console
+# SEO Orgánico, Open Graph, Datos Estructurados y Search Console (`v0.8.0`)
 
-Este documento resume la arquitectura SEO de **bald.dog ARCADE** (`https://bald.dog`) y los servicios externos vinculados para indexación, analítica y resultados enriquecidos.
+Arquitectura SEO integral de **bald.dog ARCADE** (`https://bald.dog`), actualizada a plataforma **100% Web/PWA** sin referencias obsoletas a la app Android descontinuada.
 
 ---
 
 ## 1. Sitemap y Robots (`src/app/sitemap.ts` y `src/app/robots.ts`)
 
 - **`https://bald.dog/sitemap.xml`** (`force-static`):
-  - Rutas principales: `/`, `/games/`, `/rankings/`, `/rooms/`, `/wiki/`, `/privacy/`, `/terms/`.
-  - Rutas estáticas de guías Wiki: `/wiki/[slug]/` generadas desde `WIKI_ARTICLES` (`src/data/wiki.ts`).
-  - Rutas estáticas de fichas de juego: `/games/[slug]/` generadas desde `getPublicCatalog()` (`src/lib/games.ts`).
+  - Rutas localizadas (`/es/` y `/en/`) con `alternates.languages` incluyendo **`es`**, **`en`** y **`x-default`** (apuntando a `/es/`).
+  - Rutas principales: `/`, `/games/`, `/rankings/`, `/rankings/[tab]/`, `/rooms/`, `/wiki/`.
+  - Guías estáticas de Wiki: `/wiki/[slug]/` generadas desde `WIKI_ARTICLES` (`src/data/wiki.ts`).
+  - Fichas de juego estáticas: `/games/[slug]/` generadas desde `getPublicCatalog()` (`src/lib/games.ts`).
 - **`https://bald.dog/robots.txt`** (`force-static`):
-  - Permite rastreo general (`Allow: /`) y bloquea rutas privadas o shells placeholder (`/profile/`, `/auth/`, `/api/`, `/games/_/`, `/replays/_/`, `/room/_/`, `/u/_/`).
+  - Permite rastreo general (`Allow: /`) y bloquea rutas privadas o shells placeholder (`/profile/`, `/es/profile/`, `/en/profile/`, `/auth/`, `/api/`, `/games/_/`, `/replays/_/`, `/room/_/`, `/u/_/`).
 
 ---
 
-## 2. Meta Tags, Canónicos y OpenGraph Dinámico
+## 2. Redirecciones Multilingües en el Edge (`functions/_middleware.ts`)
 
-- **Canónicos explícitos (`alternates.canonical`)**: Todas las rutas públicas indexables declaran su URL canónica con *trailing slash* (`trailingSlash: true` en `next.config.ts`) para evitar duplicados por query strings (ej. `/games/?sort=playtime`).
-- **Títulos y descripciones orientados a CTR**: `src/app/layout.tsx` define `template: "%s | bald.dog ARCADE"`; las subpáginas no deben repetir `bald.dog ARCADE` en su `title`.
-- **OpenGraph dinámico en replays (`functions/replays/[[path]].ts`)**: Para URLs `/replays/<username>-<game_uuid>/`, la Pages Function consulta los metadatos del juego en Supabase REST API e inyecta `<title>`, `og:title`, `og:description`, `og:image` y `twitter:image` en el shell estático.
-- **Atributos `alt` en imágenes**: Toda portada o captura de juego (`GameCard`, `GameDetailView`) debe incluir título, tipo de imagen y sistema (p. ej. `"Metal Slug 3 — portada arcade NeoGeo"`).
+- Las rutas raíz legacy duplicadas (`src/app/games/*`, `src/app/rankings/*`, `src/app/rooms`, `src/app/wiki/*`, `src/app/profile`, `src/app/replays/*`, `src/app/room/*`, `src/app/u/*`) fueron eliminadas del export estático (`out/` pasó de 573 a ~390 páginas).
+- `functions/_middleware.ts` intercepta las rutas sin prefijo de idioma y responde con **`302` + `Vary: Accept-Language`** hacia `/es/...` o `/en/...` según la cabecera `Accept-Language`.
 
 ---
 
-## 3. Datos Estructurados (JSON-LD)
+## 3. Meta Tags, Canónicos y Open Graph (`1200×630`)
+
+- **Imagen Open Graph oficial:** `public/images/og-default.png` (**1200×630 PNG**), generada de forma reproducible mediante `scripts/generate-og-image.py` a partir de `hero_web_bg.webp` y `logo-neogeo.webp`.
+- **Metadatos raíz y por idioma (`src/app/layout.tsx`, `src/app/[locale]/layout.tsx`):**
+  - `openGraph.images`: `/images/og-default.png` (`1200×630`).
+  - `openGraph.alternateLocale`: `en_US` en `/es/` y `es_ES` en `/en/`.
+  - `twitter.card`: `summary_large_image`, `twitter.site`: `@BaldDogArcade`, `twitter.creator`: `@cjbaezilla`.
+  - `title.template`: `"%s | bald.dog ARCADE"`.
+- **Inyección Open Graph / Canonical en el Edge (`functions/_lib/og-meta.ts`):**
+  - Para rutas dinámicas compartibles (`/u/[username]`, `/replays/[id]`, `/room/[id]`), las Cloudflare Pages Functions reemplazan cualquier `<link rel="canonical">` previo e inyectan `canonical`, `og:type`, `og:site_name`, `og:title`, `og:description`, `og:image`, `og:image:alt`, `og:url`, `twitter:card`, `twitter:site`, `twitter:title`, `twitter:description`, `twitter:image` y `JSON-LD` cuando aplica.
+- **Imágenes y atributos `alt`:** Toda portada o captura incluye título del juego, tipo de imagen y sistema arcade.
+
+---
+
+## 4. Datos Estructurados (JSON-LD)
 
 | Ruta | Schemas inyectados | Archivo |
 | --- | --- | --- |
-| `/` (Global) | `MobileApplication` | `src/app/layout.tsx` |
-| `/games/[slug]/` | `VideoGame`, `BreadcrumbList`, `VideoObject` (si existe `youtube_video_id`) | `src/app/games/[slug]/page.tsx` |
-| `/wiki/` | `FAQPage`, `HowTo` | `src/app/wiki/page.tsx` |
-| `/wiki/[slug]/` | `BreadcrumbList`, `HowTo` o `TechArticle`, `FAQPage` (si existe `faq`) | `src/app/wiki/[slug]/page.tsx` |
+| `/es/`, `/en/` (Global por locale) | `@graph`: `Organization`, `WebSite` (con `SearchAction`), `WebApplication` | `src/app/[locale]/layout.tsx` |
+| `/[locale]/games/[slug]/` | `VideoGame` (`gamePlatform: "Web Browser"`, `playMode`), `BreadcrumbList`, `VideoObject` (si existe `youtube_video_id`) | `src/app/[locale]/games/[slug]/page.tsx` |
+| `/[locale]/wiki/` | `FAQPage`, `HowTo` | `src/app/[locale]/wiki/page.tsx` |
+| `/[locale]/wiki/[slug]/` | `BreadcrumbList`, `HowTo` o `TechArticle`, `FAQPage` (si existe `faq`) | `src/app/[locale]/wiki/[slug]/page.tsx` |
 
-- Validado con **Google Rich Results Test** (`0` errores críticos) y **Schema Markup Validator** (`0` errores, `0` advertencias en `/games/mslug3/`).
-
----
-
-## 4. Wiki Long-Tail y Enlazado Interno
-
-- Las guías viven en `src/data/wiki.ts` y se generan estáticamente en `/wiki/[slug]/` mediante `generateStaticParams()`.
-- `WikiBrowser` (`src/components/wiki-browser.tsx`) sincroniza la navegación con `/wiki/<slug>/` y mantiene compatibilidad con `/wiki/?article=<slug>`.
-- Cada sección puede declarar `links` internos hacia fichas de juegos reales (`/games/<slug>/`), `/rankings/` y `/rooms/`.
+> Se eliminó el esquema obsoleto `MobileApplication` (`Android 8.0+`) y el artefacto `public/.well-known/assetlinks.json`.
 
 ---
 
-## 5. Motores de Búsqueda, Cloudflare y YouTube
+## 5. Google Search Console, Bing y Cloudflare
 
-- **Google Search Console (`sc-domain:bald.dog`)**: Verificado por DNS, asociado con la propiedad GA4 **`balddog` (`565823188`)** y con `https://bald.dog/sitemap.xml` enviado.
-- **Bing Webmaster Tools**: Importado desde Google Search Console con `https://bald.dog/sitemap.xml` enviado.
-- **Cloudflare (`bald.dog`)**:
-  - `Always Use HTTPS` activado en *SSL/TLS → Edge Certificates*.
-  - Regla de redirección 301 `www.*` → `https://bald.dog` en *Rules → Redirect Rules*.
-  - `Crawler Hints` (IndexNow) activado en *Caching → Configuration*.
-- **YouTube**: Canal oficial `@BaldDogArcade` (`https://www.youtube.com/@BaldDogArcade`).
+- **Google Search Console (`sc-domain:bald.dog`):** Verificado por DNS, vinculado a la propiedad GA4 `balddog` (`565823188`).
+- **Sitemap:** `https://bald.dog/sitemap.xml` (con `x-default`).
+- **Cloudflare (`bald.dog`):** `Always Use HTTPS`, redirección `www.*` → `https://bald.dog`, `Crawler Hints` (IndexNow), HTTP/3 y Brotli.
+- **Verificación post-despliegue (Fase 56):** _Se documentará tras ejecutar el despliegue y validación en `/browser`._
