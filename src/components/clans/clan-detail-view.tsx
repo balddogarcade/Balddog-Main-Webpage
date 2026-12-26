@@ -22,7 +22,12 @@ import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
 import { localizePath, stripLocalePrefix } from "@/i18n/routing";
-import { formatClanTag, getMechaTier } from "@/lib/clans";
+import {
+  formatClanTag,
+  generateRandomMechaSeed,
+  getMechaTier,
+  sanitizeMechaSeed,
+} from "@/lib/clans";
 import { downloadShareCardPng } from "@/lib/share-card-png";
 import { trackMissionEvent } from "@/lib/mission-events";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -70,6 +75,7 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [editDesc, setEditDesc] = React.useState("");
   const [editMechaName, setEditMechaName] = React.useState("");
+  const [editMechaSeed, setEditMechaSeed] = React.useState("");
   const [editPolicy, setEditPolicy] = React.useState<"open" | "approval">("open");
   const [busy, setBusy] = React.useState(false);
 
@@ -105,6 +111,7 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
       setNewTag(detail.tag);
       setEditDesc(detail.description || "");
       setEditMechaName(detail.mecha_name || "");
+      setEditMechaSeed(detail.mecha_seed || "");
       setEditPolicy(detail.join_policy === "approval" ? "approval" : "open");
 
       const { data: memberRows } = await supabase
@@ -146,7 +153,13 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase.rpc("join_or_request_clan", { p_clan_id: clan.id });
     if (error) {
-      setMsg(error.message);
+      setMsg(
+        error.message.includes("CLAN_FULL")
+          ? isEn
+            ? "This clan has reached the 50-member limit."
+            : "Este clan alcanzó el límite máximo de 50 miembros."
+          : error.message
+      );
     } else {
       const res = data as { joined?: boolean; requested?: boolean } | null;
       if (res?.requested && !res?.joined) {
@@ -220,7 +233,11 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
       });
       setMsg(
         error
-          ? error.message
+          ? error.message.includes("CLAN_FULL")
+            ? isEn
+              ? "This clan has reached the 50-member limit."
+              : "Este clan alcanzó el límite máximo de 50 miembros."
+            : error.message
           : approve
             ? isEn ? "Request approved." : "Solicitud aprobada."
             : isEn ? "Request rejected." : "Solicitud rechazada."
@@ -297,6 +314,18 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
       if (error) {
         setMsg(error.message);
         return;
+      }
+      const nextSeed = sanitizeMechaSeed(editMechaSeed);
+      if (nextSeed && nextSeed !== clan.mecha_seed) {
+        const { error: mechaErr } = await supabase.rpc("update_clan_mecha", {
+          p_clan_id: clan.id,
+          p_mecha_seed: nextSeed,
+          p_mecha_name: editMechaName.trim() || clan.mecha_name,
+        });
+        if (mechaErr) {
+          setMsg(mechaErr.message);
+          return;
+        }
       }
       setSettingsOpen(false);
       setMsg(isEn ? "Clan settings saved." : "Ajustes del clan guardados.");
@@ -396,13 +425,16 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
             {!isMember ? (
               <button
                 type="button"
+                disabled={members.length >= 50}
                 onClick={() => void handleJoin()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-arcade-cyan text-pure-black font-display text-xs font-bold uppercase rounded-none cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-arcade-cyan text-pure-black font-display text-xs font-bold uppercase rounded-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                {clan.join_policy === "approval"
-                  ? isEn ? "Request to Join" : "Solicitar Ingreso"
-                  : isEn ? "Join Clan" : "Unirse al Clan"}
+                {members.length >= 50
+                  ? isEn ? "Clan Full (50/50)" : "Clan Lleno (50/50)"
+                  : clan.join_policy === "approval"
+                    ? isEn ? "Request to Join" : "Solicitar Ingreso"
+                    : isEn ? "Join Clan" : "Unirse al Clan"}
               </button>
             ) : !isLeader ? (
               <button
@@ -486,6 +518,36 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                 <option value="approval">{isEn ? "Approval required" : "Requiere aprobación"}</option>
               </select>
             </label>
+          </div>
+          <div className="flex items-center gap-4 bg-obsidian border border-charcoal p-3 flex-wrap">
+            <MechaAvatar
+              seed={sanitizeMechaSeed(editMechaSeed) || clan.mecha_seed}
+              accumulatedPower={clan.accumulated_power}
+              size={64}
+            />
+            <div className="flex-1 min-w-[200px] space-y-1.5">
+              <label className="block space-y-1 text-[10px] font-mono uppercase text-muted-gray">
+                {isEn ? "Voxel-Bot Seed (live preview)" : "Semilla Voxel-Bot (vista previa en vivo)"}
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    maxLength={40}
+                    value={editMechaSeed}
+                    onChange={(e) => setEditMechaSeed(sanitizeMechaSeed(e.target.value))}
+                    placeholder="mecha-01"
+                    className="flex-1 bg-carbon border border-charcoal px-3 py-1.5 text-xs font-mono text-pure-white rounded-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setEditMechaSeed(generateRandomMechaSeed())}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-carbon border border-charcoal hover:border-arcade-cyan text-[10px] font-mono uppercase text-arcade-cyan rounded-none cursor-pointer"
+                  >
+                    <Dices className="h-3.5 w-3.5" />
+                    {isEn ? "Random" : "Aleatorio"}
+                  </button>
+                </div>
+              </label>
+            </div>
           </div>
           <label className="block space-y-1 text-[10px] font-mono uppercase text-muted-gray">
             {isEn ? "Motto / Description" : "Lema / Descripción"}
