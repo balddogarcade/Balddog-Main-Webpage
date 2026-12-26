@@ -220,8 +220,19 @@ export function LayoutCabinetStageFirst({
   return (
     <GameDetailPageShell game={game}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Columna izquierda: Telemetría + Ficha técnica unificada, Historia y Récords */}
+        {/* Columna izquierda: Marquee (si existe), Telemetría + Ficha técnica unificada, Récords e Historia */}
         <div className="lg:col-span-7 space-y-6 order-2 lg:order-1">
+          {game.url_image_marquee && (
+            <div className="w-full border border-charcoal bg-pure-black px-4 py-3 flex items-center justify-center overflow-hidden rounded-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={game.url_image_marquee}
+                alt={`${game.title} — marquee arcade ${game.system}`}
+                className="max-h-24 sm:max-h-28 w-auto max-w-full object-contain"
+              />
+            </div>
+          )}
+
           <GameStatsGrid game={game} columns={3} includeSpecs />
 
           {showLeaderboardSlot && (
