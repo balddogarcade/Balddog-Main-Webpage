@@ -7,16 +7,89 @@ import {
 import { getSupabasePublicConfig, injectOpenGraphMeta } from "./og-meta";
 import { serveStaticShellFallback } from "./spa-fallback";
 
-interface PublicProfileMetaRow {
+export interface PublicProfileMetaRow {
   username?: string;
   country_code?: string | null;
   bio?: string | null;
+  is_private?: boolean;
   global_points?: number;
   total_1cc?: number;
   high_scores?: Array<{
     game_title?: string;
     cover_url?: string | null;
   }>;
+}
+
+export function buildProfileOgPayload(
+  profile: PublicProfileMetaRow,
+  locale?: SupportedLocale
+) {
+  const username = String(profile.username ?? "").trim();
+  const encodedUsername = encodeURIComponent(username);
+  const canonicalUrl = locale
+    ? `https://bald.dog/${locale}/u/${encodedUsername}/`
+    : `https://bald.dog/u/${encodedUsername}/`;
+  const isEnglish = locale === "en";
+
+  if (profile.is_private) {
+    const privateDesc = isEnglish
+      ? `Private profile of @${username} on bald.dog ARCADE.`
+      : `Perfil privado de @${username} en bald.dog ARCADE.`;
+    const privateImage = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(`@${username}`)}&subtitle=${encodeURIComponent(isEnglish ? "PRIVATE PROFILE" : "PERFIL PRIVADO")}&tag=${encodeURIComponent("BALD.DOG/U/" + username.toUpperCase())}`;
+
+    return {
+      ogType: "profile" as const,
+      title: isEnglish
+        ? `@${username} — Private Profile | bald.dog ARCADE`
+        : `@${username} — Perfil Privado | bald.dog ARCADE`,
+      description: privateDesc,
+      image: privateImage,
+      url: canonicalUrl,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        url: canonicalUrl,
+        mainEntity: {
+          "@type": "Person",
+          name: username,
+          alternateName: `@${username}`,
+          url: canonicalUrl,
+        },
+      },
+    };
+  }
+
+  const points = Number(profile.global_points ?? 0);
+  const total1cc = Number(profile.total_1cc ?? 0);
+  const image = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(`@${username}`)}&subtitle=${encodeURIComponent(`${points} PTS - ${total1cc} 1CC`)}&metric=${encodeURIComponent(`${total1cc} 1CC`)}&tag=${encodeURIComponent("BALD.DOG/U/" + username.toUpperCase())}`;
+  const bioSnippet = profile.bio?.trim()
+    ? ` — ${profile.bio.trim().slice(0, 110)}`
+    : "";
+  const formattedPoints = points.toLocaleString(isEnglish ? "en-US" : "es-ES");
+
+  return {
+    ogType: "profile" as const,
+    title: isEnglish
+      ? `@${username} — Arcade Profile (${formattedPoints} pts) | bald.dog ARCADE`
+      : `@${username} — Perfil Arcade (${formattedPoints} pts) | bald.dog ARCADE`,
+    description: isEnglish
+      ? `Public profile of @${username} on bald.dog ARCADE: ${formattedPoints} global points and ${total1cc} verified 1CC records${bioSnippet}.`
+      : `Perfil público de @${username} en bald.dog ARCADE: ${formattedPoints} puntos globales y ${total1cc} récords 1CC verificados${bioSnippet}.`,
+    image,
+    url: canonicalUrl,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      url: canonicalUrl,
+      mainEntity: {
+        "@type": "Person",
+        name: username,
+        alternateName: `@${username}`,
+        url: canonicalUrl,
+        ...(profile.bio?.trim() ? { description: profile.bio.trim() } : {}),
+      },
+    },
+  };
 }
 
 export async function handleProfileRequest(
@@ -68,43 +141,11 @@ export async function handleProfileRequest(
       return shellRes;
     }
 
-    const points = Number(profile.global_points ?? 0);
-    const total1cc = Number(profile.total_1cc ?? 0);
-    const image = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(`@${profile.username}`)}&subtitle=${encodeURIComponent(`${points} PTS - ${total1cc} 1CC`)}&metric=${encodeURIComponent(`${total1cc} 1CC`)}&tag=${encodeURIComponent("BALD.DOG/U/" + profile.username.toUpperCase())}`;
-    const bioSnippet = profile.bio?.trim()
-      ? ` — ${profile.bio.trim().slice(0, 110)}`
-      : "";
-    const encodedUsername = encodeURIComponent(profile.username);
-    const canonicalUrl = locale
-      ? `https://bald.dog/${locale}/u/${encodedUsername}/`
-      : `https://bald.dog/u/${encodedUsername}/`;
-    const isEnglish = locale === "en";
-    const formattedPoints = points.toLocaleString(isEnglish ? "en-US" : "es-ES");
-
     const html = await shellRes.text();
-    const enriched = injectOpenGraphMeta(html, {
-      ogType: "profile",
-      title: isEnglish
-        ? `@${profile.username} — Arcade Profile (${formattedPoints} pts) | bald.dog ARCADE`
-        : `@${profile.username} — Perfil Arcade (${formattedPoints} pts) | bald.dog ARCADE`,
-      description: isEnglish
-        ? `Public profile of @${profile.username} on bald.dog ARCADE: ${formattedPoints} global points and ${total1cc} verified 1CC records${bioSnippet}.`
-        : `Perfil público de @${profile.username} en bald.dog ARCADE: ${formattedPoints} puntos globales y ${total1cc} récords 1CC verificados${bioSnippet}.`,
-      image,
-      url: canonicalUrl,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        url: canonicalUrl,
-        mainEntity: {
-          "@type": "Person",
-          name: profile.username,
-          alternateName: `@${profile.username}`,
-          url: canonicalUrl,
-          ...(profile.bio?.trim() ? { description: profile.bio.trim() } : {}),
-        },
-      },
-    });
+    const enriched = injectOpenGraphMeta(
+      html,
+      buildProfileOgPayload(profile, locale)
+    );
 
     const headers = new Headers(shellRes.headers);
     headers.set("content-type", "text/html; charset=utf-8");
