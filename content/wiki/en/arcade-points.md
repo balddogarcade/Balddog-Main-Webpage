@@ -52,3 +52,6 @@ icon: "money-stack"
 Every movement is stored in an immutable, **append-only double-entry ledger (`points_ledger`)**. No entry can ever be edited or deleted, keeping the full lifecycle auditable for future on-chain redemption.
 
 From your profile's **Arcade Points** tab you can inspect any transaction's double-entry trace (`tx_group_id`) in a structured table with balance verification (`Δ = 0`), **copy JSON**, and **export your history as JSON or CSV**. A nightly automated job also verifies ledger invariants (`verify_ledger_invariants()`).
+
+> [!IMPORTANT]
+> **Anti-farm protections:** `mint_1cc` rewards are granted at most **once per game per UTC day** with a global cap of **`200 AP / UTC day`** (and Clan Power only increments when AP is actually minted). Referral `?ref=` visits are verified strictly server-side (`/api/referral-visit`).
