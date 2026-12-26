@@ -247,4 +247,10 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(wfSrc.includes("needs_announcement == 'true'"));
     assert.ok(wfSrc.includes("mark_gotw_week_announced"));
   });
+
+  it("drops direct write RLS policies on collections and content_reports", () => {
+    const sql = findLatestMigrationDefining('DROP POLICY IF EXISTS "Owner manages collections"');
+    assert.ok(sql.includes('DROP POLICY IF EXISTS "Owner manages collections" ON public.collections;'));
+    assert.ok(sql.includes('DROP POLICY IF EXISTS "Users manage own reports" ON public.content_reports;'));
+  });
 });
