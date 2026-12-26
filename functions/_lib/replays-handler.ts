@@ -60,14 +60,8 @@ export async function handleReplayRequest(
     }
 
     const html = await shellRes.text();
-    const rawImage =
-      game.cover_url ||
-      game.url_image_title ||
-      "https://bald.dog/images/brand-logo-arcade.webp";
-    const image = rawImage.startsWith("/")
-      ? `https://bald.dog${rawImage}`
-      : rawImage;
     const systemSuffix = game.system ? ` (${game.system})` : "";
+    const image = `https://bald.dog/api/og?type=record&title=${encodeURIComponent(game.title)}&subtitle=${encodeURIComponent(`@${username}${systemSuffix}`)}&metric=${encodeURIComponent("VERIFIED 1CC")}&tag=${encodeURIComponent("BALD.DOG/REPLAYS")}`;
     const isEnglish = locale === "en";
     const enriched = injectOpenGraphMeta(html, {
       title: isEnglish

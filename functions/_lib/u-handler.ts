@@ -70,12 +70,7 @@ export async function handleProfileRequest(
 
     const points = Number(profile.global_points ?? 0);
     const total1cc = Number(profile.total_1cc ?? 0);
-    const topScore = profile.high_scores?.[0];
-    const rawImage =
-      topScore?.cover_url || "https://bald.dog/images/brand-logo-arcade.webp";
-    const image = rawImage.startsWith("/")
-      ? `https://bald.dog${rawImage}`
-      : rawImage;
+    const image = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(`@${profile.username}`)}&subtitle=${encodeURIComponent(`${points} PTS - ${total1cc} 1CC`)}&metric=${encodeURIComponent(`${total1cc} 1CC`)}&tag=${encodeURIComponent("BALD.DOG/U/" + profile.username.toUpperCase())}`;
     const bioSnippet = profile.bio?.trim()
       ? ` — ${profile.bio.trim().slice(0, 110)}`
       : "";

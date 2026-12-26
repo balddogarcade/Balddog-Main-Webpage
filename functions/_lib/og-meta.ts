@@ -47,6 +47,7 @@ export function injectOpenGraphMeta(
   const safeUrl = escapeHtmlAttr(meta.url);
   const ogType = meta.ogType ?? "website";
 
+  const isPng = meta.image.includes("/api/og") || meta.image.toLowerCase().endsWith(".png");
   const ogTags = [
     `<link rel="canonical" href="${safeUrl}" />`,
     `<meta property="og:type" content="${ogType}" />`,
@@ -54,6 +55,7 @@ export function injectOpenGraphMeta(
     `<meta property="og:title" content="${safeTitle}" />`,
     `<meta property="og:description" content="${safeDesc}" />`,
     `<meta property="og:image" content="${safeImage}" />`,
+    ...(isPng ? [`<meta property="og:image:type" content="image/png" />`] : []),
     `<meta property="og:image:alt" content="${safeTitle}" />`,
     `<meta property="og:url" content="${safeUrl}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
