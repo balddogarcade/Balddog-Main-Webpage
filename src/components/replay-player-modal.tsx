@@ -53,9 +53,11 @@ type LoadStage = "bsv" | "ipfs" | "wasm" | "ready" | "error";
 
 export function ReplayPlayer({
   replay,
+  seekRequest,
   onClose,
 }: {
   replay: LatestReplayItem;
+  seekRequest?: { frame: number; nonce: number } | null;
   onClose?: () => void;
 }) {
   const { locale, t } = useTranslation();
@@ -85,6 +87,8 @@ export function ReplayPlayer({
   const speedRef = React.useRef(speed);
   const isMutedRef = React.useRef(isMuted);
   const inFlightStepRef = React.useRef(false);
+  const seekTargetRef = React.useRef<number | null>(null);
+  const [seekingLabel, setSeekingLabel] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     isPlayingRef.current = isPlaying;
@@ -248,7 +252,42 @@ export function ReplayPlayer({
           lastTime = now;
 
           const rep = parsedReplayRef.current;
-          if (!rep || !isPlayingRef.current || inFlightStepRef.current) return;
+          if (!rep || inFlightStepRef.current) return;
+
+          // Deterministic silent turbo seek when user clicks a @MM:SS comment timestamp
+          if (seekTargetRef.current !== null) {
+            const target = Math.max(0, Math.min(seekTargetRef.current, rep.totalFrames));
+            if (frameCursorRef.current < target) {
+              const seekBatch: Array<[number, number, number, number]> = [];
+              const maxSeekSteps = Math.min(120, target - frameCursorRef.current);
+              for (let i = 0; i < maxSeekSteps; i++) {
+                const idx = frameCursorRef.current++;
+                const base = idx * 4;
+                seekBatch.push([
+                  rep.frames[base],
+                  rep.frames[base + 1],
+                  rep.frames[base + 2],
+                  rep.frames[base + 3],
+                ]);
+              }
+              inFlightStepRef.current = true;
+              workerRef.current?.postMessage({
+                type: "step",
+                frames: seekBatch,
+                captureAudio: false,
+              });
+              setCurrentFrame(frameCursorRef.current);
+              return;
+            }
+            seekTargetRef.current = null;
+            setSeekingLabel(null);
+            setIsFinished(false);
+            setIsPlaying(true);
+            isPlayingRef.current = true;
+            audioRef.current?.clear();
+          }
+
+          if (!isPlayingRef.current) return;
 
           accumulator += dt * speedRef.current;
           const maxSteps = speedRef.current * 2;
@@ -327,9 +366,29 @@ export function ReplayPlayer({
     };
   }, [replay, retryKey]);
 
+  React.useEffect(() => {
+    if (!seekRequest || stage !== "ready") return;
+    const rep = parsedReplayRef.current;
+    if (!rep || !workerRef.current) return;
+    const target = Math.max(0, Math.min(Math.floor(seekRequest.frame), rep.totalFrames));
+    audioRef.current?.clear();
+    if (target < frameCursorRef.current) {
+      workerRef.current.postMessage({ type: "reset" });
+      frameCursorRef.current = 0;
+      setCurrentFrame(0);
+    }
+    seekTargetRef.current = target;
+    void Promise.resolve().then(() => {
+      setSeekingLabel(formatFramesTime(target));
+      setIsFinished(false);
+    });
+  }, [seekRequest, stage]);
+
   const handleRestart = () => {
     if (!workerRef.current) return;
     audioRef.current?.clear();
+    seekTargetRef.current = null;
+    setSeekingLabel(null);
     workerRef.current.postMessage({ type: "reset" });
     frameCursorRef.current = 0;
     setCurrentFrame(0);
@@ -502,6 +561,11 @@ export function ReplayPlayer({
             <div className="flex items-center justify-between text-[11px] font-mono text-muted-gray">
               <span>
                 {formatFramesTime(currentFrame)} / {formatFramesTime(totalFrames)}
+                {seekingLabel ? (
+                  <span className="ml-2 text-arcade-cyan uppercase animate-pulse">
+                    {locale === "en" ? `Seeking ${seekingLabel}...` : `Saltando a ${seekingLabel}...`}
+                  </span>
+                ) : null}
               </span>
               <span>
                 Frame {currentFrame.toLocaleString("es-ES")} /{" "}
