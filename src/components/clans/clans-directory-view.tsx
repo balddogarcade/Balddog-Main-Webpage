@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Dices, Loader2, Plus, Users, X } from "lucide-react";
+import { Dices, Loader2, Plus, Search, Users, X } from "lucide-react";
 import { MechaAvatar } from "@/components/clans/mecha-avatar";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { useAuth } from "@/components/auth/auth-context";
@@ -32,6 +32,8 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
   const [clans, setClans] = React.useState<ClanListRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [policyFilter, setPolicyFilter] = React.useState<"all" | "open" | "approval">("all");
 
   const [name, setName] = React.useState("");
   const [tag, setTag] = React.useState("");
@@ -123,6 +125,23 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
     }
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredClans = React.useMemo(
+    () =>
+      clans.filter((clan) => {
+        if (policyFilter !== "all" && (clan.join_policy ?? "open") !== policyFilter) {
+          return false;
+        }
+        if (!normalizedQuery) return true;
+        return (
+          clan.name.toLowerCase().includes(normalizedQuery) ||
+          clan.tag.toLowerCase().includes(normalizedQuery) ||
+          clan.mecha_name.toLowerCase().includes(normalizedQuery)
+        );
+      }),
+    [clans, policyFilter, normalizedQuery]
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -148,6 +167,54 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
         </div>
       </div>
 
+      {clans.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-carbon border border-charcoal p-3">
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-gray"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                isEn
+                  ? "Search by clan name or [TAG]..."
+                  : "Buscar por nombre de clan o [TAG]..."
+              }
+              aria-label={isEn ? "Search clans" : "Buscar clanes"}
+              className="w-full bg-obsidian border border-charcoal focus:border-arcade-cyan pl-8 pr-3 py-1.5 text-xs font-mono text-pure-white rounded-none focus:outline-none"
+            />
+          </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(
+              [
+                { id: "all", labelEs: "Todos", labelEn: "All" },
+                { id: "open", labelEs: "Abiertos", labelEn: "Open" },
+                { id: "approval", labelEs: "Por aprobación", labelEn: "Approval" },
+              ] as const
+            ).map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setPolicyFilter(pill.id)}
+                className={`px-2.5 py-1 border font-mono text-[10px] uppercase rounded-none cursor-pointer ${
+                  policyFilter === pill.id
+                    ? "border-arcade-cyan bg-arcade-cyan/15 text-arcade-cyan font-bold"
+                    : "border-charcoal bg-obsidian text-muted-gray hover:text-pure-white"
+                }`}
+              >
+                {isEn ? pill.labelEn : pill.labelEs}
+              </button>
+            ))}
+            <span className="font-mono text-[10px] text-muted-gray tabular-nums pl-1">
+              {filteredClans.length}/{clans.length}
+            </span>
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center py-16 bg-carbon border border-charcoal">
           <Loader2 className="h-5 w-5 animate-spin text-arcade-cyan" aria-hidden="true" />
@@ -166,9 +233,27 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
               : "Reúne 100 AP jugando 1CC, misiones o GOTW para fundar el primer clan en bald.dog ARCADE."}
           </p>
         </div>
+      ) : filteredClans.length === 0 ? (
+        <div className="bg-carbon border border-charcoal p-8 text-center space-y-3">
+          <p className="text-xs font-mono text-muted-gray">
+            {isEn
+              ? "No clans match your search or filter."
+              : "Ningún clan coincide con tu búsqueda o filtro."}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setPolicyFilter("all");
+            }}
+            className="px-3 py-1 bg-obsidian border border-steel hover:border-arcade-cyan text-xs font-mono text-pure-white uppercase rounded-none cursor-pointer"
+          >
+            {isEn ? "Clear filters" : "Limpiar filtros"}
+          </button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {clans.map((clan) => {
+          {filteredClans.map((clan) => {
             const tier = getMechaTier(clan.accumulated_power);
             return (
               <Link
