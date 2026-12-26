@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-modal";
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { CreateRoomModal } from "@/components/netplay/create-room-modal";
+import { BugReportModal } from "@/components/bug-report-modal";
 import {
   GameDetailExploreLinks,
   GameDetailHistoryPanel,
@@ -30,6 +31,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
   const { user, openAuthModal } = useAuth();
   const [isPlayingLive, setIsPlayingLive] = React.useState(false);
   const [createRoomOpen, setCreateRoomOpen] = React.useState(false);
+  const [isBugModalOpen, setIsBugModalOpen] = React.useState(false);
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
 
@@ -52,6 +54,16 @@ export function GameDetailView({ game }: { game: PublicGame }) {
     setCreateRoomOpen(true);
     addBreadcrumb("game_detail", `create_room:${game.slug}`);
     trackModal("create_room", "open", game.slug);
+  };
+
+  const handleReportBugClick = () => {
+    if (!user) {
+      openAuthModal("login", `game_detail_bug_${game.slug}`);
+      return;
+    }
+    setIsBugModalOpen(true);
+    addBreadcrumb("game_detail", `bug_report:${game.slug}`);
+    trackModal("bug_report", "open", game.slug);
   };
 
   return (
@@ -107,6 +119,7 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               canPlay={canPlayInBrowser}
               onPlay={handlePlayClick}
               onCreateRoom={handleCreateRoomClick}
+              onReportBug={handleReportBugClick}
             />
             <GameDetailVideoPanel game={game} />
             <GameDetailMediaGallery game={game} />
@@ -139,6 +152,16 @@ export function GameDetailView({ game }: { game: PublicGame }) {
           onClose={() => {
             setIsPlayingLive(false);
             trackModal("live_game_player", "close", game.slug);
+          }}
+        />
+      )}
+
+      {isBugModalOpen && (
+        <BugReportModal
+          isOpen={isBugModalOpen}
+          onClose={() => {
+            setIsBugModalOpen(false);
+            trackModal("bug_report", "close", game.slug);
           }}
         />
       )}

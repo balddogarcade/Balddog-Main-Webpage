@@ -7,6 +7,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Bug,
   Building2,
   Calendar,
   ChevronDown,
@@ -202,16 +203,19 @@ export function GameDetailRomCard({
   canPlay,
   onPlay,
   onCreateRoom,
+  onReportBug,
 }: {
   game: PublicGame;
   canPlay: boolean;
   onPlay: () => void;
   onCreateRoom: () => void;
+  onReportBug: () => void;
 }) {
   const { locale, t } = useTranslation();
   const isEn = locale === "en";
   const bannerSrc = game.url_image_ingame || game.url_image_title || game.cover_url;
   const coverSrc = game.cover_url || game.url_image_title;
+  const bugLabel = isEn ? "Report a bug" : "Reportar bug";
 
   return (
     <article className="border border-charcoal bg-carbon rounded-none overflow-hidden">
@@ -233,6 +237,15 @@ export function GameDetailRomCard({
             </p>
           )}
         </div>
+        <button
+          type="button"
+          onClick={onReportBug}
+          title={bugLabel}
+          aria-label={bugLabel}
+          className="shrink-0 w-12 sm:w-14 flex items-center justify-center border-l border-charcoal bg-obsidian hover:bg-graphite text-muted-gray hover:text-arcade-amber transition-colors cursor-pointer"
+        >
+          <Bug className="h-4 w-4" aria-hidden="true" />
+        </button>
       </header>
 
       <div className="relative aspect-[16/9] w-full bg-pure-black overflow-hidden border-b border-charcoal">

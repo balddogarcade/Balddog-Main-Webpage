@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Play, Wifi } from "lucide-react";
+import { ArrowLeft, Bug, Play, Wifi } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import { mockGameTopRecords } from "@/stories/fixtures/game-detail-mocks";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -268,6 +268,14 @@ export function LayoutCabinetStageFirst({
                   </p>
                 )}
               </div>
+              <button
+                type="button"
+                title={isEn ? "Report a bug" : "Reportar bug"}
+                aria-label={isEn ? "Report a bug" : "Reportar bug"}
+                className="shrink-0 w-12 sm:w-14 flex items-center justify-center border-l border-charcoal bg-obsidian hover:bg-graphite text-muted-gray hover:text-arcade-amber transition-colors cursor-pointer"
+              >
+                <Bug className="h-4 w-4" aria-hidden="true" />
+              </button>
             </header>
 
             {/* Imagen del juego (gameplay / título) */}
