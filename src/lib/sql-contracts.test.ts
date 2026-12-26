@@ -232,4 +232,19 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(!profileSrc.includes('.from("profiles")\n                    .update('));
     assert.ok(!profileSrc.includes('.from("profiles").update('));
   });
+
+  it("ensures exact-once GOTW discord announcement and reschedules pg_cron to 30 0 * * 1", () => {
+    const sql = findLatestMigrationDefining("mark_gotw_week_announced");
+    assert.ok(sql.includes("discord_announced_at timestamptz"));
+    assert.ok(sql.includes("'needs_announcement', true"));
+    assert.ok(sql.includes("'30 0 * * 1'"));
+    assert.ok(sql.includes("TO service_role;"));
+
+    const wfSrc = fs.readFileSync(
+      path.join(process.cwd(), ".github", "workflows", "gotw-rollover.yml"),
+      "utf8"
+    );
+    assert.ok(wfSrc.includes("needs_announcement == 'true'"));
+    assert.ok(wfSrc.includes("mark_gotw_week_announced"));
+  });
 });
