@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { FriendsOnlinePanel } from "./friends-online-panel";
 
 const meta: Meta<typeof FriendsOnlinePanel> = {

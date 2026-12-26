@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { CreateBountyModal } from "./create-bounty-modal";
 
 const meta: Meta<typeof CreateBountyModal> = {

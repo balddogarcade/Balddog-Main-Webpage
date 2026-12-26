@@ -938,7 +938,7 @@ export function LiveGamePlayerModal({
               url: `https://bald.dog/en/games/${encodeURIComponent(game.slug)}/`,
             });
           }
-          const prevPoints = Number(profile?.global_points ?? 0);
+          const prevPoints = Number((profile as { global_points?: number } | null)?.global_points ?? 0);
           if (apEarned > 0 && getArcadeRank(prevPoints).title !== getArcadeRank(prevPoints + apEarned).title) {
             dispatchCommunityEvent({
               type: "milestone_rank",
