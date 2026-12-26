@@ -1,4 +1,4 @@
-name: Daily Maintenance (Bounties & Clans)
+name: Daily Maintenance (Bounties, Clans & Ledger Audit)
 
 on:
   schedule:
@@ -29,3 +29,41 @@ jobs:
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
             -d '{}'
+
+      - name: Audit Arcade Points ledger invariants
+        id: ledger_audit
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCORD_MODERATION_WEBHOOK_URL: ${{ secrets.DISCORD_MODERATION_WEBHOOK_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not configured; skipping ledger audit."
+            exit 0
+          fi
+          RESULT=$(curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/verify_ledger_invariants" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Ledger audit result: ${RESULT}"
+          OK=$(echo "$RESULT" | jq -r '.ok // false')
+          UNBAL=$(echo "$RESULT" | jq -r '.unbalanced_groups // 0')
+          MISMATCH=$(echo "$RESULT" | jq -r '.mismatched_users // 0')
+          if [ "$OK" != "true" ]; then
+            if [ -n "$DISCORD_MODERATION_WEBHOOK_URL" ]; then
+              BODY=$(jq -nc --arg u "$UNBAL" --arg m "$MISMATCH" '{
+                username: "bald.dog ARCADE",
+                allowed_mentions: { parse: [] },
+                embeds: [{
+                  title: "🚨 Arcade Points Ledger Invariant Alert",
+                  description: ("Nightly audit detected an accounting mismatch!\n\n• Unbalanced tx groups: **" + $u + "**\n• Mismatched user balances: **" + $m + "**\n\nPlease inspect `verify_ledger_invariants()` in Supabase."),
+                  color: 15680580
+                }]
+              }')
+              curl -fsSL -X POST "$DISCORD_MODERATION_WEBHOOK_URL" \
+                -H "Content-Type: application/json" \
+                -d "$BODY" || true
+            fi
+            exit 1
+          fi

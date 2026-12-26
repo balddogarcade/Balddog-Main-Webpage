@@ -59,5 +59,5 @@ Public channels in the **EVENTS** category have English welcome messages posted 
 ## 5. GitHub Actions Automated Crons
 
 - `.github/workflows/gotw-rollover.yml` (Mondays `00:00 UTC`): calls `rollover_gotw_week()`, parses the JSON winners podium + new game payload with `jq`, skips duplicate runs if `already_active == true`, and posts to `#🏅game-of-the-week` linking to `https://bald.dog/en/gotw/`.
-- `.github/workflows/bounties-expiry.yml` (daily `02:00 UTC`): calls `expire_overdue_bounties()` and `auto_succeed_inactive_leaders()`.
+- `.github/workflows/bounties-expiry.yml` (daily `02:00 UTC`): calls `expire_overdue_bounties()`, `auto_succeed_inactive_leaders()`, and `verify_ledger_invariants()` (alerts `#⛔moderation` **only** if `ok != true`).
 - Both workflows read `secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL` and `secrets.SUPABASE_SERVICE_ROLE_KEY`. Verified present in GitHub Actions on `2026-12-26`.
