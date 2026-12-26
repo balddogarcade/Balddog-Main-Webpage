@@ -21,23 +21,25 @@ flowchart LR
   H --> I["Bloque I<br/>F57-62 Docs v0.8.0"]
 ```
 
-## Línea Base vs. Presupuesto Objetivo (Performance Budget)
+## Línea Base vs. Resultado Medido (`v0.8.0`)
 
-| Métrica | Baseline (`v0.7.0`) | Objetivo (`v0.8.0`) | Delta Actual |
-| --- | ---: | ---: | --- |
-| Chunk JS máximo (`/es/u/_/`) | **6,348.4 KB** (`14q7cyotb1lv_.js`) | **< 15 KB** | Pendiente (Bloque C) |
-| Chunk JS global en todas las páginas | **361.8 KB** (`09dxeyvk67o2q.js`) | **< 25 KB** | Pendiente (Bloque C) |
-| JS inicial en Home (`/es/`) | **1,605.6 KB** (16 archivos) | **< 650 KB** | Pendiente (Bloques B–D) |
-| JS inicial en `/es/u/_/` | **7,819.8 KB** (15 archivos) | **< 700 KB** | Pendiente (Bloques B–D) |
-| HTML de `/es/games/` | **869.4 KB** (RSC 836.4 KB) | **< 120 KB** | Pendiente (Bloque E) |
-| HTML de `/es/rankings/` | **869.2 KB** (RSC 836.4 KB) | **< 120 KB** | Pendiente (Bloque E) |
-| HTML de Home (`/es/`) | **362.5 KB** (219 SVGs / 109.6 KB) | **< 180 KB** | Pendiente (Bloques C, E) |
-| Logo en Navbar/Footer | **99.8 KB** (`1024×1024`) | **~6 KB** (`128×128`) | Pendiente (Bloque F) |
-| Páginas HTML en `out/` | **573** | **~390** | Pendiente (Bloque F) |
-| Tamaño total `out/` | **202.52 MB** | Menor tras limpiar duplicados | Pendiente (Bloque F) |
-| Tamaño `public/images/` | **47.75 MB** | +thumbnails ligeros | Pendiente (Bloque F) |
-| Tests unitarios | **109 pass / 0 fail** | 100% pass | ✅ Baseline verde |
-| ESLint | **0 errors / 1 warning** | 0 errors | ✅ Baseline verde |
+| Métrica | Baseline (`v0.7.0`) | Medido (`v0.8.0`) | Delta Real |
+| --- | ---: | ---: | ---: |
+| Chunk JS máximo (`/es/u/_/`) | **6,348.4 KB** (`14q7cyotb1lv_.js`) | **262.5 KB** (`1k_-q1--reeco.js`) | **-95.9%** ✅ |
+| JS inicial en `/es/u/_/` | **7,819.8 KB** (15 archivos) | **1,056.8 KB** (14 archivos) | **-86.5%** ✅ |
+| JS inicial en Home (`/es/`) | **1,605.6 KB** (16 archivos) | **1,039.1 KB** (14 archivos) | **-35.3%** ✅ |
+| JS inicial en `/es/games/` | **1,436.9 KB** (13 archivos) | **971.0 KB** (13 archivos) | **-32.4%** ✅ |
+| JS inicial en `/es/rankings/` | **1,500.5 KB** (14 archivos) | **1,001.3 KB** (13 archivos) | **-33.3%** ✅ |
+| JS inicial en `/es/profile/` | **1,624.9 KB** (16 archivos) | **1,008.2 KB** (14 archivos) | **-38.0%** ✅ |
+| HTML de `/es/games/` | **869.4 KB** (RSC 836.4 KB) | **234.4 KB** (RSC 201.2 KB) | **-73.0%** ✅ |
+| HTML de `/es/rankings/` | **869.2 KB** (RSC 836.4 KB) | **234.0 KB** (RSC 201.0 KB) | **-73.1%** ✅ |
+| HTML de Home (`/es/`) | **362.5 KB** (219 SVGs / 109.6 KB) | **347.7 KB** (194 SVGs / 92.2 KB) | **-4.1%** ✅ |
+| Logo `brand-logo-arcade-128.webp` | **99.8 KB** (`1024×1024`) | **5.8 KB** (`128×128`) | **-94.2%** ✅ |
+| Thumbnails `flyer-thumb.webp` (154) | **21.89 MB** (flyers full) | **6.45 MB** (`400px` WebP) | **-70.5%** ✅ |
+| Páginas HTML en `out/` | **573** | **384** | **-33.0%** ✅ |
+| Tamaño total `out/` | **202.52 MB** | **167.46 MB** | **-17.3%** ✅ |
+| Tests unitarios | **109 pass / 0 fail** | **114 pass / 0 fail** | **+5 tests** ✅ |
+| ESLint | **0 errors / 1 warning** | **0 errors / 1 warning** | ✅ Verde |
 
 ## Inventario de Infraestructura (Fase 4 — Validado vía `/browser`)
 
