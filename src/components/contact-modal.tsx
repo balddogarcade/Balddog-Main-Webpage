@@ -16,6 +16,9 @@ import {
   isValidContactEmail,
   type ContactTopic,
 } from "@/lib/contact";
+import { trackEvent, trackModal } from "@/lib/analytics";
+import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
+import { measureAsync } from "@/lib/performance";
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -46,8 +49,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   React.useEffect(() => {
     if (isOpen) {
       openedAtRef.current = Date.now();
+      trackModal("contact", "open");
+      addBreadcrumb("contact", `modal_open:${locale}`);
     }
-  }, [isOpen]);
+  }, [isOpen, locale]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -69,6 +74,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
   const handleClose = () => {
     if (isSubmitting) return;
+    trackModal("contact", "close");
     onClose();
   };
 
@@ -76,9 +82,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
       setCopiedEmail(true);
+      trackEvent("contact_email_copied", { locale });
+      addBreadcrumb("contact", "email_copied");
       window.setTimeout(() => setCopiedEmail(false), 2000);
-    } catch {
-      // Clipboard API may be unavailable on non-secure origins
+    } catch (err) {
+      recordNonFatal(err, { area: "contact", action: "copy_email" });
     }
   };
 
@@ -115,27 +123,32 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         headers.Authorization = `Bearer ${session.access_token}`;
       }
 
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          topic,
-          name: name.trim(),
-          email: email.trim(),
-          subject: subject.trim() || undefined,
-          message: message.trim(),
-          pageUrl:
-            typeof window !== "undefined" ? window.location.href : undefined,
-          locale,
-          viewport:
-            typeof window !== "undefined"
-              ? `${window.innerWidth}x${window.innerHeight}`
-              : undefined,
-          captchaToken,
-          honeypot,
-          elapsedMs: Date.now() - openedAtRef.current,
-        }),
-      });
+      const response = await measureAsync(
+        "contact_submit",
+        async () =>
+          fetch("/api/contact", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              topic,
+              name: name.trim(),
+              email: email.trim(),
+              subject: subject.trim() || undefined,
+              message: message.trim(),
+              pageUrl:
+                typeof window !== "undefined" ? window.location.href : undefined,
+              locale,
+              viewport:
+                typeof window !== "undefined"
+                  ? `${window.innerWidth}x${window.innerHeight}`
+                  : undefined,
+              captchaToken,
+              honeypot,
+              elapsedMs: Date.now() - openedAtRef.current,
+            }),
+          }),
+        { topic }
+      );
 
       if (response.ok) {
         setSent(true);
@@ -143,6 +156,12 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         setMessage("");
         setHoneypot("");
         resetCaptcha();
+        trackEvent("contact_submitted", {
+          topic,
+          locale,
+          authenticated: Boolean(session?.access_token),
+        });
+        addBreadcrumb("contact", `submitted:${topic}`);
         return;
       }
 
@@ -168,9 +187,14 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         setError(copy.errGeneric);
       }
       resetCaptcha();
-    } catch {
+      recordNonFatal(new Error(`contact HTTP ${response.status}`), {
+        area: "contact",
+        action: errCode ?? "unknown",
+      });
+    } catch (err) {
       setError(copy.errGeneric);
       resetCaptcha();
+      recordNonFatal(err, { area: "contact", action: "submit" });
     } finally {
       setIsSubmitting(false);
     }
@@ -257,6 +281,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 </p>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
+                  onClick={() => trackEvent("contact_email_clicked", { locale })}
                   className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-arcade-cyan hover:text-pure-white transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5 shrink-0" />
