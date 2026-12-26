@@ -30,7 +30,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const { user, profile, session } = useAuth();
   const copy = t.contact;
 
-  const openedAtRef = React.useRef<number>(Date.now());
+  const openedAtRef = React.useRef<number>(0);
   const [topic, setTopic] = React.useState<ContactTopic>("general");
   const [name, setName] = React.useState(
     () => profile?.username || user?.email?.split("@")[0] || ""
@@ -144,7 +144,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                   : undefined,
               captchaToken,
               honeypot,
-              elapsedMs: Date.now() - openedAtRef.current,
+              elapsedMs:
+                openedAtRef.current > 0
+                  ? Date.now() - openedAtRef.current
+                  : undefined,
             }),
           }),
         { topic }
