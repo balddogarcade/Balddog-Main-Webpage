@@ -83,6 +83,16 @@ See [`.env.example`](.env.example). Never commit `.env.local` or `.dev.vars`.
 
 ## Documentation Index
 
+- [Architecture & Configuration Reference](docs/ARCHITECTURE_REFERENCE.md)
+- [Roadmap & Scope Decisions (ADR)](docs/ROADMAP_AND_DECISIONS.md)
+- [Arcade Points Economy Calibration](docs/ARCADE_POINTS_ECONOMY.md)
+- [Discord Webhooks & Channels](docs/DISCORD_WEBHOOKS.md)
+- [Wiki Markdown Authoring Guide](docs/WIKI_AUTHORING.md)
+- [Catalog Curation, 1CC Difficulty & Reviews](docs/CATALOG_CURATION.md)
+- [GOTW & Community Bounties](docs/GOTW_AND_BOUNTIES.md)
+- [Mecha Clans (`voxel-bot`)](docs/CLANS_MECHA.md)
+- [Arcade Pulse, Presence & Notifications](docs/PULSE_AND_SOCIAL.md)
+- [Dynamic Edge OG Cards & Webhooks](docs/OG_AND_WEBHOOKS.md)
 - [Performance Optimization Report (`v0.8.0`)](docs/PERFORMANCE_OPTIMIZATION.md)
 - [GA4 Analytics & Database Maintenance](docs/ANALYTICS_AND_MAINTENANCE.md)
 - [SEO, Open Graph & Search Console](docs/SEO_AND_SEARCH_CONSOLE.md)
