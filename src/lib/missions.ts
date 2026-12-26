@@ -151,3 +151,27 @@ export function getActiveDailyMissions(utcDateKey: string): MissionTemplate[] {
 export function getActiveWeeklyMissions(isoWeekKey: string): MissionTemplate[] {
   return pickDeterministic(WEEKLY_MISSION_POOL, `weekly:${isoWeekKey}`, 3);
 }
+
+export function countClaimableMissions(
+  daily: MissionTemplate[],
+  weekly: MissionTemplate[],
+  utcDateKey: string,
+  isoWeekKey: string,
+  progressMap: Record<string, number>,
+  claimedKeys: Set<string>
+): number {
+  let count = 0;
+  for (const m of daily) {
+    const isClaimed = claimedKeys.has(`${m.key}:${utcDateKey}`);
+    if (!isClaimed && Number(progressMap[m.key] ?? 0) >= m.target) {
+      count += 1;
+    }
+  }
+  for (const m of weekly) {
+    const isClaimed = claimedKeys.has(`${m.key}:${isoWeekKey}`);
+    if (!isClaimed && Number(progressMap[m.key] ?? 0) >= m.target) {
+      count += 1;
+    }
+  }
+  return count;
+}

@@ -59,6 +59,12 @@ import {
 import { isValidUsername } from "@/lib/auth-utils";
 import { addBreadcrumb, recordNonFatal } from "@/lib/diagnostics";
 import { clearRomCache, getRomCacheUsage } from "@/lib/ipfs-loader";
+import {
+  countClaimableMissions,
+  getActiveDailyMissions,
+  getActiveWeeklyMissions,
+} from "@/lib/missions";
+import { getIsoWeekKey } from "@/lib/streaks";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
@@ -134,6 +140,7 @@ export function MyProfileView() {
   const [following, setFollowing] = React.useState<FollowUserRow[]>([]);
   const [socialLoading, setSocialLoading] = React.useState(false);
   const [socialError, setSocialError] = React.useState<string | null>(null);
+  const [claimableMissionsCount, setClaimableMissionsCount] = React.useState(0);
 
   const [cacheUsage, setCacheUsage] = React.useState<{
     totalBytes: number;
@@ -145,6 +152,51 @@ export function MyProfileView() {
   React.useEffect(() => {
     void getRomCacheUsage().then(setCacheUsage);
   }, []);
+
+  React.useEffect(() => {
+    const userId = user?.id;
+    if (!userId) return;
+    let active = true;
+    const utcDate = new Date().toISOString().slice(0, 10);
+    const isoWeek = getIsoWeekKey();
+    const daily = getActiveDailyMissions(utcDate);
+    const weekly = getActiveWeeklyMissions(isoWeek);
+
+    async function checkClaimableMissions() {
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const [claimsRes, progRes] = await Promise.all([
+          supabase
+            .from("user_mission_claims")
+            .select("mission_key, period_key")
+            .eq("user_id", userId)
+            .in("period_key", [utcDate, isoWeek]),
+          supabase.rpc("get_my_mission_progress", {
+            p_utc_date: utcDate,
+            p_iso_week: isoWeek,
+          }),
+        ]);
+        if (!active || claimsRes.error || progRes.error) return;
+        const progressMap =
+          progRes.data && typeof progRes.data === "object"
+            ? (progRes.data as Record<string, number>)
+            : {};
+        const claimedKeys = Array.isArray(claimsRes.data)
+          ? new Set(claimsRes.data.map((r) => `${r.mission_key}:${r.period_key}`))
+          : new Set<string>();
+        setClaimableMissionsCount(
+          countClaimableMissions(daily, weekly, utcDate, isoWeek, progressMap, claimedKeys)
+        );
+      } catch (err) {
+        recordNonFatal(err, { area: "profile", action: "check_claimable_missions" });
+      }
+    }
+
+    void checkClaimableMissions();
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const loadScores = React.useCallback(async () => {
     if (!user) return;
@@ -398,10 +450,20 @@ export function MyProfileView() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ${tabColorClasses}`}
+              className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase border transition-colors cursor-pointer ${tabColorClasses}`}
             >
               <Icon className="h-3.5 w-3.5" />
               {item.label}
+              {item.id === "missions" && Boolean(user?.id) && claimableMissionsCount > 0 && (
+                <span
+                  className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-obsidian"
+                  aria-label={
+                    locale === "en"
+                      ? "Unclaimed missions available"
+                      : "Hay misiones sin reclamar"
+                  }
+                />
+              )}
             </button>
           );
         })}
@@ -720,7 +782,11 @@ export function MyProfileView() {
       )}
 
       {tab === "missions" && user?.id && (
-        <MyMissionsTab userId={user.id} locale={locale} />
+        <MyMissionsTab
+          userId={user.id}
+          locale={locale}
+          onClaimableChange={setClaimableMissionsCount}
+        />
       )}
 
       {tab === "cosmetics" && user?.id && (

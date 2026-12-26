@@ -8,15 +8,22 @@ import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { canBuyFreezeToken, getIsoWeekKey, isStreakSafeThisWeek } from "@/lib/streaks";
-import { getActiveDailyMissions, getActiveWeeklyMissions, type MissionTemplate } from "@/lib/missions";
+import {
+  countClaimableMissions,
+  getActiveDailyMissions,
+  getActiveWeeklyMissions,
+  type MissionTemplate,
+} from "@/lib/missions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function MyMissionsTab({
   userId,
   locale = "es",
+  onClaimableChange,
 }: {
   userId: string;
   locale?: Locale;
+  onClaimableChange?: (count: number) => void;
 }) {
   const isEn = locale === "en";
   const t = getExpansionDictionary(locale).missions;
@@ -60,12 +67,23 @@ export function MyMissionsTab({
         ]);
 
         if (!active) return;
+        const nextProgress =
+          !progRes.error && progRes.data && typeof progRes.data === "object"
+            ? (progRes.data as Record<string, number>)
+            : {};
+        const nextClaimed =
+          !claimsRes.error && Array.isArray(claimsRes.data)
+            ? new Set(claimsRes.data.map((r) => `${r.mission_key}:${r.period_key}`))
+            : new Set<string>();
         if (!progRes.error && progRes.data && typeof progRes.data === "object") {
-          setProgressMap(progRes.data as Record<string, number>);
+          setProgressMap(nextProgress);
         }
         if (!claimsRes.error && Array.isArray(claimsRes.data)) {
-          setClaimedKeys(
-            new Set(claimsRes.data.map((r) => `${r.mission_key}:${r.period_key}`))
+          setClaimedKeys(nextClaimed);
+        }
+        if (!progRes.error && !claimsRes.error) {
+          onClaimableChange?.(
+            countClaimableMissions(daily, weekly, utcDate, isoWeek, nextProgress, nextClaimed)
           );
         }
         if (!streakRes.error && streakRes.data) {
@@ -83,7 +101,7 @@ export function MyMissionsTab({
     return () => {
       active = false;
     };
-  }, [userId, utcDate, isoWeek]);
+  }, [userId, utcDate, isoWeek, daily, weekly, onClaimableChange]);
 
   const handleClaim = async (mission: MissionTemplate, periodKey: string) => {
     setFeedback(null);
@@ -97,11 +115,12 @@ export function MyMissionsTab({
       setFeedback(error.message);
       return;
     }
-    setClaimedKeys((prev) => {
-      const next = new Set(prev);
-      next.add(`${mission.key}:${periodKey}`);
-      return next;
-    });
+    const nextClaimed = new Set(claimedKeys);
+    nextClaimed.add(`${mission.key}:${periodKey}`);
+    setClaimedKeys(nextClaimed);
+    onClaimableChange?.(
+      countClaimableMissions(daily, weekly, utcDate, isoWeek, progressMap, nextClaimed)
+    );
     const reward = Number((data as { reward_ap?: number } | null)?.reward_ap ?? mission.rewardAp);
     setFeedback(
       isEn ? `Claimed +${reward} AP!` : `¡Reclamaste +${reward} AP!`
