@@ -122,6 +122,7 @@ export function Hero({ stats, isLoadingStats = false }: HeroProps) {
           fill
           unoptimized
           priority
+          fetchPriority="high"
           sizes="100vw"
           className="object-cover object-right lg:object-center"
         />

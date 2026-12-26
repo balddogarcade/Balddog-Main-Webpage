@@ -97,6 +97,7 @@ export function GameImage({
         src={effectiveSrc}
         alt={alt}
         loading={loading}
+        decoding="async"
         onLoad={handleLoad}
         onError={handleError}
         className={`${className} transition-opacity duration-300 ${
