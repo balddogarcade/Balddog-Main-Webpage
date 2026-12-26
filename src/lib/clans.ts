@@ -36,6 +36,14 @@ export function formatClanTag(rawTag: string): string {
   return `[${rawTag.trim().toUpperCase()}]`;
 }
 
+export function sanitizeMechaSeed(raw: string): string {
+  return raw.trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+}
+
+export function generateRandomMechaSeed(): string {
+  return `mecha-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 /**
  * Returns the new MechaTier when a clan's accumulated power crosses upward
  * into a higher MK chassis tier; otherwise returns null.

@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import {
   detectClanTierUpgrade,
   formatClanTag,
+  generateRandomMechaSeed,
   getMechaAvatarUrl,
   getMechaTier,
   isValidClanTag,
+  sanitizeMechaSeed,
 } from "./clans.ts";
 
 describe("clans helpers", () => {
@@ -38,5 +40,10 @@ describe("clans helpers", () => {
     assert.equal(detectClanTierUpgrade(19500, 20500)?.code, "MK-III");
     assert.equal(detectClanTierUpgrade(20000, 19000), null);
     assert.equal(detectClanTierUpgrade(149000, 150000)?.code, "MK-V");
+  });
+
+  it("sanitizes and generates Voxel-Bot seeds safely", () => {
+    assert.equal(sanitizeMechaSeed(" rx-99! calvo "), "rx-99calvo");
+    assert.match(generateRandomMechaSeed(), /^mecha-[a-z0-9]{4,8}$/);
   });
 });
