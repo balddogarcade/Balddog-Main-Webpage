@@ -10,6 +10,7 @@ import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { formatClanTag, getMechaTier, isValidClanTag } from "@/lib/clans";
+import { dispatchCommunityEvent } from "@/lib/community-events";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface ClanListRow {
@@ -83,13 +84,22 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
     setSubmitting(true);
     try {
       const supabase = getSupabaseBrowserClient();
-      const { error } = await supabase.rpc("create_clan", {
+      const { data: createdClan, error } = await supabase.rpc("create_clan", {
         p_name: name.trim(),
         p_tag: tag.trim().toUpperCase(),
         p_description: desc.trim(),
         p_mecha_seed: mechaSeed.trim(),
         p_mecha_name: mechaName.trim(),
       });
+      if (!error) {
+        const slug = String((createdClan as { slug?: string } | null)?.slug ?? "");
+        dispatchCommunityEvent({
+          type: "clan_created",
+          title: `New Mecha Clan: [${tag.trim().toUpperCase()}] ${name.trim()}`,
+          description: `Mecha unit **${mechaName.trim()}** has entered the hangar!`,
+          url: slug ? `https://bald.dog/en/clan/${encodeURIComponent(slug)}/` : "https://bald.dog/en/clans/",
+        });
+      }
       if (error) {
         setFormMsg(
           error.message.includes("INSUFFICIENT_AP")

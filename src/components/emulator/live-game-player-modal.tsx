@@ -23,6 +23,8 @@ import type { PublicGame } from "@/types/game";
 import { useAuth } from "@/components/auth/auth-context";
 import { joinArcadePresence } from "@/lib/presence";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { dispatchCommunityEvent } from "@/lib/community-events";
+import { getArcadeRank } from "@/lib/arcade-profile";
 import { trackMissionEvent } from "@/lib/mission-events";
 import { downloadShareCardPng } from "@/lib/share-card-png";
 import type { PostMatchSummaryData } from "@/lib/post-match-utils";
@@ -900,7 +902,19 @@ export function LiveGamePlayerModal({
       }
       if (user && activeSecondsRef.current >= 120) {
         const supabase = getSupabaseBrowserClient();
-        void supabase.rpc("record_my_weekly_activity");
+        void supabase.rpc("record_my_weekly_activity").then(({ data }) => {
+          const weeks = Number((data as { current_weeks?: number } | null)?.current_weeks ?? 0);
+          if ([4, 8, 12, 26, 52].includes(weeks)) {
+            dispatchCommunityEvent({
+              type: "milestone_streak",
+              title: `Streak Milestone: ${weeks} Weeks!`,
+              description: `@${profile?.username || "Player"} reached a **${weeks}-week** active streak on bald.dog ARCADE!`,
+              url: profile?.username
+                ? `https://bald.dog/en/u/${encodeURIComponent(profile.username)}/`
+                : "https://bald.dog/en/",
+            });
+          }
+        });
       }
       if (user && activeSecondsRef.current >= 180) {
         trackMissionEvent("play_session_3min", { game_slug: game.slug });
@@ -915,6 +929,25 @@ export function LiveGamePlayerModal({
           if (apBefore !== null && typeof balAfterRes.data?.available_balance === "number") {
             const delta = balAfterRes.data.available_balance - apBefore;
             if (delta >= 0) apEarned = delta;
+          }
+          if (is1cc && previousRank !== null && newRank !== null && newRank === 1 && previousRank > 1) {
+            dispatchCommunityEvent({
+              type: "bounty_settled",
+              title: `New #1 Crowned on ${game.title}!`,
+              description: `@${profile?.username || "Player"} posted **${finalScore.toLocaleString("en-US")}** (1CC) — check active bounties!`,
+              url: `https://bald.dog/en/games/${encodeURIComponent(game.slug)}/`,
+            });
+          }
+          const prevPoints = Number(profile?.global_points ?? 0);
+          if (apEarned > 0 && getArcadeRank(prevPoints).title !== getArcadeRank(prevPoints + apEarned).title) {
+            dispatchCommunityEvent({
+              type: "milestone_rank",
+              title: `Rank Up: ${getArcadeRank(prevPoints + apEarned).title}!`,
+              description: `@${profile?.username || "Player"} ascended to **${getArcadeRank(prevPoints + apEarned).title}** on bald.dog ARCADE!`,
+              url: profile?.username
+                ? `https://bald.dog/en/u/${encodeURIComponent(profile.username)}/`
+                : "https://bald.dog/en/",
+            });
           }
           if (Array.isArray(lbAfterRes.data)) {
             const rows = lbAfterRes.data as Array<{ user_id?: string; username?: string; score?: number }>;
