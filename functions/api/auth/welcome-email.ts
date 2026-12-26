@@ -31,7 +31,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     const result = await sendWelcomeEmail(
       context.env,
       user.email,
-      profile?.username || "Jugador"
+      profile?.username || "Player"
     );
     if (!result.ok) {
       return jsonResponse(

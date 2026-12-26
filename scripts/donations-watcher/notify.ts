@@ -21,7 +21,7 @@ function escapeHtml(raw: string): string {
 
 function wrapLayout(title: string, bodyHtml: string): string {
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head><meta charset="utf-8" /><title>${escapeHtml(title)}</title></head>
 <body style="margin:0;padding:0;background-color:#0a0a0c;color:#f4f4f6;font-family:Arial,Helvetica,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0a0c;padding:32px 16px;">
@@ -30,7 +30,7 @@ function wrapLayout(title: string, bodyHtml: string): string {
         <tr><td style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#f59e0b;font-weight:bold;padding-bottom:12px;">bald.dog ARCADE</td></tr>
         <tr><td style="font-size:20px;font-weight:bold;color:#ffffff;padding-bottom:16px;">${escapeHtml(title)}</td></tr>
         <tr><td style="font-size:14px;line-height:1.6;color:#d1d5db;">${bodyHtml}</td></tr>
-        <tr><td style="padding-top:24px;border-top:1px solid #2a2a32;font-size:12px;color:#9ca3af;">Donación 100% voluntaria sin ventajas competitivas ni fecha de expiración.</td></tr>
+        <tr><td style="padding-top:24px;border-top:1px solid #2a2a32;font-size:12px;color:#9ca3af;">100% voluntary donation with no competitive advantages or expiration date.</td></tr>
       </table>
     </td></tr>
   </table>
@@ -71,7 +71,7 @@ async function sendEmail(
 }
 
 export function buildAdminEmailSubject(d: DetectedDonation): string {
-  return `[bald.dog] Donación recibida: ${d.amountFormatted} ${d.assetSymbol} (${d.networkLabel})`;
+  return `[bald.dog] Donation received: ${d.amountFormatted} ${d.assetSymbol} (${d.networkLabel})`;
 }
 
 export async function notifyAdminNewDonation(
@@ -81,22 +81,22 @@ export async function notifyAdminNewDonation(
 ): Promise<boolean> {
   const adminEmail = cfg.adminEmail || DONATION_ADMIN_EMAIL;
   const userText = rec.matched_username
-    ? `<strong>${escapeHtml(rec.matched_username)}</strong> (${rec.newly_granted_supporter ? "👑 Supporter vitalicio asignado ahora" : "Ya era Supporter"})`
-    : "<em>Donación anónima (sin cuenta vinculada)</em>";
+    ? `<strong>${escapeHtml(rec.matched_username)}</strong> (${rec.newly_granted_supporter ? "👑 Lifetime Supporter granted now" : "Already a Supporter"})`
+    : "<em>Anonymous donation (no linked account)</em>";
 
-  const fromText = d.fromAddresses.length > 0 ? d.fromAddresses.join(", ") : "Desconocido";
+  const fromText = d.fromAddresses.length > 0 ? d.fromAddresses.join(", ") : "Unknown";
   const html = wrapLayout(
-    `💰 Nueva donación: ${d.amountFormatted} ${d.assetSymbol}`,
-    `<p>Se detectó una nueva donación en <strong>${escapeHtml(d.networkLabel)}</strong>.</p>
+    `💰 New donation: ${d.amountFormatted} ${d.assetSymbol}`,
+    `<p>A new donation was detected on <strong>${escapeHtml(d.networkLabel)}</strong>.</p>
      <ul style="line-height:1.8;padding-left:18px;color:#e5e7eb;">
-       <li><strong>Monto:</strong> ${escapeHtml(d.amountFormatted)} ${escapeHtml(d.assetSymbol)}</li>
-       <li><strong>Red:</strong> ${escapeHtml(d.networkLabel)}</li>
-       <li><strong>Usuario:</strong> ${userText}</li>
-       <li><strong>Remitente(s):</strong> <code>${escapeHtml(fromText)}</code></li>
-       <li><strong>Destino:</strong> <code>${escapeHtml(d.toAddress)}</code></li>
+       <li><strong>Amount:</strong> ${escapeHtml(d.amountFormatted)} ${escapeHtml(d.assetSymbol)}</li>
+       <li><strong>Network:</strong> ${escapeHtml(d.networkLabel)}</li>
+       <li><strong>User:</strong> ${userText}</li>
+       <li><strong>From:</strong> <code>${escapeHtml(fromText)}</code></li>
+       <li><strong>To:</strong> <code>${escapeHtml(d.toAddress)}</code></li>
        <li><strong>Tx Hash:</strong> <code>${escapeHtml(d.txHash)}</code></li>
      </ul>
-     <p><a href="${escapeHtml(d.explorerUrl)}" style="color:#f59e0b;">Ver transacción en el explorador →</a></p>`
+     <p><a href="${escapeHtml(d.explorerUrl)}" style="color:#f59e0b;">View transaction in explorer →</a></p>`
   );
   return sendEmail(cfg, adminEmail, buildAdminEmailSubject(d), html);
 }
@@ -108,11 +108,11 @@ export async function notifyDonorThankYou(
 ): Promise<boolean> {
   if (!rec.matched_email || !rec.matched_username) return false;
   const html = wrapLayout(
-    "👑 ¡Gracias por apoyar a bald.dog ARCADE!",
-    `<p>Hola <strong>${escapeHtml(rec.matched_username)}</strong>,</p>
-     <p>Hemos detectado tu donación voluntaria de <strong>${escapeHtml(d.amountFormatted)} ${escapeHtml(d.assetSymbol)}</strong> en <strong>${escapeHtml(d.networkLabel)}</strong>.</p>
-     <p>Tu insignia visual <strong>👑 Supporter</strong> está activa <strong>para siempre</strong> junto a tu nombre de usuario en toda la plataforma.</p>
-     <p><a href="${escapeHtml(d.explorerUrl)}" style="color:#f59e0b;">Ver transacción en el explorador →</a></p>`
+    "👑 Thank you for supporting bald.dog ARCADE!",
+    `<p>Hi <strong>${escapeHtml(rec.matched_username)}</strong>,</p>
+     <p>We detected your voluntary donation of <strong>${escapeHtml(d.amountFormatted)} ${escapeHtml(d.assetSymbol)}</strong> on <strong>${escapeHtml(d.networkLabel)}</strong>.</p>
+     <p>Your visual <strong>👑 Supporter</strong> badge is active <strong>forever</strong> next to your username across the platform.</p>
+     <p><a href="${escapeHtml(d.explorerUrl)}" style="color:#f59e0b;">View transaction in explorer →</a></p>`
   );
-  return sendEmail(cfg, rec.matched_email, "👑 ¡Gracias por ser Supporter vitalicio de bald.dog!", html);
+  return sendEmail(cfg, rec.matched_email, "👑 Thank you for being a lifetime bald.dog Supporter!", html);
 }

@@ -46,7 +46,7 @@ async function sendResendEmail(
 
 function wrapArcadeEmailLayout(title: string, bodyHtml: string): string {
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head><meta charset="utf-8" /><title>${title}</title></head>
 <body style="margin:0;padding:0;background-color:#0a0a0c;color:#f4f4f6;font-family:Arial,Helvetica,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0a0c;padding:32px 16px;">
@@ -70,7 +70,7 @@ function wrapArcadeEmailLayout(title: string, bodyHtml: string): string {
           </tr>
           <tr>
             <td style="padding-top:24px;border-top:1px solid #2a2a32;font-size:12px;color:#9ca3af;">
-              Este aporte es 100% voluntario para apoyar el proyecto y no otorga ventajas en juegos ni funciones exclusivas.
+              This contribution is 100% voluntary to support the project and does not grant in-game advantages or exclusive features.
             </td>
           </tr>
         </table>
@@ -86,13 +86,13 @@ export async function sendSupporterThankYouEmail(
   username: string
 ): Promise<SendEmailResult> {
   const html = wrapArcadeEmailLayout(
-    "👑 ¡Gracias por apoyar a bald.dog ARCADE!",
-    `<p>Hola <strong>${username}</strong>,</p>
-     <p>Hemos recibido tu donación cripto voluntaria para apoyar el proyecto.</p>
-     <p>Tu insignia visual <strong>👑 Supporter</strong> ha quedado activa <strong>para siempre</strong> junto a tu nombre de usuario en toda la plataforma.</p>
-     <p>Puedes ver tu historial y gestionar tus billeteras vinculadas desde tu <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">perfil en bald.dog</a>.</p>`
+    "👑 Thank you for supporting bald.dog ARCADE!",
+    `<p>Hi <strong>${username}</strong>,</p>
+     <p>We have received your voluntary crypto donation to support the project.</p>
+     <p>Your visual <strong>👑 Supporter</strong> badge is now active <strong>forever</strong> next to your username across the platform.</p>
+     <p>You can view your history and manage your linked wallets from your <a href="https://bald.dog/profile?tab=supporter" style="color:#f59e0b;">bald.dog profile</a>.</p>`
   );
-  return sendResendEmail(to, "👑 ¡Gracias por ser Supporter vitalicio de bald.dog!", html);
+  return sendResendEmail(to, "👑 Thank you for being a lifetime bald.dog Supporter!", html);
 }
 
 export async function sendWelcomeEmail(
@@ -100,11 +100,11 @@ export async function sendWelcomeEmail(
   username: string
 ): Promise<SendEmailResult> {
   const html = wrapArcadeEmailLayout(
-    "¡Bienvenido a bald.dog ARCADE!",
-    `<p>Hola <strong>${username}</strong>,</p>
-     <p>Tu cuenta en <strong>bald.dog ARCADE</strong> ya está lista.</p>
-     <p>Explora el catálogo de juegos clásicos, juega directo desde tu navegador en PC o móvil, guarda tus replays 1CC y compite en los rankings globales.</p>
-     <p>Puedes personalizar tu perfil en cualquier momento desde <a href="https://bald.dog/profile" style="color:#f59e0b;">bald.dog/profile</a>.</p>`
+    "Welcome to bald.dog ARCADE!",
+    `<p>Hi <strong>${username}</strong>,</p>
+     <p>Your account on <strong>bald.dog ARCADE</strong> is ready.</p>
+     <p>Explore the catalog of classic games, play directly in your browser on PC or mobile, save your 1CC replays, and compete on global rankings.</p>
+     <p>You can customize your profile anytime from <a href="https://bald.dog/profile" style="color:#f59e0b;">bald.dog/profile</a>.</p>`
   );
-  return sendResendEmail(to, "¡Bienvenido a bald.dog ARCADE!", html);
+  return sendResendEmail(to, "Welcome to bald.dog ARCADE!", html);
 }

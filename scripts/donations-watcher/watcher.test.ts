@@ -71,5 +71,5 @@ test("buildAdminEmailSubject formats notification subject cleanly", () => {
     txTimestamp: null,
     explorerUrl: base.explorerTxUrl("0x123"),
   });
-  assert.equal(subject, "[bald.dog] Donación recibida: 5 USDC (Base)");
+  assert.equal(subject, "[bald.dog] Donation received: 5 USDC (Base)");
 });
