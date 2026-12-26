@@ -41,7 +41,7 @@ export const expansionEn: ExpansionDictionary = {
     safe: "Protected this week",
     tooltipTitle: "How to keep your streak",
     tooltipBody:
-      "Play 1 valid session (>= 2 min), set a 1CC score, or complete a mission within the ISO week. Earn 1 free shield every 4 weeks (max 2).",
+      "Play 1 valid session (>= 2 min), set a 1CC score, or complete a mission within the ISO week. Each shield saves exactly 1 missed ISO week (earn 1 free every 4 weeks, max 2).",
   },
   postMatch: {
     title: "Match Summary",
@@ -75,7 +75,7 @@ export const expansionEn: ExpansionDictionary = {
     dailyCapLabel: "Daily missions/social cap",
     tooltipTitle: "Automated missions",
     tooltipBody:
-      "Rotate automatically every UTC day and week. Includes bonuses for sharing links (?ref=username) with unique visitors.",
+      "Rotate automatically every UTC day and week and are validated server-side before minting AP. The weekly GOTW mission requires both voting and playing/scoring in the active GOTW game.",
   },
   gotw: {
     title: "Game of the Week",

@@ -41,7 +41,7 @@ export const expansionEs: ExpansionDictionary = {
     safe: "Protegida esta semana",
     tooltipTitle: "Cómo mantener tu racha",
     tooltipBody:
-      "Juega 1 partida válida (>= 2 min), logra un 1CC o completa una misión en la semana ISO. Ganas 1 escudo gratis cada 4 semanas (máx. 2).",
+      "Juega 1 partida válida (>= 2 min), logra un 1CC o completa una misión en la semana ISO. Cada escudo salva exactamente 1 semana perdida (ganas 1 gratis cada 4 semanas, máx. 2).",
   },
   postMatch: {
     title: "Resumen de Partida",
@@ -75,7 +75,7 @@ export const expansionEs: ExpansionDictionary = {
     dailyCapLabel: "Tope diario misiones/social",
     tooltipTitle: "Misiones automáticas",
     tooltipBody:
-      "Rotan automáticamente cada día y semana UTC. Incluye bonos por compartir enlaces (?ref=tu-usuario) con visitantes únicos.",
+      "Rotan automáticamente cada día y semana UTC y se validan en el servidor antes de otorgar AP. El desafío semanal GOTW requiere votar y jugar/registrar puntaje en el juego activo.",
   },
   gotw: {
     title: "Juego de la Semana",
