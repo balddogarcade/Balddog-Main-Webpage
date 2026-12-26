@@ -4,6 +4,7 @@ import { Clock, Download, Gamepad2, HardDrive, Play, Users } from "lucide-react"
 import type { PublicGame } from "@/types/game";
 import { GameImage } from "@/components/games/game-image";
 import { TrackedLink } from "@/components/tracked-link";
+import { trackGameCardClick } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 
@@ -53,6 +54,7 @@ export function GameCard({ game }: { game: PublicGame }) {
       href={localizePath(`/games/${encodeURIComponent(game.slug)}`, locale)}
       source="games_catalog_card"
       label={game.title}
+      onClick={() => trackGameCardClick(game.slug, "games_catalog_card", game.system)}
       className="group flex h-full flex-col rounded-none border border-charcoal bg-carbon hover:border-arcade-magenta transition-colors overflow-hidden shadow-[0_14px_36px_-18px_rgba(0,0,0,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcade-magenta"
     >
       {/* Cabecera estructurada: Icono pixel + Título (1 línea) + fabricante */}

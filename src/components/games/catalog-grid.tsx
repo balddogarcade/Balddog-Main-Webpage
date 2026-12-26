@@ -6,7 +6,7 @@ import { Loader2, Search } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 import type { PublicGame } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
-import { trackEvent, trackFilter } from "@/lib/analytics";
+import { trackFilter, trackSearch } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import {
   buildCatalogUrl,
@@ -99,10 +99,7 @@ export function CatalogGrid({ games }: { games: PublicGame[] }) {
     const trimmed = query.trim();
     if (!trimmed) return;
     const timer = setTimeout(() => {
-      trackEvent("catalog_search", {
-        search_term: trimmed,
-        results_count: games.length,
-      });
+      trackSearch(trimmed, games.length);
     }, 600);
     return () => clearTimeout(timer);
   }, [query, games.length]);
