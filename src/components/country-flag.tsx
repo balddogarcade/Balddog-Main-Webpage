@@ -1,6 +1,6 @@
 "use client";
 
-import * as Flags from "country-flag-icons/react/3x2";
+import * as React from "react";
 import type { Locale } from "@/i18n/config";
 
 export const COMMON_COUNTRIES = [
@@ -67,17 +67,27 @@ export function CountryFlag({
   code: string | null | undefined;
   className?: string;
 }) {
+  const [failedCode, setFailedCode] = React.useState<string | null>(null);
   const upper = code?.trim().toUpperCase();
-  if (!upper || upper.length !== 2) return null;
-  const FlagComponent = (
-    Flags as Record<string, React.ComponentType<{ className?: string }>>
-  )[upper];
-  if (!FlagComponent) {
+  if (!upper || upper.length !== 2 || !/^[A-Z]{2}$/.test(upper)) return null;
+
+  if (failedCode === upper) {
     return (
       <span className="text-[10px] font-mono text-muted-gray uppercase">
         [{upper}]
       </span>
     );
   }
-  return <FlagComponent className={className} />;
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/flags/${upper}.svg`}
+      alt={upper}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedCode(upper)}
+      className={className}
+    />
+  );
 }

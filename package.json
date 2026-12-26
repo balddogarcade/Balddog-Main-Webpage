@@ -24,7 +24,6 @@
     "@web3icons/core": "^4.1.1",
     "@web3icons/react": "^4.2.1",
     "clsx": "^2.1.1",
-    "country-flag-icons": "^1.6.20",
     "countup.js": "^2.10.1",
     "fzstd": "^0.1.1",
     "lucide-react": "^1.84.0",
