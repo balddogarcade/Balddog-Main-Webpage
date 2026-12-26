@@ -48,6 +48,8 @@ import {
   GameDetailVideoPanel,
 } from "@/components/games/game-detail-parts";
 import { GameReviewsSection } from "@/components/reviews/game-reviews-section";
+import { Difficulty1ccBadge } from "@/components/games/difficulty-1cc-badge";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { trackModal, trackNavigation } from "@/lib/analytics";
 import { addBreadcrumb } from "@/lib/diagnostics";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -61,6 +63,48 @@ export function GameDetailView({ game }: { game: PublicGame }) {
   const [isBugModalOpen, setIsBugModalOpen] = React.useState(false);
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
+  const [difficultyScore, setDifficultyScore] = React.useState<number | null>(null);
+  const [bountyMsg, setBountyMsg] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(async () => {
+      const supabase = getSupabaseBrowserClient();
+      const { data } = await supabase.rpc("get_game_1cc_difficulty", {
+        p_game_id: game.id,
+      });
+      const est = (data as { estimated_score?: number | null } | null)?.estimated_score;
+      if (active && typeof est === "number") {
+        setDifficultyScore(est);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [game.id]);
+
+  const handleQuickCreateBounty = async () => {
+    if (!user) {
+      openAuthModal("login", `create_bounty_${game.slug}`);
+      return;
+    }
+    setBountyMsg(null);
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.rpc("create_bounty", {
+      p_game_id: game.id,
+      p_bounty_type: "dethrone_rank1",
+      p_target_score: null,
+      p_amount_ap: 50,
+      p_duration_days: 14,
+    });
+    setBountyMsg(
+      error
+        ? error.message.includes("INSUFFICIENT_AP")
+          ? locale === "en" ? "You need 50 AP to post a bounty." : "Necesitas 50 AP para crear un bounty."
+          : error.message
+        : locale === "en" ? "Bounty created (50 AP locked in escrow)!" : "¡Bounty creado (50 AP en escrow)!"
+    );
+  };
 
   const canPlayInBrowser = Boolean(game.ipfs_cid && game.rom_filename);
   const gamesHref = localizePath("/games", locale);
@@ -151,6 +195,27 @@ export function GameDetailView({ game }: { game: PublicGame }) {
             <GameDetailVideoPanel game={game} />
             <GameDetailMediaGallery game={game} />
           </aside>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-carbon border border-charcoal px-4 py-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            {difficultyScore !== null ? (
+              <Difficulty1ccBadge score={difficultyScore} locale={locale} />
+            ) : (
+              <span className="font-mono text-[11px] text-muted-gray">
+                {locale === "en" ? "1CC difficulty: pending data" : "Dificultad 1CC: recopilando datos"}
+              </span>
+            )}
+            {bountyMsg && (
+              <span className="font-mono text-xs text-arcade-amber">{bountyMsg}</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleQuickCreateBounty()}
+            className="px-3 py-1.5 bg-arcade-magenta text-pure-white font-display text-xs font-bold uppercase tracking-wider hover:opacity-90 rounded-none cursor-pointer"
+          >
+            {locale === "en" ? "Post Bounty (50 AP)" : "Crear Bounty (50 AP)"}
+          </button>
         </div>
         <GameReviewsSection gameId={game.id} locale={locale} />
       </main>
