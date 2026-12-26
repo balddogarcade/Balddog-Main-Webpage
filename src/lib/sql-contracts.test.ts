@@ -130,4 +130,38 @@ describe("SQL & RPC regression contracts", () => {
     const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.report_content(");
     assert.ok(sql.includes("UPDATE public.replay_comments SET is_hidden = true"), "Missing replay_comments auto-hide");
   });
+
+  it("revokes anon/authenticated execute on record_weekly_activity and auto_succeed_inactive_leaders_detailed", () => {
+    const weeklySql = findLatestMigrationDefining("REVOKE ALL ON FUNCTION public.record_weekly_activity(");
+    assert.ok(weeklySql.includes("anon") && weeklySql.includes("authenticated") && weeklySql.includes("service_role"));
+    const succSql = findLatestMigrationDefining("REVOKE ALL ON FUNCTION public.auto_succeed_inactive_leaders_detailed()");
+    assert.ok(succSql.includes("anon") && succSql.includes("authenticated") && succSql.includes("service_role"));
+  });
+
+  it("requires real weekly match/score activity in record_my_weekly_activity", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.record_my_weekly_activity()");
+    assert.ok(sql.includes("ACTIVITY_REQUIRED"), "Missing ACTIVITY_REQUIRED guard");
+    assert.ok(sql.includes("match_history") && sql.includes("high_scores"), "Must verify match_history or high_scores");
+  });
+
+  it("checks ledger_mint_points idempotent flag before incrementing clan power", () => {
+    const sql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.handle_high_score_rewards_and_notifications()");
+    assert.ok(sql.includes("v_mint_res->>'idempotent'"), "Must check idempotent flag before updating clan power");
+  });
+
+  it("removes play_session_3min self-reporting and relies strictly on match_history", () => {
+    const evSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.record_mission_event(");
+    assert.ok(evSql.includes("('share_link', 'roulette_spin')"), "record_mission_event must restrict allowlist to share_link and roulette_spin");
+    const progSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.get_my_mission_progress(");
+    assert.ok(!progSql.includes("event_type = 'play_session_3min'"), "get_my_mission_progress must not trust self-reported play_session_3min");
+    assert.ok(progSql.includes("duration_seconds, 0) >= 180"), "Must verify match_history duration >= 180");
+  });
+
+  it("enforces atomic 50-member clan cap and notifies on join request review", () => {
+    const capSql = findLatestMigrationDefining("trg_clan_members_enforce_max_50");
+    assert.ok(capSql.includes("FOR UPDATE"), "Must lock parent clan row for concurrency safety");
+    assert.ok(capSql.includes("CLAN_FULL"), "Must raise CLAN_FULL at 50 members");
+    const revSql = findLatestMigrationDefining("CREATE OR REPLACE FUNCTION public.review_clan_request(");
+    assert.ok(revSql.includes("INSERT INTO public.notifications"), "review_clan_request must emit notification");
+  });
 });
