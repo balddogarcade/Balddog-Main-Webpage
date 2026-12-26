@@ -52,7 +52,7 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
             id: String(b.id ?? i),
             title: String(b.title ?? "Arcade"),
             potAp: Number(b.pot_ap ?? 0),
-            href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/rankings/bounties", locale),
+            href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/bounties", locale),
           }))
         );
         setNewGames(

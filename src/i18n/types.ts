@@ -340,8 +340,6 @@ export interface Dictionary {
       global: { label: string; title: string; description: string };
       game: { label: string; title: string; description: string };
       replays: { label: string; title: string; description: string };
-      gotw: { label: string; title: string; description: string };
-      bounties: { label: string; title: string; description: string };
       pulse: { label: string; title: string; description: string };
       stats: { label: string; title: string; description: string };
     };

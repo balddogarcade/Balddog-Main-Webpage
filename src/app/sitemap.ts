@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/", changeFrequency: "weekly", priority: 1.0 },
     { path: "/games/", changeFrequency: "daily", priority: 0.9 },
     { path: "/rankings/", changeFrequency: "daily", priority: 0.9 },
+    { path: "/gotw/", changeFrequency: "daily", priority: 0.8 },
+    { path: "/bounties/", changeFrequency: "daily", priority: 0.8 },
     { path: "/pulse/", changeFrequency: "hourly", priority: 0.8 },
     { path: "/clans/", changeFrequency: "daily", priority: 0.8 },
     { path: "/collections/", changeFrequency: "weekly", priority: 0.7 },

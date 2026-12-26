@@ -75,7 +75,7 @@ export function GotwBanner({
           {isEn ? "Play 1CC" : "Jugar 1CC"}
         </Link>
         <Link
-          href={localizePath("/rankings?tab=gotw", locale)}
+          href={localizePath("/gotw", locale)}
           className="inline-flex items-center gap-1.5 px-3 py-2 bg-obsidian border border-charcoal hover:border-steel text-silver-gray hover:text-pure-white font-mono text-xs rounded-none"
         >
           <Vote className="h-3.5 w-3.5" aria-hidden="true" />
