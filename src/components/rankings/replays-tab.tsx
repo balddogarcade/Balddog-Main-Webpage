@@ -17,6 +17,8 @@ const ReplayPlayerModal = dynamic(
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
+import { fetchClanTagsByUsernames } from "@/lib/clan-tags";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { recordNonFatal } from "@/lib/diagnostics";
 import { getPublicReplaysPage } from "@/lib/replays";
 
@@ -30,6 +32,8 @@ export function ReplaysTab() {
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [activeReplay, setActiveReplay] = React.useState<LatestReplayItem | null>(null);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [clanTags, setClanTags] = React.useState<Map<string, string>>(() => new Map());
+  const fetchedNamesRef = React.useRef<Set<string>>(new Set());
 
   const offsetRef = React.useRef(0);
   const loadingRef = React.useRef(false);
@@ -102,6 +106,30 @@ export function ReplaysTab() {
     };
   }, [inView, initialLoading, hasMore]);
 
+  React.useEffect(() => {
+    const missing = items
+      .map((i) => i.username)
+      .filter((u) => {
+        const key = u.trim().toLowerCase();
+        return key.length > 0 && !fetchedNamesRef.current.has(key);
+      });
+    if (missing.length === 0) return;
+    for (const u of missing) fetchedNamesRef.current.add(u.trim().toLowerCase());
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    void fetchClanTagsByUsernames(supabase, missing).then((map) => {
+      if (!active || map.size === 0) return;
+      setClanTags((prev) => {
+        const next = new Map(prev);
+        for (const [k, v] of map) next.set(k, v);
+        return next;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [items]);
+
   const handleShare = async (item: LatestReplayItem) => {
     const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
     const text = t.home.latestReplays.shareTextTemplate
@@ -147,7 +175,10 @@ export function ReplaysTab() {
         {items.map((item) => (
           <ReplayCard
             key={item.id}
-            item={item}
+            item={{
+              ...item,
+              clan_tag: item.clan_tag ?? clanTags.get(item.username.toLowerCase()) ?? null,
+            }}
             copied={copiedId === item.id}
             onShare={(target) => {
               void handleShare(target);
