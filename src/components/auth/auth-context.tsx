@@ -15,6 +15,7 @@ export interface MyProfile {
   bio: string | null;
   country_code: string | null;
   is_private: boolean;
+  show_live_presence?: boolean;
   social_links: Record<string, string> | null;
   total_plays: number;
   total_play_seconds: number;
@@ -95,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from("profiles")
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_since,wallet_address"
+            "id,username,avatar_seed,bio,country_code,is_private,show_live_presence,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_since,wallet_address"
           )
           .eq("id", activeSession.user.id)
           .maybeSingle();
@@ -119,7 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from("profiles")
           .insert(payload)
           .select(
-            "id,username,avatar_seed,bio,country_code,is_private,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_since,wallet_address"
+            "id,username,avatar_seed,bio,country_code,is_private,show_live_presence,social_links,total_plays,total_play_seconds,email_verified,welcome_email_sent,is_supporter,supporter_since,wallet_address"
           )
           .single();
 
