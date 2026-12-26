@@ -207,4 +207,29 @@ describe("SQL & RPC regression contracts", () => {
     assert.ok(sql.includes("FROM PUBLIC, anon;"), "Must revoke PUBLIC, anon");
     assert.ok(sql.includes("TO authenticated, service_role;"), "Must grant authenticated, service_role");
   });
+
+  it("persists show_live_presence through update_my_profile, AuthContext, and MyProfileView draft", () => {
+    const sql = findLatestMigrationDefining("p_show_live_presence boolean");
+    assert.ok(sql.includes("DROP FUNCTION IF EXISTS public.update_my_profile(text, text, text, text, boolean, jsonb);"));
+    assert.ok(sql.includes("show_live_presence = case"));
+    assert.ok(sql.includes("FROM PUBLIC, anon") && sql.includes("TO authenticated, service_role"));
+
+    const authSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "components", "auth", "auth-context.tsx"),
+      "utf8"
+    );
+    assert.ok(authSrc.includes("show_live_presence?: boolean;"));
+    assert.ok(
+      (authSrc.match(/show_live_presence,social_links/g) ?? []).length >= 2,
+      "Both profile select queries in AuthContext must select show_live_presence"
+    );
+
+    const profileSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "components", "profile", "my-profile-view.tsx"),
+      "utf8"
+    );
+    assert.ok(profileSrc.includes("p_show_live_presence: showLivePresence"));
+    assert.ok(!profileSrc.includes('.from("profiles")\n                    .update('));
+    assert.ok(!profileSrc.includes('.from("profiles").update('));
+  });
 });
