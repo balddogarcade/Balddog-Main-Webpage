@@ -34,7 +34,7 @@ import {
 } from "@/lib/replay-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import type { PublicGame } from "@/types/game";
+import type { CatalogGameSummary } from "@/types/game";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { getSupporterUsernames } from "@/lib/supporters";
 import {
@@ -67,7 +67,7 @@ export function RankingsView({
   games,
   initialTab,
 }: {
-  games: PublicGame[];
+  games: CatalogGameSummary[];
   initialTab?: RankingsTab;
 }) {
   const { locale, t } = useTranslation();

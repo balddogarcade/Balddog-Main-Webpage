@@ -7,7 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { RankingsView } from "@/components/rankings/rankings-view";
-import { getPublicCatalog } from "@/lib/games";
+import { getPublicCatalogSummary } from "@/lib/games";
 import { RANKINGS_TABS, type RankingsTab } from "@/lib/rankings-url-utils";
 import {
   DEFAULT_LOCALE,
@@ -85,7 +85,7 @@ export default async function LocalizedRankingsTabPage({ params }: PageProps) {
     notFound();
   }
 
-  const games = await getPublicCatalog();
+  const games = await getPublicCatalogSummary();
   const meta = t.rankings.tabs[normalized];
   const homeHref = localizePath("/", locale);
   const rankingsHref = localizePath("/rankings", locale);

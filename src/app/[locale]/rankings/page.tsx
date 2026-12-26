@@ -6,7 +6,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { RankingsView } from "@/components/rankings/rankings-view";
-import { getPublicCatalog } from "@/lib/games";
+import { getPublicCatalogSummary } from "@/lib/games";
 import {
   DEFAULT_LOCALE,
   getDictionary,
@@ -56,7 +56,7 @@ export default async function LocalizedRankingsPage({
   const { locale: rawLocale } = await params;
   const locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const t = getDictionary(locale);
-  const games = await getPublicCatalog();
+  const games = await getPublicCatalogSummary();
   const homeHref = localizePath("/", locale);
 
   return (
