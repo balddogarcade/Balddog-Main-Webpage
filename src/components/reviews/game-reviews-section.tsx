@@ -1,14 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Flag, ShieldCheck, Star } from "lucide-react";
+import Link from "next/link";
+import { Flag, ShieldCheck, Star, ThumbsUp } from "lucide-react";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface ReviewRow {
   id: string;
+  user_id: string;
   gameplay: number;
   art_sound: number;
   difficulty_1cc: number;
@@ -17,6 +21,7 @@ interface ReviewRow {
   has_verified_1cc: boolean;
   helpful_count: number;
   created_at: string;
+  profiles?: { username?: string; avatar_seed?: string | null } | null;
 }
 
 export function GameReviewsSection({
@@ -30,6 +35,7 @@ export function GameReviewsSection({
   const t = getExpansionDictionary(locale).reviews;
   const { user, openAuthModal } = useAuth();
   const [reviews, setReviews] = React.useState<ReviewRow[]>([]);
+  const [myVotes, setMyVotes] = React.useState<Set<string>>(new Set());
   const [loaded, setLoaded] = React.useState(false);
   const [formOpen, setFormOpen] = React.useState(false);
   const [gameplay, setGameplay] = React.useState(4);
@@ -44,17 +50,28 @@ export function GameReviewsSection({
     const { data, error } = await supabase
       .from("game_reviews")
       .select(
-        "id, gameplay, art_sound, difficulty_1cc, addiction, comment, has_verified_1cc, helpful_count, created_at"
+        "id, user_id, gameplay, art_sound, difficulty_1cc, addiction, comment, has_verified_1cc, helpful_count, created_at, profiles(username, avatar_seed)"
       )
       .eq("game_id", gameId)
       .eq("is_hidden", false)
       .order("helpful_count", { ascending: false })
       .limit(10);
     if (!error && Array.isArray(data)) {
-      setReviews(data as ReviewRow[]);
+      const list = data as unknown as ReviewRow[];
+      setReviews(list);
+      if (user?.id && list.length > 0) {
+        const { data: voteData } = await supabase
+          .from("game_review_votes")
+          .select("review_id")
+          .eq("user_id", user.id)
+          .in("review_id", list.map((r) => r.id));
+        if (Array.isArray(voteData)) {
+          setMyVotes(new Set(voteData.map((v) => String(v.review_id))));
+        }
+      }
     }
     setLoaded(true);
-  }, [gameId]);
+  }, [gameId, user?.id]);
 
   React.useEffect(() => {
     void Promise.resolve().then(() => load());
@@ -77,13 +94,43 @@ export function GameReviewsSection({
       p_comment: comment.trim(),
     });
     if (error) {
-      setFeedback(error.message);
+      setFeedback(
+        error.message.includes("PLAY_REQUIRED")
+          ? isEn
+            ? "Play at least 1 session of this game before posting a review."
+            : "Juega al menos 1 partida de este título antes de publicar una reseña."
+          : error.message
+      );
       return;
     }
     setFormOpen(false);
     setComment("");
     setFeedback(isEn ? "Review saved!" : "¡Reseña publicada!");
     await load();
+  };
+
+  const handleToggleHelpful = async (reviewId: string) => {
+    if (!user) {
+      openAuthModal("login", `vote_review_${reviewId}`);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase.rpc("toggle_game_review_helpful", {
+      p_review_id: reviewId,
+    });
+    if (error || !data) return;
+    const res = data as { helpful?: boolean; helpful_count?: number };
+    setMyVotes((prev) => {
+      const next = new Set(prev);
+      if (res.helpful) next.add(reviewId);
+      else next.delete(reviewId);
+      return next;
+    });
+    setReviews((prev) =>
+      prev.map((r) =>
+        r.id === reviewId ? { ...r, helpful_count: Number(res.helpful_count ?? r.helpful_count) } : r
+      )
+    );
   };
 
   const handleReport = async (reviewId: string) => {
@@ -173,15 +220,26 @@ export function GameReviewsSection({
           {reviews.map((rev) => {
             const avg =
               (rev.gameplay + rev.art_sound + rev.difficulty_1cc + rev.addiction) / 4;
+            const author = rev.profiles?.username || "player";
+            const voted = myVotes.has(rev.id);
             return (
               <article
                 key={rev.id}
                 className="bg-obsidian border border-charcoal p-4 space-y-2 rounded-none"
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="inline-flex items-center gap-1.5 font-mono text-xs text-arcade-amber font-bold">
-                    <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                    {avg.toFixed(1)} / 5
+                  <div className="flex items-center gap-2.5">
+                    <Link
+                      href={localizePath(`/u/${encodeURIComponent(author)}`, locale)}
+                      className="inline-flex items-center gap-2 text-xs font-mono text-pure-white hover:text-arcade-amber"
+                    >
+                      <DiceBearAvatar seed={rev.profiles?.avatar_seed || author} size={22} />
+                      @{author}
+                    </Link>
+                    <span className="inline-flex items-center gap-1 font-mono text-xs text-arcade-amber font-bold">
+                      <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                      {avg.toFixed(1)} / 5
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     {rev.has_verified_1cc && (
@@ -190,6 +248,18 @@ export function GameReviewsSection({
                         {t.verified1ccBadge}
                       </span>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleHelpful(rev.id)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 border font-mono text-[10px] rounded-none cursor-pointer ${
+                        voted
+                          ? "border-arcade-cyan/60 bg-arcade-cyan/15 text-arcade-cyan"
+                          : "border-charcoal bg-carbon text-muted-gray hover:text-pure-white"
+                      }`}
+                    >
+                      <ThumbsUp className="h-3 w-3" aria-hidden="true" />
+                      <span className="tabular-nums">{rev.helpful_count}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => void handleReport(rev.id)}
