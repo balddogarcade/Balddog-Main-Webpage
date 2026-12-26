@@ -44,6 +44,8 @@ export function DiceBearAvatar({
           alt={alt}
           width={size}
           height={size}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain [image-rendering:pixelated]"
           draggable={false}
         />
