@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Icon } from "@iconify/react";
-import { Loader2, Plus, X } from "lucide-react";
+import { ExternalLink, Loader2, Plus, Trash2, X } from "lucide-react";
+import { GameImage } from "@/components/games/game-image";
 import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface CollectionRow {
@@ -13,8 +16,22 @@ interface CollectionRow {
   slug: string;
   title: string;
   description: string;
+  owner_id: string | null;
   is_official: boolean;
   icon_name: string;
+  collection_items?: Array<{ count?: number }> | null;
+}
+
+interface CollectionGameItem {
+  game_id: string;
+  position: number;
+  games: {
+    id: string;
+    slug: string;
+    title: string;
+    system: string;
+    cover_url: string | null;
+  } | null;
 }
 
 export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
@@ -27,6 +44,9 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
   const [title, setTitle] = React.useState("");
   const [desc, setDesc] = React.useState("");
   const [msg, setMsg] = React.useState<string | null>(null);
+  const [selected, setSelected] = React.useState<CollectionRow | null>(null);
+  const [selectedGames, setSelectedGames] = React.useState<CollectionGameItem[]>([]);
+  const [loadingItems, setLoadingItems] = React.useState(false);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -34,12 +54,20 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
       const supabase = getSupabaseBrowserClient();
       const { data, error } = await supabase
         .from("collections")
-        .select("id, slug, title, description, is_official, icon_name")
+        .select("id, slug, title, description, owner_id, is_official, icon_name, collection_items(count)")
         .eq("is_public", true)
         .order("is_official", { ascending: false })
         .order("title", { ascending: true });
       if (!error && Array.isArray(data)) {
-        setItems(data as CollectionRow[]);
+        const list = data as unknown as CollectionRow[];
+        setItems(list);
+        if (typeof window !== "undefined") {
+          const qs = new URLSearchParams(window.location.search).get("collection");
+          if (qs) {
+            const found = list.find((c) => c.slug === qs);
+            if (found) setSelected(found);
+          }
+        }
       }
     } finally {
       setLoading(false);
@@ -49,6 +77,45 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
   React.useEffect(() => {
     void Promise.resolve().then(() => load());
   }, [load]);
+
+  const loadCollectionGames = React.useCallback(async (colId: string) => {
+    setLoadingItems(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data } = await supabase
+        .from("collection_items")
+        .select("game_id, position, games(id, slug, title, system, cover_url)")
+        .eq("collection_id", colId)
+        .order("position", { ascending: true });
+      if (Array.isArray(data)) {
+        setSelectedGames(data as unknown as CollectionGameItem[]);
+      } else {
+        setSelectedGames([]);
+      }
+    } finally {
+      setLoadingItems(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!selected) {
+      setSelectedGames([]);
+      return;
+    }
+    void Promise.resolve().then(() => loadCollectionGames(selected.id));
+  }, [selected, loadCollectionGames]);
+
+  const handleRemoveGame = async (gameId: string) => {
+    if (!selected) return;
+    const supabase = getSupabaseBrowserClient();
+    await supabase
+      .from("collection_items")
+      .delete()
+      .eq("collection_id", selected.id)
+      .eq("game_id", gameId);
+    await loadCollectionGames(selected.id);
+    await load();
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,25 +172,123 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((col) => (
-            <article
-              key={col.id}
-              className="bg-carbon border border-charcoal hover:border-steel p-5 space-y-3 rounded-none"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="h-9 w-9 bg-obsidian border border-charcoal flex items-center justify-center text-arcade-amber">
-                  <Icon icon={`game-icons:${col.icon_name || "star-medal"}`} width={20} height={20} aria-hidden="true" />
-                </span>
-                <span className="px-2 py-0.5 bg-obsidian border border-charcoal font-mono text-[10px] uppercase tracking-wider text-arcade-cyan">
-                  {col.is_official
-                    ? isEn ? "Official" : "Oficial"
-                    : isEn ? "Community" : "Comunidad"}
-                </span>
+          {items.map((col) => {
+            const count = Number(col.collection_items?.[0]?.count ?? 0);
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => setSelected(col)}
+                className="text-left bg-carbon border border-charcoal hover:border-arcade-amber p-5 space-y-3 rounded-none transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="h-9 w-9 bg-obsidian border border-charcoal flex items-center justify-center text-arcade-amber">
+                    <Icon icon={`game-icons:${col.icon_name || "star-medal"}`} width={20} height={20} aria-hidden="true" />
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="px-2 py-0.5 bg-obsidian border border-charcoal font-mono text-[10px] text-silver-gray tabular-nums">
+                      {count} {isEn ? "games" : "juegos"}
+                    </span>
+                    <span className="px-2 py-0.5 bg-obsidian border border-charcoal font-mono text-[10px] uppercase tracking-wider text-arcade-cyan">
+                      {col.is_official
+                        ? isEn ? "Official" : "Oficial"
+                        : isEn ? "Community" : "Comunidad"}
+                    </span>
+                  </div>
+                </div>
+                <h3 className="font-display text-base font-bold text-pure-white">{col.title}</h3>
+                <p className="text-xs text-silver-gray leading-relaxed line-clamp-2">{col.description}</p>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Collection Detail Modal */}
+      {selected && (
+        <div
+          className="fixed inset-0 z-[115] flex items-center justify-center bg-obsidian/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selected.title}
+        >
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-carbon border border-steel p-5 space-y-4 rounded-none">
+            <div className="flex items-start justify-between gap-3 border-b border-charcoal pb-3">
+              <div>
+                <h3 className="font-display text-lg font-bold text-pure-white">{selected.title}</h3>
+                {selected.description && (
+                  <p className="text-xs text-silver-gray mt-0.5">{selected.description}</p>
+                )}
               </div>
-              <h3 className="font-display text-base font-bold text-pure-white">{col.title}</h3>
-              <p className="text-xs text-silver-gray leading-relaxed">{col.description}</p>
-            </article>
-          ))}
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="text-muted-gray hover:text-pure-white cursor-pointer"
+                aria-label={isEn ? "Close" : "Cerrar"}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {loadingItems ? (
+              <div className="py-10 flex justify-center">
+                <Loader2 className="h-5 w-5 animate-spin text-arcade-amber" />
+              </div>
+            ) : selectedGames.length === 0 ? (
+              <p className="text-xs font-mono text-muted-gray py-6 text-center">
+                {isEn
+                  ? "This collection has no games yet. Add titles from any game page!"
+                  : "Esta colección aún no tiene juegos. ¡Agrega títulos desde cualquier ficha de juego!"}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {selectedGames.map((item) => {
+                  const g = item.games;
+                  if (!g) return null;
+                  const canEdit = Boolean(user?.id && selected.owner_id === user.id);
+                  return (
+                    <div
+                      key={item.game_id}
+                      className="flex items-center gap-3 bg-obsidian border border-charcoal p-2.5"
+                    >
+                      <div className="h-14 w-14 shrink-0 bg-pure-black border border-charcoal overflow-hidden">
+                        <GameImage
+                          src={g.cover_url}
+                          alt={g.title}
+                          preferThumb
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <Link
+                          href={localizePath(`/games/${encodeURIComponent(g.slug)}`, locale)}
+                          onClick={() => setSelected(null)}
+                          className="font-display text-xs font-bold text-pure-white hover:text-arcade-amber inline-flex items-center gap-1 truncate max-w-full"
+                        >
+                          <span className="truncate">{g.title}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                        </Link>
+                        <div className="font-mono text-[10px] text-arcade-cyan uppercase">
+                          {g.system}
+                        </div>
+                      </div>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() => void handleRemoveGame(item.game_id)}
+                          className="text-muted-gray hover:text-arcade-magenta p-1 cursor-pointer"
+                          title={isEn ? "Remove from list" : "Quitar de la lista"}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
