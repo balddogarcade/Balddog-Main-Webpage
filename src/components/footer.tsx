@@ -133,7 +133,7 @@ export function Footer() {
               {t.footer.brandDescription}
             </p>
 
-            <ul className="space-y-2.5 pt-2 text-sm sm:text-base font-medium">
+            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2 text-sm sm:text-base font-medium">
               <li>
                 <TrackedLink
                   source="footer"
