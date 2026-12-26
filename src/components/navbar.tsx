@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
-import { NotificationBell } from "@/components/notifications/notification-bell";
+import { LiveNotificationBell } from "@/components/notifications/live-notification-bell";
+import { RouletteNavTrigger } from "@/components/games/roulette-nav-trigger";
+import { getExpansionDictionary } from "@/i18n/expansion";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
@@ -49,8 +51,13 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
     cleanPathname === "/rankings" || cleanPathname.startsWith("/rankings/");
   const isWikiActive =
     cleanPathname === "/wiki" || cleanPathname.startsWith("/wiki/");
+  const isPulseActive =
+    cleanPathname === "/pulse" || cleanPathname.startsWith("/pulse/");
+  const isClansActive =
+    cleanPathname === "/clans" || cleanPathname.startsWith("/clans/") || cleanPathname.startsWith("/clan/");
   const isProfileActive =
     cleanPathname === "/profile" || cleanPathname.startsWith("/profile/");
+  const expT = getExpansionDictionary(locale);
 
   const getDesktopLinkClass = (active: boolean) =>
     `text-base font-medium transition-colors ${active
@@ -68,6 +75,8 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const homeHref = localizePath("/", locale);
   const gamesHref = localizePath("/games", locale);
   const rankingsHref = localizePath("/rankings", locale);
+  const pulseHref = localizePath("/pulse", locale);
+  const clansHref = localizePath("/clans", locale);
   const wikiHref = localizePath("/wiki", locale);
   const profileHref = localizePath("/profile", locale);
   const supporterHref = localizePath("/profile?tab=supporter", locale);
@@ -122,6 +131,20 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             {t.navbar.rankings}
           </Link>
           <Link
+            href={pulseHref}
+            onClick={() => trackNavigation(pulseHref, "navbar_desktop", expT.pulse.title)}
+            className={getDesktopLinkClass(isPulseActive)}
+          >
+            {locale === "en" ? "Pulse" : "Pulso"}
+          </Link>
+          <Link
+            href={clansHref}
+            onClick={() => trackNavigation(clansHref, "navbar_desktop", expT.clans.navLabel)}
+            className={getDesktopLinkClass(isClansActive)}
+          >
+            {expT.clans.navLabel}
+          </Link>
+          <Link
             href={wikiHref}
             onClick={() => trackNavigation(wikiHref, "navbar_desktop", t.navbar.wiki)}
             className={getDesktopLinkClass(isWikiActive)}
@@ -131,11 +154,12 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         </nav>
 
         {/* Auth Action / User Menu (Desktop) */}
-        <div className="hidden sm:flex items-center gap-3 relative">
+        <div className="hidden sm:flex items-center gap-2 relative">
+          <RouletteNavTrigger locale={locale} />
           <LanguageSwitcher variant="desktop" />
           {!isLoading && user ? (
             <div className="flex items-center gap-2">
-              <NotificationBell locale={locale} />
+              <LiveNotificationBell userId={user.id} locale={locale} />
               <div className="relative">
               <button
                 type="button"
@@ -224,10 +248,11 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         </div>
 
         {/* Mobile menu trigger */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5">
+          <RouletteNavTrigger locale={locale} />
           {!isLoading && user ? (
             <>
-              <NotificationBell locale={locale} />
+              <LiveNotificationBell userId={user.id} locale={locale} />
               <Link
                 href={profileHref}
                 onClick={() => trackNavigation(profileHref, "navbar_mobile_avatar", t.navbar.myProfile)}
@@ -296,6 +321,26 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getMobileLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
+          </Link>
+          <Link
+            href={pulseHref}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              trackNavigation(pulseHref, "navbar_mobile", expT.pulse.title);
+            }}
+            className={getMobileLinkClass(isPulseActive)}
+          >
+            {locale === "en" ? "Pulse" : "Pulso"}
+          </Link>
+          <Link
+            href={clansHref}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              trackNavigation(clansHref, "navbar_mobile", expT.clans.navLabel);
+            }}
+            className={getMobileLinkClass(isClansActive)}
+          >
+            {expT.clans.navLabel}
           </Link>
           <Link
             href={wikiHref}
