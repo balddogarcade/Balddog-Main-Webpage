@@ -48,12 +48,16 @@ export function injectOpenGraphMeta(
   const ogType = meta.ogType ?? "website";
 
   const ogTags = [
+    `<link rel="canonical" href="${safeUrl}" />`,
     `<meta property="og:type" content="${ogType}" />`,
+    `<meta property="og:site_name" content="bald.dog ARCADE" />`,
     `<meta property="og:title" content="${safeTitle}" />`,
     `<meta property="og:description" content="${safeDesc}" />`,
     `<meta property="og:image" content="${safeImage}" />`,
+    `<meta property="og:image:alt" content="${safeTitle}" />`,
     `<meta property="og:url" content="${safeUrl}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:site" content="@BaldDogArcade" />`,
     `<meta name="twitter:title" content="${safeTitle}" />`,
     `<meta name="twitter:description" content="${safeDesc}" />`,
     `<meta name="twitter:image" content="${safeImage}" />`,
@@ -70,8 +74,9 @@ export function injectOpenGraphMeta(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
       `<meta name="description" content="${safeDesc}" />`
     )
+    .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/gi, "")
     .replace(
-      /<meta\s+(?:property="og:(?:type|title|description|url|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")\s+content="[^"]*"\s*\/?>/gi,
+      /<meta\s+(?:property="og:(?:type|site_name|title|description|url|image(?::width|:height|:alt)?)"|name="twitter:(?:card|site|title|description|image)")\s+content="[^"]*"\s*\/?>/gi,
       ""
     )
     .replace("</head>", `${ogTags.join("")}</head>`);
