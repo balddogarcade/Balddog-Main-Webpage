@@ -20,6 +20,8 @@ For client-side downloads, [`src/lib/share-card-png.ts`](../src/lib/share-card-p
 
 - Implemented in [`functions/api/community-event.ts`](../functions/api/community-event.ts) and dispatched fire-and-forget from [`src/lib/community-events.ts`](../src/lib/community-events.ts).
 - Validates the caller's Supabase session JWT via `getSupabasePublicConfig(context.env)` against `${supabaseUrl}/auth/v1/user` (returns `500` if Supabase env vars are missing, `401` on missing/invalid tokens).
+- Applies per-user rate limiting (**`6` events / `5 min`**, returning `429`), strips Discord mentions/channels, clamps lengths, restricts URLs to `https://bald.dog/...`, and formats embeds via `buildCommunityEventEmbed()` (`functions/_lib/community-event-templates.ts`).
+- `milestone_rank` compares real `global_points` before/after 1CC submission via `get_my_global_points()` (never mixing AP with rank points).
 - Event routing: `bounty_created`/`bounty_settled` → `#🎯community-bounties`, `clan_created`/`clan_tier_up` → `#🤖guilds`, `milestone_rank`/`milestone_streak` → `#🍿milestones`, `content_reported` → `#⛔moderation`.
 - All webhook messages are **English-only** with `allowed_mentions: { parse: [] }`.
 
