@@ -39,19 +39,25 @@ flowchart LR
 | Tests unitarios | **109 pass / 0 fail** | 100% pass | ✅ Baseline verde |
 | ESLint | **0 errors / 1 warning** | 0 errors | ✅ Baseline verde |
 
-## Inventario de Infraestructura (Fase 4)
-
-_Se completará tras la auditoría visual inicial vía `/browser` de Cloudflare Pages y Supabase._
+## Inventario de Infraestructura (Fase 4 — Validado vía `/browser`)
 
 ### Cloudflare Pages (`balddog-main-webpage`)
-- Método de despliegue: _Pendiente_
-- Variables de entorno (Production / Preview): _Pendiente_
-- Dominios / SSL / Bindings: _Pendiente_
+- **Método de despliegue:** **Direct Upload** (`npm run deploy` → `wrangler pages deploy out`). 248 deploys totales; último en `main`.
+- **Dominios / SSL:** `bald.dog` (Active, SSL), `www.bald.dog` (Active, SSL), `balddog-main-webpage.pages.dev`.
+- **Variables de entorno (solo nombres, todas Secret):**
+  - Production (8): `DISCORD_BUG_WEBHOOK_URL`, `DISCORD_CONTACT_WEBHOOK_URL`, `EMAIL_FROM`, `RESEND_API_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `TURNSTILE_SECRET_KEY`.
+  - Preview (0): ninguna.
+  - `NEXT_PUBLIC_FIREBASE_*`: no presentes en CF Pages (los `NEXT_PUBLIC_*` se inyectan en build local).
+- **Bindings / Runtime:** sin bindings; Placement `Default`, compatibility date `2026-11-23`, flag `nodejs_compat`, `Fail open`, Preview público.
 
-### Supabase
-- Tablas públicas y RLS: _Pendiente_
-- RPCs públicos utilizados por la web: `get_public_arcade_stats`, `get_global_leaderboard`, `create_web_room` (_Pendiente verificación visual_)
-- Auth Redirect URLs: _Pendiente_
+### Supabase (`bd-android` / `ypsienauihfrzesknwvt`)
+- **Proyecto:** `bd-android` (`us-west-2`, Free plan, Nano, Healthy). Última migración: `fix_tetrisp2_score_config`.
+- **Tablas `public` (15, todas con RLS habilitado):** `games` (~164), `profiles` (~194), `high_scores` (~144), `match_history` (~1,542), `user_game_stats` (~1,223), `user_follows` (~353, Realtime), `rooms` (~3, Realtime), `matchmaking_queue` (~1, Realtime), `room_session_snapshots` (~4, deny-all), `room_messages` (0, Realtime), `user_wallets` (~2), `donation_watcher_state` (~17, deny-all), `crypto_donations` (0), `friendships` (0), `game_bios` (0).
+- **RPCs públicos verificados:** `get_public_arcade_stats()`, `get_global_leaderboard(...)`, `create_web_room(...)` (47 funciones `SECURITY DEFINER` en `public`).
+- **Edge Functions (3):** `notify-discord-record`, `send-welcome-email`, `turn-credentials`.
+- **Triggers `public` (4):** `trg_high_scores_discord_verified_insert/update`, `trg_snapshot_playing_room_del/insupd`.
+- **Auth URLs:** Site URL `https://bald.dog`. Redirect URLs (8) incluyen los 2 deep links legacy Android (`dog.bald.arcade://login-callback`, `dog.bald.arcade://reset-password`).
+- **Posibles huérfanos / legacy (solo reportados, sin borrado destructivo):** deep links `dog.bald.arcade://*`, tablas vacías `friendships` / `game_bios`, RPCs duplicados/legacy (`get_game_leaderboard` vs `_v2`, `get_public_profile` vs `get_public_web_profile`, `post_room_message` vs `send_room_message`, `increment_game_download`).
 
 ## Registro de Checkpoints por Bloque
 
