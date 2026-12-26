@@ -4,6 +4,13 @@ import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { trackPageView, trackWebVital } from "@/lib/analytics";
 import { addBreadcrumb, installGlobalErrorHandlers } from "@/lib/diagnostics";
+import {
+  consumePendingReferrer,
+  extractReferralParam,
+  getOrCreateVisitorHash,
+  peekPendingReferrer,
+  persistPendingReferrer,
+} from "@/lib/referrals";
 
 function rateLcp(value: number): "good" | "needs-improvement" | "poor" {
   if (value <= 2500) return "good";
@@ -118,17 +125,14 @@ function AnalyticsRouteTracker() {
     addBreadcrumb("navigation", fullPath);
     trackPageView(fullPath, undefined, locale);
 
-    // Hybrid viral referral capture (?ref=username)
-    const refParam = searchParams?.get("ref")?.trim().toLowerCase();
-    if (refParam && /^[a-z0-9_.-]{2,32}$/.test(refParam) && typeof window !== "undefined") {
+    // Hybrid viral referral capture (?ref=username) + post-login attribution
+    const refParam = extractReferralParam(query ? `?${query}` : "");
+    if (refParam && typeof window !== "undefined") {
+      persistPendingReferrer(refParam);
       const storageKey = `bd_ref_seen:${refParam}:${new Date().toISOString().slice(0, 10)}`;
       if (!window.localStorage.getItem(storageKey)) {
         window.localStorage.setItem(storageKey, "1");
-        let vid = window.localStorage.getItem("bd_visitor_id");
-        if (!vid) {
-          vid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-          window.localStorage.setItem("bd_visitor_id", vid);
-        }
+        const vid = getOrCreateVisitorHash();
         void import("@/lib/supabase/client").then(({ getSupabaseBrowserClient }) => {
           const supabase = getSupabaseBrowserClient();
           void supabase.rpc("record_referral_visit", {
@@ -138,6 +142,18 @@ function AnalyticsRouteTracker() {
           });
         });
       }
+    }
+
+    if (peekPendingReferrer()) {
+      void import("@/lib/supabase/client").then(({ getSupabaseBrowserClient }) => {
+        const supabase = getSupabaseBrowserClient();
+        void supabase.auth.getSession().then(({ data }) => {
+          if (!data.session?.user) return;
+          const pending = consumePendingReferrer();
+          if (!pending) return;
+          void supabase.rpc("claim_my_referral", { p_referrer_username: pending });
+        });
+      });
     }
   }, [pathname, searchParams]);
 
