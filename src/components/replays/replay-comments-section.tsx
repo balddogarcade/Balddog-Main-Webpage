@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Flag, MessageSquare, Send } from "lucide-react";
+import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface CommentRow {
@@ -11,6 +14,7 @@ interface CommentRow {
   body: string;
   timestamp_frame: number | null;
   created_at: string;
+  profiles?: { username?: string; avatar_seed?: string | null } | null;
 }
 
 function extractTimestampFrame(text: string): number | null {
@@ -22,9 +26,11 @@ function extractTimestampFrame(text: string): number | null {
 export function ReplayCommentsSection({
   replayId,
   locale = "es",
+  onSeekFrame,
 }: {
   replayId: string;
   locale?: Locale;
+  onSeekFrame?: (frame: number) => void;
 }) {
   const isEn = locale === "en";
   const { user, openAuthModal } = useAuth();
@@ -35,13 +41,13 @@ export function ReplayCommentsSection({
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
       .from("replay_comments")
-      .select("id, body, timestamp_frame, created_at")
+      .select("id, body, timestamp_frame, created_at, profiles(username, avatar_seed)")
       .eq("replay_id", replayId)
       .eq("is_hidden", false)
       .order("created_at", { ascending: true })
       .limit(50);
     if (!error && Array.isArray(data)) {
-      setComments(data as CommentRow[]);
+      setComments(data as unknown as CommentRow[]);
     }
   }, [replayId]);
 
@@ -110,6 +116,7 @@ export function ReplayCommentsSection({
       {comments.length > 0 && (
         <ul className="space-y-2 max-h-60 overflow-y-auto">
           {comments.map((c) => {
+            const author = c.profiles?.username || "player";
             const sec = c.timestamp_frame ? Math.floor(c.timestamp_frame / 60) : null;
             const label =
               sec !== null
@@ -120,13 +127,32 @@ export function ReplayCommentsSection({
                 key={c.id}
                 className="bg-obsidian border border-charcoal px-3 py-2 text-xs text-silver-gray flex items-start justify-between gap-2"
               >
-                <div className="min-w-0">
-                  {label && (
-                    <span className="inline-block mr-1.5 px-1.5 py-0.5 bg-arcade-cyan/10 border border-arcade-cyan/40 text-arcade-cyan font-mono text-[10px]">
-                      @{label}
-                    </span>
-                  )}
-                  <span>{c.body}</span>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Link
+                      href={localizePath(`/u/${encodeURIComponent(author)}`, locale)}
+                      className="inline-flex items-center gap-1.5 font-mono text-[10px] text-pure-white hover:text-arcade-amber"
+                    >
+                      <DiceBearAvatar seed={c.profiles?.avatar_seed || author} size={18} />
+                      @{author}
+                    </Link>
+                    {label && c.timestamp_frame !== null && (
+                      onSeekFrame ? (
+                        <button
+                          type="button"
+                          onClick={() => onSeekFrame(c.timestamp_frame!)}
+                          className="inline-block px-1.5 py-0.5 bg-arcade-cyan/15 border border-arcade-cyan/50 hover:bg-arcade-cyan/25 text-arcade-cyan font-mono text-[10px] cursor-pointer"
+                        >
+                          @{label}
+                        </button>
+                      ) : (
+                        <span className="inline-block px-1.5 py-0.5 bg-arcade-cyan/10 border border-arcade-cyan/40 text-arcade-cyan font-mono text-[10px]">
+                          @{label}
+                        </span>
+                      )
+                    )}
+                  </div>
+                  <div className="leading-relaxed">{c.body}</div>
                 </div>
                 <button
                   type="button"
