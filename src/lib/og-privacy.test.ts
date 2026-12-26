@@ -17,4 +17,13 @@ describe("OG profile privacy guard (u-handler)", () => {
     const pointsIdx = source.indexOf("profile.global_points");
     assert.ok(privateIdx > 0 && pointsIdx > privateIdx, "is_private check must precede global_points");
   });
+
+  it("defines dedicated /api/og Open Graph cards on all 5 expansion routes", () => {
+    for (const route of ["gotw", "bounties", "pulse", "clans", "collections"]) {
+      const pagePath = path.join(process.cwd(), "src", "app", "[locale]", route, "page.tsx");
+      const src = fs.readFileSync(pagePath, "utf8");
+      assert.ok(src.includes("https://bald.dog/api/og?"), `Missing /api/og image on /${route}`);
+      assert.ok(src.includes("summary_large_image"), `Missing summary_large_image twitter card on /${route}`);
+    }
+  });
 });
