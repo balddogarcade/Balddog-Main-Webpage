@@ -22,6 +22,7 @@ interface ClanListRow {
   mecha_seed: string;
   mecha_name: string;
   accumulated_power: number;
+  join_policy?: "open" | "approval";
 }
 
 export function ClansDirectoryView({ locale }: { locale: Locale }) {
@@ -37,6 +38,7 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
   const [desc, setDesc] = React.useState("");
   const [mechaName, setMechaName] = React.useState("RX-01 Calvo");
   const [mechaSeed, setMechaSeed] = React.useState("balddog-prime");
+  const [joinPolicy, setJoinPolicy] = React.useState<"open" | "approval">("open");
   const [submitting, setSubmitting] = React.useState(false);
   const [formMsg, setFormMsg] = React.useState<string | null>(null);
 
@@ -46,7 +48,7 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
       const supabase = getSupabaseBrowserClient();
       const { data, error } = await supabase
         .from("clans")
-        .select("id, slug, name, tag, description, mecha_seed, mecha_name, accumulated_power")
+        .select("id, slug, name, tag, description, mecha_seed, mecha_name, accumulated_power, join_policy")
         .order("accumulated_power", { ascending: false })
         .limit(50);
       if (!error && Array.isArray(data)) {
@@ -90,6 +92,7 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
         p_description: desc.trim(),
         p_mecha_seed: mechaSeed.trim(),
         p_mecha_name: mechaName.trim(),
+        p_join_policy: joinPolicy,
       });
       if (!error) {
         const slug = String((createdClan as { slug?: string } | null)?.slug ?? "");
@@ -269,6 +272,25 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
               placeholder={isEn ? "Short motto / description" : "Lema o descripción corta"}
               className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
             />
+
+            <div className="grid grid-cols-2 gap-2">
+              {(["open", "approval"] as const).map((policy) => (
+                <button
+                  key={policy}
+                  type="button"
+                  onClick={() => setJoinPolicy(policy)}
+                  className={`px-3 py-2 border font-mono text-[10px] uppercase rounded-none cursor-pointer ${
+                    joinPolicy === policy
+                      ? "bg-arcade-cyan/20 border-arcade-cyan text-arcade-cyan font-bold"
+                      : "bg-obsidian border-charcoal text-muted-gray hover:border-steel"
+                  }`}
+                >
+                  {policy === "open"
+                    ? isEn ? "Open Join" : "Ingreso Abierto"
+                    : isEn ? "Approval Only" : "Por Aprobación"}
+                </button>
+              ))}
+            </div>
 
             {formMsg && (
               <p className="text-xs font-mono text-arcade-magenta">{formMsg}</p>
