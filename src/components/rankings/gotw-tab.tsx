@@ -5,12 +5,14 @@ import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { AlertCircle, Check, Loader2, RefreshCw, Trophy, Vote } from "lucide-react";
 import { GotwBanner } from "@/components/gotw/gotw-banner";
+import { GameImage } from "@/components/games/game-image";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
+import { computeGotwVoteShare } from "@/lib/gotw";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface GotwCandidateRow {
@@ -326,46 +328,115 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
       )}
 
       <div className="space-y-3">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white flex items-center gap-2">
-          <Vote className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
-          {isEn ? "Vote for next week" : "Vota por la próxima semana"}
-        </h3>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white flex items-center gap-2">
+            <Vote className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
+            {isEn ? "Vote for next week" : "Vota por la próxima semana"}
+          </h3>
+          <span className="font-mono text-[11px] text-muted-gray tabular-nums">
+            {candidates.reduce((acc, item) => acc + Number(item.votes_count || 0), 0)}{" "}
+            {isEn ? "total votes" : "votos totales"}
+          </span>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {candidates.map((c) => {
-            const isVoted = myVote === c.game_id;
-            return (
-              <div
-                key={c.game_id}
-                className="bg-carbon border border-charcoal p-4 flex flex-col justify-between gap-3 rounded-none"
-              >
-                <div className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-arcade-cyan">
-                    {c.games?.system || "ARCADE"}
-                  </span>
-                  <div className="font-display text-sm font-bold text-pure-white">
-                    {c.games?.title || "Arcade"}
+          {(() => {
+            const totalVotes = candidates.reduce((acc, item) => acc + Number(item.votes_count || 0), 0);
+            return candidates.map((c) => {
+              const isVoted = myVote === c.game_id;
+              const pct = computeGotwVoteShare(Number(c.votes_count || 0), totalVotes);
+              const gameSlug = c.games?.slug || "";
+              const slotLabel =
+                c.slot_kind === "popular"
+                  ? isEn ? "Popular" : "Popular"
+                  : c.slot_kind === "underplayed"
+                    ? isEn ? "Hidden Gem" : "Joyita oculta"
+                    : isEn ? "Random" : "Aleatorio";
+              const slotClass =
+                c.slot_kind === "popular"
+                  ? "border-arcade-amber/50 bg-arcade-amber/10 text-arcade-amber"
+                  : c.slot_kind === "underplayed"
+                    ? "border-arcade-cyan/50 bg-arcade-cyan/10 text-arcade-cyan"
+                    : "border-charcoal bg-obsidian text-muted-gray";
+              const gameMeta = [c.games?.year, c.games?.genre].filter(Boolean).join(" · ");
+
+              return (
+                <div
+                  key={c.game_id}
+                  className={`bg-carbon border ${isVoted ? "border-emerald-500/60" : "border-charcoal hover:border-steel"} flex flex-col justify-between rounded-none overflow-hidden transition-colors`}
+                >
+                  <div className="relative h-28 w-full bg-obsidian border-b border-charcoal overflow-hidden">
+                    <GameImage
+                      src={c.games?.cover_url}
+                      alt={c.games?.title || "Arcade"}
+                      preferThumb
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                    <span
+                      className={`absolute top-2 left-2 px-1.5 py-0.5 border font-mono text-[9px] font-bold uppercase tracking-wider ${slotClass}`}
+                    >
+                      {slotLabel}
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-1">
+                      <span className="font-mono text-[10px] uppercase text-arcade-cyan">
+                        {c.games?.system || "ARCADE"}
+                      </span>
+                      {gameSlug ? (
+                        <Link
+                          href={localizePath(`/games/${encodeURIComponent(gameSlug)}`, locale)}
+                          className="block font-display text-sm font-bold text-pure-white hover:text-arcade-amber transition-colors line-clamp-1"
+                        >
+                          {c.games?.title || "Arcade"}
+                        </Link>
+                      ) : (
+                        <div className="font-display text-sm font-bold text-pure-white line-clamp-1">
+                          {c.games?.title || "Arcade"}
+                        </div>
+                      )}
+                      {gameMeta && (
+                        <p className="font-mono text-[10px] text-muted-gray line-clamp-1">
+                          {gameMeta}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
+                          <span className="text-muted-gray">
+                            {c.votes_count} {isEn ? "votes" : "votos"}
+                          </span>
+                          <span className="text-pure-white font-bold">{pct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-obsidian border border-charcoal overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-300 ${isVoted ? "bg-emerald-400" : "bg-arcade-amber"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleVote(c.game_id)}
+                        className={`w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase rounded-none cursor-pointer ${
+                          isVoted
+                            ? "bg-emerald-500/20 border border-emerald-500/50 text-emerald-400"
+                            : "bg-arcade-amber text-pure-black hover:opacity-90"
+                        }`}
+                      >
+                        {isVoted && <Check className="h-3 w-3" />}
+                        {isVoted ? (isEn ? "Voted" : "Votado") : isEn ? "Vote" : "Votar"}
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-muted-gray tabular-nums">
-                    {c.votes_count} {isEn ? "votes" : "votos"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleVote(c.game_id)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[11px] font-bold uppercase rounded-none cursor-pointer ${
-                      isVoted
-                        ? "bg-emerald-500/20 border border-emerald-500/50 text-emerald-400"
-                        : "bg-arcade-amber text-pure-black hover:opacity-90"
-                    }`}
-                  >
-                    {isVoted && <Check className="h-3 w-3" />}
-                    {isVoted ? (isEn ? "Voted" : "Votado") : isEn ? "Vote" : "Votar"}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+              );
+            });
+          })()}
         </div>
       </div>
     </div>
