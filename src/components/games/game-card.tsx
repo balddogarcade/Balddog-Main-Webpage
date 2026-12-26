@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock, Download, Gamepad2, HardDrive, Play, Users } from "lucide-react";
-import type { PublicGame } from "@/types/game";
+import type { CatalogGameSummary } from "@/types/game";
 import { GameImage } from "@/components/games/game-image";
 import { TrackedLink } from "@/components/tracked-link";
 import { trackGameCardClick } from "@/lib/analytics";
@@ -35,7 +35,7 @@ function getSystemAccentClass(system: string): string {
   return "text-silver-gray";
 }
 
-export function GameCard({ game }: { game: PublicGame }) {
+export function GameCard({ game }: { game: CatalogGameSummary }) {
   const { locale, t } = useTranslation();
   const coverSrc =
     game.cover_url || game.url_image_title || game.url_image_flyer || game.url_icon;

@@ -4,7 +4,7 @@ import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
 import { useInView } from "react-intersection-observer";
-import type { PublicGame } from "@/types/game";
+import type { CatalogGameSummary } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackFilter, trackSearch } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -17,7 +17,7 @@ import {
 
 const PAGE_SIZE = 12;
 
-export function CatalogGrid({ games }: { games: PublicGame[] }) {
+export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
