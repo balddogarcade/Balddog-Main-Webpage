@@ -224,6 +224,7 @@ export function CreateRoomModal({
                   <input
                     type="text"
                     role="combobox"
+                    aria-controls="create-room-game-listbox"
                     aria-expanded={dropdownOpen}
                     aria-autocomplete="list"
                     aria-label={isEn ? "Search and select game" : "Buscar y seleccionar juego"}
@@ -325,6 +326,7 @@ export function CreateRoomModal({
 
                 {dropdownOpen ? (
                   <ul
+                    id="create-room-game-listbox"
                     role="listbox"
                     className="absolute left-0 right-0 z-50 mt-1 max-h-56 overflow-y-auto border border-steel bg-pure-black shadow-xl"
                   >
