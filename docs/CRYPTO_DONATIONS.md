@@ -45,3 +45,4 @@ Documentación técnica oficial del sistema de donaciones cripto de **bald.dog A
 - **Supabase Auth:** `external_web3_ethereum_enabled = true` (migración `085_web3_auth_handle_new_user.sql`).
 - **Login Web:** Botón **"Continuar con Billetera (SIWE)"** en `src/components/auth/auth-modal.tsx`.
 - **Endpoint de vinculación:** `functions/api/wallets/link.ts` (`POST` verifica firma `viem` para EVM o formato de dirección para non-EVM; `DELETE` desvincula sin revocar la corona `👑`).
+- **Aislamiento de bundle (`v0.8.0`):** `Web3Provider` (`wagmi`/`viem`/`@tanstack/react-query`) vive exclusivamente dentro de `SupporterTab` (cargado con `next/dynamic(..., { ssr: false })`) y `CryptoNetworkIcon` se carga diferido en `Philosophy` para no penalizar el bundle inicial del resto del sitio.

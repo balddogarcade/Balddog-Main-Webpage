@@ -33,4 +33,4 @@ En `public/_headers` se aplican cabeceras estándar:
 
 ## 4. Cache Busting de `/wasm/*`
 
-`/wasm/*` se sirve con `Cache-Control: public,max-age=31536000,immutable`. Cada vez que se reconstruye el core, se debe incrementar `WASM_VERSION` en `src/lib/wasm-version.ts` para invalidar al instante la caché de los navegadores mediante `?v=${WASM_VERSION}`.
+`/wasm/*`, `/flags/*`, `/audio/*` y `/_next/static/*` se sirven con `Cache-Control: public,max-age=31536000,immutable`, y `/images/*` con `Cache-Control: public,max-age=2592000,stale-while-revalidate=86400` (30 días). La regla legacy `/.well-known/assetlinks.json` fue eliminada en `v0.8.0`. Cada vez que se reconstruye el core, se debe incrementar `WASM_VERSION` en `src/lib/wasm-version.ts` para invalidar al instante la caché de los navegadores mediante `?v=${WASM_VERSION}`.
