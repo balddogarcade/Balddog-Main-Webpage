@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Bug, Package } from "lucide-react";
+import { ArrowUpRight, Package } from "lucide-react";
 import {
   AlternativeToIcon,
   DiscordIcon,
@@ -203,7 +203,9 @@ export function Footer() {
                   onClick={handleReportBugClick}
                   className="inline-flex items-center gap-1.5 text-arcade-magenta hover:text-pure-white transition-colors cursor-pointer"
                 >
-                  <Bug className="h-3.5 w-3.5" />
+                  <span aria-hidden="true" className="text-sm leading-none">
+                    🐞
+                  </span>
                   <span>{t.footer.reportBug}</span>
                 </button>
               </li>

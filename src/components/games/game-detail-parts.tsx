@@ -7,7 +7,6 @@ import {
   Award,
   BarChart3,
   BookOpen,
-  Bug,
   Building2,
   Calendar,
   ChevronDown,
@@ -242,9 +241,11 @@ export function GameDetailRomCard({
           onClick={onReportBug}
           title={bugLabel}
           aria-label={bugLabel}
-          className="shrink-0 w-12 sm:w-14 flex items-center justify-center border-l border-charcoal bg-obsidian hover:bg-graphite text-muted-gray hover:text-arcade-amber transition-colors cursor-pointer"
+          className="shrink-0 w-12 sm:w-14 flex items-center justify-center border-l border-charcoal bg-obsidian hover:bg-graphite transition-colors cursor-pointer"
         >
-          <Bug className="h-4 w-4" aria-hidden="true" />
+          <span aria-hidden="true" className="text-base leading-none">
+            🐞
+          </span>
         </button>
       </header>
 
