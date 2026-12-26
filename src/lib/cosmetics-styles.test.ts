@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   DEFAULT_PROFILE_ACCENT,
   buildProfileAccentBorderStyle,
@@ -37,5 +39,23 @@ describe("cosmetics-styles helpers", () => {
     assert.ok(resolveBannerVisual("banner-crt-scanline")?.backgroundImage.includes("repeating-linear-gradient"));
     assert.ok(resolveBannerVisual("banner-neogeo-grid")?.accentBorderClass.includes("amber"));
     assert.equal(resolveBannerVisual("nonexistent"), null);
+  });
+
+  it("wires live cosmetics header rendering in MyProfileView and review pre-fill in GameReviewsSection", () => {
+    const profileSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "components", "profile", "my-profile-view.tsx"),
+      "utf8"
+    );
+    assert.ok(profileSrc.includes("loadEquippedCosmetics"));
+    assert.ok(profileSrc.includes("onCosmeticChanged"));
+    assert.ok(profileSrc.includes("resolveAvatarFrameClasses"));
+    assert.ok(profileSrc.includes("resolveBannerVisual"));
+
+    const reviewsSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "components", "reviews", "game-reviews-section.tsx"),
+      "utf8"
+    );
+    assert.ok(reviewsSrc.includes("myExistingReview"));
+    assert.ok(reviewsSrc.includes("Edit my review"));
   });
 });
