@@ -16,10 +16,12 @@ import {
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
+import { useAuth } from "@/components/auth/auth-context";
 import { ReplayPlayer } from "@/components/replay-player-modal";
 import { ReplayReactionsBar } from "@/components/replays/replay-reactions-bar";
 import { ReplayCommentsSection } from "@/components/replays/replay-comments-section";
 import { countryCodeToFlagEmoji } from "@/lib/arcade-profile";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -27,6 +29,7 @@ import { localizePath } from "@/i18n/routing";
 
 export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
   const { locale, t } = useTranslation();
+  const { profile: myProfile } = useAuth();
   const [copied, setCopied] = React.useState(false);
   const [seekRequest, setSeekRequest] = React.useState<{ frame: number; nonce: number } | null>(null);
   const [clanTag, setClanTag] = React.useState<string | null>(null);
@@ -62,13 +65,9 @@ export function ReplayDetailView({ replay }: { replay: LatestReplayItem }) {
 
   const handleCopyLink = async () => {
     if (typeof window === "undefined") return;
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignorar si el navegador bloquea el portapapeles
-    }
+    await copyShareUrlWithTracking(window.location.href, myProfile?.username, "replay_detail");
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (

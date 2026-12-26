@@ -7,7 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TrackedLink } from "@/components/tracked-link";
 import { ReplayCard } from "@/components/replays/replay-card";
+import { useAuth } from "@/components/auth/auth-context";
 import { trackModal, trackShare } from "@/lib/analytics";
+import { trackMissionEvent } from "@/lib/mission-events";
+import { buildShareUrlWithRef } from "@/lib/share-url";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { fetchClanTagsByUsernames } from "@/lib/clan-tags";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -24,6 +28,7 @@ import { localizePath } from "@/i18n/routing";
 
 export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
   const { locale, t } = useTranslation();
+  const { profile: myProfile } = useAuth();
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
@@ -45,7 +50,8 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
   }, [replays]);
 
   const handleShare = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const rawUrl = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const url = buildShareUrlWithRef(rawUrl, myProfile?.username);
     const formattedScore = item.score.toLocaleString(
       locale === "en" ? "en-US" : "es-ES",
       { useGrouping: "always" },
@@ -57,18 +63,15 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
+        if (myProfile?.username) trackMissionEvent("share_link", { source: "latest_replays" });
         return;
       } catch {
         // Fallback to clipboard
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedId(item.id);
-      setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
-    } catch {
-      // Ignore clipboard errors
-    }
+    await copyShareUrlWithTracking(rawUrl, myProfile?.username, "latest_replays");
+    setCopiedId(item.id);
+    setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
   };
 
   if (!replays || replays.length === 0) {

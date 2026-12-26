@@ -5,7 +5,11 @@ import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 import { ReplayCard } from "@/components/replays/replay-card";
+import { useAuth } from "@/components/auth/auth-context";
 import { trackModal, trackShare } from "@/lib/analytics";
+import { trackMissionEvent } from "@/lib/mission-events";
+import { buildShareUrlWithRef } from "@/lib/share-url";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
 
 const ReplayPlayerModal = dynamic(
   () =>
@@ -26,6 +30,7 @@ const PAGE_SIZE = 24;
 
 export function ReplaysTab() {
   const { locale, t } = useTranslation();
+  const { profile: myProfile } = useAuth();
   const [items, setItems] = React.useState<LatestReplayItem[]>([]);
   const [hasMore, setHasMore] = React.useState(true);
   const [initialLoading, setInitialLoading] = React.useState(true);
@@ -131,7 +136,8 @@ export function ReplaysTab() {
   }, [items]);
 
   const handleShare = async (item: LatestReplayItem) => {
-    const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const rawUrl = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
+    const url = buildShareUrlWithRef(rawUrl, myProfile?.username);
     const text = t.home.latestReplays.shareTextTemplate
       .replace("{username}", item.username)
       .replace("{game}", item.game_title)
@@ -139,18 +145,15 @@ export function ReplaysTab() {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: `${item.game_title} — bald.dog ARCADE`, text, url });
+        if (myProfile?.username) trackMissionEvent("share_link", { source: "replays_tab" });
         return;
       } catch {
         // Fallback to clipboard
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedId(item.id);
-      setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
-    } catch {
-      // Ignore clipboard errors
-    }
+    await copyShareUrlWithTracking(rawUrl, myProfile?.username, "replays_tab");
+    setCopiedId(item.id);
+    setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
   };
 
   if (initialLoading) {
