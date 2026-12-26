@@ -37,6 +37,7 @@ interface ClanDetail {
   mecha_name: string;
   accumulated_power: number;
   leader_id: string;
+  join_policy?: "open" | "approval";
 }
 
 interface ClanMemberRow {
@@ -65,6 +66,10 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
   const [renameOpen, setRenameOpen] = React.useState(false);
   const [newName, setNewName] = React.useState("");
   const [newTag, setNewTag] = React.useState("");
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [editDesc, setEditDesc] = React.useState("");
+  const [editMechaName, setEditMechaName] = React.useState("");
+  const [editPolicy, setEditPolicy] = React.useState<"open" | "approval">("open");
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
@@ -84,7 +89,7 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
       const supabase = getSupabaseBrowserClient();
       const { data } = await supabase
         .from("clans")
-        .select("id, slug, name, tag, description, mecha_seed, mecha_name, accumulated_power, leader_id")
+        .select("id, slug, name, tag, description, mecha_seed, mecha_name, accumulated_power, leader_id, join_policy")
         .eq("slug", slug)
         .maybeSingle();
       if (!data) {
@@ -97,6 +102,9 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
       setClan(detail);
       setNewName(detail.name);
       setNewTag(detail.tag);
+      setEditDesc(detail.description || "");
+      setEditMechaName(detail.mecha_name || "");
+      setEditPolicy(detail.join_policy === "approval" ? "approval" : "open");
 
       const { data: memberRows } = await supabase
         .from("clan_members")
@@ -258,6 +266,56 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
     }
   };
 
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clan) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("update_clan_settings", {
+        p_clan_id: clan.id,
+        p_description: editDesc.trim(),
+        p_join_policy: editPolicy,
+        p_mecha_name: editMechaName.trim(),
+      });
+      if (error) {
+        setMsg(error.message);
+        return;
+      }
+      setSettingsOpen(false);
+      setMsg(isEn ? "Clan settings saved." : "Ajustes del clan guardados.");
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleOfficer = async (targetUserId: string, currentRole: ClanMemberRow["role"], username: string) => {
+    if (!clan) return;
+    const nextRole = currentRole === "officer" ? "member" : "officer";
+    setBusy(true);
+    setMsg(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("set_clan_member_role", {
+        p_clan_id: clan.id,
+        p_target_user_id: targetUserId,
+        p_role: nextRole,
+      });
+      setMsg(
+        error
+          ? error.message
+          : nextRole === "officer"
+            ? isEn ? `@${username} promoted to Officer.` : `@${username} promovido a Oficial.`
+            : isEn ? `@${username} set to Member.` : `@${username} ahora es Miembro.`
+      );
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16 bg-carbon border border-charcoal">
@@ -338,6 +396,16 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                 {isEn ? "Rename / Tag (75 AP)" : "Renombrar / Tag (75 AP)"}
               </button>
             )}
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-obsidian border border-charcoal hover:border-arcade-cyan text-xs font-mono text-silver-gray hover:text-pure-white uppercase rounded-none cursor-pointer"
+              >
+                <Shield className="h-3.5 w-3.5" />
+                {isEn ? "Settings" : "Ajustes"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -360,6 +428,56 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
           {msg && <p className="text-xs font-mono text-arcade-amber pt-1">{msg}</p>}
         </div>
       </div>
+
+      {/* Clan Settings Form (Leader / Officer) */}
+      {canManage && settingsOpen && (
+        <form
+          onSubmit={(e) => void handleSaveSettings(e)}
+          className="bg-carbon border border-arcade-cyan/50 p-4 space-y-3"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="space-y-1 text-[10px] font-mono uppercase text-muted-gray">
+              {isEn ? "Mecha Unit Name" : "Nombre del Mecha"}
+              <input
+                required
+                minLength={2}
+                maxLength={40}
+                value={editMechaName}
+                onChange={(e) => setEditMechaName(e.target.value)}
+                className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
+              />
+            </label>
+            <label className="space-y-1 text-[10px] font-mono uppercase text-muted-gray">
+              {isEn ? "Join Policy" : "Política de Ingreso"}
+              <select
+                value={editPolicy}
+                onChange={(e) => setEditPolicy(e.target.value === "approval" ? "approval" : "open")}
+                className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
+              >
+                <option value="open">{isEn ? "Open (anyone can join)" : "Abierto (cualquiera entra)"}</option>
+                <option value="approval">{isEn ? "Approval required" : "Requiere aprobación"}</option>
+              </select>
+            </label>
+          </div>
+          <label className="block space-y-1 text-[10px] font-mono uppercase text-muted-gray">
+            {isEn ? "Motto / Description" : "Lema / Descripción"}
+            <textarea
+              maxLength={300}
+              rows={2}
+              value={editDesc}
+              onChange={(e) => setEditDesc(e.target.value)}
+              className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={busy}
+            className="py-2 px-4 bg-arcade-cyan text-pure-black font-display text-xs font-bold uppercase rounded-none cursor-pointer disabled:opacity-50"
+          >
+            {isEn ? "Save Settings" : "Guardar Ajustes"}
+          </button>
+        </form>
+      )}
 
       {/* Leader Rename Form */}
       {isLeader && renameOpen && (
@@ -497,15 +615,30 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                   {canManage && !isSelf && m.role !== "leader" && (
                     <>
                       {isLeader && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleTransferLeadership(m.user_id, uname)}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-obsidian border border-charcoal hover:border-arcade-amber text-[10px] font-mono text-arcade-amber uppercase cursor-pointer"
-                          title={isEn ? "Transfer leadership" : "Transferir liderazgo"}
-                        >
-                          <Crown className="h-3 w-3" />
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleToggleOfficer(m.user_id, m.role, uname)}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-obsidian border border-charcoal hover:border-arcade-cyan text-[10px] font-mono text-arcade-cyan uppercase cursor-pointer"
+                            title={
+                              m.role === "officer"
+                                ? isEn ? "Demote to Member" : "Degradar a Miembro"
+                                : isEn ? "Promote to Officer" : "Promover a Oficial"
+                            }
+                          >
+                            <Shield className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleTransferLeadership(m.user_id, uname)}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-obsidian border border-charcoal hover:border-arcade-amber text-[10px] font-mono text-arcade-amber uppercase cursor-pointer"
+                            title={isEn ? "Transfer leadership" : "Transferir liderazgo"}
+                          >
+                            <Crown className="h-3 w-3" />
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
