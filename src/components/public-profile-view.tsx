@@ -493,6 +493,38 @@ export function PublicProfileView({
               </section>
             )}
 
+            {!profile.is_private && (extras?.bounties_won ?? 0) > 0 && (
+              <section className="border border-charcoal bg-carbon rounded-none">
+                <ProfileSectionHeader
+                  title={locale === "en" ? "Bounty Hunter Trophies" : "Trofeos Cazarrecompensas"}
+                  icon={<Icon icon="game-icons:bullseye" className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />}
+                />
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="h-10 w-10 bg-arcade-magenta/10 border border-arcade-magenta/40 flex items-center justify-center text-arcade-magenta shrink-0">
+                      <Icon icon="game-icons:bullseye" className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="font-display text-lg font-bold text-pure-white tabular-nums leading-none">
+                        {extras!.bounties_won}
+                      </div>
+                      <div className="font-mono text-[10px] uppercase text-muted-gray mt-0.5">
+                        {locale === "en"
+                          ? extras!.bounties_won === 1 ? "Bounty Claimed" : "Bounties Claimed"
+                          : extras!.bounties_won === 1 ? "Bounty Cobrado" : "Bounties Cobrados"}
+                      </div>
+                    </div>
+                  </div>
+                  <Link
+                    href={localizePath("/bounties", locale)}
+                    className="px-2.5 py-1 bg-obsidian border border-arcade-magenta/40 hover:border-arcade-magenta font-mono text-[10px] font-bold uppercase text-arcade-magenta rounded-none"
+                  >
+                    {locale === "en" ? "View" : "Ver"} →
+                  </Link>
+                </div>
+              </section>
+            )}
+
             {!profile.is_private && (extras?.collections?.length ?? 0) > 0 && (
               <section className="border border-charcoal bg-carbon rounded-none">
                 <ProfileSectionHeader
