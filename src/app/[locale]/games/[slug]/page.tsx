@@ -177,9 +177,10 @@ export default async function LocalizedGameDetailPage({ params }: PageProps) {
           },
         }
       : {}),
-    gamePlatform: ["Android", "WebAssembly", game.system].filter(Boolean),
+    gamePlatform: ["Web Browser", "WebAssembly", game.system].filter(Boolean),
+    playMode: game.is_coop ? ["SinglePlayer", "CoOp", "MultiPlayer"] : ["SinglePlayer"],
     applicationCategory: "Game",
-    operatingSystem: "Android 8.0+, Web",
+    operatingSystem: "Any (Web Browser)",
     offers: {
       "@type": "Offer",
       price: "0",
