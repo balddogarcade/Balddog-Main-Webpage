@@ -80,10 +80,10 @@ export const metadata: Metadata = {
     siteName: "bald.dog ARCADE",
     images: [
       {
-        url: "/images/brand-logo-arcade.webp",
-        width: 1024,
-        height: 1024,
-        alt: "bald.dog ARCADE Logo Oficial",
+        url: "/images/og-default.png",
+        width: 1200,
+        height: 630,
+        alt: "bald.dog ARCADE — Arcade NeoGeo y CPS2 en navegador",
       },
     ],
   },
@@ -92,7 +92,8 @@ export const metadata: Metadata = {
     title: "bald.dog ARCADE — El patio de recreo de los perros calvos",
     description:
       "El patio de recreo de los perros calvos. Preservación arcade pura en el navegador. Emulación fiel, leaderboards 1CC reales y netplay cooperativo WebRTC.",
-    images: ["/images/brand-logo-arcade.webp"],
+    images: ["/images/og-default.png"],
+    site: "@BaldDogArcade",
     creator: "@cjbaezilla",
   },
 };
