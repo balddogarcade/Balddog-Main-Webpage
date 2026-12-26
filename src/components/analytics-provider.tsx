@@ -118,6 +118,28 @@ function AnalyticsRouteTracker() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    void import("@/lib/supabase/client").then(({ getSupabaseBrowserClient }) => {
+      if (!active) return;
+      const supabase = getSupabaseBrowserClient();
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event !== "SIGNED_IN" || !session?.user) return;
+        const pending = consumePendingReferrer();
+        if (!pending) return;
+        void supabase.rpc("claim_my_referral", { p_referrer_username: pending });
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  useEffect(() => {
     const query = searchParams?.toString();
     const fullPath = query ? `${pathname}?${query}` : pathname;
     const locale = pathname.startsWith("/en/") || pathname === "/en" ? "en" : "es";
