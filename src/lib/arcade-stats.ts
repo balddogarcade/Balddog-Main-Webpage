@@ -42,6 +42,7 @@ export interface LatestReplayItem {
   verification_status: string;
   achieved_at: string;
   username: string;
+  clan_tag?: string | null;
   is_supporter?: boolean;
   global_points?: number | null;
   country_code: string | null;

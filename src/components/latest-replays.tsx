@@ -9,6 +9,8 @@ import { TrackedLink } from "@/components/tracked-link";
 import { ReplayCard } from "@/components/replays/replay-card";
 import { trackModal, trackShare } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
+import { fetchClanTagsByUsernames } from "@/lib/clan-tags";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useTranslation } from "@/components/i18n/locale-context";
 
 const ReplayPlayerModal = dynamic(
@@ -25,6 +27,22 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [clanTags, setClanTags] = React.useState<Map<string, string>>(() => new Map());
+
+  React.useEffect(() => {
+    if (!replays || replays.length === 0) return;
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    void fetchClanTagsByUsernames(
+      supabase,
+      replays.slice(0, 16).map((r) => r.username)
+    ).then((map) => {
+      if (active) setClanTags(map);
+    });
+    return () => {
+      active = false;
+    };
+  }, [replays]);
 
   const handleShare = async (item: LatestReplayItem) => {
     const url = `${window.location.origin}${localizePath(`/replays/${encodeURIComponent(item.id)}`, locale)}`;
@@ -98,7 +116,10 @@ export function LatestReplays({ replays }: { replays: LatestReplayItem[] }) {
           {replays.slice(0, 16).map((item) => (
             <ReplayCard
               key={item.id}
-              item={item}
+              item={{
+                ...item,
+                clan_tag: item.clan_tag ?? clanTags.get(item.username.toLowerCase()) ?? null,
+              }}
               copied={copiedId === item.id}
               onShare={(target) => {
                 void handleShare(target);

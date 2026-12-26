@@ -12,6 +12,7 @@ import {
   Gamepad2,
 } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { GameImage } from "@/components/games/game-image";
 import { trackNavigation } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
@@ -105,15 +106,31 @@ export function ReplayCard({
           >
             {item.game_title}
           </Link>
-          <p className="font-mono text-[10px] text-muted-gray tabular-nums truncate mt-0.5">
+          <p className="font-mono text-[10px] text-muted-gray tabular-nums truncate mt-0.5 flex items-center gap-1.5">
             <span className={cn("font-bold uppercase", getSystemAccentText(item.system))}>
               {item.system}
             </span>
+            <span className="text-charcoal">|</span>
+            <Link
+              href={userHref}
+              onClick={() =>
+                trackNavigation(userHref, `${trackingSource}_player`, item.username)
+              }
+              className="text-silver-gray hover:text-pure-white truncate inline-flex items-center"
+            >
+              <UsernameWithBadge
+                username={item.username}
+                clanTag={item.clan_tag}
+                isSupporter={item.is_supporter}
+                globalPoints={item.global_points}
+                interactiveCrown={false}
+              />
+            </Link>
             {formattedDate && (
-              <>
-                <span className="mx-1.5 text-charcoal">|</span>
-                <span>{formattedDate}</span>
-              </>
+              <span className="hidden 2xl:inline text-muted-gray">
+                <span className="mx-1 text-charcoal">|</span>
+                {formattedDate}
+              </span>
             )}
           </p>
         </div>
