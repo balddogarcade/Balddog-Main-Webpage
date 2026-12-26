@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Flag, MessageSquare, Send } from "lucide-react";
+import { Flag, MessageSquare, Send, Trash2 } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { dispatchCommunityEvent } from "@/lib/community-events";
@@ -13,6 +13,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface CommentRow {
   id: string;
+  user_id: string;
   body: string;
   timestamp_frame: number | null;
   created_at: string;
@@ -32,13 +33,14 @@ export function ReplayCommentsSection({
   const { user, openAuthModal } = useAuth();
   const [comments, setComments] = React.useState<CommentRow[]>([]);
   const [body, setBody] = React.useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
       .from("replay_comments")
-      .select("id, body, timestamp_frame, created_at, profiles(username, avatar_seed)")
+      .select("id, user_id, body, timestamp_frame, created_at, profiles(username, avatar_seed)")
       .eq("replay_id", replayId)
       .eq("is_hidden", false)
       .order("created_at", { ascending: true })
@@ -68,6 +70,18 @@ export function ReplayCommentsSection({
       timestamp_frame: parseTimestampToFrame(trimmed),
     });
     setBody("");
+    await load();
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (confirmDeleteId !== commentId) {
+      setConfirmDeleteId(commentId);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    await supabase.from("replay_comments").delete().eq("id", commentId);
+    setConfirmDeleteId(null);
+    setFeedback(isEn ? "Comment deleted." : "Comentario eliminado.");
     await load();
   };
 
@@ -172,15 +186,32 @@ export function ReplayCommentsSection({
                   </div>
                   <div className="leading-relaxed">{c.body}</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleReport(c.id)}
-                  title={isEn ? "Report" : "Reportar"}
-                  aria-label={isEn ? "Report" : "Reportar"}
-                  className="text-muted-gray hover:text-arcade-magenta shrink-0 cursor-pointer"
-                >
-                  <Flag className="h-3 w-3" />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {user?.id === c.user_id && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteComment(c.id)}
+                      aria-label={isEn ? "Delete comment" : "Eliminar comentario"}
+                      className={`inline-flex items-center gap-1 px-1 py-0.5 border font-mono text-[10px] rounded-none cursor-pointer ${
+                        confirmDeleteId === c.id
+                          ? "border-arcade-magenta bg-arcade-magenta/20 text-arcade-magenta font-bold"
+                          : "border-transparent text-muted-gray hover:text-arcade-magenta"
+                      }`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      {confirmDeleteId === c.id ? (isEn ? "Confirm?" : "¿Confirmar?") : null}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleReport(c.id)}
+                    title={isEn ? "Report" : "Reportar"}
+                    aria-label={isEn ? "Report" : "Reportar"}
+                    className="text-muted-gray hover:text-arcade-magenta shrink-0 cursor-pointer"
+                  >
+                    <Flag className="h-3 w-3" />
+                  </button>
+                </div>
               </li>
             );
           })}
