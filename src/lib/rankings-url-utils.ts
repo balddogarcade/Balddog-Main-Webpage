@@ -1,4 +1,4 @@
-export const RANKINGS_TABS = ["global", "game", "replays", "stats"] as const;
+export const RANKINGS_TABS = ["global", "game", "replays", "pulse", "stats"] as const;
 
 export type RankingsTab = (typeof RANKINGS_TABS)[number];
 
@@ -27,6 +27,12 @@ export const RANKINGS_TAB_META: Record<RankingsTab, RankingsTabMeta> = {
     description:
       "Mira repeticiones reales de partidas 1CC auditadas cuadro a cuadro directamente desde tu navegador en bald.dog ARCADE.",
   },
+  pulse: {
+    label: "Pulso",
+    title: "Pulso del Arcade — Actividad en Vivo",
+    description:
+      "Actividad en vivo de bald.dog ARCADE: récords 1CC verificados, bounties activos, nuevos juegos y jugadores recientes.",
+  },
   stats: {
     label: "Estadísticas",
     title: "Estadísticas de Comunidad y Telemetría Arcade",
@@ -43,6 +49,8 @@ const TAB_ALIASES: Record<string, RankingsTab> = {
   "1cc": "game",
   replays: "replays",
   repeticiones: "replays",
+  pulse: "pulse",
+  pulso: "pulse",
   stats: "stats",
   estadisticas: "stats",
 };

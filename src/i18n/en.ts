@@ -388,6 +388,12 @@ export const en: Dictionary = {
         description:
           "Watch real frame-audited 1CC arcade replays directly in your browser on bald.dog ARCADE.",
       },
+      pulse: {
+        label: "Pulse",
+        title: "Arcade Pulse — Live Activity",
+        description:
+          "Live activity on bald.dog ARCADE: verified 1CC records, active bounties, new games, and recent players.",
+      },
       stats: {
         label: "Statistics",
         title: "Community Statistics & Arcade Telemetry",

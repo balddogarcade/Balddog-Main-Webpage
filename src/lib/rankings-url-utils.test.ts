@@ -20,6 +20,8 @@ describe("rankings-url-utils", () => {
     assert.equal(resolveRankingsTab(" 1CC "), "game");
     assert.equal(resolveRankingsTab("replays"), "replays");
     assert.equal(resolveRankingsTab("repeticiones"), "replays");
+    assert.equal(resolveRankingsTab("pulse"), "pulse");
+    assert.equal(resolveRankingsTab("pulso"), "pulse");
     assert.equal(resolveRankingsTab("stats"), "stats");
     assert.equal(resolveRankingsTab("estadisticas"), "stats");
   });
@@ -40,6 +42,7 @@ describe("rankings-url-utils", () => {
   it("builds shareable static URLs for each tab", () => {
     assert.equal(buildRankingsUrl("/rankings/", "global"), "/rankings/global/");
     assert.equal(buildRankingsUrl("/rankings/", "replays"), "/rankings/replays/");
+    assert.equal(buildRankingsUrl("/rankings/", "pulse"), "/rankings/pulse/");
     assert.equal(buildRankingsUrl("/rankings/", "stats"), "/rankings/stats/");
     assert.equal(buildRankingsUrl("/rankings/", "game"), "/rankings/game/");
     assert.equal(

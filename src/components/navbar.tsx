@@ -52,8 +52,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
     cleanPathname === "/rankings" || cleanPathname.startsWith("/rankings/");
   const isWikiActive =
     cleanPathname === "/wiki" || cleanPathname.startsWith("/wiki/");
-  const isPulseActive =
-    cleanPathname === "/pulse" || cleanPathname.startsWith("/pulse/");
   const isClansActive =
     cleanPathname === "/clans" || cleanPathname.startsWith("/clans/") || cleanPathname.startsWith("/clan/");
   const isProfileActive =
@@ -76,7 +74,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const homeHref = localizePath("/", locale);
   const gamesHref = localizePath("/games", locale);
   const rankingsHref = localizePath("/rankings", locale);
-  const pulseHref = localizePath("/pulse", locale);
   const clansHref = localizePath("/clans", locale);
   const wikiHref = localizePath("/wiki", locale);
   const profileHref = localizePath("/profile", locale);
@@ -130,13 +127,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getDesktopLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
-          </Link>
-          <Link
-            href={pulseHref}
-            onClick={() => trackNavigation(pulseHref, "navbar_desktop", expT.pulse.title)}
-            className={getDesktopLinkClass(isPulseActive)}
-          >
-            {locale === "en" ? "Pulse" : "Pulso"}
           </Link>
           <Link
             href={clansHref}
@@ -328,16 +318,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getMobileLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
-          </Link>
-          <Link
-            href={pulseHref}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              trackNavigation(pulseHref, "navbar_mobile", expT.pulse.title);
-            }}
-            className={getMobileLinkClass(isPulseActive)}
-          >
-            {locale === "en" ? "Pulse" : "Pulso"}
           </Link>
           <Link
             href={clansHref}

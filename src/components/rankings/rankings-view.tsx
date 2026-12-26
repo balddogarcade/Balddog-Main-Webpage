@@ -4,11 +4,12 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Check, Film, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
+import { Activity, BarChart3, Check, Film, Gamepad2, Globe, Loader2, Play, Share2, Trophy } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { PlatformStatsTab } from "@/components/rankings/platform-stats-tab";
+import { PulseLiveView } from "@/components/pulse/pulse-live-view";
 
 const ReplayPlayerModal = dynamic(
   () =>
@@ -201,7 +202,7 @@ export function RankingsView({
   }, [user?.id]);
 
   React.useEffect(() => {
-    if (mode === "stats" || mode === "replays") {
+    if (mode === "stats" || mode === "replays" || mode === "pulse") {
       return;
     }
     let active = true;
@@ -336,6 +337,18 @@ export function RankingsView({
           </button>
           <button
             type="button"
+            onClick={() => handleSelectTab("pulse")}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
+              mode === "pulse"
+                ? "bg-pure-white text-pure-black border-pure-white font-bold"
+                : "bg-carbon text-silver-gray border-charcoal hover:border-steel"
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" />
+            {t.rankings.tabs.pulse.label}
+          </button>
+          <button
+            type="button"
             onClick={() => handleSelectTab("stats")}
             className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase border cursor-pointer ${
               mode === "stats"
@@ -365,6 +378,8 @@ export function RankingsView({
 
       {mode === "stats" ? (
         <PlatformStatsTab games={games} />
+      ) : mode === "pulse" ? (
+        <PulseLiveView locale={locale} />
       ) : mode === "replays" ? (
         <ReplaysTab />
       ) : loading ? (
