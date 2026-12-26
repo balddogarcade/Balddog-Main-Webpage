@@ -3,11 +3,12 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, Share2 } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { useAuth } from "@/components/auth/auth-context";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
 
 const LiveGamePlayerModal = dynamic(
   () =>
@@ -79,7 +80,8 @@ import { localizePath } from "@/i18n/routing";
 
 export function GameDetailView({ game }: { game: PublicGame }) {
   const { locale, t } = useTranslation();
-  const { user, openAuthModal } = useAuth();
+  const { user, profile: myProfile, openAuthModal } = useAuth();
+  const [copiedShare, setCopiedShare] = React.useState(false);
   const [isPlayingLive, setIsPlayingLive] = React.useState(false);
   const [createRoomOpen, setCreateRoomOpen] = React.useState(false);
   const [isBugModalOpen, setIsBugModalOpen] = React.useState(false);
@@ -187,13 +189,34 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               {t.games.detailSheetTitle}
             </span>
           </div>
-          <Breadcrumb
-            items={[
-              { label: t.navbar.home, href: homeHref },
-              { label: t.navbar.catalog, href: gamesHref },
-              { label: game.title },
-            ]}
-          />
+          <div className="flex items-center gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window === "undefined") return;
+                void copyShareUrlWithTracking(window.location.href, myProfile?.username, "game_detail");
+                setCopiedShare(true);
+                window.setTimeout(() => setCopiedShare(false), 2000);
+              }}
+              className="inline-flex items-center gap-1.5 bg-carbon border border-charcoal hover:border-arcade-amber px-2.5 py-1 text-[11px] font-mono uppercase text-silver-gray hover:text-pure-white transition-colors rounded-none cursor-pointer"
+            >
+              {copiedShare ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              ) : (
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {copiedShare
+                ? locale === "en" ? "Copied!" : "¡Copiado!"
+                : locale === "en" ? "Share" : "Compartir"}
+            </button>
+            <Breadcrumb
+              items={[
+                { label: t.navbar.home, href: homeHref },
+                { label: t.navbar.catalog, href: gamesHref },
+                { label: game.title },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
