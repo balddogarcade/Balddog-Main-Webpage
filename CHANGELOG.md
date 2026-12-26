@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Redesigned `/wiki` as a build-time **Markdown Documentation Center** (`content/wiki/{es,en}/*.md`) with a 3-column layout, left category sidebar, `.wiki-prose` typography, sticky scroll-spy right TOC, instant search index, prev/next navigation, and `docs/WIKI_AUTHORING.md`.
+- Implemented **Arcade Points (`AP`)** double-entry append-only ledger (`points_ledger`, `user_point_balances`, `point_redemptions`) with Supabase migration applied to `bd-android`, calibration config (`src/lib/economy-config.ts`), `MyPointsTab`, UI/Storybook primitives, and bilingual Wiki guide.
+- Added **6 extended ranks beyond `LEYENDA`** (`TITÁN` → `PERRO CALVO SUPREMO`) with infinite Prestige (`+1` per `5,000` pts above `25,000`) and **ISO Weekly Streaks** with `Streak Freeze` shields (`user_streaks`).
+- Added **Post-Match Summary** modal, **Arcade Roulette** modal, and PWA shortcuts (`public/site.webmanifest`).
+- Added **Curated Collections**, **Estimated 1CC Difficulty** (60% telemetry / 40% reviews), **Multi-Category Game Reviews**, and self-moderating reports (`3` unique reports auto-hide).
+- Added **Deterministic Daily/Weekly Missions** (with hybrid `?ref=` viral tracking), **Self-Managing GOTW** (`Monday 00:00 UTC` workflow), **Community Bounties** (95% payout / 5% burn escrow), **Mecha Clans** (DiceBear `voxel-bot`, max 50 members, `MK-I`–`MK-V`), **Arcade Pulse Bento Grid**, **Navbar Notification Bell** (desktop + mobile top bar), **Profile Cosmetics** (non-pay-to-win), and **Dynamic Edge OG Cards** (`GET /api/og`).
+- Configured 5 dedicated Discord webhook secrets in Cloudflare Pages (`#game-of-the-week`, `#community-bounties`, `#guilds`, `#milestones`, `#moderation`) with pinned welcome embeds verified via browser and English-only posting guidelines.
+
 ### Changed
 - Unified flying/aircraft shooter genre taxonomy under `Shooter / Flying` (matching database migration `126_unify_flying_shooter_genres.sql` for 27 titles), registered `"shooter / flying"` in `src/i18n/taxonomy.ts`, and added `normalizeGenreParam()` in `src/lib/catalog-url-utils.ts` so legacy `?genre=Shooter / Flying ...` URLs remain backward-compatible in `/games/`.
 
