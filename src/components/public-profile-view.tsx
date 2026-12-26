@@ -3,6 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Icon } from "@iconify/react";
 import {
   ArrowLeft,
   CalendarDays,
@@ -18,6 +19,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ArcadeRankProgress } from "@/components/ui/arcade-rank-progress";
 import { StreakBadge } from "@/components/ui/streak-badge";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { downloadShareCardPng } from "@/lib/share-card-png";
 import { trackMissionEvent } from "@/lib/mission-events";
 import {
@@ -71,6 +73,7 @@ export function PublicProfileView({
   isSupporter?: boolean;
 }) {
   const { locale, t } = useTranslation();
+  ensureGameIconsRegistered();
   const [activeReplay, setActiveReplay] =
     React.useState<LatestReplayItem | null>(null);
   const [copiedReplayId, setCopiedReplayId] = React.useState<string | null>(null);
@@ -398,6 +401,47 @@ export function PublicProfileView({
             )}
 
             <ProfileBadgesPanel badges={badges} />
+
+            {!profile.is_private && (extras?.gotw_medals?.length ?? 0) > 0 && (
+              <section className="border border-charcoal bg-carbon rounded-none">
+                <ProfileSectionHeader
+                  title={locale === "en" ? "GOTW Medals" : "Medallas GOTW"}
+                  icon={<Icon icon="game-icons:laurel-crown" className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />}
+                />
+                <div className="p-3 grid grid-cols-3 gap-2">
+                  {extras!.gotw_medals!.slice(0, 9).map((m) => {
+                    const isGold = m.medal_id === "gotw_gold" || m.rank === 1;
+                    const isSilver = m.medal_id === "gotw_silver" || m.rank === 2;
+                    const iconName = isGold
+                      ? "game-icons:laurel-crown"
+                      : isSilver
+                        ? "game-icons:podium-second"
+                        : "game-icons:podium-third";
+                    const colorClass = isGold
+                      ? "text-arcade-amber border-arcade-amber/40 bg-arcade-amber/10"
+                      : isSilver
+                        ? "text-silver-gray border-silver-gray/40 bg-silver-gray/10"
+                        : "text-amber-600 border-amber-600/40 bg-amber-600/10";
+                    const label = isGold
+                      ? locale === "en" ? "Gold" : "Oro"
+                      : isSilver
+                        ? locale === "en" ? "Silver" : "Plata"
+                        : locale === "en" ? "Bronze" : "Bronce";
+                    return (
+                      <div
+                        key={`${m.week_id}-${m.rank}`}
+                        className={`flex flex-col items-center justify-center gap-1 p-2 border rounded-none ${colorClass}`}
+                      >
+                        <Icon icon={iconName} className="h-5 w-5" aria-hidden="true" />
+                        <span className="font-mono text-[9px] font-bold uppercase tracking-wider">
+                          {label} #{m.rank}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             {!profile.is_private && (extras?.collections?.length ?? 0) > 0 && (
               <section className="border border-charcoal bg-carbon rounded-none">
