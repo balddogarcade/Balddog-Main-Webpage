@@ -25,6 +25,7 @@ import { MyHistoryTab } from "@/components/profile/my-history-tab";
 import { MyPointsTab } from "@/components/profile/my-points-tab";
 import { MyMissionsTab } from "@/components/profile/my-missions-tab";
 import { MyCosmeticsTab } from "@/components/profile/my-cosmetics-tab";
+import { FriendsOnlinePanel } from "@/components/social/friends-online-panel";
 
 const SupporterTab = dynamic(
   () =>
@@ -813,7 +814,9 @@ export function MyProfileView() {
               <Loader2 className="h-5 w-5 animate-spin text-arcade-magenta" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-6">
+              <FriendsOnlinePanel followers={followers} following={following} locale={locale} />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-carbon border border-charcoal p-4 space-y-3">
             <h3 className="font-display text-sm font-bold uppercase">
               Seguidores ({followers.length})
@@ -880,6 +883,7 @@ export function MyProfileView() {
               ))
             )}
           </div>
+              </div>
             </div>
           )}
         </div>
