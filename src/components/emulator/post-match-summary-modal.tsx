@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Coins, Film, RotateCcw, Share2, TrendingUp, Trophy, X } from "lucide-react";
+import { Check, Coins, Copy, Film, RotateCcw, Share2, TrendingUp, Trophy, X } from "lucide-react";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
@@ -18,6 +18,7 @@ export interface PostMatchSummaryModalProps {
   locale?: Locale;
   onPlayAgain: () => void;
   onShare?: () => void;
+  onCopyLink?: () => void;
   onClose: () => void;
 }
 
@@ -26,9 +27,12 @@ export function PostMatchSummaryModal({
   locale = "es",
   onPlayAgain,
   onShare,
+  onCopyLink,
   onClose,
 }: PostMatchSummaryModalProps) {
   const t = getExpansionDictionary(locale).postMatch;
+  const isEn = locale === "en";
+  const [copiedLink, setCopiedLink] = React.useState(false);
   const { isNewPb, delta } = computePostMatchDelta(data.finalScore, data.previousBest);
   const rankClimb = computeRankClimb(data.previousRank, data.newRank);
   const numLocale = locale === "en" ? "en-US" : "es-ES";
@@ -134,11 +138,32 @@ export function PostMatchSummaryModal({
                   {t.shareCard}
                 </Button>
               )}
+              {onCopyLink && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    onCopyLink();
+                    setCopiedLink(true);
+                    window.setTimeout(() => setCopiedLink(false), 2000);
+                  }}
+                  className="justify-center gap-1.5 text-xs font-mono rounded-none"
+                >
+                  {copiedLink ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copiedLink
+                    ? isEn ? "Copied!" : "¡Copiado!"
+                    : isEn ? "Copy link" : "Copiar enlace"}
+                </Button>
+              )}
               {data.topReplayId && (
                 <Link
                   href={localizePath(`/replays/${encodeURIComponent(data.topReplayId)}`, locale)}
                   onClick={onClose}
-                  className="inline-flex items-center justify-center gap-1.5 border border-charcoal bg-obsidian hover:border-steel px-3 py-2 text-xs font-mono text-silver-gray hover:text-pure-white rounded-none transition-colors"
+                  className="col-span-2 inline-flex items-center justify-center gap-1.5 border border-charcoal bg-obsidian hover:border-steel px-3 py-2 text-xs font-mono text-silver-gray hover:text-pure-white rounded-none transition-colors"
                 >
                   <Film className="h-3.5 w-3.5" />
                   {t.watchTopReplay}
