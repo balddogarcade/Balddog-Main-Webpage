@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Enabled **Cloudflare Email Routing** on `bald.dog` with `hola@bald.dog` and global catch-all (`*@bald.dog`) forwarded to `bald.dog.arcade@gmail.com` without affecting outbound Resend records on `send.bald.dog`.
+- Added a public bilingual **Contact** modal (`ContactModal`) in the footer directly above **Report a bug**, featuring a direct `hola@bald.dog` banner (`mailto:` + copy button), **Cloudflare Turnstile**, honeypot, origin allowlist, elapsed-time bot guard, Firebase 3-pillar observability (no PII), and Cloudflare Pages Function `POST /api/contact` (`functions/api/contact.ts`) posting new threads to a Discord forum webhook (`DISCORD_CONTACT_WEBHOOK_URL`) with no email dispatch.
 - Redesigned public player profiles (`/u/[username]`) with **Layout B (Social Feed First)**, a shared Nano Banana generated `1600×420` WebP cover banner (`public/images/profile-banner.webp`), real `get_follow_list` social network panel, activity stream derived from records and matches, icon-enriched stats/links/headers, and **6-per-page paginated 1CC records** (`card` / `row` toggle).
 - Added reusable offline Iconify (`@iconify-json/game-icons`) primitives: `ArcadeRankIcon`, `ArcadeRankProgress` (flush meter showing points remaining to the next `ARCADE_RANKS` tier), `ArcadeBadgeMedal` (`ORO` / `PLATA` / `BRONCE` medals), and `ActivityHeatmap` (GitHub-style streak heatmap derived from real match/record timestamps), plus Storybook stories and unit tests.
 
