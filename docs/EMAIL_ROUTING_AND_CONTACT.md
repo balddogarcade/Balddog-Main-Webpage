@@ -142,7 +142,7 @@ En la cabecera del formulario (y en la pantalla de confirmación) se muestra **`
 
 ---
 
-## 7. Observabilidad Firebase (3 Pilares sin PII)
+## 7. Observabilidad GA4 Nativa (3 Pilares sin PII)
 
 | Pilar | Eventos / Trazas / Contexto |
 |---|---|
@@ -199,5 +199,5 @@ Actualizar también `.dev.vars` y `local.properties` (nunca commitearlos).
 - [x] Regla `catch_all` (`*@bald.dog`) → `bald.dog.arcade@gmail.com` activa (`enabled: true`).
 - [x] Secret `DISCORD_CONTACT_WEBHOOK_URL` cargado en Cloudflare Pages (`balddog-main-webpage`).
 - [x] `POST /api/contact` desplegado sin envío de correo y con todas las protecciones anti-spam.
-- [x] Modal `ContactModal` visible sobre *Reportar bug* en el footer en `/es/` y `/en/` con aviso directo `hola@bald.dog`, copia rápida, Turnstile y observabilidad Firebase sin PII.
+- [x] Modal `ContactModal` visible sobre *Reportar bug* en el footer en `/es/` y `/en/` con aviso directo `hola@bald.dog`, copia rápida, Turnstile y observabilidad GA4 nativa sin PII.
 - [x] Documentación completa (`docs/EMAIL_ROUTING_AND_CONTACT.md`, `docs/CLOUDFLARE_AND_RELEASES.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`).

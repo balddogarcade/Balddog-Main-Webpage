@@ -46,6 +46,7 @@ Implementación y pruebas:
 ## 5. Depuración y Diagnóstico
 
 - Inspeccionar conexiones y candidatos P2P/TURN en `chrome://webrtc-internals`.
-- Eventos Firebase sin PII: `netplay_room_created`, `netplay_room_joined`, `netplay_room_start_clicked`, `netplay_match_started`, `netplay_match_ended`.
+- Eventos **GA4 nativo** sin PII: `netplay_room_created`, `netplay_room_joined`, `netplay_room_start_clicked`, `netplay_match_started`, `netplay_match_ended`.
+- `CreateRoomModal` y `NetplayGameModal` se cargan bajo demanda vía `next/dynamic(..., { ssr: false })`.
 - Traza de rendimiento: `netplay_turn_fetch`.
 - Breadcrumbs y errores no fatales bajo área `netplay` (`src/lib/diagnostics.ts`).
