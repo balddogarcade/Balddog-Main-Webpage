@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MessageSquare, Send } from "lucide-react";
+import { Flag, MessageSquare, Send } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -11,6 +11,12 @@ interface CommentRow {
   body: string;
   timestamp_frame: number | null;
   created_at: string;
+}
+
+function extractTimestampFrame(text: string): number | null {
+  const m = text.match(/\b(\d{1,2}):([0-5]\d)\b/);
+  if (!m) return null;
+  return (Number(m[1]) * 60 + Number(m[2])) * 60;
 }
 
 export function ReplayCommentsSection({
@@ -56,9 +62,23 @@ export function ReplayCommentsSection({
       replay_id: replayId,
       user_id: user.id,
       body: trimmed.slice(0, 300),
+      timestamp_frame: extractTimestampFrame(trimmed),
     });
     setBody("");
     await load();
+  };
+
+  const handleReport = async (commentId: string) => {
+    if (!user) {
+      openAuthModal("login", `report_comment_${commentId}`);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    await supabase.rpc("report_content", {
+      p_target_type: "replay_comment",
+      p_target_id: commentId,
+      p_reason: "Community report",
+    });
   };
 
   return (
@@ -89,14 +109,37 @@ export function ReplayCommentsSection({
 
       {comments.length > 0 && (
         <ul className="space-y-2 max-h-60 overflow-y-auto">
-          {comments.map((c) => (
-            <li
-              key={c.id}
-              className="bg-obsidian border border-charcoal px-3 py-2 text-xs text-silver-gray"
-            >
-              {c.body}
-            </li>
-          ))}
+          {comments.map((c) => {
+            const sec = c.timestamp_frame ? Math.floor(c.timestamp_frame / 60) : null;
+            const label =
+              sec !== null
+                ? `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`
+                : null;
+            return (
+              <li
+                key={c.id}
+                className="bg-obsidian border border-charcoal px-3 py-2 text-xs text-silver-gray flex items-start justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  {label && (
+                    <span className="inline-block mr-1.5 px-1.5 py-0.5 bg-arcade-cyan/10 border border-arcade-cyan/40 text-arcade-cyan font-mono text-[10px]">
+                      @{label}
+                    </span>
+                  )}
+                  <span>{c.body}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleReport(c.id)}
+                  title={isEn ? "Report" : "Reportar"}
+                  aria-label={isEn ? "Report" : "Reportar"}
+                  className="text-muted-gray hover:text-arcade-magenta shrink-0 cursor-pointer"
+                >
+                  <Flag className="h-3 w-3" />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

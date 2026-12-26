@@ -22,6 +22,7 @@ export function MyMissionsTab({
   const t = getExpansionDictionary(locale).missions;
   const [loading, setLoading] = React.useState(true);
   const [claimedKeys, setClaimedKeys] = React.useState<Set<string>>(new Set());
+  const [progressMap, setProgressMap] = React.useState<Record<string, number>>({});
   const [feedback, setFeedback] = React.useState<string | null>(null);
   const [buyingFreeze, setBuyingFreeze] = React.useState(false);
   const [streak, setStreak] = React.useState({
@@ -41,7 +42,7 @@ export function MyMissionsTab({
       setLoading(true);
       try {
         const supabase = getSupabaseBrowserClient();
-        const [claimsRes, streakRes] = await Promise.all([
+        const [claimsRes, streakRes, progRes] = await Promise.all([
           supabase
             .from("user_mission_claims")
             .select("mission_key, period_key")
@@ -52,9 +53,16 @@ export function MyMissionsTab({
             .select("current_weeks, freeze_tokens, last_active_iso_week")
             .eq("user_id", userId)
             .maybeSingle(),
+          supabase.rpc("get_my_mission_progress", {
+            p_utc_date: utcDate,
+            p_iso_week: isoWeek,
+          }),
         ]);
 
         if (!active) return;
+        if (!progRes.error && progRes.data && typeof progRes.data === "object") {
+          setProgressMap(progRes.data as Record<string, number>);
+        }
         if (!claimsRes.error && Array.isArray(claimsRes.data)) {
           setClaimedKeys(
             new Set(claimsRes.data.map((r) => `${r.mission_key}:${r.period_key}`))
@@ -175,18 +183,15 @@ export function MyMissionsTab({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {daily.map((m) => {
             const isClaimed = claimedKeys.has(`${m.key}:${utcDate}`);
+            const realProg = isClaimed ? m.target : Number(progressMap[m.key] ?? 0);
             return (
               <MissionCard
                 key={m.key}
                 mission={m}
                 locale={locale}
                 claimed={isClaimed}
-                progress={isClaimed ? m.target : 0}
-                onClaim={
-                  m.category === "viral" && !isClaimed
-                    ? () => void handleClaim(m, utcDate)
-                    : undefined
-                }
+                progress={realProg}
+                onClaim={!isClaimed && realProg >= m.target ? () => void handleClaim(m, utcDate) : undefined}
               />
             );
           })}
@@ -200,13 +205,15 @@ export function MyMissionsTab({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {weekly.map((m) => {
             const isClaimed = claimedKeys.has(`${m.key}:${isoWeek}`);
+            const realProg = isClaimed ? m.target : Number(progressMap[m.key] ?? 0);
             return (
               <MissionCard
                 key={m.key}
                 mission={m}
                 locale={locale}
                 claimed={isClaimed}
-                progress={isClaimed ? m.target : 0}
+                progress={realProg}
+                onClaim={!isClaimed && realProg >= m.target ? () => void handleClaim(m, isoWeek) : undefined}
               />
             );
           })}
