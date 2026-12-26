@@ -30,6 +30,7 @@ export const NewPersonalBest: Story = {
     },
     onPlayAgain: () => {},
     onShare: () => {},
+    onCopyLink: () => {},
     onClose: () => {},
   },
 };
