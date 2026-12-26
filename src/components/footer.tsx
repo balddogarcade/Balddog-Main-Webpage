@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { ArrowUpRight, Package } from "lucide-react";
 import {
@@ -14,9 +15,17 @@ import {
   YoutubeIcon,
 } from "@/components/icons";
 import { useAuth } from "@/components/auth/auth-context";
-import { BugReportModal } from "@/components/bug-report-modal";
-import { ContactModal } from "@/components/contact-modal";
 import { TrackedLink } from "@/components/tracked-link";
+
+const BugReportModal = dynamic(
+  () => import("@/components/bug-report-modal").then((m) => m.BugReportModal),
+  { ssr: false }
+);
+
+const ContactModal = dynamic(
+  () => import("@/components/contact-modal").then((m) => m.ContactModal),
+  { ssr: false }
+);
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 
