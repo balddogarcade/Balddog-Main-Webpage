@@ -10,7 +10,7 @@ import {
   resolveWikiArticleId,
   type WikiCategoryId,
 } from "@/data/wiki";
-import { trackEvent, trackFilter, trackNavigation } from "@/lib/analytics";
+import { trackFilter, trackNavigation, trackWikiArticleRead } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
 
@@ -75,7 +75,7 @@ export function WikiBrowser({ initialSlug }: { initialSlug?: string } = {}) {
 
   const handleSelectArticle = (articleId: string, category: WikiCategoryId, slug: string) => {
     setActiveArticleId(articleId);
-    trackEvent("wiki_article_select", { article_id: articleId, category });
+    trackWikiArticleRead(slug, locale, category);
     router.push(localizePath(`/wiki/${slug}/`, locale), { scroll: false });
   };
 

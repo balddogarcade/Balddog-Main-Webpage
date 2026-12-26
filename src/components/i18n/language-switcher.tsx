@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { useTranslation } from "@/components/i18n/locale-context";
+import { trackLanguageSwitch } from "@/lib/analytics";
 import {
   LOCALES,
   LOCALE_META,
@@ -63,6 +64,7 @@ export function LanguageSwitcher({
     const search = typeof window !== "undefined" ? window.location.search : "";
     const hash = typeof window !== "undefined" ? window.location.hash : "";
     const nextUrl = switchLocalePath(pathname, targetLocale, search, hash);
+    trackLanguageSwitch(locale, targetLocale, pathname);
     router.push(nextUrl);
   };
 

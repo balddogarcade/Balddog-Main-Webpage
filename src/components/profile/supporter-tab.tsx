@@ -22,6 +22,10 @@ import { injected } from "wagmi/connectors";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth/auth-context";
 import { useTranslation } from "@/components/i18n/locale-context";
+import {
+  trackDonationAddressCopy,
+  trackSupporterWalletConnect,
+} from "@/lib/analytics";
 import { localizePath } from "@/i18n/routing";
 import {
   DONATION_NETWORKS,
@@ -171,6 +175,8 @@ export function SupporterTab({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
+      const net = getDonationNetworkById(id);
+      trackDonationAddressCopy(id, net?.symbol);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
     } catch {
       // ignore clipboard errors
@@ -224,6 +230,7 @@ export function SupporterTab({
           ? "EVM wallet verified and linked! Covers all 10 EVM networks."
           : "¡Billetera EVM verificada y vinculada! Cubre automáticamente las 10 redes EVM.",
       });
+      trackSupporterWalletConnect("evm", "injected");
       await loadData();
       onStatusRefresh?.();
     } catch (err) {
