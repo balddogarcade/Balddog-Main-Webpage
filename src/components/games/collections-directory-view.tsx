@@ -98,11 +98,13 @@ export function CollectionsDirectoryView({ locale }: { locale: Locale }) {
   }, []);
 
   React.useEffect(() => {
-    if (!selected) {
-      setSelectedGames([]);
-      return;
-    }
-    void Promise.resolve().then(() => loadCollectionGames(selected.id));
+    void Promise.resolve().then(() => {
+      if (!selected) {
+        setSelectedGames([]);
+        return;
+      }
+      return loadCollectionGames(selected.id);
+    });
   }, [selected, loadCollectionGames]);
 
   const handleRemoveGame = async (gameId: string) => {

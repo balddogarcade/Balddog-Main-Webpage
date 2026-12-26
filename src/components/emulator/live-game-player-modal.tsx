@@ -854,7 +854,7 @@ export function LiveGamePlayerModal({
     let previousBest: number | null = null;
     let previousRank: number | null = null;
     let newRank: number | null = null;
-    let closestRival: { username: string; score: number } | null = null;
+    let closestRival: { username: string; score: number; rank: number } | null = null;
     let apBefore: number | null = null;
     let apEarned = is1cc ? 25 : 0;
 
@@ -925,6 +925,7 @@ export function LiveGamePlayerModal({
                 closestRival = {
                   username: String(rows[idx - 1].username),
                   score: Number(rows[idx - 1].score ?? 0),
+                  rank: idx,
                 };
               }
             }

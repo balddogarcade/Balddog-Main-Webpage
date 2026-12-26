@@ -47,12 +47,14 @@ export function CreateBountyModal({
       .select("available_balance")
       .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => {
-        if (active) setBalanceAp(Number(data?.available_balance ?? 0));
-      })
-      .catch(() => {
-        if (active) setBalanceAp(null);
-      });
+      .then(
+        ({ data }) => {
+          if (active) setBalanceAp(Number(data?.available_balance ?? 0));
+        },
+        () => {
+          if (active) setBalanceAp(null);
+        }
+      );
     return () => {
       active = false;
     };

@@ -90,14 +90,16 @@ export function PublicProfileView({
     const supabase = getSupabaseBrowserClient();
     supabase
       .rpc("get_public_profile_extras", { p_username: profile.username })
-      .then(({ data }) => {
-        if (active && data && typeof data === "object") {
-          setExtras(data as typeof extras);
+      .then(
+        ({ data }) => {
+          if (active && data && typeof data === "object") {
+            setExtras(data as typeof extras);
+          }
+        },
+        () => {
+          // Non-fatal
         }
-      })
-      .catch(() => {
-        // Non-fatal
-      });
+      );
     return () => {
       active = false;
     };

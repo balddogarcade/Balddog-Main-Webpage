@@ -75,47 +75,49 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
     const supabase = getSupabaseBrowserClient();
     supabase
       .rpc("get_arcade_pulse", { p_scope: pulseScope })
-      .then(({ data }) => {
-        if (!active || !data || typeof data !== "object") return;
-        const pulse = data as {
-          recent_1cc?: Array<{ id?: string; title?: string; slug?: string; username?: string; score?: number }>;
-          hot_bounties?: Array<{ id?: string; title?: string; slug?: string; pot_ap?: number }>;
-          recent_medals?: Array<{ id?: string; label?: string; username?: string }>;
-          new_games?: Array<{ slug?: string; title?: string; system?: string }>;
-          new_players?: Array<{ username?: string; tag?: string }>;
-        };
-        setPulseData({
-          recent1cc: (pulse.recent_1cc ?? []).map((r, i) => ({
-            id: String(r.id ?? i),
-            title: String(r.title ?? "Arcade"),
-            username: String(r.username ?? "player"),
-            score: Number(r.score ?? 0).toLocaleString(numLocale),
-            href: r.slug ? localizePath(`/games/${r.slug}`, locale) : localizePath("/rankings", locale),
-          })),
-          hotBounties: (pulse.hot_bounties ?? []).map((b, i) => ({
-            id: String(b.id ?? i),
-            title: String(b.title ?? "Arcade"),
-            potAp: Number(b.pot_ap ?? 0),
-            href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/bounties", locale),
-          })),
-          recentMedals: (pulse.recent_medals ?? []).map((m, i) => ({
-            id: String(m.id ?? i),
-            label: String(m.label ?? "Medal"),
-            username: String(m.username ?? "player"),
-          })),
-          newGames: (pulse.new_games ?? []).map((g) => ({
-            slug: String(g.slug ?? ""),
-            title: String(g.title ?? "Arcade"),
-            system: String(g.system ?? "ARCADE"),
-          })),
-          newPlayers: (pulse.new_players ?? [])
-            .filter((p) => Boolean(p.username))
-            .map((p) => ({ username: String(p.username), tag: p.tag ?? undefined })),
-        });
-      })
-      .catch(() => {
-        // Non-fatal fallback to stats
-      });
+      .then(
+        ({ data }) => {
+          if (!active || !data || typeof data !== "object") return;
+          const pulse = data as {
+            recent_1cc?: Array<{ id?: string; title?: string; slug?: string; username?: string; score?: number }>;
+            hot_bounties?: Array<{ id?: string; title?: string; slug?: string; pot_ap?: number }>;
+            recent_medals?: Array<{ id?: string; label?: string; username?: string }>;
+            new_games?: Array<{ slug?: string; title?: string; system?: string }>;
+            new_players?: Array<{ username?: string; tag?: string }>;
+          };
+          setPulseData({
+            recent1cc: (pulse.recent_1cc ?? []).map((r, i) => ({
+              id: String(r.id ?? i),
+              title: String(r.title ?? "Arcade"),
+              username: String(r.username ?? "player"),
+              score: Number(r.score ?? 0).toLocaleString(numLocale),
+              href: r.slug ? localizePath(`/games/${r.slug}`, locale) : localizePath("/rankings", locale),
+            })),
+            hotBounties: (pulse.hot_bounties ?? []).map((b, i) => ({
+              id: String(b.id ?? i),
+              title: String(b.title ?? "Arcade"),
+              potAp: Number(b.pot_ap ?? 0),
+              href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/bounties", locale),
+            })),
+            recentMedals: (pulse.recent_medals ?? []).map((m, i) => ({
+              id: String(m.id ?? i),
+              label: String(m.label ?? "Medal"),
+              username: String(m.username ?? "player"),
+            })),
+            newGames: (pulse.new_games ?? []).map((g) => ({
+              slug: String(g.slug ?? ""),
+              title: String(g.title ?? "Arcade"),
+              system: String(g.system ?? "ARCADE"),
+            })),
+            newPlayers: (pulse.new_players ?? [])
+              .filter((p) => Boolean(p.username))
+              .map((p) => ({ username: String(p.username), tag: p.tag ?? undefined })),
+          });
+        },
+        () => {
+          // Non-fatal fallback to stats
+        }
+      );
     return () => {
       active = false;
     };

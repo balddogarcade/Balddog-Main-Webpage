@@ -46,6 +46,7 @@ export function GameReviewsSection({
   const [comment, setComment] = React.useState("");
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
+  const userId = user?.id;
   const load = React.useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
@@ -60,11 +61,11 @@ export function GameReviewsSection({
     if (!error && Array.isArray(data)) {
       const list = data as unknown as ReviewRow[];
       setReviews(list);
-      if (user?.id && list.length > 0) {
+      if (userId && list.length > 0) {
         const { data: voteData } = await supabase
           .from("game_review_votes")
           .select("review_id")
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
           .in("review_id", list.map((r) => r.id));
         if (Array.isArray(voteData)) {
           setMyVotes(new Set(voteData.map((v) => String(v.review_id))));
@@ -72,7 +73,7 @@ export function GameReviewsSection({
       }
     }
     setLoaded(true);
-  }, [gameId, user?.id]);
+  }, [gameId, userId]);
 
   React.useEffect(() => {
     void Promise.resolve().then(() => load());

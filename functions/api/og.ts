@@ -16,7 +16,8 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
 
   try {
     const pngBytes = renderOgPng(accent);
-    return new Response(pngBytes, {
+    const body = pngBytes.slice().buffer as ArrayBuffer;
+    return new Response(body, {
       status: 200,
       headers: {
         "Content-Type": "image/png",

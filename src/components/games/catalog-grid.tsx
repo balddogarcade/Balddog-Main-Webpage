@@ -34,14 +34,16 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
       .eq("is_official", true)
       .order("title", { ascending: true })
       .limit(6)
-      .then(({ data }) => {
-        if (active && Array.isArray(data)) {
-          setOfficialCols(data as Array<{ slug: string; title: string }>);
+      .then(
+        ({ data }) => {
+          if (active && Array.isArray(data)) {
+            setOfficialCols(data as Array<{ slug: string; title: string }>);
+          }
+        },
+        () => {
+          // Non-fatal
         }
-      })
-      .catch(() => {
-        // Non-fatal
-      });
+      );
     return () => {
       active = false;
     };
@@ -164,21 +166,23 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
     const supabase = getSupabaseBrowserClient();
     supabase
       .rpc("get_games_1cc_difficulty_batch", { p_game_ids: missingIds })
-      .then(({ data }) => {
-        if (!active || !data || typeof data !== "object") return;
-        const incoming = data as Record<string, number | string>;
-        setDifficultyMap((prev) => {
-          const next = { ...prev };
-          for (const [gid, val] of Object.entries(incoming)) {
-            const num = Number(val);
-            if (Number.isFinite(num) && num > 0) next[gid] = num;
-          }
-          return next;
-        });
-      })
-      .catch(() => {
-        // Non-fatal
-      });
+      .then(
+        ({ data }) => {
+          if (!active || !data || typeof data !== "object") return;
+          const incoming = data as Record<string, number | string>;
+          setDifficultyMap((prev) => {
+            const next = { ...prev };
+            for (const [gid, val] of Object.entries(incoming)) {
+              const num = Number(val);
+              if (Number.isFinite(num) && num > 0) next[gid] = num;
+            }
+            return next;
+          });
+        },
+        () => {
+          // Non-fatal
+        }
+      );
 
     return () => {
       active = false;

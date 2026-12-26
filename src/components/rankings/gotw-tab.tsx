@@ -74,6 +74,7 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
   const [myVote, setMyVote] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
+  const userId = user?.id;
   const load = React.useCallback(async () => {
     setLoading(true);
     setErrorMsg(null);
@@ -119,12 +120,12 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
           p_week_id: weekRow.id,
           p_limit: 10,
         }),
-        user?.id
+        userId
           ? supabase
               .from("gotw_votes")
               .select("game_id")
               .eq("week_id", weekRow.id)
-              .eq("user_id", user.id)
+              .eq("user_id", userId)
               .maybeSingle()
           : Promise.resolve({ data: null, error: null }),
       ]);
@@ -154,7 +155,7 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, isEn]);
+  }, [userId, isEn]);
 
   React.useEffect(() => {
     void Promise.resolve().then(() => load());
