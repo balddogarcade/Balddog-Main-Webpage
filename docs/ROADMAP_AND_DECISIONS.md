@@ -1,6 +1,6 @@
 # Roadmap and Scope Decisions (ADR) — bald.dog ARCADE
 
-> **Document status:** Active · **Baseline version:** `v0.8.1` · **Last updated:** 2026-12-26  
+> **Document status:** Active · **Baseline version:** `v0.9.0` · **Last updated:** 2026-12-26  
 > This Architectural Decision Record (ADR) documents what is **in scope** for the 82-phase expansion plan, what is **explicitly deferred or discarded**, and the activation criteria required before revisiting any deferred initiative.
 
 ---

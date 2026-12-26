@@ -1,6 +1,6 @@
 # Architecture & Configuration Reference — bald.dog ARCADE
 
-> **Baseline:** `v0.8.1` + Full Closure & Audits (`main` @ `13a1a79`) · **Last updated:** 2026-12-26  
+> **Baseline:** `v0.9.0` (`main`) · **Last updated:** 2026-12-26  
 > **Audience:** Maintainers, future sessions, and contributors.  
 > **Security invariant:** Never store real secrets, webhook tokens, JWTs, or `SUPABASE_SERVICE_ROLE_KEY` in this file or any tracked document.
 
