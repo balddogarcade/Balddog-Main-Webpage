@@ -29,7 +29,12 @@ import { detectClanTierUpgrade } from "@/lib/clans";
 import { fetchRecentlySettledBounties } from "@/lib/bounties-utils";
 import { trackMissionEvent } from "@/lib/mission-events";
 import { downloadShareCardPng } from "@/lib/share-card-png";
-import type { PostMatchSummaryData } from "@/lib/post-match-utils";
+import { copyShareUrlWithTracking } from "@/lib/share-tracking";
+import { localizePath } from "@/i18n/routing";
+import {
+  extractTopReplayIdFromLeaderboard,
+  type PostMatchSummaryData,
+} from "@/lib/post-match-utils";
 
 const PostMatchSummaryModal = dynamic(
   () =>
@@ -860,19 +865,26 @@ export function LiveGamePlayerModal({
     let newRank: number | null = null;
     let closestRival: { username: string; score: number; rank: number } | null = null;
     let apBefore: number | null = null;
+    let globalPointsBefore: number | null = null;
+    let topReplayId: string | null = null;
     let clanPowerBefore: number | null = null;
     let apEarned = is1cc ? 25 : 0;
 
     if (user && finalScore > 0) {
       try {
         const supabase = getSupabaseBrowserClient();
-        const [balRes, lbRes, clanRes] = await Promise.all([
+        const [balRes, lbRes, clanRes, gpBeforeRes] = await Promise.all([
           supabase.from("user_point_balances").select("available_balance").eq("user_id", user.id).maybeSingle(),
           supabase.rpc("get_game_leaderboard_v2", { p_game_id: game.id }),
           supabase.rpc("get_my_clan_power"),
+          supabase.rpc("get_my_global_points"),
         ]);
         if (typeof balRes.data?.available_balance === "number") {
           apBefore = balRes.data.available_balance;
+        }
+        if (typeof gpBeforeRes.data === "number" || typeof gpBeforeRes.data === "string") {
+          const parsed = Number(gpBeforeRes.data);
+          if (Number.isFinite(parsed)) globalPointsBefore = parsed;
         }
         const clanBeforeObj = clanRes.data as { accumulated_power?: number } | null;
         if (typeof clanBeforeObj?.accumulated_power === "number") {
@@ -930,10 +942,11 @@ export function LiveGamePlayerModal({
       if (user && finalScore > 0) {
         try {
           const supabase = getSupabaseBrowserClient();
-          const [balAfterRes, lbAfterRes, clanAfterRes, settledBounties] = await Promise.all([
+          const [balAfterRes, lbAfterRes, clanAfterRes, gpAfterRes, settledBounties] = await Promise.all([
             supabase.from("user_point_balances").select("available_balance").eq("user_id", user.id).maybeSingle(),
             supabase.rpc("get_game_leaderboard_v2", { p_game_id: game.id }),
             supabase.rpc("get_my_clan_power"),
+            supabase.rpc("get_my_global_points"),
             fetchRecentlySettledBounties(supabase, game.id, user.id, 90),
           ]);
           if (apBefore !== null && typeof balAfterRes.data?.available_balance === "number") {
@@ -969,19 +982,35 @@ export function LiveGamePlayerModal({
               });
             }
           }
-          const prevPoints = Number((profile as { global_points?: number } | null)?.global_points ?? 0);
-          if (apEarned > 0 && getArcadeRank(prevPoints).title !== getArcadeRank(prevPoints + apEarned).title) {
+          const globalPointsAfter =
+            typeof gpAfterRes.data === "number" || typeof gpAfterRes.data === "string"
+              ? Number(gpAfterRes.data)
+              : null;
+          if (
+            globalPointsBefore !== null &&
+            globalPointsAfter !== null &&
+            Number.isFinite(globalPointsAfter) &&
+            globalPointsAfter > globalPointsBefore &&
+            getArcadeRank(globalPointsBefore).title !== getArcadeRank(globalPointsAfter).title
+          ) {
             dispatchCommunityEvent({
               type: "milestone_rank",
-              title: `Rank Up: ${getArcadeRank(prevPoints + apEarned).title}!`,
-              description: `@${profile?.username || "Player"} ascended to **${getArcadeRank(prevPoints + apEarned).title}** on bald.dog ARCADE!`,
+              title: `Rank Up: ${getArcadeRank(globalPointsAfter).title}!`,
+              description: `@${profile?.username || "Player"} ascended to **${getArcadeRank(globalPointsAfter).title}** on bald.dog ARCADE!`,
               url: profile?.username
                 ? `https://bald.dog/en/u/${encodeURIComponent(profile.username)}/`
                 : "https://bald.dog/en/",
             });
           }
           if (Array.isArray(lbAfterRes.data)) {
-            const rows = lbAfterRes.data as Array<{ user_id?: string; username?: string; score?: number }>;
+            const rows = lbAfterRes.data as Array<{
+              id?: string | null;
+              user_id?: string;
+              username?: string;
+              score?: number;
+              replay_path?: string | null;
+            }>;
+            topReplayId = extractTopReplayIdFromLeaderboard(rows, game.id);
             const idx = rows.findIndex((r) => r.user_id === user.id);
             if (idx >= 0) {
               newRank = idx + 1;
@@ -1011,6 +1040,7 @@ export function LiveGamePlayerModal({
           apEarned,
           is1ccQualified: is1cc,
           closestRival,
+          topReplayId,
         });
       } else {
         onClose();
@@ -1596,6 +1626,11 @@ export function LiveGamePlayerModal({
               metric: postMatchData.finalScore.toLocaleString(locale === "en" ? "en-US" : "es-ES"),
               accentColor: "#FF8A00",
             });
+          }}
+          onCopyLink={() => {
+            if (typeof window === "undefined") return;
+            const gameUrl = `${window.location.origin}${localizePath(`/games/${encodeURIComponent(postMatchData.gameSlug)}`, locale)}`;
+            void copyShareUrlWithTracking(gameUrl, profile?.username, "post_match_link");
           }}
           onPlayAgain={() => {
             setPostMatchData(null);
