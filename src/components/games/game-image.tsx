@@ -12,6 +12,7 @@ interface GameImageProps {
   loading?: "eager" | "lazy";
   fallbackText?: string;
   widthHint?: number;
+  preferThumb?: boolean;
 }
 
 export function GameImage({
@@ -21,12 +22,20 @@ export function GameImage({
   containerClassName = "relative h-full w-full overflow-hidden bg-obsidian",
   loading = "eager",
   fallbackText = "SIN PORTADA",
+  preferThumb = false,
 }: GameImageProps) {
   const imgRef = React.useRef<HTMLImageElement | null>(null);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
   const [errorSrc, setErrorSrc] = React.useState<string | null>(null);
+  const [thumbFailedFor, setThumbFailedFor] = React.useState<string | null>(null);
 
-  const effectiveSrc = src?.trim() || null;
+  const rawSrc = src?.trim() || null;
+  const thumbCandidate =
+    preferThumb && rawSrc && /\/images\/games\/[^/]+\/flyer\.webp(?:\?.*)?$/.test(rawSrc)
+      ? rawSrc.replace(/\/flyer\.webp(\?.*)?$/, "/flyer-thumb.webp$1")
+      : null;
+  const effectiveSrc =
+    thumbCandidate && thumbFailedFor !== rawSrc ? thumbCandidate : rawSrc;
 
   const status: ImageStatus = !effectiveSrc || errorSrc === effectiveSrc
     ? "error"
@@ -70,8 +79,12 @@ export function GameImage({
 
   const handleError = React.useCallback(() => {
     if (!effectiveSrc) return;
+    if (thumbCandidate && effectiveSrc === thumbCandidate && rawSrc) {
+      setThumbFailedFor(rawSrc);
+      return;
+    }
     setErrorSrc(effectiveSrc);
-  }, [effectiveSrc]);
+  }, [effectiveSrc, thumbCandidate, rawSrc]);
 
   if (!effectiveSrc || status === "error") {
     return (

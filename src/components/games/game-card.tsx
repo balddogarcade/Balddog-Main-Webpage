@@ -104,6 +104,7 @@ export function GameCard({ game }: { game: CatalogGameSummary }) {
             src={coverSrc}
             alt={`${game.title} — ${t.games.cardCoverAltSuffix} ${game.system}`}
             loading="lazy"
+            preferThumb
             containerClassName="relative h-full w-full min-h-[120px] bg-pure-black"
             className="h-full w-full object-cover object-top"
           />
