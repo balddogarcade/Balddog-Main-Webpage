@@ -7,6 +7,7 @@ import {
 } from "@/components/notifications/notification-bell";
 import type { Locale } from "@/i18n/config";
 import { recordNonFatal } from "@/lib/diagnostics";
+import { localizeNotificationHref } from "@/lib/notifications-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function LiveNotificationBell({
@@ -93,9 +94,18 @@ export function LiveNotificationBell({
     }
   }, [items, userId]);
 
+  const localizedItems = React.useMemo(
+    () =>
+      items.map((item) => ({
+        ...item,
+        href: localizeNotificationHref(item.href, locale),
+      })),
+    [items, locale]
+  );
+
   return (
     <NotificationBell
-      items={items}
+      items={localizedItems}
       locale={locale}
       onMarkAllRead={() => void handleMarkAllRead()}
     />
