@@ -107,6 +107,7 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
       recent1cc={pulse.recent1cc}
       hotBounties={pulse.hotBounties}
       recentMedals={pulse.recentMedals}
+      recentRanks={pulse.recentRanks}
       recentPlays={pulse.recentPlays}
       recentDownloads={pulse.recentDownloads}
       newGames={pulse.newGames}

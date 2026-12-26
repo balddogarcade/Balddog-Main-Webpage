@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Activity, Award, Clock, Coins, Download, Gamepad2, Radio, Shield, Users } from "lucide-react";
+import { Activity, Award, Clock, Coins, Download, Gamepad2, Radio, Shield, TrendingUp, Users } from "lucide-react";
 import { GameImage } from "@/components/games/game-image";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
+import { ArcadeRankIcon } from "@/components/ui/arcade-rank-icon";
+import { getArcadeRank } from "@/lib/arcade-profile";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
@@ -17,6 +19,7 @@ import type {
   PulseNewPlayerItem,
   PulseRecent1ccItem,
   PulseRecentPlayItem,
+  PulseRecentRankItem,
 } from "@/lib/pulse-utils";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +31,7 @@ export interface ArcadePulseBentoProps {
   recent1cc?: PulseRecent1ccItem[];
   hotBounties?: PulseHotBountyItem[];
   recentMedals?: PulseMedalItem[];
+  recentRanks?: PulseRecentRankItem[];
   recentPlays?: PulseRecentPlayItem[];
   recentDownloads?: PulseDownloadItem[];
   newGames?: PulseNewGameItem[];
@@ -85,6 +89,7 @@ export function ArcadePulseBento({
   recent1cc = [],
   hotBounties = [],
   recentMedals = [],
+  recentRanks = [],
   recentPlays = [],
   recentDownloads = [],
   newGames = [],
@@ -255,13 +260,29 @@ export function ArcadePulseBento({
             {recentMedals.length === 0 ? (
               <span className="text-xs text-muted-gray">—</span>
             ) : (
-              recentMedals.slice(0, 3).map((m) => (
+              recentMedals.slice(0, 4).map((m) => (
                 <Link
                   key={m.id}
                   href={localizePath(`/u/${encodeURIComponent(m.username)}`, locale)}
                   className="flex items-center justify-between gap-2 text-xs hover:text-arcade-cyan"
                 >
-                  <span className="text-pure-white truncate">{m.label}</span>
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    {m.kind && (
+                      <span
+                        className={cn(
+                          "px-1 py-0.5 font-mono text-[9px] uppercase border shrink-0",
+                          m.kind === "gotw"
+                            ? "border-arcade-amber/50 text-arcade-amber bg-arcade-amber/10"
+                            : m.kind === "bounty"
+                              ? "border-arcade-magenta/50 text-arcade-magenta bg-arcade-magenta/10"
+                              : "border-arcade-cyan/50 text-arcade-cyan bg-arcade-cyan/10"
+                        )}
+                      >
+                        {m.kind}
+                      </span>
+                    )}
+                    <span className="text-pure-white truncate">{m.label}</span>
+                  </span>
                   <span className="font-mono text-[11px] text-muted-gray shrink-0">@{m.username}</span>
                 </Link>
               ))
@@ -328,11 +349,11 @@ export function ArcadePulseBento({
           </div>
         </div>
 
-        {/* Most Downloaded */}
+        {/* Most Downloaded / Recently Downloaded */}
         <div className="md:col-span-3 lg:col-span-6 bg-carbon border border-charcoal p-4 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-mono uppercase text-arcade-amber font-bold">
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isEn ? "Most Downloaded" : "Más descargados"}</span>
+            <span>{isEn ? "Recent Downloads" : "Descargas recientes"}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {recentDownloads.length === 0 ? (
@@ -356,6 +377,48 @@ export function ArcadePulseBento({
             )}
           </div>
         </div>
+
+        {/* Recent Ranks Achieved */}
+        {recentRanks.length > 0 && (
+          <div className="md:col-span-6 lg:col-span-12 bg-carbon border border-charcoal p-4 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-mono uppercase text-arcade-cyan font-bold">
+              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isEn ? "Latest Ranks Reached" : "Últimos rangos obtenidos"}</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {recentRanks.slice(0, 4).map((r) => {
+                const rank = getArcadeRank(r.globalPoints);
+                return (
+                  <Link
+                    key={r.userId}
+                    href={localizePath(`/u/${encodeURIComponent(r.username)}`, locale)}
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 bg-obsidian border border-charcoal hover:border-arcade-cyan/60 text-xs"
+                  >
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <DiceBearAvatar
+                        seed={r.avatarSeed || r.username}
+                        size={20}
+                        className="!w-5 !h-5 !p-0 !border-0 !bg-transparent shrink-0"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-pure-white font-mono">
+                          {r.clanTag ? `[${r.clanTag}] ` : ""}@{r.username}
+                        </span>
+                        <span className="block font-mono text-[10px] text-muted-gray tabular-nums">
+                          {r.globalPoints.toLocaleString(numLocale)} PTS
+                        </span>
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-arcade-amber shrink-0">
+                      <ArcadeRankIcon rank={rank} size={14} />
+                      <span className="hidden sm:inline">{rank.title}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* New Players & Clans */}
         {newPlayers.length > 0 && (

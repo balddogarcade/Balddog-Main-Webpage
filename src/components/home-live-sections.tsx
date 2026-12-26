@@ -206,6 +206,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
           recent1cc={pulseData?.recent1cc?.length ? pulseData.recent1cc : fallbackRecent1cc}
           hotBounties={pulseData?.hotBounties ?? []}
           recentMedals={pulseData?.recentMedals ?? []}
+          recentRanks={pulseData?.recentRanks ?? []}
           recentPlays={pulseData?.recentPlays ?? []}
           recentDownloads={pulseData?.recentDownloads?.length ? pulseData.recentDownloads : fallbackDownloads}
           newGames={pulseData?.newGames?.length ? pulseData.newGames : fallbackNewGames}
