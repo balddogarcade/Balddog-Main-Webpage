@@ -6,6 +6,7 @@ import {
   type NotificationItem,
 } from "@/components/notifications/notification-bell";
 import type { Locale } from "@/i18n/config";
+import { recordNonFatal } from "@/lib/diagnostics";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function LiveNotificationBell({
@@ -16,49 +17,62 @@ export function LiveNotificationBell({
   locale: Locale;
 }) {
   const [items, setItems] = React.useState<NotificationItem[]>([]);
+  const rawInstanceId = React.useId();
+  const instanceId = rawInstanceId.replace(/[^a-zA-Z0-9_-]/g, "");
 
   React.useEffect(() => {
     let active = true;
     const supabase = getSupabaseBrowserClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function load() {
-      const { data, error } = await supabase
-        .from("notifications")
-        .select("id, title, body, href, read_at, created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (!error && active && Array.isArray(data)) {
-        setItems(data as NotificationItem[]);
+      try {
+        const { data, error } = await supabase
+          .from("notifications")
+          .select("id, title, body, href, read_at, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(20);
+        if (!error && active && Array.isArray(data)) {
+          setItems(data as NotificationItem[]);
+        }
+      } catch (err) {
+        recordNonFatal(err, { area: "notifications", action: "load" });
       }
     }
 
     void load();
 
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          const row = payload.new as NotificationItem;
-          if (row?.id) {
-            setItems((prev) => [row, ...prev.slice(0, 19)]);
+    try {
+      channel = supabase
+        .channel(`notifications:${userId}:${instanceId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "notifications",
+            filter: `user_id=eq.${userId}`,
+          },
+          (payload) => {
+            const row = payload.new as NotificationItem;
+            if (row?.id) {
+              setItems((prev) => [row, ...prev.slice(0, 19)]);
+            }
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
+    } catch (err) {
+      recordNonFatal(err, { area: "notifications", action: "subscribe" });
+    }
 
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      if (channel) {
+        void supabase.removeChannel(channel);
+      }
     };
-  }, [userId]);
+  }, [userId, instanceId]);
 
   const handleMarkAllRead = React.useCallback(async () => {
     const unreadIds = items.filter((i) => !i.read_at).map((i) => i.id);
@@ -67,12 +81,16 @@ export function LiveNotificationBell({
     setItems((prev) =>
       prev.map((item) => (item.read_at ? item : { ...item, read_at: nowIso }))
     );
-    const supabase = getSupabaseBrowserClient();
-    await supabase
-      .from("notifications")
-      .update({ read_at: nowIso })
-      .eq("user_id", userId)
-      .is("read_at", null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      await supabase
+        .from("notifications")
+        .update({ read_at: nowIso })
+        .eq("user_id", userId)
+        .is("read_at", null);
+    } catch (err) {
+      recordNonFatal(err, { area: "notifications", action: "mark_all_read" });
+    }
   }, [items, userId]);
 
   return (
