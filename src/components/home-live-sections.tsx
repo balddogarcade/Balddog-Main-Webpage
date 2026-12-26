@@ -153,7 +153,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
         slug: g.slug,
         title: g.title,
         system: g.system,
-        coverUrl: g.cover_url ?? null,
+        coverUrl: (g as { cover_url?: string | null }).cover_url ?? null,
       })),
     [stats?.top_played]
   );
@@ -165,7 +165,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
         title: g.title,
         system: g.system,
         downloadCount: g.download_count,
-        coverUrl: g.cover_url ?? null,
+        coverUrl: (g as { cover_url?: string | null }).cover_url ?? null,
       })),
     [stats?.top_downloaded]
   );
