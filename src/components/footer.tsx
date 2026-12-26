@@ -130,11 +130,6 @@ export function Footer() {
             <p className="text-xs sm:text-sm text-muted-gray leading-relaxed max-w-sm">
               {t.footer.brandDescription}
             </p>
-
-            <div className="pt-2 text-[11px] font-mono text-muted-gray">
-              <span>Application ID: </span>
-              <span className="text-silver-gray">dog.bald.arcade</span>
-            </div>
           </div>
 
           {/* Column: Navegación */}
