@@ -1,6 +1,6 @@
 import type { PagesContext } from "../_lib/env";
-import { serveStaticShellFallback } from "../_lib/spa-fallback";
+import { handleClanRequest } from "../_lib/clan-handler";
 
 export async function onRequest(context: PagesContext): Promise<Response> {
-  return serveStaticShellFallback(context, "/es/clan/_/index.html");
+  return handleClanRequest(context);
 }
