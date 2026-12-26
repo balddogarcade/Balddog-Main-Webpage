@@ -10,6 +10,21 @@ jobs:
   rollover:
     runs-on: ubuntu-latest
     steps:
+      - name: Execute rollover_gotw_week() RPC on Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not set; skipping RPC call."
+            exit 0
+          fi
+          curl -fsSL -X POST "${SUPABASE_URL}/rest/v1/rpc/rollover_gotw_week" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+
       - name: Notify #game-of-the-week webhook (English only)
         env:
           DISCORD_GOTW_WEBHOOK_URL: ${{ secrets.DISCORD_GOTW_WEBHOOK_URL }}
