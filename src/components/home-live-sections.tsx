@@ -15,7 +15,7 @@ interface HomeLiveSectionsProps {
 
 export function HomeLiveSections({ initialStats }: HomeLiveSectionsProps) {
   const [stats, setStats] = React.useState<PublicArcadeStats | null>(initialStats);
-  const [isLoadingStats, setIsLoadingStats] = React.useState(true);
+  const [isLoadingStats, setIsLoadingStats] = React.useState(!initialStats);
 
   React.useEffect(() => {
     let active = true;
