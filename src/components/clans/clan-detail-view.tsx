@@ -6,6 +6,7 @@ import {
   Check,
   Crown,
   Dices,
+  Download,
   Loader2,
   LogOut,
   Pencil,
@@ -22,6 +23,8 @@ import { useAuth } from "@/components/auth/auth-context";
 import type { Locale } from "@/i18n/config";
 import { localizePath, stripLocalePrefix } from "@/i18n/routing";
 import { formatClanTag, getMechaTier } from "@/lib/clans";
+import { downloadShareCardPng } from "@/lib/share-card-png";
+import { trackMissionEvent } from "@/lib/mission-events";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface ClanDetail {
@@ -335,6 +338,24 @@ export function ClanDetailView({ locale }: { locale: Locale }) {
                 {isEn ? "Rename / Tag (75 AP)" : "Renombrar / Tag (75 AP)"}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                downloadShareCardPng({
+                  filename: `balddog-clan-${clan.tag.toLowerCase()}.png`,
+                  kicker: "MECHA CLAN - VOXEL-BOT",
+                  title: `${formatClanTag(clan.tag)} ${clan.name}`,
+                  subtitle: `${clan.mecha_name} · ${tier.code} ${tier.name} · ${members.length}/50`,
+                  metric: `${Number(clan.accumulated_power).toLocaleString(isEn ? "en-US" : "es-ES")} PWR`,
+                  accentColor: "#06B6D4",
+                });
+                trackMissionEvent("share_link", { source: "clan_png_card" });
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-obsidian border border-charcoal hover:border-arcade-cyan text-xs font-mono text-silver-gray hover:text-pure-white uppercase rounded-none cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {isEn ? "Mecha Card PNG" : "Tarjeta Mecha PNG"}
+            </button>
           </div>
           {msg && <p className="text-xs font-mono text-arcade-amber pt-1">{msg}</p>}
         </div>

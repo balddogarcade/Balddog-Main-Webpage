@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CalendarDays,
+  Download,
   Layers,
   LayoutGrid,
   List,
@@ -17,6 +18,8 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ArcadeRankProgress } from "@/components/ui/arcade-rank-progress";
 import { StreakBadge } from "@/components/ui/streak-badge";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { downloadShareCardPng } from "@/lib/share-card-png";
+import { trackMissionEvent } from "@/lib/mission-events";
 import {
   extractThemeAccentColor,
   resolveAvatarFrameClasses,
@@ -312,6 +315,24 @@ export function PublicProfileView({
                   isSafeThisWeek
                 />
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  downloadShareCardPng({
+                    filename: `balddog-profile-${profile.username}.png`,
+                    kicker: "ARCADE PLAYER PROFILE",
+                    title: `@${profile.username}`,
+                    subtitle: `${extras?.clan ? `[${extras.clan.tag}] ` : ""}${profile.total_1cc} 1CC · ${extras?.streak?.current_weeks ?? 0}w streak`,
+                    metric: `${profile.global_points.toLocaleString(locale === "en" ? "en-US" : "es-ES")} PTS`,
+                    accentColor: themeAccent || "#FF8A00",
+                  });
+                  trackMissionEvent("share_link", { source: "profile_png_card" });
+                }}
+                className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 bg-carbon border border-charcoal hover:border-arcade-amber font-mono text-[10px] uppercase text-silver-gray hover:text-pure-white rounded-none cursor-pointer"
+              >
+                <Download className="h-3 w-3" aria-hidden="true" />
+                {locale === "en" ? "PNG Card" : "Tarjeta PNG"}
+              </button>
             </div>
           )}
           {profile.is_private && (
