@@ -30,6 +30,7 @@ El Mecha sube de clase automáticamente con el **poder acumulado** que generan s
 
 - Máximo **50 miembros** por clan y 1 clan por jugador.
 - **`[TAG]` único** de `2–4` caracteres alfanuméricos en mayúsculas (mostrado en rankings, replays, pulso y perfil).
+- **Búsqueda y filtros:** En `/clans/` puedes buscar por nombre, `[TAG]` o nombre del Mecha y filtrar por política de ingreso (*Todos*, *Abiertos*, *Por aprobación*).
 - **Política de ingreso configurable:** *Abierto* (cualquiera entra) o *Por aprobación* (requiere solicitud revisada por líder/oficiales), visible como insignia en la cabecera del clan. Al aprobar o rechazar una solicitud, el solicitante recibe una **notificación interna** en la campana del Navbar.
 - **Límite estricto de 50 miembros:** Garantizado de forma atómica en base de datos.
 - **Disolución de clanes vacíos (`1/50`):** Si eres el único miembro de tu clan, puedes disolverlo en 2 clics desde la ficha del clan.

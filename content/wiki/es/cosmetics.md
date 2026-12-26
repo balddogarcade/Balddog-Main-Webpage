@@ -23,4 +23,4 @@ Todos los cosméticos son puramente estéticos y se aplican en tu perfil públic
 - **Hitos gratuitos (`0 AP`):** Ej. ganar un GOTW o alcanzar 10× 1CC verificados.
 - **Tienda por quema de `AP`:** Canjeables quemando **Arcade Points** ganados jugando (`burn_cosmetic`).
 - Puedes filtrar por slot (*Marcos*, *Títulos*, *Banners*, *Temas*), equipar y **quitar** cualquier cosmético cuando quieras desde la pestaña *Cosméticos* de tu perfil.
-- Los marcos, banners y títulos se aplican visualmente tanto en móvil como en escritorio en tu perfil público, donde también puedes descargar tu **Tarjeta PNG** en cualquier momento.
+- Los marcos, banners, temas y títulos se aplican visualmente en vivo tanto en la cabecera de tu **Perfil** (`/profile/`) como en móvil y escritorio en tu perfil público, donde también puedes descargar tu **Tarjeta PNG** en cualquier momento.

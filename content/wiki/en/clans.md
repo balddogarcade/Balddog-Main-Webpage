@@ -30,6 +30,7 @@ Your Mecha evolves automatically using **accumulated power** earned by members *
 
 - Up to **50 members** per clan and 1 clan per player.
 - **Unique `[TAG]`** of `2–4` uppercase alphanumeric characters (shown across leaderboards, replays, pulse, and profiles).
+- **Search & filters:** On `/clans/` you can search by clan name, `[TAG]`, or mecha name and filter by join policy (*All*, *Open*, *Approval*).
 - **Configurable join policy:** *Open* (anyone can join) or *Approval required* (reviewed by leader/officers), displayed as a badge in the clan header. Applicants receive an **in-app notification** when approved or rejected.
 - **Strict 50-member cap:** Enforced atomically at the database level.
 - **Solo clan disband (`1/50`):** If you are the sole remaining member, you can disband your clan with a 2-click confirmation right from the clan page.
