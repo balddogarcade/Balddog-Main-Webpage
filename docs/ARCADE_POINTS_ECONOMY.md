@@ -97,3 +97,11 @@ When adjusting any constant in future releases:
 3. Update this document (`docs/ARCADE_POINTS_ECONOMY.md`).
 4. Update the user-facing Wiki article (`content/wiki/{es,en}/arcade-points.md`).
 5. Run `npm test` and `verify_ledger_invariants()` against Supabase.
+
+---
+
+## 6. Server-Side Mission & Streak Security Guards
+
+- **`claim_mission_reward(p_mission_key, p_period_key, p_reward_ap DEFAULT NULL)`:** Client-supplied `p_reward_ap` is **ignored completely**. Rewards, target thresholds, and UTC periods (`YYYY-MM-DD` / `IYYY-"W"IW`) are validated server-side against the canonical catalog mirroring `src/lib/missions.ts`, and `get_my_mission_progress()` must satisfy `target` before calling `ledger_mint_points()`.
+- **`record_weekly_activity(p_user_id)`:** Computes exact ISO-week gap via `iso_week_monday()`. Each freeze shield saves **exactly 1 missed ISO week** (`v_missed <= v_streak.freeze_tokens`, max 2 shields held); larger gaps reset the streak to `1`.
+- **Cosmetics Catalog:** Expanded to **21 non-pay-to-win items** (including genre titles such as *Shmup Specialist*, *Beat 'em Up Master*, *NeoGeo Veteran*, *Fighting Ace*, plus NeoGeo MVS / Candy Cabinet frames and CRT themes).
