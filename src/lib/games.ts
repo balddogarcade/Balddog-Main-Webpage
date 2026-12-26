@@ -58,7 +58,12 @@ const CATALOG_SUMMARY_SELECT = [
   "is_coop",
   "download_count",
   "total_play_seconds",
+  "rom_filename",
+  "ipfs_cid",
+  "sha256",
+  "crc32",
   "size_bytes",
+  "score_config",
   "manufacturer",
   "year",
   "genre",
@@ -94,9 +99,17 @@ export async function getPublicCatalog(): Promise<PublicGame[]> {
 }
 
 export async function getPublicCatalogSummary(): Promise<CatalogGameSummary[]> {
-  return fetchGamesFromSupabase<CatalogGameSummary>(
-    `select=${CATALOG_SUMMARY_SELECT}&order=title.asc`
-  );
+  const rows = await fetchGamesFromSupabase<
+    CatalogGameSummary & { score_config?: GameScoreConfig | null }
+  >(`select=${CATALOG_SUMMARY_SELECT}&order=title.asc`);
+
+  return rows.map((row) => {
+    const { score_config, ...rest } = row;
+    return {
+      ...rest,
+      has_leaderboard: Boolean(score_config?.lboard?.trim()),
+    };
+  });
 }
 
 export async function getPublicGameBySlug(slug: string): Promise<PublicGame | null> {

@@ -76,7 +76,7 @@ export function RankingsView({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const rankedGames = React.useMemo(
-    () => games.filter((g) => Boolean(g.score_config?.lboard?.trim())),
+    () => games.filter((g) => Boolean(g.has_leaderboard)),
     [games]
   );
 

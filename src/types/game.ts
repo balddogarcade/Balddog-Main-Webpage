@@ -61,6 +61,10 @@ export type CatalogGameSummary = Pick<
   | "is_coop"
   | "download_count"
   | "total_play_seconds"
+  | "rom_filename"
+  | "ipfs_cid"
+  | "sha256"
+  | "crc32"
   | "size_bytes"
   | "manufacturer"
   | "year"
@@ -73,4 +77,6 @@ export type CatalogGameSummary = Pick<
   | "url_image_flyer"
   | "url_icon"
   | "created_at"
->;
+> & {
+  has_leaderboard?: boolean;
+};

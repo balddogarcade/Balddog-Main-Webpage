@@ -1,5 +1,5 @@
 import type { LatestReplayItem, ReplayAssetRef } from "@/lib/arcade-stats";
-import type { PublicGame } from "@/types/game";
+import type { CatalogGameSummary } from "@/types/game";
 
 export interface LeaderboardReplayRow {
   id?: string | null;
@@ -27,7 +27,7 @@ export interface LeaderboardReplayRow {
  */
 export function buildLeaderboardReplayItem(
   row: LeaderboardReplayRow,
-  game: PublicGame | undefined,
+  game: CatalogGameSummary | undefined,
   supabaseBaseUrl?: string
 ): LatestReplayItem | null {
   const replayPath = row.replay_path?.trim();

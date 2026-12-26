@@ -18,14 +18,14 @@ import {
   type PlatformStatisticsResponse,
 } from "@/lib/ranking-stats-utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { PublicGame } from "@/types/game";
+import type { CatalogGameSummary } from "@/types/game";
 
 interface LeaderboardFallbackRow {
   country_code: string | null;
   global_points: number | null;
 }
 
-export function PlatformStatsTab({ games }: { games: PublicGame[] }) {
+export function PlatformStatsTab({ games }: { games: CatalogGameSummary[] }) {
   const { locale, t } = useTranslation();
   const countryLabels = React.useMemo(
     () =>
