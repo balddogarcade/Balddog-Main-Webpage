@@ -936,9 +936,6 @@ export function LiveGamePlayerModal({
           }
         });
       }
-      if (user && activeSecondsRef.current >= 180) {
-        trackMissionEvent("play_session_3min", { game_slug: game.slug });
-      }
       if (user && finalScore > 0) {
         try {
           const supabase = getSupabaseBrowserClient();

@@ -1,6 +1,6 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-export type MissionEventType = "share_link" | "roulette_spin" | "play_session_3min";
+export type MissionEventType = "share_link" | "roulette_spin";
 
 /**
  * Records a real user mission event (idempotent per UTC day).
