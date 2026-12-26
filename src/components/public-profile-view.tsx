@@ -298,7 +298,14 @@ export function PublicProfileView({
               </Link>
             )}
             {equippedTitle && (
-              <span className="px-2.5 py-1 bg-carbon border border-arcade-amber/50 font-mono text-[11px] font-bold text-arcade-amber uppercase">
+              <span
+                className="px-2.5 py-1 bg-carbon border font-mono text-[11px] font-bold uppercase"
+                style={{
+                  color: "var(--profile-accent, #FF8A00)",
+                  borderColor: "color-mix(in srgb, var(--profile-accent, #FF8A00) 55%, transparent)",
+                  backgroundColor: "color-mix(in srgb, var(--profile-accent, #FF8A00) 10%, transparent)",
+                }}
+              >
                 {locale === "en" ? equippedTitle.label_en : equippedTitle.label_es}
               </span>
             )}
@@ -361,7 +368,14 @@ export function PublicProfileView({
               isPrivate={profile.is_private}
             />
 
-            <section className="border border-charcoal bg-carbon rounded-none">
+            <section
+              className="border border-charcoal bg-carbon rounded-none"
+              style={
+                themeAccent
+                  ? { borderTopColor: "var(--profile-accent, #FF8A00)", borderTopWidth: 2 }
+                  : undefined
+              }
+            >
               <ProfileSectionHeader
                 title={t.profile.publicView.rankProgressTitle}
                 icon={<TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />}

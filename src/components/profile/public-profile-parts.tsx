@@ -294,7 +294,10 @@ export function ProfileIdentityHeader({
             )}
           </div>
           {profileTitle && (
-            <div className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-arcade-amber truncate">
+            <div
+              className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wider truncate"
+              style={{ color: "var(--profile-accent, #FF8A00)" }}
+            >
               {profileTitle}
             </div>
           )}
@@ -334,7 +337,10 @@ export function ProfileIdentityHeader({
               )}
             </div>
             {profileTitle && (
-              <div className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-arcade-amber truncate">
+              <div
+                className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-wider truncate"
+                style={{ color: "var(--profile-accent, #FF8A00)" }}
+              >
                 {profileTitle}
               </div>
             )}

@@ -51,7 +51,10 @@ export function ArcadeRankProgress({
           </div>
         </div>
 
-        <span className="text-sm font-bold text-pure-white shrink-0">
+        <span
+          className="text-sm font-bold shrink-0"
+          style={{ color: "var(--profile-accent, #FFFFFF)" }}
+        >
           {progress.progressPct}%
         </span>
       </div>
@@ -70,8 +73,11 @@ export function ArcadeRankProgress({
         className="relative h-3 w-full bg-pure-black overflow-hidden"
       >
         <div
-          className="h-full bg-gradient-to-r from-arcade-amber to-arcade-magenta transition-[width] duration-500"
-          style={{ width: `${progress.isMaxRank ? 100 : Math.max(4, progress.progressPct)}%` }}
+          className="h-full transition-[width] duration-500"
+          style={{
+            width: `${progress.isMaxRank ? 100 : Math.max(4, progress.progressPct)}%`,
+            background: "linear-gradient(90deg, var(--profile-accent, #FF8A00), #FF2A85)",
+          }}
         />
       </div>
 
