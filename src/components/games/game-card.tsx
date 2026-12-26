@@ -3,6 +3,7 @@
 import { Clock, Download, Gamepad2, HardDrive, Play, Users } from "lucide-react";
 import type { CatalogGameSummary } from "@/types/game";
 import { GameImage } from "@/components/games/game-image";
+import { Difficulty1ccBadge } from "@/components/games/difficulty-1cc-badge";
 import { TrackedLink } from "@/components/tracked-link";
 import { trackGameCardClick } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -35,7 +36,13 @@ function getSystemAccentClass(system: string): string {
   return "text-silver-gray";
 }
 
-export function GameCard({ game }: { game: CatalogGameSummary }) {
+export function GameCard({
+  game,
+  difficultyScore,
+}: {
+  game: CatalogGameSummary;
+  difficultyScore?: number | null;
+}) {
   const { locale, t } = useTranslation();
   const coverSrc =
     game.cover_url || game.url_image_title || game.url_image_flyer || game.url_icon;
@@ -94,6 +101,14 @@ export function GameCard({ game }: { game: CatalogGameSummary }) {
           loading="lazy"
           className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
         />
+        {typeof difficultyScore === "number" && difficultyScore > 0 && (
+          <Difficulty1ccBadge
+            score={difficultyScore}
+            locale={locale}
+            showTooltip={false}
+            className="absolute top-2 right-2 bg-obsidian/90 backdrop-blur-sm text-[10px] px-1.5 py-0.5"
+          />
+        )}
       </div>
 
       {/* Panel inferior flush: Portada sobresaliente (izq) | Grid + JUGAR sin margen (der) */}

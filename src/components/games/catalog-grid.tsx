@@ -8,6 +8,7 @@ import type { CatalogGameSummary } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackFilter, trackSearch } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   buildCatalogUrl,
   normalizeGenreParam,
@@ -58,6 +59,8 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
   const [prevGenreParam, setPrevGenreParam] = React.useState<string | null>(genreParam);
   const [prevQueryParam, setPrevQueryParam] = React.useState<string | null>(queryParam);
   const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
+  const [difficultyMap, setDifficultyMap] = React.useState<Record<string, number>>({});
+  const fetchedDiffIdsRef = React.useRef<Set<string>>(new Set());
 
   if (sortParam !== prevSortParam) {
     setPrevSortParam(sortParam);
@@ -123,6 +126,40 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
 
   const hasMore = visibleCount < filteredAndSorted.length;
   const visibleGames = filteredAndSorted.slice(0, visibleCount);
+  const visibleIdsKey = visibleGames.map((g) => g.id).join(",");
+
+  React.useEffect(() => {
+    const missingIds = visibleGames
+      .map((g) => g.id)
+      .filter((id) => !fetchedDiffIdsRef.current.has(id));
+    if (missingIds.length === 0) return;
+
+    for (const id of missingIds) fetchedDiffIdsRef.current.add(id);
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .rpc("get_games_1cc_difficulty_batch", { p_game_ids: missingIds })
+      .then(({ data }) => {
+        if (!active || !data || typeof data !== "object") return;
+        const incoming = data as Record<string, number | string>;
+        setDifficultyMap((prev) => {
+          const next = { ...prev };
+          for (const [gid, val] of Object.entries(incoming)) {
+            const num = Number(val);
+            if (Number.isFinite(num) && num > 0) next[gid] = num;
+          }
+          return next;
+        });
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleIdsKey]);
 
   React.useEffect(() => {
     if (!inView || !hasMore) return;
@@ -200,7 +237,11 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleGames.map((game) => (
-              <GameCard key={game.id} game={game} />
+              <GameCard
+                key={game.id}
+                game={game}
+                difficultyScore={difficultyMap[game.id] ?? null}
+              />
             ))}
           </div>
 
