@@ -73,9 +73,9 @@ export function matchesDifficultyFilter(
     case "hard":
       return score >= 3.0 && score < 4.0;
     case "brutal":
-      return score >= 4.0 && score <= 4.5;
+      return score >= 4.0 && score < 4.6;
     case "hell":
-      return score > 4.5;
+      return score >= 4.6;
   }
 }
 
