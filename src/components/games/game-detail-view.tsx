@@ -1,16 +1,42 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { PublicGame } from "@/types/game";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { useAuth } from "@/components/auth/auth-context";
-import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-modal";
-import { ReplayPlayerModal } from "@/components/replay-player-modal";
-import { CreateRoomModal } from "@/components/netplay/create-room-modal";
-import { BugReportModal } from "@/components/bug-report-modal";
+
+const LiveGamePlayerModal = dynamic(
+  () =>
+    import("@/components/emulator/live-game-player-modal").then(
+      (m) => m.LiveGamePlayerModal
+    ),
+  { ssr: false }
+);
+
+const ReplayPlayerModal = dynamic(
+  () =>
+    import("@/components/replay-player-modal").then(
+      (m) => m.ReplayPlayerModal
+    ),
+  { ssr: false }
+);
+
+const CreateRoomModal = dynamic(
+  () =>
+    import("@/components/netplay/create-room-modal").then(
+      (m) => m.CreateRoomModal
+    ),
+  { ssr: false }
+);
+
+const BugReportModal = dynamic(
+  () => import("@/components/bug-report-modal").then((m) => m.BugReportModal),
+  { ssr: false }
+);
 import {
   GameDetailExploreLinks,
   GameDetailHistoryPanel,
