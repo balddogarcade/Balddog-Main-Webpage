@@ -1,12 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Users } from "lucide-react";
+import Link from "next/link";
+import { Dices, Loader2, Plus, Users, X } from "lucide-react";
 import { MechaAvatar } from "@/components/clans/mecha-avatar";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
+import { useAuth } from "@/components/auth/auth-context";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
-import { formatClanTag, getMechaTier } from "@/lib/clans";
+import { localizePath } from "@/i18n/routing";
+import { formatClanTag, getMechaTier, isValidClanTag } from "@/lib/clans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface ClanListRow {
@@ -21,33 +24,91 @@ interface ClanListRow {
 }
 
 export function ClansDirectoryView({ locale }: { locale: Locale }) {
+  const isEn = locale === "en";
   const t = getExpansionDictionary(locale).clans;
+  const { user, openAuthModal } = useAuth();
   const [clans, setClans] = React.useState<ClanListRow[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [createOpen, setCreateOpen] = React.useState(false);
+
+  const [name, setName] = React.useState("");
+  const [tag, setTag] = React.useState("");
+  const [desc, setDesc] = React.useState("");
+  const [mechaName, setMechaName] = React.useState("RX-01 Calvo");
+  const [mechaSeed, setMechaSeed] = React.useState("balddog-prime");
+  const [submitting, setSubmitting] = React.useState(false);
+  const [formMsg, setFormMsg] = React.useState<string | null>(null);
+
+  const loadClans = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data, error } = await supabase
+        .from("clans")
+        .select("id, slug, name, tag, description, mecha_seed, mecha_name, accumulated_power")
+        .order("accumulated_power", { ascending: false })
+        .limit(50);
+      if (!error && Array.isArray(data)) {
+        setClans(data as ClanListRow[]);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   React.useEffect(() => {
-    let active = true;
-    async function load() {
-      setLoading(true);
-      try {
-        const supabase = getSupabaseBrowserClient();
-        const { data, error } = await supabase
-          .from("clans")
-          .select("id, slug, name, tag, description, mecha_seed, mecha_name, accumulated_power")
-          .order("accumulated_power", { ascending: false })
-          .limit(50);
-        if (!error && active && Array.isArray(data)) {
-          setClans(data as ClanListRow[]);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
+    void Promise.resolve().then(() => loadClans());
+  }, [loadClans]);
+
+  const handleOpenCreate = () => {
+    if (!user) {
+      openAuthModal("login", "create_clan");
+      return;
     }
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
+    setFormMsg(null);
+    setCreateOpen(true);
+  };
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormMsg(null);
+    if (!isValidClanTag(tag)) {
+      setFormMsg(
+        isEn
+          ? "TAG must be 2–4 alphanumeric characters."
+          : "El TAG debe tener entre 2 y 4 caracteres alfanuméricos."
+      );
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.rpc("create_clan", {
+        p_name: name.trim(),
+        p_tag: tag.trim().toUpperCase(),
+        p_description: desc.trim(),
+        p_mecha_seed: mechaSeed.trim(),
+        p_mecha_name: mechaName.trim(),
+      });
+      if (error) {
+        setFormMsg(
+          error.message.includes("INSUFFICIENT_AP")
+            ? isEn
+              ? "You need 100 AP to found a clan."
+              : "Necesitas 100 AP para fundar un clan."
+            : error.message
+        );
+        return;
+      }
+      setCreateOpen(false);
+      setName("");
+      setTag("");
+      setDesc("");
+      await loadClans();
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -58,10 +119,20 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
           </h2>
           <InfoTooltip title={t.tooltipTitle} content={t.tooltipBody} />
         </div>
-        <span className="font-mono text-xs text-muted-gray inline-flex items-center gap-1.5">
-          <Users className="h-3.5 w-3.5 text-arcade-cyan" aria-hidden="true" />
-          {clans.length} {locale === "en" ? "active guilds" : "clanes activos"} · max 50
-        </span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="font-mono text-xs text-muted-gray inline-flex items-center gap-1.5">
+            <Users className="h-3.5 w-3.5 text-arcade-cyan" aria-hidden="true" />
+            {clans.length} {isEn ? "guilds" : "clanes"} · max 50
+          </span>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-arcade-cyan text-pure-black font-display text-xs font-bold uppercase tracking-wider hover:opacity-90 rounded-none cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.createButton} (100 AP)
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -74,13 +145,11 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
             <MechaAvatar seed="bald-dog-genesis" accumulatedPower={0} size={72} showTierBadge />
           </div>
           <p className="font-display text-base font-bold text-pure-white pt-2">
-            {locale === "en"
-              ? "No Mecha Clans founded yet"
-              : "Aún no hay Clanes Mecha fundados"}
+            {isEn ? "No Mecha Clans founded yet" : "Aún no hay Clanes Mecha fundados"}
           </p>
           <p className="text-xs text-muted-gray max-w-md mx-auto">
-            {locale === "en"
-              ? "Earn 100 AP from verified 1CC runs, missions, or GOTW to found the very first guild on bald.dog ARCADE."
+            {isEn
+              ? "Earn 100 AP from verified 1CC runs, missions, or GOTW to found the first guild on bald.dog ARCADE."
               : "Reúne 100 AP jugando 1CC, misiones o GOTW para fundar el primer clan en bald.dog ARCADE."}
           </p>
         </div>
@@ -89,9 +158,10 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
           {clans.map((clan) => {
             const tier = getMechaTier(clan.accumulated_power);
             return (
-              <article
+              <Link
                 key={clan.id}
-                className="bg-carbon border border-charcoal hover:border-steel p-4 flex items-center gap-4 rounded-none transition-colors"
+                href={localizePath(`/clan/${encodeURIComponent(clan.slug)}`, locale)}
+                className="bg-carbon border border-charcoal hover:border-arcade-cyan p-4 flex items-center gap-4 rounded-none transition-colors"
               >
                 <MechaAvatar
                   seed={clan.mecha_seed}
@@ -111,12 +181,97 @@ export function ClansDirectoryView({ locale }: { locale: Locale }) {
                     {clan.mecha_name} · {tier.code} {tier.name}
                   </p>
                   <p className="text-xs text-arcade-amber font-mono tabular-nums">
-                    {Number(clan.accumulated_power).toLocaleString(locale === "en" ? "en-US" : "es-ES")} PWR
+                    {Number(clan.accumulated_power).toLocaleString(isEn ? "en-US" : "es-ES")} PWR
                   </p>
                 </div>
-              </article>
+              </Link>
             );
           })}
+        </div>
+      )}
+
+      {createOpen && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-obsidian/85 p-4">
+          <form
+            onSubmit={(e) => void handleCreateSubmit(e)}
+            className="w-full max-w-md bg-carbon border border-steel p-5 space-y-4 rounded-none"
+          >
+            <div className="flex items-center justify-between border-b border-charcoal pb-3">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-pure-white">
+                {t.createButton} · 100 AP
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="text-muted-gray hover:text-pure-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4 bg-obsidian border border-charcoal p-3">
+              <MechaAvatar seed={mechaSeed} size={56} />
+              <div className="flex-1 space-y-2">
+                <input
+                  value={mechaName}
+                  onChange={(e) => setMechaName(e.target.value)}
+                  maxLength={40}
+                  placeholder="RX-01 Calvo"
+                  className="w-full bg-carbon border border-charcoal px-2.5 py-1.5 text-xs text-pure-white rounded-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMechaSeed(`mecha-${Math.random().toString(36).slice(2, 8)}`)}
+                  className="inline-flex items-center gap-1 text-[11px] font-mono text-arcade-cyan hover:text-pure-white cursor-pointer"
+                >
+                  <Dices className="h-3.5 w-3.5" />
+                  {isEn ? "Randomize Voxel-Bot" : "Aleatorizar Voxel-Bot"}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <input
+                required
+                minLength={3}
+                maxLength={40}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={isEn ? "Clan name" : "Nombre del clan"}
+                className="col-span-2 bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
+              />
+              <input
+                required
+                minLength={2}
+                maxLength={4}
+                value={tag}
+                onChange={(e) => setTag(e.target.value.toUpperCase())}
+                placeholder="TAG"
+                className="bg-obsidian border border-charcoal px-3 py-2 text-xs font-mono uppercase text-arcade-cyan rounded-none"
+              />
+            </div>
+
+            <textarea
+              maxLength={300}
+              rows={2}
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              placeholder={isEn ? "Short motto / description" : "Lema o descripción corta"}
+              className="w-full bg-obsidian border border-charcoal px-3 py-2 text-xs text-pure-white rounded-none"
+            />
+
+            {formMsg && (
+              <p className="text-xs font-mono text-arcade-magenta">{formMsg}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-2.5 bg-arcade-cyan text-pure-black font-display text-xs font-bold uppercase tracking-wider hover:opacity-90 rounded-none disabled:opacity-50 cursor-pointer"
+            >
+              {submitting ? "..." : isEn ? "Found Clan (Burns 100 AP)" : "Fundar Clan (Quema 100 AP)"}
+            </button>
+          </form>
         </div>
       )}
     </div>
