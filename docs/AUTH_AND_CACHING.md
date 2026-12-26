@@ -7,7 +7,8 @@ Este documento detalla cómo funciona la autenticación de usuarios en `Balddog-
 Al exportar la aplicación estáticamente (`out/`), **todas las páginas públicas** (`/`, `/games`, `/games/[slug]`, `/u/[username]`, `/rooms`, `/wiki`, `/terms`, `/privacy`) se sirven directamente desde la CDN de Cloudflare Pages sin middleware SSR ni cookies de servidor (`0 ms` de CPU).
 
 - Los componentes cliente (`Navbar`, `AuthProvider`, `Profile`, `SupporterTab`) gestionan la sesión directamente en el navegador mediante `getSupabaseBrowserClient()`.
-- Las llamadas autenticadas a Cloudflare Pages Functions (`/api/auth/welcome-email`, `/api/flow/subscribe`, `/api/flow/cancel`, `/api/flow/update-card`, `/api/flow/unregister-card`) envían el header `Authorization: Bearer <access_token>`.
+- Las llamadas autenticadas a Cloudflare Pages Functions (`/api/auth/welcome-email`, `/api/wallets/link`, `/api/bug-report`, `/api/contact`) envían el header `Authorization: Bearer <access_token>` cuando aplica.
+- `AuthModal` y Turnstile se cargan bajo demanda mediante `AuthModalHost` (`next/dynamic(..., { ssr: false })`) únicamente cuando el usuario abre el modal.
 
 ## 2. Doble Flujo en `/auth/callback` (`src/app/auth/callback/page.tsx`)
 
@@ -30,4 +31,4 @@ La página estática cliente `/auth/callback` soporta los dos mecanismos oficial
   - `https://bald.dog/auth/callback`
   - `https://www.bald.dog/auth/callback`
   - `http://localhost:3000/auth/callback`
-  - *(Mantener intacto `dog.bald.arcade://login-callback` para la App Android).*
+  - *(Los deep links legacy `dog.bald.arcade://*` se retiran al descontinuarse la app Android).*

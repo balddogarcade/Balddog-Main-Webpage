@@ -56,7 +56,7 @@ Cada `push` a `main` (o ejecución manual vía `workflow_dispatch`) ejecuta:
 | `CLOUDFLARE_API_TOKEN` | Token de API de Cloudflare con permisos de *Cloudflare Pages: Edit* |
 | `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare donde vive el proyecto |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Variables públicas inyectadas en el build estático |
-| `NEXT_PUBLIC_FIREBASE_*` | Configuración pública de Firebase Web Analytics/Performance/Diagnostics |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Measurement ID público de Google Analytics 4 (`G-9FEJSY8QNF`, inyectado en build local Direct Upload) |
 
 ### Secrets de Runtime en Cloudflare Pages (`wrangler pages secret bulk`)
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
