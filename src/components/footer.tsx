@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Package } from "lucide-react";
+import { ArrowUpRight, Mail, Package } from "lucide-react";
 import {
   AlternativeToIcon,
   DiscordIcon,
@@ -15,6 +15,7 @@ import {
 } from "@/components/icons";
 import { useAuth } from "@/components/auth/auth-context";
 import { BugReportModal } from "@/components/bug-report-modal";
+import { ContactModal } from "@/components/contact-modal";
 import { TrackedLink } from "@/components/tracked-link";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
@@ -23,6 +24,7 @@ export function Footer() {
   const { locale, t } = useTranslation();
   const { user, openAuthModal } = useAuth();
   const [isBugModalOpen, setIsBugModalOpen] = React.useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = React.useState(false);
 
   const handleReportBugClick = () => {
     if (!user) {
@@ -200,6 +202,16 @@ export function Footer() {
               <li>
                 <button
                   type="button"
+                  onClick={() => setIsContactModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-arcade-cyan hover:text-pure-white transition-colors cursor-pointer"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{t.footer.contact}</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={handleReportBugClick}
                   className="inline-flex items-center gap-1.5 text-arcade-magenta hover:text-pure-white transition-colors cursor-pointer"
                 >
@@ -351,6 +363,13 @@ export function Footer() {
         </div>
 
       </div>
+
+      {isContactModalOpen && (
+        <ContactModal
+          isOpen={isContactModalOpen}
+          onClose={() => setIsContactModalOpen(false)}
+        />
+      )}
 
       {isBugModalOpen && (
         <BugReportModal
