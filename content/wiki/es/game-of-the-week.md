@@ -12,7 +12,9 @@ icon: "laurel-crown"
 
 ## Corte Automático (Lunes 00:00 UTC)
 
-El **Juego de la Semana** funciona sin administradores: cada lunes a las `00:00 UTC` se cierra la semana, se premia al Top 3, se activa el juego más votado y se sortean **4 nuevos candidatos** (sin repetir las últimas 16 semanas).
+El **Juego de la Semana** funciona sin administradores: cada lunes a las `00:00 UTC` se cierra la semana (solo cuentan puntajes registrados dentro de la ventana semanal), se premia al Top 3 y participantes con medallas y notificaciones, se activa el juego más votado y se sortean **4 nuevos candidatos**: **1 popular**, **1 joyita oculta** y **2 aleatorios** (sin repetir juegos destacados en las últimas 8 semanas).
+
+La página `/gotw/` muestra además el **Top 10 semanal** en vivo con la medalla proyectada y tu propia posición.
 
 ## Premios Automáticos
 

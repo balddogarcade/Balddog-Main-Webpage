@@ -20,6 +20,8 @@ Aparece **a la izquierda de tu perfil** tanto en escritorio como en la **barra s
 - Si alguien te quita un puesto en el **Top 10 / Podio / #1**.
 - Nuevos seguidores, reacciones/comentarios en tus replays e invitaciones de clan.
 
-## Privacidad de Presencia en Vivo
+## Amigos Online y Privacidad de Presencia
+
+En la pestaña **Social** de tu perfil encontrarás el panel **Amigos Online**, que cruza tus **seguidores mutuos** con la presencia en vivo para mostrarte quién está jugando y en qué modo (`1CC` / `FREE`).
 
 Si tu perfil es privado (`is_private`), nunca apareces en **En vivo ahora**. Además puedes activar o desactivar *"Mostrar mi estado en vivo"* en cualquier momento desde tu perfil.

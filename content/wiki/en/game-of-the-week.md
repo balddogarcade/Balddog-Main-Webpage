@@ -12,7 +12,9 @@ icon: "laurel-crown"
 
 ## Automatic Rollover (Monday 00:00 UTC)
 
-**Game of the Week** runs with zero manual setup: every Monday at `00:00 UTC` the previous week closes, Top 3 prizes are awarded, the top-voted game activates, and **4 new candidates** are drawn (excluding the last 16 weeks).
+**Game of the Week** runs with zero manual setup: every Monday at `00:00 UTC` the previous week closes (counting only scores achieved within the active weekly window), Top 3 and participants receive medals, AP, and notifications, the top-voted game activates, and **4 new candidates** are drawn: **1 popular**, **1 hidden gem**, and **2 random** (excluding games featured in the last 8 weeks).
+
+The `/gotw/` page also displays the live **weekly Top 10 leaderboard** with projected medals and your own rank.
 
 ## Automatic Rewards
 

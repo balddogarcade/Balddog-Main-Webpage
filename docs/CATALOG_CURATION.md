@@ -1,14 +1,17 @@
 # Catalog Curation: Collections, 1CC Difficulty & Reviews
 
-## 1. Curated Collections
-- **Official collections:** Seeded in `public.collections` (`is_official = true`).
+## 1. Curated Collections (`/collections/`)
+- **Official collections:** Seeded in `public.collections` (`is_official = true`) with **6 real catalog items each** (`20261226141500_seed_official_collection_items.sql`: `1cc-para-empezar`, `clasicos-neogeo`, `joyas-pgm`).
 - **Personal free list:** Every registered player gets **1 free list** (`"Mi Recreativa"`).
-- **Extra public lists:** Cost **`60 AP`** burned to `burn_collection`.
+- **Extra public lists:** Cost **`60 AP`** burned to `burn_collection` (`create_extra_collection`).
+- **UI integration:**
+  - `CollectionsDirectoryView` supports `?collection=<slug>`, displays item counts, and opens a detail/editor modal where owners can remove games.
+  - `SaveToCollectionButton` in `GameDetailView` lets players toggle games across their lists or create a new list inline.
+  - Compact **Curated** strip at the top of `/games/` (`CatalogGrid`) links straight to official collections.
 
 ## 2. Estimated 1CC Difficulty (`1.0`–`5.0`)
-Calculated automatically in [`src/lib/difficulty-utils.ts`](../src/lib/difficulty-utils.ts):
-- **60% real telemetry** (ratio of verified 1CC clears vs total sessions, minimum 10 sessions).
-- **40% community reviews** (average of `difficulty_1cc` category ratings).
+Calculated automatically via `get_game_1cc_difficulty(p_game_id)` (detail view) and batch `get_games_1cc_difficulty_batch(p_game_ids[])` (catalog `GameCard` grid, zero N+1):
+- Combines real 1CC clear-rate telemetry from `high_scores` and community `difficulty_1cc` averages from `game_reviews`.
 
 | Range | Label (ES) | Label (EN) |
 |---|---|---|
@@ -19,8 +22,9 @@ Calculated automatically in [`src/lib/difficulty-utils.ts`](../src/lib/difficult
 | `4.6–5.0` | Infierno 1CC | 1CC Hell |
 
 ## 3. Multi-Category Reviews & Self-Moderation
-- Requires having played the game at least once.
+- **Play-gate enforced in DB (`upsert_game_review`):** Requires at least 1 record in `public.high_scores` OR `public.match_history` (`participant_ids`) for the game; otherwise raises `PLAY_REQUIRED`.
 - Four `1–5` categories: **Gameplay**, **Art / Sound**, **1CC Difficulty**, **Addiction**.
-- Max comment length: `500` characters.
+- Max comment length: `500` characters; displays author username & DiceBear avatar.
 - Automatic `✓ Verified 1CC` badge if author holds a verified record.
-- Reports go to `DISCORD_MODERATION_WEBHOOK_URL` (`#⛔moderation`). Content automatically hides at **`3` unique reports**.
+- **Helpful voting:** `toggle_game_review_helpful(p_review_id)` backed by `public.game_review_votes` and `helpful_count`.
+- Reports go to `DISCORD_MODERATION_WEBHOOK_URL` (`#⛔moderation`) via `POST /api/community-event`. Content automatically hides at **`3` unique reports**.

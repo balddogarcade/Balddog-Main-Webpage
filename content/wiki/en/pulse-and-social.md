@@ -20,6 +20,8 @@ Always accessible **to the left of your user badge** on desktop and **directly i
 - You are overtaken in **Top 10 / Podium / #1**.
 - You gain new followers, replay reactions/comments, or clan invites.
 
-## Live Presence Privacy
+## Friends Online & Presence Privacy
+
+Inside your profile's **Social** tab, the **Friends Online** panel crosses your **mutual follows** with live presence so you can see who is playing right now (`1CC` / `FREE`).
 
 Private profiles (`is_private`) are never shown in **Live now**. You can also toggle *"Show my live status"* anytime in your profile settings.

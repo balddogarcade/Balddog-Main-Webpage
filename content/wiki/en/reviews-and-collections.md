@@ -22,7 +22,8 @@ Difficulty is computed **automatically** by blending:
 
 ## Multi-Category Reviews & Moderation
 
-- You must have played a game **at least once** before reviewing it.
+- You must have played a game **at least once** (recorded score or session) before reviewing it.
 - Rate 4 dimensions from `1` to `5`: **Gameplay**, **Art / Sound**, **1CC Difficulty**, and **Addiction**.
+- Upvote reviews as **Helpful (👍)** to surface the best community insights.
 - Players with a verified score automatically earn the **`✓ Verified 1CC`** badge.
 - Any review accumulating **3 unique reports** is auto-hidden for internal review.

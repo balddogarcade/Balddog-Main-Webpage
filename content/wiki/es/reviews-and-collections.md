@@ -22,7 +22,8 @@ La dificultad se calcula **automáticamente** combinando:
 
 ## Reseñas Multi-Categoría y Moderación
 
-- Solo puedes reseñar un juego que hayas jugado **al menos una vez**.
+- Solo puedes reseñar un juego que hayas jugado **al menos una vez** (puntaje o partida registrada).
 - Evalúa 4 dimensiones de `1` a `5`: **Jugabilidad**, **Arte/Sonido**, **Dificultad 1CC** y **Adicción**.
+- Vota reseñas como **Útil (👍)** para destacar las mejores guías y opiniones de la comunidad.
 - Si tienes un récord en ese título, tu reseña muestra automáticamente el sello **`✓ 1CC Verificado`**.
 - Cualquier contenido con **3 reportes únicos** se oculta automáticamente y se envía a revisión interna.
