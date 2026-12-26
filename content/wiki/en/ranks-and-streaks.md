@@ -45,4 +45,4 @@ Complete **any one** of the following during the week:
 
 - Earn **1 free shield** every **4 consecutive weeks** (max `2` held shields).
 - Buy an extra shield anytime by burning **`80 AP`** (`burn_streak_freeze`).
-- If you miss a week, a shield is consumed automatically to save your streak.
+- If you miss weeks, each shield saves **exactly 1 missed ISO week** (`1` shield saves 1 week; `2` shields save up to 2 consecutive missed weeks). Longer absences reset the streak to `1`.

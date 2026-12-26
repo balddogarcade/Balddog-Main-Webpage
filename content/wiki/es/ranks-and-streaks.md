@@ -45,4 +45,4 @@ Para mantener viva la racha basta con cumplir **una** de estas acciones en la se
 
 - Ganas **1 escudo gratis** cada **4 semanas consecutivas** (máximo `2` escudos guardados).
 - También puedes comprar un escudo extra quemando **`80 AP`** (`burn_streak_freeze`).
-- Si fallas una semana, el escudo se consume automáticamente para proteger tu racha.
+- Si fallas semanas, cada escudo salva exactamente **1 semana ISO perdida** (con `1` escudo salvas 1 semana; con `2` escudos salvas hasta 2 semanas seguidas). Si la ausencia supera tus escudos disponibles, la racha vuelve a `1`.

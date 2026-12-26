@@ -12,13 +12,13 @@ icon: "bullseye"
 
 ## 100% Automated Rotation
 
-Every UTC day activates **3 daily missions** (`10–20 AP`) and every ISO week activates **3 weekly missions** (`25–40 AP`). Selection is deterministic with zero manual maintenance.
+Every UTC day activates **3 daily missions** (`10–20 AP`) and every ISO week activates **3 weekly missions** (`25–40 AP`). Selection is deterministic, and progress, UTC period, and rewards are validated **100% server-side**. The weekly **GOTW** mission requires both voting **and** playing/scoring in the active Game of the Week.
 
 ## Viral Referrals (`?ref=username`)
 
-When you share a **bald.dog** link with `?ref=username`:
-- **Unique daily visit:** **`+10 AP`** per unique visit (cap `5/day`, no self-referrals).
-- **Referred player's first 1CC:** **`+25 AP`** one-time bonus when your referred friend logs their first verified 1CC run.
+Every share button across profiles, games, replays, rankings, and post-match summaries automatically appends your `?ref=username`:
+- **Unique daily visit:** **`+10 AP`** per server-verified unique visit (`SHA-256`, cap `5/day`, no self-referrals).
+- **Referred player's first 1CC:** **`+25 AP`** one-time bonus when a new account (`<= 7 days` old and `0` prior 1CCs) joins via your link and logs its first verified 1CC run.
 
 > [!NOTE]
 > Missions and social actions share a **`120 AP / UTC day`** soft cap to keep the economy balanced.

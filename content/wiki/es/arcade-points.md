@@ -24,9 +24,9 @@ Los **Arcade Points (`AP`)** son el saldo canjeable y trazable de **bald.dog ARC
 
 ## ¿Cómo se ganan Arcade Points?
 
-- **Récords 1CC verificados:** `#1` (`100 AP`), Podio `#2–#3` (`65 AP`), Top 10 `#4–#10` (`40 AP`), `#11+` (`25 AP`).
-- **Misiones del Salón:** Rotación automática diaria (`10–20 AP`) y semanal (`25–40 AP`), con seguimiento real de acciones (compartir, girar la Ruleta, sesiones de 3+ min).
-- **Referidos virales (`?ref=tu-usuario`):** **`+10 AP`** por visita única diaria (tope `5/día`, sin auto-referido) y **`+25 AP`** únicos cuando tu amigo referido logra su primer 1CC.
+- **Récords 1CC verificados:** `#1` (`100 AP`), Podio `#2–#3` (`65 AP`), Top 10 `#4–#10` (`40 AP`), `#11+` (`25 AP`). Máximo **`1` premio `mint_1cc` por juego/día UTC** y techo global de **`200 AP / día UTC`** (anti-*score-stepping*).
+- **Misiones del Salón:** Rotación automática diaria (`10–20 AP`) y semanal (`25–40 AP`), validadas **100% en servidor** contra el progreso real (compartir, girar la Ruleta, sesiones de 3+ min, reseñas, GOTW).
+- **Referidos virales (`?ref=tu-usuario`):** **`+10 AP`** por visita única diaria registrada en servidor (tope `5/día`, sin auto-referido) y **`+25 AP`** únicos cuando una **cuenta nueva** (`<= 7 días` y `0` récords previos) logra su primer 1CC.
 - **Racha Semanal:** De `20 AP` a `100 AP` por semana consecutiva activa.
 - **Juego de la Semana (GOTW):** `#1` (`300 AP`), `#2` (`175 AP`), `#3` (`100 AP`) y bono de participación (`25 AP`).
 

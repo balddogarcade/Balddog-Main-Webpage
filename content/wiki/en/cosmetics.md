@@ -13,10 +13,10 @@ icon: "crown"
 ## 100% Visual & Non-Pay-to-Win
 
 All cosmetics are purely visual and displayed on your public profile `/u/username`. There are **4 equippable slots**:
-1. **Avatar frame** (arcade cabinet styles).
-2. **Equippable title** (*1CC Hunter*, *Bounty Hunter*, *Mecha Pilot*).
-3. **Alternate banner**.
-4. **Profile accent theme**.
+1. **Avatar frame** (arcade cabinet styles: *Arcade Gold*, *CRT Phosphor*, *Cyber Magenta*, *NeoGeo MVS Cabinet*, *Japanese Candy Cab*).
+2. **Equippable title** (*1CC Hunter*, *Bounty Hunter*, *Mecha Pilot*, *Shmup Specialist*, *Beat 'em Up Master*, *NeoGeo Veteran*, *Fighting Ace*).
+3. **Alternate banner** (4 visual styles).
+4. **Profile accent theme** (5 colors with live preview swatches).
 
 ## How to Unlock
 

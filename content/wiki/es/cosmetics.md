@@ -13,10 +13,10 @@ icon: "crown"
 ## 100% Visual y Sin Pay-to-Win
 
 Todos los cosméticos son puramente estéticos y se aplican en tu perfil público `/u/tu-usuario`. Existen **4 slots equipables**:
-1. **Marco de avatar** (estilo gabinete arcade).
-2. **Título bajo el username** (*Cazador de 1CC*, *Cazarrecompensas*, *Piloto de Mecha*).
-3. **Banner alternativo**.
-4. **Tema de acento** del perfil.
+1. **Marco de avatar** (estilo gabinete arcade: *Oro Arcade*, *Fósforo CRT*, *Cyber Magenta*, *Cabina NeoGeo MVS*, *Candy Cabinet Japonés*).
+2. **Título bajo el username** (*Cazador de 1CC*, *Cazarrecompensas*, *Piloto de Mecha*, *Especialista Shmup*, *Maestro Beat 'em Up*, *Veterano NeoGeo*, *As de Fighting*).
+3. **Banner alternativo** (4 diseños visuales).
+4. **Tema de acento** del perfil (5 colores con muestra previa en vivo).
 
 ## Cómo Desbloquearlos
 
