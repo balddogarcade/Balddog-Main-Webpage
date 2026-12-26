@@ -37,7 +37,13 @@ def main() -> None:
         canvas.alpha_composite(wordmark, (64, 240))
 
     out_path = IMAGES / "og-default.png"
-    canvas.convert("RGB").save(out_path, "PNG", optimize=True)
+    rgb = canvas.convert("RGB")
+    quantized = rgb.quantize(
+        colors=256,
+        method=Image.Quantize.FASTOCTREE,
+        dither=Image.Dither.FLOYDSTEINBERG,
+    )
+    quantized.save(out_path, "PNG", optimize=True)
     print(f"Created {out_path} ({W}x{H}, {out_path.stat().st_size} bytes)")
 
 if __name__ == "__main__":
