@@ -21,7 +21,7 @@ const ArcadeRouletteModal = dynamic(
 
 export function RouletteNavTrigger({ locale }: { locale: Locale }) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const userId = user?.id;
   const t = getExpansionDictionary(locale).roulette;
   const [open, setOpen] = React.useState(false);
@@ -114,6 +114,8 @@ export function RouletteNavTrigger({ locale }: { locale: Locale }) {
           games={games}
           playedSlugs={playedSlugs}
           locale={locale}
+          isAuthenticated={Boolean(user)}
+          onRequireAuth={() => openAuthModal("login", "roulette_unplayed")}
           onPlayGame={(game) => {
             setOpen(false);
             router.push(localizePath(`/games/${game.slug}`, locale));
