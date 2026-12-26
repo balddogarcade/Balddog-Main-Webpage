@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Flag, ShieldCheck, Star, ThumbsUp } from "lucide-react";
+import { Flag, ShieldCheck, Star, ThumbsUp, Trash2 } from "lucide-react";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { useAuth } from "@/components/auth/auth-context";
 import { getExpansionDictionary } from "@/i18n/expansion";
@@ -45,6 +45,7 @@ export function GameReviewsSection({
   const [difficulty1cc, setDifficulty1cc] = React.useState(3);
   const [addiction, setAddiction] = React.useState(4);
   const [comment, setComment] = React.useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const userId = user?.id;
@@ -134,6 +135,24 @@ export function GameReviewsSection({
         r.id === reviewId ? { ...r, helpful_count: Number(res.helpful_count ?? r.helpful_count) } : r
       )
     );
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    if (confirmDeleteId !== reviewId) {
+      setConfirmDeleteId(reviewId);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.rpc("delete_my_game_review", {
+      p_review_id: reviewId,
+    });
+    setConfirmDeleteId(null);
+    setFeedback(
+      error
+        ? error.message
+        : isEn ? "Review deleted." : "Reseña eliminada."
+    );
+    await load();
   };
 
   const handleReport = async (reviewId: string) => {
@@ -312,6 +331,21 @@ export function GameReviewsSection({
                       <ThumbsUp className="h-3 w-3" aria-hidden="true" />
                       <span className="tabular-nums">{rev.helpful_count}</span>
                     </button>
+                    {userId === rev.user_id && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteReview(rev.id)}
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 border font-mono text-[10px] rounded-none cursor-pointer ${
+                          confirmDeleteId === rev.id
+                            ? "border-arcade-magenta bg-arcade-magenta/20 text-arcade-magenta font-bold"
+                            : "border-charcoal bg-carbon text-muted-gray hover:text-arcade-magenta"
+                        }`}
+                        aria-label={isEn ? "Delete review" : "Eliminar reseña"}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        {confirmDeleteId === rev.id ? (isEn ? "Confirm?" : "¿Confirmar?") : null}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => void handleReport(rev.id)}
