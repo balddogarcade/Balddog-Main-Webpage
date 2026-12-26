@@ -14,7 +14,7 @@
 | `#🏅game-of-the-week` | `DISCORD_GOTW_WEBHOOK_URL` | `1586378534056894536` | `#FF8A00` (`arcade-amber`) | Weekly Monday `00:00 UTC` rollover: Top 3 podium, new GOTW winner, and link to vote for next week. |
 | `#🎯community-bounties` | `DISCORD_BOUNTIES_WEBHOOK_URL` | `1586379000446451862` | `#FF2A85` (`arcade-magenta`) | New bounties created, pot milestones, and bounty claims (95% payout / 5% burn). |
 | `#🤖guilds` *(sidebar: `#🤖clans`)* | `DISCORD_GUILDS_WEBHOOK_URL` | `1586379563221385328` | `#06B6D4` (`arcade-cyan`) | Newly founded clans/guilds and Mecha chassis upgrades (`MK-II` through `MK-V`). |
-| `#🍿milestones` | `DISCORD_MILESTONES_WEBHOOK_URL` | `1586379972166164480` | `#FAFAFA` (`pure-white`) | New games added to catalog, players ascending past `LEYENDA`, and epic streaks (12 / 26 / 52 weeks). |
+| `#🍿milestones` | `DISCORD_MILESTONES_WEBHOOK_URL` | `1586379972166164480` | `#FAFAFA` (`pure-white`) | Automated: players ascending past `LEYENDA` (`milestone_rank`) and epic streaks of 12 / 26 / 52 weeks (`milestone_streak`). *(New catalog games appear automatically in Arcade Pulse.)* |
 | `#⛔moderation` *(internal)* | `DISCORD_MODERATION_WEBHOOK_URL` | `1586380461075206246` | `#EF4444` (`destructive`) | User reports on game reviews/replay comments and automatic hides (3 unique reports). |
 
 ---
