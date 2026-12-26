@@ -32,6 +32,7 @@ export function ReplayCommentsSection({
   const { user, openAuthModal } = useAuth();
   const [comments, setComments] = React.useState<CommentRow[]>([]);
   const [body, setBody] = React.useState("");
+  const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -76,17 +77,28 @@ export function ReplayCommentsSection({
       return;
     }
     const supabase = getSupabaseBrowserClient();
-    await supabase.rpc("report_content", {
+    const { data } = await supabase.rpc("report_content", {
       p_target_type: "replay_comment",
       p_target_id: commentId,
       p_reason: "Community report",
     });
+    const autoHidden = Boolean((data as { auto_hidden?: boolean } | null)?.auto_hidden);
     dispatchCommunityEvent({
       type: "content_reported",
       title: "Replay Comment Reported",
-      description: `Comment ID \`${commentId}\` was flagged for review.`,
+      description: `Comment ID \`${commentId}\` was flagged for review.${autoHidden ? " (Auto-hidden at 3 reports)" : ""}`,
       url: `https://bald.dog/en/replays/${encodeURIComponent(replayId)}/`,
     });
+    setFeedback(
+      autoHidden
+        ? isEn
+          ? "Comment auto-hidden by community moderation."
+          : "Comentario ocultado automáticamente por moderación comunitaria."
+        : isEn
+          ? "Report submitted. Thank you."
+          : "Reporte enviado. Gracias."
+    );
+    await load();
   };
 
   return (
@@ -114,6 +126,10 @@ export function ReplayCommentsSection({
           <Send className="h-3.5 w-3.5" />
         </button>
       </form>
+
+      {feedback && (
+        <p className="text-[11px] font-mono text-arcade-amber">{feedback}</p>
+      )}
 
       {comments.length > 0 && (
         <ul className="space-y-2 max-h-60 overflow-y-auto">
