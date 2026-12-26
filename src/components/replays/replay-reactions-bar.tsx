@@ -14,7 +14,13 @@ const REACTIONS = [
 
 type ReactionKey = (typeof REACTIONS)[number]["id"];
 
-export function ReplayReactionsBar({ replayId }: { replayId: string }) {
+export function ReplayReactionsBar({
+  replayId,
+  compact = false,
+}: {
+  replayId: string;
+  compact?: boolean;
+}) {
   const { user, openAuthModal } = useAuth();
   const [counts, setCounts] = React.useState<Record<ReactionKey, number>>({
     gg: 0,
@@ -85,7 +91,12 @@ export function ReplayReactionsBar({ replayId }: { replayId: string }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-charcoal">
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2",
+        compact ? "" : "pt-3 border-t border-charcoal"
+      )}
+    >
       {REACTIONS.map((r) => {
         const active = mine.has(r.id);
         return (
@@ -94,7 +105,8 @@ export function ReplayReactionsBar({ replayId }: { replayId: string }) {
             type="button"
             onClick={() => void toggle(r.id)}
             className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-1 border font-mono text-xs rounded-none transition-colors cursor-pointer",
+              "inline-flex items-center gap-1.5 border font-mono rounded-none transition-colors cursor-pointer",
+              compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
               active
                 ? "border-arcade-magenta bg-arcade-magenta/15 text-pure-white font-bold"
                 : "border-charcoal bg-obsidian text-silver-gray hover:border-steel hover:text-pure-white"
