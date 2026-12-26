@@ -23,6 +23,7 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
     recent1cc: [],
     hotBounties: [],
     recentMedals: [],
+    recentRanks: [],
     recentPlays: [],
     recentDownloads: [],
     newGames: [],
