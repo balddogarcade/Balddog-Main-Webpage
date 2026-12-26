@@ -56,10 +56,11 @@ export function sanitizeTraceAttributes(
  * Resolves a logical GA4 `content_group` from a localized or unlocalized pathname.
  */
 export function resolveContentGroup(pathname: string): string {
-  const normalized = pathname.replace(/^\/(?:es|en)(?=\/|$)/, "") || "/";
-  if (normalized === "/" || normalized === "") return "home";
+  const withoutLocale = pathname.replace(/^\/(?:es|en)(?=\/|$)/, "") || "/";
+  const normalized = withoutLocale.replace(/\/+$/, "") || "/";
+  if (normalized === "/") return "home";
+  if (normalized === "/games") return "catalog";
   if (normalized.startsWith("/games/")) return "game_detail";
-  if (normalized.startsWith("/games")) return "catalog";
   if (normalized.startsWith("/rankings")) return "rankings";
   if (normalized.startsWith("/rooms") || normalized.startsWith("/room/")) {
     return "rooms";

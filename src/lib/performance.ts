@@ -1,5 +1,9 @@
 import { trackEvent } from "./analytics";
-import { sanitizeTraceAttributes } from "./analytics-utils";
+import {
+  buildPerfMarkName,
+  computeDurationMs,
+  sanitizePerfAttributes,
+} from "./performance-utils";
 
 export interface PerformanceTraceHandle {
   name: string;
@@ -10,7 +14,7 @@ export interface PerformanceTraceHandle {
 /**
  * Starts a lightweight trace using the standard Web Performance API
  * (`performance.now`, `performance.mark`, `performance.measure`) and
- * optionally reports timing telemetry to GA4 (`web_perf_timing`).
+ * reports timing telemetry to GA4 (`web_perf_timing`).
  */
 export function startTrace(
   traceName: string,
@@ -21,8 +25,8 @@ export function startTrace(
   }
 
   const startedAt = performance.now();
-  const markStart = `bd:${traceName}:start:${Math.round(startedAt)}`;
-  const attrs = sanitizeTraceAttributes(attributes);
+  const markStart = buildPerfMarkName(traceName, "start", startedAt);
+  const attrs = sanitizePerfAttributes(attributes);
   let stopped = false;
 
   try {
@@ -34,16 +38,17 @@ export function startTrace(
   return {
     name: traceName,
     putAttribute(key: string, value: string) {
-      const cleaned = sanitizeTraceAttributes({ [key]: value });
+      const cleaned = sanitizePerfAttributes({ [key]: value });
       Object.assign(attrs, cleaned);
     },
     stop(): number {
       if (stopped) return 0;
       stopped = true;
-      const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+      const endedAt = performance.now();
+      const durationMs = computeDurationMs(startedAt, endedAt);
 
       try {
-        const markEnd = `bd:${traceName}:end:${Math.round(performance.now())}`;
+        const markEnd = buildPerfMarkName(traceName, "end", endedAt);
         performance.mark?.(markEnd);
         performance.measure?.(`bd:${traceName}`, markStart, markEnd);
       } catch {

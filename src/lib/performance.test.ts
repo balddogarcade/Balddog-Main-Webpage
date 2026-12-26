@@ -1,24 +1,29 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { measureAsync, startTrace } from "./performance.ts";
+import {
+  buildPerfMarkName,
+  computeDurationMs,
+  sanitizePerfAttributes,
+} from "./performance-utils.ts";
 
 describe("web performance helpers", () => {
-  it("startTrace returns null outside browser environments", () => {
-    assert.equal(startTrace("rom_load", { game_slug: "mslug3" }), null);
+  it("sanitizePerfAttributes cleans keys and trims values", () => {
+    assert.deepEqual(
+      sanitizePerfAttributes({
+        "game-slug": "  mslug3  ",
+        empty: undefined,
+      }),
+      { game_slug: "mslug3" }
+    );
   });
 
-  it("measureAsync resolves result and preserves rejection without browser globals", async () => {
-    const value = await measureAsync("test_op", async () => 42, {
-      area: "unit",
-    });
-    assert.equal(value, 42);
+  it("buildPerfMarkName formats deterministic mark names", () => {
+    assert.equal(buildPerfMarkName("rom_load", "start", 123.7), "bd:rom_load:start:124");
+    assert.equal(buildPerfMarkName("rom_load", "end", 450.2), "bd:rom_load:end:450");
+  });
 
-    await assert.rejects(
-      () =>
-        measureAsync("test_fail", async () => {
-          throw new Error("boom");
-        }),
-      /boom/
-    );
+  it("computeDurationMs clamps negative deltas to zero", () => {
+    assert.equal(computeDurationMs(100, 245.6), 146);
+    assert.equal(computeDurationMs(300, 100), 0);
   });
 });
