@@ -8,6 +8,7 @@ import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function PulseLiveView({ locale }: { locale: Locale }) {
+  const [scope, setScope] = React.useState<"global" | "following" | "clan">("global");
   const [loading, setLoading] = React.useState(true);
   const [recent1cc, setRecent1cc] = React.useState<
     Array<{ id: string; title: string; username: string; score: string; href: string }>
@@ -28,86 +29,44 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
       setLoading(true);
       try {
         const supabase = getSupabaseBrowserClient();
-        const [statsRes, bountiesRes, gamesRes, profilesRes] = await Promise.all([
-          supabase.rpc("get_public_arcade_stats"),
-          supabase
-            .from("bounties")
-            .select("id, total_pot, bounty_type, games(title, slug)")
-            .eq("status", "active")
-            .order("total_pot", { ascending: false })
-            .limit(3),
-          supabase
-            .from("games")
-            .select("slug, title, system")
-            .order("created_at", { ascending: false })
-            .limit(3),
-          supabase
-            .from("profiles")
-            .select("username")
-            .eq("is_private", false)
-            .order("created_at", { ascending: false })
-            .limit(6),
-        ]);
-
-        if (!active) return;
-
+        const { data } = await supabase.rpc("get_arcade_pulse", { p_scope: scope });
+        if (!active || !data || typeof data !== "object") return;
         const numLocale = locale === "en" ? "en-US" : "es-ES";
-        const latestReplays = (
-          statsRes.data as {
-            latest_replays?: Array<{
-              id?: string;
-              game_title?: string;
-              username?: string;
-              score?: number;
-            }>;
-          } | null
-        )?.latest_replays;
-
-        if (Array.isArray(latestReplays)) {
-          setRecent1cc(
-            latestReplays.slice(0, 4).map((r, i) => ({
-              id: String(r.id ?? i),
-              title: String(r.game_title ?? "Arcade"),
-              username: String(r.username ?? "player"),
-              score: Number(r.score ?? 0).toLocaleString(numLocale),
-              href: localizePath(`/replays/${encodeURIComponent(String(r.id ?? ""))}`, locale),
-            }))
-          );
-        }
-
-        if (!bountiesRes.error && Array.isArray(bountiesRes.data)) {
-          setHotBounties(
-            bountiesRes.data.map((b) => {
-              const g = b.games as unknown as { title?: string; slug?: string } | null;
-              return {
-                id: String(b.id),
-                title: g?.title || "Arcade",
-                potAp: Number(b.total_pot ?? 0),
-                href: g?.slug
-                  ? localizePath(`/games/${g.slug}`, locale)
-                  : localizePath("/rankings", locale),
-              };
-            })
-          );
-        }
-
-        if (!gamesRes.error && Array.isArray(gamesRes.data)) {
-          setNewGames(
-            gamesRes.data.map((g) => ({
-              slug: String(g.slug),
-              title: String(g.title),
-              system: String(g.system || "ARCADE"),
-            }))
-          );
-        }
-
-        if (!profilesRes.error && Array.isArray(profilesRes.data)) {
-          setNewPlayers(
-            profilesRes.data
-              .filter((p) => Boolean(p.username))
-              .map((p) => ({ username: String(p.username) }))
-          );
-        }
+        const pulse = data as {
+          recent_1cc?: Array<{ id?: string; title?: string; slug?: string; username?: string; score?: number }>;
+          hot_bounties?: Array<{ id?: string; title?: string; slug?: string; pot_ap?: number }>;
+          new_games?: Array<{ slug?: string; title?: string; system?: string }>;
+          new_players?: Array<{ username?: string; tag?: string }>;
+        };
+        setRecent1cc(
+          (pulse.recent_1cc ?? []).map((r, i) => ({
+            id: String(r.id ?? i),
+            title: String(r.title ?? "Arcade"),
+            username: String(r.username ?? "player"),
+            score: Number(r.score ?? 0).toLocaleString(numLocale),
+            href: r.slug ? localizePath(`/games/${r.slug}`, locale) : localizePath("/rankings", locale),
+          }))
+        );
+        setHotBounties(
+          (pulse.hot_bounties ?? []).map((b, i) => ({
+            id: String(b.id ?? i),
+            title: String(b.title ?? "Arcade"),
+            potAp: Number(b.pot_ap ?? 0),
+            href: b.slug ? localizePath(`/games/${b.slug}`, locale) : localizePath("/rankings/bounties", locale),
+          }))
+        );
+        setNewGames(
+          (pulse.new_games ?? []).map((g) => ({
+            slug: String(g.slug ?? ""),
+            title: String(g.title ?? "Arcade"),
+            system: String(g.system ?? "ARCADE"),
+          }))
+        );
+        setNewPlayers(
+          (pulse.new_players ?? [])
+            .filter((p) => Boolean(p.username))
+            .map((p) => ({ username: String(p.username), tag: p.tag ?? undefined }))
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -116,7 +75,7 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
     return () => {
       active = false;
     };
-  }, [locale]);
+  }, [locale, scope]);
 
   if (loading) {
     return (
@@ -134,6 +93,7 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
       hotBounties={hotBounties}
       newGames={newGames}
       newPlayers={newPlayers}
+      onScopeChange={(next) => setScope(next)}
     />
   );
 }

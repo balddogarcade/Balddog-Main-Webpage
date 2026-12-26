@@ -10,6 +10,7 @@ import { localizePath } from "@/i18n/routing";
 
 interface UsernameWithBadgeProps {
   username: string;
+  clanTag?: string | null;
   isSupporter?: boolean | null;
   globalPoints?: number | null;
   interactiveCrown?: boolean;
@@ -18,6 +19,7 @@ interface UsernameWithBadgeProps {
 
 export function UsernameWithBadge({
   username,
+  clanTag,
   isSupporter,
   globalPoints,
   interactiveCrown = true,
@@ -42,6 +44,11 @@ export function UsernameWithBadge({
 
   return (
     <span className={`inline-flex items-center gap-1 ${className}`}>
+      {clanTag ? (
+        <span className="font-mono text-[10px] font-bold text-arcade-cyan">
+          [{clanTag.toUpperCase()}]
+        </span>
+      ) : null}
       <span>{username}</span>
       {isSupporter ? (
         interactiveCrown ? (

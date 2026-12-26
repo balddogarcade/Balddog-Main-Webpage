@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ArrowRight, Trophy } from "lucide-react";
-import { getArcadeRankProgress } from "@/lib/arcade-profile";
+import { getArcadePrestigeLevel, getArcadeRankProgress } from "@/lib/arcade-profile";
 import { ArcadeRankIcon } from "@/components/ui/arcade-rank-icon";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ export function ArcadeRankProgress({
   const isEn = locale === "en";
   const numberLocale = isEn ? "en-US" : "es-ES";
   const progress = getArcadeRankProgress(globalPoints);
+  const prestige = getArcadePrestigeLevel(globalPoints);
 
   return (
     <div
@@ -38,6 +39,11 @@ export function ArcadeRankProgress({
           <div className="min-w-0">
             <div className="font-display text-xs font-bold uppercase tracking-wider text-pure-white truncate">
               {progress.current.title}
+              {prestige > 0 ? (
+                <span className="ml-1.5 px-1.5 py-0.5 bg-arcade-amber/20 border border-arcade-amber/50 text-arcade-amber font-mono text-[9px]">
+                  ★ +{prestige}
+                </span>
+              ) : null}
             </div>
             <div className="text-[10px] text-muted-gray">
               {Math.max(0, Math.floor(globalPoints)).toLocaleString(numberLocale)} PTS

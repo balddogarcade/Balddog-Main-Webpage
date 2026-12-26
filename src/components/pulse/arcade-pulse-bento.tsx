@@ -17,6 +17,7 @@ export interface ArcadePulseBentoProps {
   recentMedals?: Array<{ id: string; label: string; username: string }>;
   newGames?: Array<{ slug: string; title: string; system: string }>;
   newPlayers?: Array<{ username: string; tag?: string }>;
+  onScopeChange?: (scope: "global" | "following" | "clan") => void;
 }
 
 export function ArcadePulseBento({
@@ -28,6 +29,7 @@ export function ArcadePulseBento({
   recentMedals = [],
   newGames = [],
   newPlayers = [],
+  onScopeChange,
 }: ArcadePulseBentoProps) {
   const t = getExpansionDictionary(locale).pulse;
   const [scope, setScope] = React.useState<"global" | "following" | "clan">("global");
@@ -49,7 +51,10 @@ export function ArcadePulseBento({
               <button
                 key={s}
                 type="button"
-                onClick={() => setScope(s)}
+                onClick={() => {
+                  setScope(s);
+                  onScopeChange?.(s);
+                }}
                 className={cn(
                   "px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider rounded-none cursor-pointer",
                   scope === s

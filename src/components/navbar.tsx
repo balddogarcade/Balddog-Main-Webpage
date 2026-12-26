@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crown, LogIn, LogOut, Menu, Trophy, User, X } from "lucide-react";
+import { Coins, Crown, LogIn, LogOut, Menu, Trophy, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
@@ -77,6 +77,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const clansHref = localizePath("/clans", locale);
   const wikiHref = localizePath("/wiki", locale);
   const profileHref = localizePath("/profile", locale);
+  const pointsHref = localizePath("/profile?tab=points", locale);
   const supporterHref = localizePath("/profile?tab=supporter", locale);
 
   return (
@@ -186,6 +187,17 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
                   >
                     <User className="h-3.5 w-3.5" />
                     {t.navbar.myProfile}
+                  </Link>
+                  <Link
+                    href={pointsHref}
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      trackNavigation(pointsHref, "navbar_user_menu", "Arcade Points");
+                    }}
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-arcade-amber hover:bg-graphite hover:text-pure-white"
+                  >
+                    <Coins className="h-3.5 w-3.5" />
+                    Arcade Points (AP)
                   </Link>
                   <Link
                     href={supporterHref}
