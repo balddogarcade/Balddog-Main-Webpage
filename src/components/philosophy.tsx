@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
   BookOpen,
@@ -14,8 +15,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArcadeRankIcon } from "@/components/ui/arcade-rank-icon";
 import { TrackedLink } from "@/components/tracked-link";
-import { CryptoNetworkIcon } from "@/components/donations/crypto-icon";
 import { DONATION_NETWORKS } from "@/lib/donations/networks";
+
+const CryptoNetworkIcon = dynamic(
+  () =>
+    import("@/components/donations/crypto-icon").then(
+      (m) => m.CryptoNetworkIcon
+    ),
+  { ssr: false }
+);
 import { getArcadeRank } from "@/lib/arcade-profile";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
