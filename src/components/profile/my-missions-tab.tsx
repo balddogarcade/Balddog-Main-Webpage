@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, ShieldPlus } from "lucide-react";
+import { Check, Copy, Loader2, ShieldPlus, Share2 } from "lucide-react";
 import { MissionCard } from "@/components/missions/mission-card";
 import { StreakBadge } from "@/components/ui/streak-badge";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
+import { useAuth } from "@/components/auth/auth-context";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
+import { trackMissionEvent } from "@/lib/mission-events";
 import { canBuyFreezeToken, getIsoWeekKey, isStreakSafeThisWeek } from "@/lib/streaks";
 import {
   countClaimableMissions,
@@ -27,11 +29,14 @@ export function MyMissionsTab({
 }) {
   const isEn = locale === "en";
   const t = getExpansionDictionary(locale).missions;
+  const { profile } = useAuth();
   const [loading, setLoading] = React.useState(true);
   const [claimedKeys, setClaimedKeys] = React.useState<Set<string>>(new Set());
   const [progressMap, setProgressMap] = React.useState<Record<string, number>>({});
   const [feedback, setFeedback] = React.useState<string | null>(null);
   const [buyingFreeze, setBuyingFreeze] = React.useState(false);
+  const [copiedRef, setCopiedRef] = React.useState(false);
+  const [refStats, setRefStats] = React.useState({ totalVisits: 0, total1cc: 0 });
   const [streak, setStreak] = React.useState({
     current_weeks: 0,
     freeze_tokens: 0,
@@ -91,6 +96,17 @@ export function MyMissionsTab({
             current_weeks: Number(streakRes.data.current_weeks ?? 0),
             freeze_tokens: Number(streakRes.data.freeze_tokens ?? 0),
             last_active_iso_week: streakRes.data.last_active_iso_week ?? null,
+          });
+        }
+        const { count: ref1ccCount } = await supabase
+          .from("user_referrals")
+          .select("referred_user_id", { count: "exact", head: true })
+          .eq("referrer_user_id", userId)
+          .eq("first_1cc_rewarded", true);
+        if (active) {
+          setRefStats({
+            totalVisits: Number(nextProgress.weekly_viral_visitor ?? 0),
+            total1cc: Number(ref1ccCount ?? 0),
           });
         }
       } finally {
@@ -238,6 +254,53 @@ export function MyMissionsTab({
           })}
         </div>
       </section>
+
+      {profile?.username && (
+        <section className="bg-carbon border border-arcade-amber/40 p-4 space-y-3 rounded-none">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-pure-white">
+              <Share2 className="h-4 w-4 text-arcade-amber" aria-hidden="true" />
+              {isEn ? "Invite & Earn AP" : "Invita y Gana AP"}
+            </div>
+            <div className="flex items-center gap-3 font-mono text-[11px] text-silver-gray tabular-nums">
+              <span>
+                {isEn ? "1CC Referrals" : "Referidos 1CC"}:{" "}
+                <strong className="text-emerald-400">{refStats.total1cc}</strong>
+              </span>
+              <span>
+                {isEn ? "Weekly visit" : "Visita semanal"}:{" "}
+                <strong className="text-arcade-amber">{refStats.totalVisits > 0 ? "✓" : "0"}</strong>
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-muted-gray">
+            {isEn
+              ? "Earn +10 AP per unique daily visit (up to 5/day) plus +25 AP when your referred friend logs their first 1CC run!"
+              : "Gana +10 AP por visita única diaria (máx. 5/día) más +25 AP cuando tu amigo referido logre su primer 1CC."}
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              readOnly
+              value={`https://bald.dog/?ref=${encodeURIComponent(profile.username)}`}
+              className="flex-1 bg-obsidian border border-charcoal px-3 py-2 font-mono text-xs text-silver-gray rounded-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const url = `https://bald.dog/?ref=${encodeURIComponent(profile.username!)}`;
+                void navigator.clipboard?.writeText(url);
+                trackMissionEvent("share_link", { source: "referral_card" });
+                setCopiedRef(true);
+                window.setTimeout(() => setCopiedRef(false), 2000);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-arcade-amber text-pure-black font-display text-xs font-bold uppercase rounded-none cursor-pointer"
+            >
+              {copiedRef ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedRef ? (isEn ? "Copied" : "Copiado") : isEn ? "Copy" : "Copiar"}
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
