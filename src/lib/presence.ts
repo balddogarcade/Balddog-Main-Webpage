@@ -77,39 +77,79 @@ export function joinArcadePresence(
   };
 }
 
+type PresenceListener = (players: LivePresencePayload[]) => void;
+type StatusListener = (connected: boolean) => void;
+
+const observerListeners = new Set<PresenceListener>();
+const statusListeners = new Set<StatusListener>();
+let sharedObserverChannel: ReturnType<SupabaseClient["channel"]> | null = null;
+let sharedObserverClient: SupabaseClient | null = null;
+let latestPlayersSnapshot: LivePresencePayload[] = [];
+let latestConnectedSnapshot = false;
+
 /**
- * Subscribes (read-only) to the shared `arcade:presence` channel and emits
- * the deduplicated list of currently playing users.
+ * Subscribes (read-only) to the shared `arcade:presence` channel using a
+ * module-level singleton hub so multiple components never attach listeners
+ * to an already-subscribed Supabase Realtime channel.
  */
 export function subscribeArcadePresence(
   supabase: SupabaseClient,
-  onUpdate: (players: LivePresencePayload[]) => void,
-  onStatusChange?: (connected: boolean) => void
+  onUpdate: PresenceListener,
+  onStatusChange?: StatusListener
 ): () => void {
-  const channelName = `${ARCADE_PRESENCE_CHANNEL}:observer:${Math.random().toString(36).slice(2, 8)}`;
-  const channel = supabase.channel(ARCADE_PRESENCE_CHANNEL, {
-    config: { presence: { key: channelName } },
-  });
+  observerListeners.add(onUpdate);
+  if (onStatusChange) statusListeners.add(onStatusChange);
 
-  const emit = () => {
-    try {
-      const state = channel.presenceState() as Record<string, unknown[]>;
-      onUpdate(normalizePresenceState(state));
-    } catch {
-      onUpdate([]);
-    }
-  };
-
-  channel
-    .on("presence", { event: "sync" }, emit)
-    .on("presence", { event: "join" }, emit)
-    .on("presence", { event: "leave" }, emit)
-    .subscribe((status) => {
-      onStatusChange?.(status === "SUBSCRIBED");
-      if (status === "SUBSCRIBED") emit();
+  if (sharedObserverChannel) {
+    onUpdate(latestPlayersSnapshot);
+    onStatusChange?.(latestConnectedSnapshot);
+  } else {
+    sharedObserverClient = supabase;
+    const channel = supabase.channel(ARCADE_PRESENCE_CHANNEL, {
+      config: { presence: { key: `observer:${Math.random().toString(36).slice(2, 8)}` } },
     });
+    sharedObserverChannel = channel;
+
+    const emit = () => {
+      try {
+        const state = channel.presenceState() as Record<string, unknown[]>;
+        latestPlayersSnapshot = normalizePresenceState(state);
+      } catch {
+        latestPlayersSnapshot = [];
+      }
+      for (const listener of observerListeners) {
+        listener(latestPlayersSnapshot);
+      }
+    };
+
+    try {
+      channel
+        .on("presence", { event: "sync" }, emit)
+        .on("presence", { event: "join" }, emit)
+        .on("presence", { event: "leave" }, emit)
+        .subscribe((status) => {
+          latestConnectedSnapshot = status === "SUBSCRIBED";
+          for (const sl of statusListeners) {
+            sl(latestConnectedSnapshot);
+          }
+          if (status === "SUBSCRIBED") emit();
+        });
+    } catch {
+      latestConnectedSnapshot = false;
+    }
+  }
 
   return () => {
-    void supabase.removeChannel(channel);
+    observerListeners.delete(onUpdate);
+    if (onStatusChange) statusListeners.delete(onStatusChange);
+    if (observerListeners.size === 0 && sharedObserverChannel && sharedObserverClient) {
+      const ch = sharedObserverChannel;
+      const cl = sharedObserverClient;
+      sharedObserverChannel = null;
+      sharedObserverClient = null;
+      latestPlayersSnapshot = [];
+      latestConnectedSnapshot = false;
+      void cl.removeChannel(ch);
+    }
   };
 }

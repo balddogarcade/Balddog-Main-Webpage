@@ -3,11 +3,13 @@
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { ArcadePulseBento } from "@/components/pulse/arcade-pulse-bento";
+import { useArcadePresence } from "@/hooks/use-arcade-presence";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function PulseLiveView({ locale }: { locale: Locale }) {
+  const { livePlayers, liveCount } = useArcadePresence();
   const [scope, setScope] = React.useState<"global" | "following" | "clan">("global");
   const [loading, setLoading] = React.useState(true);
   const [recent1cc, setRecent1cc] = React.useState<
@@ -89,6 +91,9 @@ export function PulseLiveView({ locale }: { locale: Locale }) {
     <ArcadePulseBento
       locale={locale}
       showHeaderLink={false}
+      scope={scope}
+      liveCount={liveCount}
+      livePlayers={livePlayers}
       recent1cc={recent1cc}
       hotBounties={hotBounties}
       newGames={newGames}

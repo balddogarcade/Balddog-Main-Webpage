@@ -6,17 +6,20 @@ import { Activity, Award, Coins, Gamepad2, Radio, Shield, Users } from "lucide-r
 import { getExpansionDictionary } from "@/i18n/expansion";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
+import type { LivePresencePayload } from "@/lib/presence";
 import { cn } from "@/lib/utils";
 
 export interface ArcadePulseBentoProps {
   locale?: Locale;
   showHeaderLink?: boolean;
   liveCount?: number;
+  livePlayers?: LivePresencePayload[];
   recent1cc?: Array<{ id: string; title: string; username: string; score: string; href: string }>;
   hotBounties?: Array<{ id: string; title: string; potAp: number; href: string }>;
   recentMedals?: Array<{ id: string; label: string; username: string }>;
   newGames?: Array<{ slug: string; title: string; system: string }>;
   newPlayers?: Array<{ username: string; tag?: string }>;
+  scope?: "global" | "following" | "clan";
   onScopeChange?: (scope: "global" | "following" | "clan") => void;
 }
 
@@ -24,15 +27,22 @@ export function ArcadePulseBento({
   locale = "es",
   showHeaderLink = true,
   liveCount = 0,
+  livePlayers = [],
   recent1cc = [],
   hotBounties = [],
   recentMedals = [],
   newGames = [],
   newPlayers = [],
+  scope: controlledScope,
   onScopeChange,
 }: ArcadePulseBentoProps) {
   const t = getExpansionDictionary(locale).pulse;
-  const [scope, setScope] = React.useState<"global" | "following" | "clan">("global");
+  const [internalScope, setInternalScope] = React.useState<"global" | "following" | "clan">("global");
+  const scope = controlledScope ?? internalScope;
+  const setScope = (next: "global" | "following" | "clan") => {
+    setInternalScope(next);
+    onScopeChange?.(next);
+  };
 
   return (
     <section className="space-y-4">
@@ -51,10 +61,7 @@ export function ArcadePulseBento({
               <button
                 key={s}
                 type="button"
-                onClick={() => {
-                  setScope(s);
-                  onScopeChange?.(s);
-                }}
+                onClick={() => setScope(s)}
                 className={cn(
                   "px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider rounded-none cursor-pointer",
                   scope === s
@@ -86,13 +93,35 @@ export function ArcadePulseBento({
               <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
               {t.liveNow}
             </span>
-            <span className="text-pure-white tabular-nums">{liveCount}</span>
+            <span className="text-pure-white tabular-nums">
+              {livePlayers.length > 0 ? livePlayers.length : liveCount}
+            </span>
           </div>
-          <p className="text-[11px] text-muted-gray">
-            {locale === "en"
-              ? "Active 1P & 1CC players respecting privacy settings."
-              : "Jugadores 1P y 1CC activos respetando su privacidad."}
-          </p>
+          {livePlayers.length === 0 ? (
+            <p className="text-[11px] text-muted-gray">
+              {locale === "en"
+                ? "Active 1P & 1CC players respecting privacy settings."
+                : "Jugadores 1P y 1CC activos respetando su privacidad."}
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {livePlayers.slice(0, 4).map((p) => (
+                <Link
+                  key={p.user_id}
+                  href={localizePath(`/games/${encodeURIComponent(p.game_slug)}`, locale)}
+                  className="flex items-center justify-between gap-2 text-xs px-2 py-1 bg-obsidian border border-charcoal hover:border-emerald-500/50 transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0 animate-pulse" aria-hidden="true" />
+                    <span className="text-pure-white font-mono truncate">@{p.username}</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-gray truncate max-w-[120px]">
+                    {p.game_title} · {p.mode === "1cc" ? "1CC" : "FREE"}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Latest Verified 1CC */}
