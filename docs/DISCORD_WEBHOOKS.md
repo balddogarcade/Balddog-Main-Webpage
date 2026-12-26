@@ -41,4 +41,12 @@ npx wrangler pages secret put DISCORD_MODERATION_WEBHOOK_URL --project-name=bald
 
 ## 4. Pinned Welcome Messages
 
-Updated in Phase 07 once each channel receives its pinned explanation message.
+Each channel has a welcome embed posted by `bald.dog ARCADE` explaining what is published automatically and how to participate:
+
+| Discord Channel | Message ID | Title |
+|---|---|---|
+| `#🥇game-of-the-week` | `1586383256876490856` | Bienvenidos a `#game-of-the-week` (GOTW) |
+| `#🎯community-bounties` | `1586383258122326033` | Bienvenidos a `#community-bounties` |
+| `#🤖guilds` | `1586383260479655937` | Bienvenidos a `#guilds` (Clanes Mecha) |
+| `#🍿milestones` | `1586383262203388098` | Bienvenidos a `#milestones` |
+| `#moderation` *(internal)* | `1586383265130881180` | Canal interno de `#moderation` |
