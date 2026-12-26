@@ -340,7 +340,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       {
         heading: "Cómo crear o unirte a una sala cooperativa online",
         steps: [
-          "Instala bald.dog ARCADE en tu teléfono Android (vía APK oficial) y descarga la ROM del juego desde el catálogo integrado.",
+          "Abre bald.dog ARCADE en tu navegador (PC o móvil) y entra a la ficha del juego desde el catálogo integrado.",
           "Abre la pestaña Salas en Vivo en bald.dog o dentro de la app para ver partidas públicas esperando Jugador 2.",
           "Escanea el código QR de la sala desde la app o pulsa el enlace mágico de invitación para conectarte automáticamente.",
           "Si prefieres ser anfitrión, abre el juego, pulsa Crear Sala y comparte tu código QR o enlace con tu compañero.",
@@ -476,7 +476,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     category: "legal",
     title: "Política de Privacidad",
     summary:
-      "Política de privacidad y compromiso offline-first de bald.dog ARCADE. Última actualización: Noviembre 2026 • Aplicación móvil: dog.bald.arcade.",
+      "Política de privacidad y compromiso local-first de bald.dog ARCADE. Última actualización: Diciembre 2026 • Plataforma Web/PWA: bald.dog.",
     readTime: "3 min",
     updatedAt: "2026-12-24",
     sections: [
@@ -489,7 +489,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       {
         heading: "2. Almacenamiento Local en tu Dispositivo",
         paragraphs: [
-          "Todas las imágenes de juegos (ROMs), archivos de guardado (save states), registros de puntajes locales y configuraciones de controles permanecen exclusivamente dentro del almacenamiento aislado de tu propio teléfono móvil Android (Scoped Storage). Tienes control total para respaldar o eliminar estos datos en cualquier momento.",
+          "Todas las imágenes de juegos (ROMs), archivos de guardado (save states), registros de puntajes locales y configuraciones de controles permanecen exclusivamente dentro del almacenamiento aislado de tu propio navegador (IndexedDB / Cache API / localStorage). Tienes control total para respaldar o eliminar estos datos en cualquier momento desde tu perfil.",
         ],
       },
       {
@@ -516,8 +516,8 @@ export const WIKI_ARTICLES: WikiArticle[] = [
         ],
         links: [
           {
-            label: "github.com/balddogarcade/Balddog-Android-App",
-            href: "https://github.com/balddogarcade/Balddog-Android-App",
+            label: "github.com/balddogarcade/Balddog-Main-Webpage",
+            href: "https://github.com/balddogarcade/Balddog-Main-Webpage",
           },
           { label: "Términos de Servicio", href: "/wiki/terminos-de-servicio/" },
           { label: "Licencia GPL-3.0", href: "/wiki/licencia-gpl-3/" },
@@ -556,7 +556,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       {
         heading: "4. Exención de Garantías",
         paragraphs: [
-          'El software se proporciona "tal cual" (AS IS), sin garantías explícitas ni implícitas de funcionamiento ininterrumpido en todos los dispositivos Android existentes. El equipo de bald.dog ARCADE no se hace responsable por daños o pérdidas de datos derivados del uso indebido del software.',
+          'El software se proporciona "tal cual" (AS IS), sin garantías explícitas ni implícitas de funcionamiento ininterrumpido en todos los navegadores o dispositivos existentes. El equipo de bald.dog ARCADE no se hace responsable por daños o pérdidas de datos derivados del uso indebido del software.',
         ],
         links: [
           { label: "Política de Privacidad", href: "/wiki/politica-de-privacidad/" },
@@ -945,7 +945,7 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
       {
         heading: "How to host or join an online co-op room",
         steps: [
-          "Install bald.dog ARCADE on your Android phone (via official APK) and download the game ROM from the built-in catalog.",
+          "Open bald.dog ARCADE in your browser (desktop or mobile) and select the game from the built-in catalog.",
           "Open Live Rooms on bald.dog or inside the app to browse public lobbies waiting for Player 2.",
           "Scan the room's QR code in the app or tap the invite magic link to connect automatically.",
           "If you prefer to host, open the game, tap Create Room, and share your QR code or link with your teammate.",
@@ -1081,7 +1081,7 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
     category: "legal",
     title: "Privacy Policy",
     summary:
-      "Privacy policy and offline-first commitment for bald.dog ARCADE. Last updated: November 2026 • Mobile app: dog.bald.arcade.",
+      "Privacy policy and local-first commitment for bald.dog ARCADE. Last updated: December 2026 • Web/PWA platform: bald.dog.",
     readTime: "3 min",
     updatedAt: "2026-12-24",
     sections: [
@@ -1094,7 +1094,7 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
       {
         heading: "2. Local Device Storage",
         paragraphs: [
-          "All game images (ROMs), save states, local score logs, and controller configurations stay exclusively inside your Android device's isolated Scoped Storage. You have full control to back up or delete this data at any time.",
+          "All game images (ROMs), save states, local score logs, and controller configurations stay exclusively inside your browser's isolated storage (IndexedDB / Cache API / localStorage). You have full control to back up or delete this data at any time from your profile.",
         ],
       },
       {
@@ -1121,8 +1121,8 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
         ],
         links: [
           {
-            label: "github.com/balddogarcade/Balddog-Android-App",
-            href: "https://github.com/balddogarcade/Balddog-Android-App",
+            label: "github.com/balddogarcade/Balddog-Main-Webpage",
+            href: "https://github.com/balddogarcade/Balddog-Main-Webpage",
           },
           { label: "Terms of Service", href: "/wiki/terminos-de-servicio/" },
           { label: "GPL-3.0 License", href: "/wiki/licencia-gpl-3/" },
@@ -1161,7 +1161,7 @@ export const WIKI_ARTICLES_EN: WikiArticle[] = [
       {
         heading: "4. Disclaimer of Warranties",
         paragraphs: [
-          'The software is provided "AS IS", without express or implied warranties of uninterrupted operation across all existing Android devices. The bald.dog ARCADE team is not liable for damages or data loss resulting from improper use of the software.',
+          'The software is provided "AS IS", without express or implied warranties of uninterrupted operation across all existing browsers or devices. The bald.dog ARCADE team is not liable for damages or data loss resulting from improper use of the software.',
         ],
         links: [
           { label: "Privacy Policy", href: "/wiki/politica-de-privacidad/" },
