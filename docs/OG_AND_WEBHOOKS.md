@@ -12,7 +12,7 @@ Implemented in [`functions/api/og.ts`](../functions/api/og.ts) backed by the zer
 /api/og?type=record&title=Metal%20Slug&subtitle=@cjbaezilla%20·%20%231&metric=284,500%20PTS&tag=1CC%20Verified
 ```
 
-Supported `type` values: `record` (`#FF8A00`), `bounty` (`#FF2A85`), `clan` (`#06B6D4`), `gotw` (`#FF8A00`), `milestone` (`#FAFAFA`).
+Supported `type` values: `record` (`#FF8A00`), `bounty` (`#FF2A85`), `clan` (`#06B6D4`), `gotw` (`#FF8A00`), `milestone` (`#FAFAFA`), `pulse` (`#FF2A85`), `collections` (`#FF8A00`).
 
 For client-side downloads, [`src/lib/share-card-png.ts`](../src/lib/share-card-png.ts) renders a `1200×630` Canvas PNG (`downloadShareCardPng({ kicker, title, subtitle, metric, accentColor, filename })`) wired into **Post-Match**, **Public Profile** (always visible), **Clan Detail** (*Mecha Card PNG*), and **BountyCard** (*WANTED PNG*).
 
