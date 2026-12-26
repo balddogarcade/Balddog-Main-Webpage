@@ -80,7 +80,7 @@ export async function getActiveGotwWeek(
   try {
     const { data, error } = await supabase
       .from("gotw_weeks")
-      .select("id, iso_week, ends_at, games(slug, title)")
+      .select("id, iso_week, ends_at, games!gotw_weeks_active_game_id_fkey(slug, title)")
       .eq("status", "active")
       .order("starts_at", { ascending: false })
       .limit(1)
