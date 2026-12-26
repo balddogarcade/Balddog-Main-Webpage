@@ -2,7 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildCatalogUrl,
+  matchesDifficultyFilter,
   normalizeGenreParam,
+  resolveCatalogDifficultyFilter,
   resolveCatalogSort,
   sortCatalogGames,
 } from "./catalog-url-utils.ts";
@@ -100,6 +102,30 @@ describe("catalog-url-utils", () => {
     assert.deepEqual(
       sortCatalogGames(sample, "playtime").map((g) => g.title),
       ["Alpha", "Gamma", "Beta"]
+    );
+  });
+
+  it("filters and sorts games by estimated 1CC difficulty", () => {
+    assert.equal(resolveCatalogDifficultyFilter("brutal"), "brutal");
+    assert.equal(resolveCatalogDifficultyFilter("unknown"), "ALL");
+    assert.equal(matchesDifficultyFilter(1.5, "accessible"), true);
+    assert.equal(matchesDifficultyFilter(4.8, "hell"), true);
+    assert.equal(matchesDifficultyFilter(null, "accessible"), false);
+    assert.equal(matchesDifficultyFilter(null, "ALL"), true);
+
+    const sample = [
+      { id: "1", title: "Hard", created_at: "", download_count: 0, total_play_seconds: 0 },
+      { id: "2", title: "Unrated", created_at: "", download_count: 0, total_play_seconds: 0 },
+      { id: "3", title: "Easy", created_at: "", download_count: 0, total_play_seconds: 0 },
+    ];
+    const diffMap = { "1": 4.7, "3": 1.6 };
+    assert.deepEqual(
+      sortCatalogGames(sample, "difficulty_asc", diffMap).map((g) => g.title),
+      ["Easy", "Hard", "Unrated"]
+    );
+    assert.deepEqual(
+      sortCatalogGames(sample, "difficulty_desc", diffMap).map((g) => g.title),
+      ["Hard", "Easy", "Unrated"]
     );
   });
 });

@@ -1,8 +1,26 @@
 import type { PublicGame } from "@/types/game";
 
-export const CATALOG_SORTS = ["title", "newest", "downloads", "playtime"] as const;
+export const CATALOG_SORTS = [
+  "title",
+  "newest",
+  "downloads",
+  "playtime",
+  "difficulty_asc",
+  "difficulty_desc",
+] as const;
 
 export type CatalogSort = (typeof CATALOG_SORTS)[number];
+
+export const CATALOG_DIFFICULTY_FILTERS = [
+  "ALL",
+  "accessible",
+  "challenging",
+  "hard",
+  "brutal",
+  "hell",
+] as const;
+
+export type CatalogDifficultyFilter = (typeof CATALOG_DIFFICULTY_FILTERS)[number];
 
 const SORT_ALIASES: Record<string, CatalogSort> = {
   title: "title",
@@ -20,7 +38,46 @@ const SORT_ALIASES: Record<string, CatalogSort> = {
   tiempo: "playtime",
   "tiempo-jugado": "playtime",
   "mas-jugados": "playtime",
+  difficulty_asc: "difficulty_asc",
+  "dificultad-asc": "difficulty_asc",
+  easy: "difficulty_asc",
+  difficulty_desc: "difficulty_desc",
+  "dificultad-desc": "difficulty_desc",
+  hard: "difficulty_desc",
 };
+
+export function resolveCatalogDifficultyFilter(
+  param: string | null | undefined
+): CatalogDifficultyFilter {
+  const normalized = param?.trim().toLowerCase();
+  if (!normalized) return "ALL";
+  if ((CATALOG_DIFFICULTY_FILTERS as readonly string[]).includes(normalized)) {
+    return normalized as CatalogDifficultyFilter;
+  }
+  return "ALL";
+}
+
+export function matchesDifficultyFilter(
+  score: number | null | undefined,
+  filter: CatalogDifficultyFilter
+): boolean {
+  if (filter === "ALL") return true;
+  if (score === null || score === undefined || !Number.isFinite(score) || score <= 0) {
+    return false;
+  }
+  switch (filter) {
+    case "accessible":
+      return score >= 1.0 && score < 2.0;
+    case "challenging":
+      return score >= 2.0 && score < 3.0;
+    case "hard":
+      return score >= 3.0 && score < 4.0;
+    case "brutal":
+      return score >= 4.0 && score <= 4.5;
+    case "hell":
+      return score > 4.5;
+  }
+}
 
 const GENRE_ALIASES: Record<string, string> = {
   "shooter / flying vertical": "Shooter / Flying",
@@ -52,11 +109,12 @@ export function resolveCatalogSort(param: string | null | undefined): CatalogSor
 export interface CatalogUrlState {
   sort?: CatalogSort;
   genre?: string | null;
+  difficulty?: CatalogDifficultyFilter;
   query?: string | null;
 }
 
 /**
- * Builds a shareable/concatenable `/games/` URL preserving sort, genre and search query.
+ * Builds a shareable/concatenable `/games/` URL preserving sort, genre, difficulty and search query.
  */
 export function buildCatalogUrl(pathname: string, state: CatalogUrlState): string {
   const params = new URLSearchParams();
@@ -66,6 +124,9 @@ export function buildCatalogUrl(pathname: string, state: CatalogUrlState): strin
   const genre = state.genre?.trim();
   if (genre && genre !== "ALL") {
     params.set("genre", genre);
+  }
+  if (state.difficulty && state.difficulty !== "ALL") {
+    params.set("difficulty", state.difficulty);
   }
   const query = state.query?.trim();
   if (query) {
@@ -79,11 +140,31 @@ export function buildCatalogUrl(pathname: string, state: CatalogUrlState): strin
  * Returns a new sorted array of catalog games according to the active sort mode.
  */
 export function sortCatalogGames<
-  T extends Pick<PublicGame, "title" | "created_at" | "download_count" | "total_play_seconds">,
->(games: readonly T[], sort: CatalogSort): T[] {
+  T extends Pick<PublicGame, "title" | "created_at" | "download_count" | "total_play_seconds"> & {
+    id?: string;
+  },
+>(
+  games: readonly T[],
+  sort: CatalogSort,
+  difficultyMap?: Record<string, number>
+): T[] {
   const copy = [...games];
   if (sort === "title") {
     return copy.sort((a, b) => a.title.localeCompare(b.title));
+  }
+  if (sort === "difficulty_asc" || sort === "difficulty_desc") {
+    return copy.sort((a, b) => {
+      const da = a.id ? difficultyMap?.[a.id] : undefined;
+      const db = b.id ? difficultyMap?.[b.id] : undefined;
+      const hasA = typeof da === "number" && Number.isFinite(da) && da > 0;
+      const hasB = typeof db === "number" && Number.isFinite(db) && db > 0;
+      if (hasA && !hasB) return -1;
+      if (!hasA && hasB) return 1;
+      if (hasA && hasB && da !== db) {
+        return sort === "difficulty_asc" ? da - db : db - da;
+      }
+      return a.title.localeCompare(b.title);
+    });
   }
   if (sort === "newest") {
     return copy.sort((a, b) => {
