@@ -12,7 +12,12 @@ icon: "radio-tower"
 
 ## Pulso del Arcade (Bento Grid)
 
-Reúne en un solo tablero compacto la actividad viva del salón (con **iconos y miniaturas de juegos**): jugadores **en vivo (1P/1CC)**, últimos **récords verificados**, **bounties calientes**, **medallas recientes**, **últimas partidas jugadas**, **más descargados**, **nuevos juegos** y **nuevos jugadores** con avatares. Puedes filtrar entre *Global*, *Siguiendo* y *Clan* (incluida la lista de jugadores en vivo).
+Reúne en un solo tablero compacto la actividad viva del salón (con **iconos y miniaturas de juegos**): jugadores **en vivo (1P/1CC)**, últimos **récords verificados**, **bounties calientes**, **medallas recientes unificadas** (GOTW, bounties y 1CC), **últimos rangos obtenidos**, **últimas partidas jugadas**, **descargas recientes**, **nuevos juegos** y **nuevos jugadores** con avatares. Puedes filtrar entre *Global*, *Siguiendo* y *Clan* (aplicado a presencia en vivo, récords, partidas, medallas y rangos).
+
+## Rivalidades Cara a Cara y Replays
+
+- Al visitar el perfil público `/u/[usuario]` de otro jugador con tu sesión iniciada, verás la tarjeta **Cara a Cara 1CC** con vuestro historial directo en juegos compartidos y acceso rápido para retarlo con un Bounty.
+- Desde el reproductor rápido de replays puedes dejar reacciones (`GG`, `🔥`, `🤯`, `👑`) y saltar directo a la página del replay para comentar.
 
 ## Campana de Notificaciones
 

@@ -14,7 +14,7 @@ icon: "laurel-crown"
 
 **Game of the Week** runs with zero manual setup: every Monday at `00:00 UTC` the previous week closes (counting only scores achieved within the active weekly window), Top 3 and participants receive medals, AP, and notifications, the top-voted game activates, and **4 new candidates** are drawn: **1 popular**, **1 hidden gem**, and **2 random** (excluding games featured in the last 8 weeks).
 
-The `/gotw/` page also displays the live **weekly Top 10 leaderboard** with projected medals and your own rank.
+The `/gotw/` page also displays the live **weekly Top 10 leaderboard** with projected medals, your own rank, and the **Past GOTW Podiums (Hall of Fame)** history. Earned medals also appear in the **GOTW Medals** showcase on your public profile.
 
 ## Automatic Rewards
 

@@ -12,7 +12,7 @@ icon: "star-medal"
 
 ## Curated Collections
 
-In addition to official lists (*1CC Starter*, *NeoGeo Classics*, *Hidden PGM Gems*), every player gets **1 free personal list** (**My Arcade**). Extra public shareable lists can be created by burning **`60 AP`**.
+In addition to official lists (*1CC Starter*, *NeoGeo Classics*, *Hidden PGM Gems*), every player gets **1 free personal list** (**My Arcade**). Extra public shareable lists can be created by burning **`60 AP`**. From `/collections/` you can **edit** title/description or **delete** your own non-official lists anytime.
 
 ## Estimated 1CC Difficulty (`1.0` to `5.0`)
 
@@ -23,7 +23,7 @@ Difficulty is computed **automatically** by blending:
 ## Multi-Category Reviews & Moderation
 
 - You must have played a game **at least once** (recorded score or session) before reviewing it.
-- Rate 4 dimensions from `1` to `5`: **Gameplay**, **Art / Sound**, **1CC Difficulty**, and **Addiction**.
+- Rate 4 dimensions from `1` to `5`: **Gameplay**, **Art / Sound**, **1CC Difficulty**, and **Addiction** (with a community average summary bar and per-review pills).
 - Upvote reviews as **Helpful (👍)** to surface the best community insights.
 - Players with a verified score automatically earn the **`✓ Verified 1CC`** badge.
 - Any review accumulating **3 unique reports** is auto-hidden for internal review.

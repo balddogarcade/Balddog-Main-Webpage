@@ -14,7 +14,7 @@ icon: "laurel-crown"
 
 El **Juego de la Semana** funciona sin administradores: cada lunes a las `00:00 UTC` se cierra la semana (solo cuentan puntajes registrados dentro de la ventana semanal), se premia al Top 3 y participantes con medallas y notificaciones, se activa el juego más votado y se sortean **4 nuevos candidatos**: **1 popular**, **1 joyita oculta** y **2 aleatorios** (sin repetir juegos destacados en las últimas 8 semanas).
 
-La página `/gotw/` muestra además el **Top 10 semanal** en vivo con la medalla proyectada y tu propia posición.
+La página `/gotw/` muestra además el **Top 10 semanal** en vivo con la medalla proyectada, tu propia posición y el **Salón de la Fama de Semanas Anteriores** con los podios históricos. Las medallas obtenidas también aparecen en la vitrina **Medallas GOTW** de tu perfil público.
 
 ## Premios Automáticos
 

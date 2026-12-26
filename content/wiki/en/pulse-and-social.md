@@ -12,7 +12,12 @@ icon: "radio-tower"
 
 ## Arcade Pulse (Bento Grid)
 
-A single compact dashboard combining live salon activity (with **game pixel icons & covers**): **live 1P/1CC players**, latest **verified records**, **hot bounties**, **recent medals**, **recent plays**, **most downloaded**, **new catalog games**, and **new players** with avatars. Filter between *Global*, *Following*, and *Clan* (including the live Presence list).
+A single compact dashboard combining live salon activity (with **game pixel icons & covers**): **live 1P/1CC players**, latest **verified records**, **hot bounties**, **unified recent medals** (GOTW, bounties, and 1CC), **latest ranks reached**, **recent plays**, **recent downloads**, **new catalog games**, and **new players** with avatars. Filter between *Global*, *Following*, and *Clan* (applied consistently to live Presence, records, plays, medals, and ranks).
+
+## Head-to-Head Rivalries & Replays
+
+- When signed in and visiting another player's `/u/[username]` public profile, a **Head-to-Head 1CC** card compares your scores across shared games with a quick CTA to challenge them with a bounty.
+- From the quick replay modal you can drop instant reactions (`GG`, `🔥`, `🤯`, `👑`) and jump straight to the replay page to leave a comment.
 
 ## Notification Bell
 

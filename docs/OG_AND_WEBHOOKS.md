@@ -4,7 +4,7 @@
 
 Implemented in [`functions/api/og.ts`](../functions/api/og.ts) backed by the zero-dependency pure-JS RFC 2083 PNG encoder [`functions/_lib/og-png.ts`](../functions/_lib/og-png.ts) with an embedded **`5×7` pixel-arcade bitmap font** (rendering `kicker`, `title`, `subtitle`, `metric`, and `tag`):
 - Returns **`Content-Type: image/png`** (`600×315`, valid `89 50 4E 47 0D 0A 1A 0A` signature, `IEND` chunk) compatible with X/Twitter, Discord, and WhatsApp.
-- Wired into `functions/_lib/clan-handler.ts` (`type=clan`), `functions/_lib/u-handler.ts` (`type=milestone`), and `functions/_lib/replays-handler.ts` (`type=record`). `functions/_lib/og-meta.ts` emits `og:image:type="image/png"`.
+- Wired into `functions/_lib/clan-handler.ts` (`type=clan`), `functions/_lib/u-handler.ts` (`type=milestone`; `buildProfileOgPayload()` redacts `bio`, `global_points`, and `total_1cc` from OG tags, JSON-LD, and `/api/og` params when `profile.is_private === true`), and `functions/_lib/replays-handler.ts` (`type=record`). `functions/_lib/og-meta.ts` emits `og:image:type="image/png"`.
 - Cached at the edge (`Cache-Control: public, max-age=3600, s-maxage=86400`, `X-Content-Type-Options: nosniff`) with `302` fallback to `https://bald.dog/images/og-default.png`.
 - Note: handler implements `GET` (not `HEAD`).
 

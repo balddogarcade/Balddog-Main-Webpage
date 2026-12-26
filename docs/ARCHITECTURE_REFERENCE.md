@@ -1,6 +1,6 @@
 # Architecture & Configuration Reference — bald.dog ARCADE
 
-> **Baseline:** `v0.8.1` + Full Closure & Audits (`main` @ `1300f72`) · **Last updated:** 2026-12-26  
+> **Baseline:** `v0.8.1` + Full Closure & Audits (`main` @ `3c6c401`) · **Last updated:** 2026-12-26  
 > **Audience:** Maintainers, future sessions, and contributors.  
 > **Security invariant:** Never store real secrets, webhook tokens, JWTs, or `SUPABASE_SERVICE_ROLE_KEY` in this file or any tracked document.
 
@@ -32,7 +32,7 @@ flowchart TB
 | **Emulation & Replays** | FBNeo WASM (`public/wasm/fbneo.wasm.gz`), `fzstd` + gzip | Formats: `.bsv.zst` and `.bsv.gz` |
 | **Analytics** | Deferred GA4 (`G-9FEJSY8QNF`) + Cloudflare Web Analytics | No Firebase (completely removed) |
 | **Web3 (isolated)** | `wagmi`, `viem`, `@tanstack/react-query` | Loaded only inside `SupporterTab` |
-| **Tests** | Node 25 native test runner (`node --no-warnings --test src/**/*.test.ts`) | **168/168 passing** (52 suites, incl. `src/lib/sql-contracts.test.ts`) + edge unit tests (`functions/_lib/*.test.ts`) |
+| **Tests** | Node 25 native test runner (`node --no-warnings --test src/**/*.test.ts`) | **181/181 passing** (55 suites, incl. `src/lib/sql-contracts.test.ts`, `reviews-utils.test.ts`, `rivalry-utils.test.ts`, `og-privacy.test.ts`) + edge unit tests (`functions/_lib/*.test.ts`) |
 | **Component Lab** | Storybook `11.1.0` (`@storybook/nextjs-vite`) | `src/stories/{ui,cards,lab,fixtures}/` |
 
 ---
@@ -44,19 +44,19 @@ flowchart TB
 | Route | Type | Notes |
 |---|---|---|
 | `/` | Static | Locale redirect (`es` / `en`) |
-| `/[locale]/` | SSG (`es`, `en`) | Home: `Navbar` (with `NavbarPointsBadge` + `LiveNotificationBell`), `Hero` (random game CTA), `GotwBanner`, live `ArcadePulseBento` (game icons/covers, `recent_medals`, `recent_plays`, `recent_downloads`, scoped `livePlayers`), `GameRankings`, `LatestReplays` (with batch clan `[TAG]`), `MobileWebSection`, `Philosophy`, `Footer` |
+| `/[locale]/` | SSG (`es`, `en`) | Home: `Navbar` (desktop actions aligned to `hidden md:flex` matching `<nav>`, zero `sm–md` duplication; `NavbarPointsBadge` + `LiveNotificationBell`), `Hero` (random game CTA), `GotwBanner`, live `ArcadePulseBento` (game icons/covers, unified `recent_medals`, `recent_ranks`, `recent_plays`, `recent_downloads` via `last_downloaded_at`, scoped `livePlayers`), `GameRankings`, `LatestReplays` (with batch clan `[TAG]`), `MobileWebSection`, `Philosophy`, `Footer` |
 | `/[locale]/games/` | SSG | Lean catalog (`CatalogGameSummary`) with **Curated Collections** strip and batch `Difficulty1ccBadge` on `GameCard` |
-| `/[locale]/games/[slug]/` | SSG | Full game detail + `Difficulty1ccBadge` + `SaveToCollectionButton` + active `BountyCard` list + lazy `CreateBountyModal`/`FundBountyModal` + `GameReviewsSection` (4-category reviews, play-gate, helpful votes, author avatars, report) |
-| `/[locale]/gotw/` | SSG | Dedicated **Game of the Week** page (`GotwTab`: `GotwBanner`, weekly Top 10 leaderboard, projected medals, enriched 4-candidate voting cards with covers, `slot_kind` badges, vote `%` bars) |
+| `/[locale]/games/[slug]/` | SSG | Full game detail + `Difficulty1ccBadge` + `SaveToCollectionButton` + active `BountyCard` list + lazy `CreateBountyModal`/`FundBountyModal` + `GameReviewsSection` (4-category community average header + per-review 1–5 pills, play-gate, persistent helpful votes via RLS `SELECT` policy, author avatars, report) |
+| `/[locale]/gotw/` | SSG | Dedicated **Game of the Week** page (`GotwTab`: `GotwBanner`, weekly Top 10 leaderboard, projected medals, enriched 4-candidate voting cards with covers, `slot_kind` badges, vote `%` bars, **Past GOTW Podiums / Hall of Fame** via `get_gotw_history()`) |
 | `/[locale]/bounties/` | SSG | Dedicated **Community Bounties** board (`BountiesTab`: real contributor counts, `active`/`settled`/`expired` filter tabs, `FundBountyModal`) |
 | `/[locale]/rankings/` & `/rankings/[tab]/` | SSG | Global (with `[TAG]`), game, replays (`ReplaysTab` with batch clan `[TAG]` on `ReplayCard`), and platform stats rankings + active `GotwBanner` |
-| `/[locale]/pulse/` | SSG | Dedicated live **Arcade Pulse** Bento Grid (`PulseLiveView` subscribed to `arcade:presence`) |
+| `/[locale]/pulse/` | SSG | Dedicated live **Arcade Pulse** Bento Grid (`PulseLiveView` subscribed to `arcade:presence`, full `p_scope` filtering + `recent_ranks`) |
 | `/[locale]/clans/` | SSG | **Mecha Clans** directory + **Found Clan (`100 AP`)** modal with live `voxel-bot` |
-| `/[locale]/clan/[slug]/` | Shell `_` | Dynamic SPA fallback via `functions/_lib/clan-handler.ts` (edge `/api/og?type=clan` PNG injection) + Mecha PNG card + full member roster (`0/50`) & leader/officer panel (rename, settings/`join_policy`, approve/reject, promote/demote officer, kick, transfer leadership) |
-| `/[locale]/collections/` | SSG | Official (seeded, 6 items each) & community curated collections + detail/editor modal (`?collection=<slug>`) |
-| `/[locale]/profile/` | SSG | Account (`MyMedalsStrip` summary + link to `/u/[username]`), **`Arcade Points`** ledger (`ledger_trace_lifecycle` balanced double-entry table with `Δ = 0` check, Copy JSON & JSON/CSV export), **`Missions`** (+ `StreakBadge`, shield purchase, personal `?ref=` referral card & conversion stats, red-dot indicator), **`Cosmetics`** (4 slots incl. 4 banners, slot filters, remove/unequip), scores, history, social (**`FriendsOnlinePanel`**), supporter |
-| `/[locale]/u/[username]/` | Shell `_` | Public profile with edge `/api/og?type=milestone` PNG injection, `get_public_profile_extras` (visual avatar frame, cover banner, desktop & mobile `profileTitle`, `--profile-accent`, clan `[TAG]`, `StreakBadge`, extended badges, **public collections**, always-visible **PNG Card** button) |
-| `/[locale]/replays/[id]/` | Shell `_` | Replay player (with deterministic silent turbo **`seekRequest`**) + `ReplayReactionsBar` + `ReplayCommentsSection` (author avatar, clickable `@MM:SS` seek into `ReplayPlayer`, report) |
+| `/[locale]/clan/[slug]/` | Shell `_` | Dynamic SPA fallback via `functions/_lib/clan-handler.ts` (edge `/api/og?type=clan` PNG injection) + Mecha PNG card + `join_policy` badge (`Open` / `Approval required`) + differentiated `handleJoin()` feedback + full member roster (`0/50`) sorted by **`contributed_power DESC`** & leader/officer panel |
+| `/[locale]/collections/` | SSG | Official (seeded, 6 items each) & community curated collections + detail/editor modal (`?collection=<slug>`) with inline **Edit** & 2-click **Delete** for owners of non-official collections (`update_my_collection`, `delete_my_collection`) |
+| `/[locale]/profile/` | SSG | Account (`MyMedalsStrip` summary + link to `/u/[username]`), **`Arcade Points`** ledger (`ledger_trace_lifecycle` balanced double-entry table with `Δ = 0` check, Copy JSON & JSON/CSV export), **`Missions`** (+ `StreakBadge`, shield purchase, personal `?ref=` referral card & conversion stats, red-dot indicator), **`Cosmetics`** (4 slots incl. 4 banners, live `profile_theme` accent color swatches, slot filters, remove/unequip), scores, history, social (**`FriendsOnlinePanel`**), supporter |
+| `/[locale]/u/[username]/` | Shell `_` | Public profile with privacy-safe edge `/api/og?type=milestone` PNG injection, `get_public_profile_extras` (visual avatar frame, cover banner, desktop & mobile `profileTitle`, active `var(--profile-accent)` across hero/title/`ArcadeRankProgress`, clan `[TAG]`, `StreakBadge`, extended badges, Iconify **GOTW Medals** showcase, **`HeadToHeadRivalryCard`** vs signed-in viewer, **public collections**, always-visible **PNG Card** button) |
+| `/[locale]/replays/[id]/` | Shell `_` | Replay player (with deterministic silent turbo **`seekRequest`**) + `ReplayReactionsBar` (also embedded `compact` inside `ReplayPlayerModal` with CTA to `/replays/[id]`) + `ReplayCommentsSection` (author avatar, clickable `@MM:SS` seek into `ReplayPlayer`, report) |
 | `/[locale]/rooms/` & `/room/[id]/` | SSG / Shell `_` | **Hidden from Navbar** by ADR (internal Netplay QA only) |
 | `/[locale]/wiki/` | SSG | Markdown Docs Center (`WikiHub` with lightweight search index) |
 | `/[locale]/wiki/[slug]/` | SSG (42 pages) | 3-column Markdown Docs layout (`WikiDocsShell` + sticky scroll-spy right TOC). Legacy `src/data/wiki.ts` and `src/components/wiki-browser.tsx` removed. |
@@ -67,7 +67,7 @@ flowchart TB
 
 | File | Purpose |
 |---|---|
-| `functions/_middleware.ts` | Locale negotiation (`Accept-Language`) and legacy unlocalized redirects |
+| `functions/_middleware.ts` | Locale negotiation (`Accept-Language`) and legacy unlocalized redirects (`games`, `rankings`, `rooms`, `wiki`, `pulse`, `gotw`, `clans`, `collections`, `bounties`) |
 | `functions/api/auth/verify-captcha.ts` | Cloudflare Turnstile server-side verification |
 | `functions/api/auth/welcome-email.ts` | Welcome email sender (Resend) |
 | `functions/api/bug-report.ts` | Bug report → Discord forum webhook (`DISCORD_BUG_WEBHOOK_URL`) |
@@ -77,7 +77,7 @@ flowchart TB
 | `functions/api/og.ts` | Dynamic **`image/png`** Edge OG card endpoint (`Cache-Control: public, max-age=3600, s-maxage=86400`, fallback redirect to `/images/og-default.png`) |
 | `functions/_lib/og-png.ts` | Zero-dependency pure-JS RFC 2083 PNG encoder with embedded **`5×7` arcade bitmap font** (`kicker`, `title`, `subtitle`, `metric`, `tag`; `600×315` RGB, magic header `89 50 4E 47 0D 0A 1A 0A`) |
 | `functions/_lib/clan-handler.ts` | Edge OG handler for `/clan/[slug]` injecting `/api/og?type=clan&title=...` |
-| `functions/_lib/u-handler.ts`, `replays-handler.ts` | Edge OG handlers for `/u/[username]` (`type=milestone`) and `/replays/[id]` (`type=record`) injecting `/api/og` PNG metadata |
+| `functions/_lib/u-handler.ts`, `replays-handler.ts` | Edge OG handlers for `/u/[username]` (`type=milestone`; `buildProfileOgPayload` redacts `bio`, `global_points`, and `total_1cc` when `profile.is_private === true`) and `/replays/[id]` (`type=record`) injecting `/api/og` PNG metadata |
 | `functions/_lib/og-meta.ts` | Injects OpenGraph/Twitter tags including `og:image:type="image/png"` for `/api/og` & `.png` URLs |
 | `functions/_lib/spa-fallback.ts`, `supabase-rest.ts`, `turnstile.ts`, `email.ts`, `env.ts`, `locale.ts` | Edge helper utilities |
 | `functions/_lib/discord-webhooks.ts` | Multi-channel webhook helper (`allowed_mentions: { parse: [] }`, embed truncation, URL prefix validation) |
@@ -86,7 +86,7 @@ flowchart TB
 
 ## 3. Supabase Database Schema & Migrations (`supabase/migrations/`)
 
-All **26 migrations** below are applied to production (`bd-android` / `ypsienauihfrzesknwvt`) with `NOTIFY pgrst, 'reload schema';`.
+All **32 migrations** below are applied to production (`bd-android` / `ypsienauihfrzesknwvt`) with `NOTIFY pgrst, 'reload schema';`.
 
 | Migration File | Objects Created / Modified |
 |---|---|
@@ -116,19 +116,29 @@ All **26 migrations** below are applied to production (`bd-android` / `ypsienaui
 | `20261226163000_normalize_notification_hrefs.sql` | Backfilled existing `public.notifications.href` rows to locale-neutral routes and remapped legacy `?tab=bounties`/`?tab=gotw` links |
 | `20261226170000_restore_bounty_settlement_in_trigger.sql` | Restored `PERFORM public.settle_matching_bounties(...)` inside `handle_high_score_rewards_and_notifications()` while keeping `clans.leader_last_active_at = now()` refresh (guarded by `src/lib/sql-contracts.test.ts`) |
 | `20261226170500_normalize_expire_bounties_href.sql` | Normalized `expire_overdue_bounties()` refund notification `href` to locale-neutral `'/profile?tab=points'` |
+| `20261226200000_fix_review_votes_rls.sql` | Added authenticated `SELECT` RLS policy (`user_id = auth.uid()`) on `public.game_review_votes` so active helpful vote state persists across reloads |
+| `20261226200500_harden_unlock_cosmetic_milestone.sql` | Added defensive `ELSE RAISE EXCEPTION 'MILESTONE_NOT_REACHED';` guard inside `public.unlock_cosmetic()` |
+| `20261226201000_collection_owner_rpcs.sql` | Added `public.update_my_collection(uuid, text, text)` and `public.delete_my_collection(uuid)` guarding `owner_id = auth.uid() AND is_official = false` |
+| `20261226202000_games_last_downloaded_at.sql` | Added `public.games.last_downloaded_at` column + backfill from `created_at` + trigger `trg_games_last_downloaded_at` updating timestamp whenever `download_count` increases |
+| `20261226202500_upgrade_get_arcade_pulse_scope_and_ranks.sql` | Upgraded `public.get_arcade_pulse(p_scope)`: consistent `p_scope` filtering on `recent_1cc`, `recent_plays`, `recent_medals`, and `recent_ranks`; `UNION ALL` unified medals (`gotw` + `bounty` + `1cc`); `recent_ranks` joined to `public._compute_user_global_stats()`; `recent_downloads` ordered by `last_downloaded_at DESC NULLS LAST` |
+| `20261226203000_get_gotw_history_rpc.sql` | Added `public.get_gotw_history(p_limit int DEFAULT 8)` returning closed `gotw_weeks` + Top 3 podium (`gotw_results.reward_ap` + `medal_id`) |
 
 ### 3.1 Key RPC Access Matrix
 
 | Access Role | RPCs |
 |---|---|
 | `service_role` only | `ledger_mint_points`, `ledger_burn_points`, `verify_ledger_invariants`, `rollover_gotw_week`, `expire_overdue_bounties`, `auto_succeed_inactive_leaders`, `settle_matching_bounties` |
-| `authenticated` | `ledger_get_my_history`, `ledger_trace_lifecycle`, `purchase_streak_freeze`, `record_my_weekly_activity`, `claim_mission_reward`, `record_mission_event`, `get_my_mission_progress`, `claim_my_referral`, `unlock_cosmetic`, `equip_cosmetic`, `unequip_cosmetic`, `report_content`, `cast_gotw_vote`, `create_bounty`, `fund_bounty`, `create_clan`, `get_my_clan_power`, `update_clan_mecha`, `update_clan_settings`, `set_clan_member_role`, `rename_clan_or_tag`, `join_or_request_clan`, `leave_clan`, `review_clan_request`, `kick_clan_member`, `transfer_clan_leadership`, `upsert_game_review`, `toggle_game_review_helpful`, `create_extra_collection` |
-| `anon` & `authenticated` | `get_public_user_streak` *(lightweight public helper complementary to `get_public_profile_extras`)*, `record_referral_visit`, `get_arcade_pulse`, `get_gotw_weekly_leaderboard`, `get_public_profile_extras`, `get_game_1cc_difficulty`, `get_games_1cc_difficulty_batch` |
+| `authenticated` | `ledger_get_my_history`, `ledger_trace_lifecycle`, `purchase_streak_freeze`, `record_my_weekly_activity`, `claim_mission_reward`, `record_mission_event`, `get_my_mission_progress`, `claim_my_referral`, `unlock_cosmetic`, `equip_cosmetic`, `unequip_cosmetic`, `report_content`, `cast_gotw_vote`, `create_bounty`, `fund_bounty`, `create_clan`, `get_my_clan_power`, `update_clan_mecha`, `update_clan_settings`, `set_clan_member_role`, `rename_clan_or_tag`, `join_or_request_clan`, `leave_clan`, `review_clan_request`, `kick_clan_member`, `transfer_clan_leadership`, `upsert_game_review`, `toggle_game_review_helpful`, `create_extra_collection`, `update_my_collection`, `delete_my_collection` |
+| `anon` & `authenticated` | `get_public_user_streak` *(lightweight public helper complementary to `get_public_profile_extras`)*, `record_referral_visit`, `get_arcade_pulse`, `get_gotw_weekly_leaderboard`, `get_gotw_history`, `get_public_profile_extras`, `get_game_1cc_difficulty`, `get_games_1cc_difficulty_batch` |
 
-> **Important DB schema notes:**
+> **Important DB schema & PostgREST notes:**
 > - Follower relation table is **`public.user_follows`** (`follower_id`, `following_id`), **not** `public.follows`.
 > - Play session history table is **`public.match_history`** (`game_id`, `participant_ids uuid[]`, `duration_seconds`, `ended_at`).
 > - `high_scores` timestamps are `achieved_at` and `updated_at`.
+> - `public.games` has `created_at`, `download_count`, and `last_downloaded_at` (no `updated_at`).
+> - `public.profiles` has **no** `global_points` column; always compute global points via `public._compute_user_global_stats()`.
+> - `public.gotw_results` uses `reward_ap` (not `ap_awarded`) and `medal_id`.
+> - Because `gotw_candidates` creates a second relationship between `gotw_weeks` and `games`, PostgREST queries on `gotw_weeks` **must** disambiguate the embed using **`games!gotw_weeks_active_game_id_fkey(...)`**.
 > - Supabase CLI v3.5.0 remote commands use `--remote --yes -f <file>` (mutations) and `--remote --read-only` (reads); `--linked` is deprecated.
 
 ---
@@ -149,10 +159,12 @@ All **26 migrations** below are applied to production (`bd-android` / `ypsienaui
 | `src/lib/bounties-utils.ts` | `isEligibleBountyClaim()` anti-abuse helper & `fetchRecentlySettledBounties()` preventing false Discord `bounty_settled` embeds |
 | `src/lib/pulse-utils.ts` | Shared `parseArcadePulsePayload()` & `formatShortDuration()` used by Home and `/pulse/` |
 | `src/lib/referrals.ts` | `?ref=` parser, persistent visitor hash, pending referrer storage (`localStorage`) for post-login `claim_my_referral` |
-| `src/lib/cosmetics-styles.ts` | `extractThemeAccentColor()`, `resolveAvatarFrameClasses()`, `resolveBannerVisual()` |
+| `src/lib/cosmetics-styles.ts` | `DEFAULT_PROFILE_ACCENT`, `extractThemeAccentColor()`, `resolveProfileAccent()`, `buildProfileAccentBorderStyle()`, `buildProfileAccentTintStyle()`, `resolveAvatarFrameClasses()`, `resolveBannerVisual()` |
+| `src/lib/reviews-utils.ts` | Pure 4-category review aggregation (`computeReviewCategoryAverages`, `ratingToPercent`) + unit tests |
+| `src/lib/rivalry-utils.ts` | Pure Head-to-Head 1CC comparison engine (`computeHeadToHeadRivalry`) derived from `high_scores` + unit tests |
 | `src/lib/notifications-utils.ts` | `localizeNotificationHref(href, locale)` stripping legacy `/es/` or `/en/` prefixes and remapping deprecated tabs + `markNotificationReadById()` for individual `read_at` persistence |
 | `src/lib/arcade-points.ts` | Double-entry helpers including `summarizeLedgerTrace()` (computes `sumDelta`, `isBalanced` `Δ = 0`, entry count) |
-| `src/lib/sql-contracts.test.ts` | Automated regression guards verifying `settle_matching_bounties` + `leader_last_active_at` in `handle_high_score_rewards_and_notifications()`, anti-self-claim guard in `settle_matching_bounties()`, and `"ledger_trace_lifecycle"` RPC name in `MyPointsTab` |
+| `src/lib/sql-contracts.test.ts` | Automated regression guards verifying `settle_matching_bounties` + `leader_last_active_at` in `handle_high_score_rewards_and_notifications()`, anti-self-claim guard in `settle_matching_bounties()`, `"ledger_trace_lifecycle"` in `MyPointsTab`, `SELECT` RLS policy on `game_review_votes`, `ELSE RAISE EXCEPTION 'MILESTONE_NOT_REACHED'` in `unlock_cosmetic`, `is_official = false` in collection owner RPCs, `recent_ranks` + `last_downloaded_at` + `UNION ALL` in `get_arcade_pulse`, and `get_gotw_history` |
 | `src/lib/replay-utils.ts` | `parseTimestampToFrame`, `formatFrameToTimestamp`, `clampSeekFrame` for deterministic `@MM:SS` replay seek |
 | `src/lib/mission-events.ts` | Fire-and-forget `trackMissionEvent("share_link" \| "roulette_spin" \| "play_session_3min")` |
 | `src/lib/community-events.ts` | Fire-and-forget `dispatchCommunityEvent()` posting JWT-authenticated payloads to `/api/community-event` |
@@ -176,8 +188,8 @@ Before submitting a run, `LiveGamePlayerModal` snapshots the player's `user_poin
 ### 4.5 PWA Shortcuts ([`public/site.webmanifest`](../public/site.webmanifest))
 
 - `Ruleta Arcade` → `/?roulette=1` (auto-opens `RouletteNavTrigger` modal & tracks `roulette_spin`)
-- `Pulso del Arcade` → `/es/pulse/`
-- `Juego de la Semana` → `/es/gotw/`
+- `Pulso del Arcade` → `/pulse/` (locale-neutral `302` redirect via `functions/_middleware.ts` to `/es/pulse/` or `/en/pulse/`)
+- `Juego de la Semana` → `/gotw/` (locale-neutral `302` redirect via `functions/_middleware.ts` to `/es/gotw/` or `/en/gotw/`)
 
 ---
 
@@ -237,13 +249,14 @@ supabase db query --remote --yes "NOTIFY pgrst, 'reload schema';"
 curl -sD - -o /dev/null "https://bald.dog/api/og?type=record&title=TEST" | grep -iE "^HTTP/|content-type:"
 ```
 
-## 8. Session Implementation Summary (Rounds 1–3)
+## 8. Session Implementation Summary (Rounds 1–4)
 
-This session executed the full 82-phase expansion plus 3 audit-closure rounds, all migrated to Supabase (`bd-android`), tested, pushed to `origin/main`, and deployed to Cloudflare Pages (`https://bald.dog`):
+This session executed the full 82-phase expansion plus 4 audit-closure rounds, all migrated to Supabase (`bd-android`), tested (**181/181**), pushed to `origin/main`, and deployed to Cloudflare Pages (`https://bald.dog`):
 
 - **Round 1 (`da9c621`):** GOTW rollover & weekly Top 10 leaderboard, shared `arcade:presence` singleton hub, `FriendsOnlinePanel`, `CreateBountyModal`/`FundBountyModal`, `PublicProfileView` extras, extended `computeArcadeBadges()`, batch `clanTag` helper, `Difficulty1ccBadge` batch on `GameCard`, `ClanDetailView` roster & management, seeded official collections (6 games each) + `SaveToCollectionButton`, reviews play-gate + helpful voting, `user_mission_events`, real post-match telemetry & `onShare`, `ReplayCommentsSection` author + `onSeekFrame`, JWT-verified `/api/community-event`, pure-JS PNG `/api/og`, legacy Wiki files removed.
 - **Round 2 (`3d5b5f0`):** Referral AP rewards (`user_referrals`, `+10 AP` visit cap `5/day`, `+25 AP` first-1CC) + `AnalyticsProvider` capture + `MyMissionsTab` referral card; 4 `profile_banner` + 2 `profile_theme` seeds + `unequip_cosmetic` + `cosmetics-styles.ts` (`--profile-accent`) + visual banner/frame/title + slot filters; `extras.collections` on `/u/[username]`; deterministic silent turbo `seekRequest` in `ReplayPlayer` wired from `ReplayDetailView`; `5×7` arcade bitmap font in `functions/_lib/og-png.ts` wired into `u-handler.ts`, `replays-handler.ts`, `clan-handler.ts` (`og:image:type="image/png"`) + PNG card download buttons; rich `gotw-rollover.yml` parsing JSON podium + `/en/gotw/`; `site.webmanifest` GOTW shortcut fixed to `/es/gotw/`; `SUPABASE_URL || NEXT_PUBLIC_SUPABASE_URL` fallback in cron workflows; `create_clan(..., p_join_policy)` + `update_clan_settings` + `set_clan_member_role`; `clanTag` across rankings/replays/game detail; scoped `livePlayers` filtering in Pulse/Home; `MyPointsTab` JSON/CSV export; `StreakBadge` in `MyProfileView`; Storybook stories.
 - **Round 3 (`1300f72`):** Restored `PERFORM public.settle_matching_bounties(...)` inside `handle_high_score_rewards_and_notifications()` while keeping `leader_last_active_at` refresh; normalized `expire_overdue_bounties()` href to `'/profile?tab=points'`; added `src/lib/sql-contracts.test.ts`; fixed `MyPointsTab` RPC to `ledger_trace_lifecycle` with error banner, structured double-entry table, `summarizeLedgerTrace()` (`Δ = 0` badge), and Copy JSON; batch `clan_tag` lookup in `ReplaysTab`; `markNotificationReadById()` individual `read_at` persistence in `NotificationBell`/`LiveNotificationBell`; `getSupabasePublicConfig(context.env)` fallback (distinct `500` vs `401`) in `functions/api/community-event.ts`; `MyMedalsStrip` + Storybook story in `MyProfileView`.
+- **Round 4 (`3c6c401` · Audit `93054606`, 32 phases):** Added authenticated `SELECT` RLS policy on `game_review_votes`; added defensive `ELSE RAISE EXCEPTION 'MILESTONE_NOT_REACHED'` in `unlock_cosmetic()`; aligned `Navbar` desktop actions to `hidden md:flex` (zero `640–767px` duplication); consumed `var(--profile-accent)` across `PublicProfileView`, `ProfileIdentityHeader`, and `ArcadeRankProgress` + swatches in `MyCosmeticsTab`; added 4-category review aggregation header & per-review 1–5 pills (`reviews-utils.ts`); added `games.last_downloaded_at` trigger + full `p_scope` filtering, `UNION ALL` medals, and `recent_ranks` (via `_compute_user_global_stats()`) in `get_arcade_pulse()` + `ArcadePulseBento`; added `get_gotw_history()`, Past GOTW Podiums in `GotwTab`, and Iconify GOTW Medals showcase in `PublicProfileView`; embedded compact `ReplayReactionsBar` + detail CTA in `ReplayPlayerModal`; added `HeadToHeadRivalryCard` + Storybook story (`rivalry-utils.ts`); added `contributed_power DESC`, `join_policy` badge, and differentiated `handleJoin()` in `ClanDetailView`; added `update_my_collection`/`delete_my_collection` RPCs + inline edit/2-click delete in `CollectionsDirectoryView`; redacted `bio`, `global_points`, and `total_1cc` for private profiles in `functions/_lib/u-handler.ts`; made PWA shortcuts `/pulse/` and `/gotw/` locale-neutral via `functions/_lib/locale.ts`; disambiguated PostgREST FK embed `games!gotw_weeks_active_game_id_fkey(...)` in `GotwTab` and `src/lib/gotw.ts`.
 
 ---
 
