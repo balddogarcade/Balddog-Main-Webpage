@@ -32,15 +32,16 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       locale: meta.ogLocale,
+      alternateLocale: rawLocale === "es" ? ["en_US"] : ["es_ES"],
       url: `https://bald.dog/${rawLocale}/`,
       title: dict.metadata.ogTitle,
       description: dict.metadata.ogDescription,
       siteName: dict.common.brandName,
       images: [
         {
-          url: "/images/brand-logo-arcade.webp",
-          width: 1024,
-          height: 1024,
+          url: "/images/og-default.png",
+          width: 1200,
+          height: 630,
           alt: dict.metadata.ogLogoAlt,
         },
       ],
@@ -49,7 +50,8 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: dict.metadata.twitterTitle,
       description: dict.metadata.twitterDescription,
-      images: ["/images/brand-logo-arcade.webp"],
+      images: ["/images/og-default.png"],
+      site: "@BaldDogArcade",
       creator: "@cjbaezilla",
     },
   };
@@ -70,24 +72,51 @@ export default async function LocaleLayout({
   const dictionary = getDictionary(locale);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "MobileApplication",
-    name: dictionary.common.brandName,
-    inLanguage: locale,
-    operatingSystem: "Android 8.0+",
-    applicationCategory: "GameApplication",
-    description: dictionary.metadata.jsonLdDescription,
-    downloadUrl:
-      "https://github.com/balddogarcade/Balddog-Android-App/releases/latest",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    author: {
-      "@type": "Organization",
-      name: dictionary.common.brandName,
-      url: "https://bald.dog",
-    },
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://bald.dog/#organization",
+        name: dictionary.common.brandName,
+        url: "https://bald.dog",
+        logo: "https://bald.dog/images/brand-logo-arcade.webp",
+        sameAs: [
+          "https://discord.gg/wrN9KRvubj",
+          "https://github.com/balddogarcade/",
+          "https://x.com/BaldDogArcade",
+          "https://www.youtube.com/@BaldDogArcade",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://bald.dog/#website",
+        name: dictionary.common.brandName,
+        url: `https://bald.dog/${locale}/`,
+        inLanguage: locale,
+        publisher: { "@id": "https://bald.dog/#organization" },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `https://bald.dog/${locale}/games/?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `https://bald.dog/${locale}/#webapp`,
+        name: dictionary.common.brandName,
+        url: `https://bald.dog/${locale}/`,
+        inLanguage: locale,
+        operatingSystem: "Any (Web Browser)",
+        browserRequirements: "WebAssembly, WebRTC",
+        applicationCategory: "GameApplication",
+        description: dictionary.metadata.jsonLdDescription,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        author: { "@id": "https://bald.dog/#organization" },
+      },
+    ],
   };
 
   return (
