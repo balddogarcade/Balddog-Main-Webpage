@@ -19,7 +19,7 @@ export async function generateMetadata({
   const description = isEn
     ? "Curated official and community arcade game collections."
     : "Listas curadas oficiales y de la comunidad arcade.";
-  const ogImage = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Official & community curated lists" : "Listas oficiales y comunitarias")}&tag=BALD.DOG%2FCOLLECTIONS`;
+  const ogImage = `https://bald.dog/api/og?type=collections&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Official & community curated lists" : "Listas oficiales y comunitarias")}&tag=BALD.DOG%2FCOLLECTIONS`;
   return {
     title,
     description,

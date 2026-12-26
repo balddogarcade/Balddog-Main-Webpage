@@ -19,7 +19,7 @@ export async function generateMetadata({
   const description = isEn
     ? "Live 1CC records, bounties, new games, and community activity."
     : "Actividad en vivo, récords 1CC, bounties, nuevos juegos y comunidad.";
-  const ogImage = `https://bald.dog/api/og?type=milestone&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Live 1CC & community feed" : "Feed en vivo 1CC y comunidad")}&tag=BALD.DOG%2FPULSE`;
+  const ogImage = `https://bald.dog/api/og?type=pulse&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(isEn ? "Live 1CC & community feed" : "Feed en vivo 1CC y comunidad")}&tag=BALD.DOG%2FPULSE`;
   return {
     title,
     description,

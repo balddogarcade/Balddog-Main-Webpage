@@ -7,6 +7,8 @@ const TYPE_META: Record<string, { kicker: string; accent: string }> = {
   clan: { kicker: "MECHA CLAN - VOXEL-BOT", accent: "#06B6D4" },
   gotw: { kicker: "GAME OF THE WEEK", accent: "#FF8A00" },
   milestone: { kicker: "ARCADE PLAYER PROFILE", accent: "#FAFAFA" },
+  pulse: { kicker: "ARCADE PULSE", accent: "#FF2A85" },
+  collections: { kicker: "CURATED COLLECTIONS", accent: "#FF8A00" },
 };
 
 export async function onRequestGet(context: PagesContext): Promise<Response> {
