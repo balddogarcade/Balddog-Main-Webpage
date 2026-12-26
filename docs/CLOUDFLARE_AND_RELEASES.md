@@ -82,6 +82,35 @@ CLOUDFLARE_API_TOKEN="..." CLOUDFLARE_ACCOUNT_ID="..." npm run deploy
 npx wrangler pages deployment tail --project-name=balddog-main-webpage
 ```
 
+### Aislamiento de Cuenta en Wrangler CLI (`bald.dog`)
+
+Si la máquina se usa con otros proyectos de Cloudflare, evita que Wrangler utilice una cuenta o caché OAuth distinta siguiendo estos pasos:
+
+```bash
+cd /media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage
+
+# 1. Cerrar cualquier sesión OAuth global previa
+npx wrangler logout
+
+# 2. Eliminar cachés locales de Wrangler con cuentas de otros proyectos
+rm -rf /media/carlos/DATA1/DEV/BALD-DOG/.wrangler/cache
+rm -rf /media/carlos/DATA1/DEV/BALD-DOG/Balddog-Main-Webpage/.wrangler/cache
+
+# 3. Iniciar sesión con Bald.dog.arcade@gmail.com (o usar token + account ID por entorno)
+npx wrangler login
+
+# 4. Verificar que solo aparece Bald.dog.arcade@gmail.com's Account (07eb9bd90af35a7a0e9afb4b666e33b3)
+npx wrangler whoami
+```
+
+Alternativamente, para comandos puntuales sin depender del login OAuth global:
+
+```bash
+export CLOUDFLARE_ACCOUNT_ID="07eb9bd90af35a7a0e9afb4b666e33b3"
+export CLOUDFLARE_API_TOKEN="<token_de_local.properties>"
+npx wrangler whoami
+```
+
 ---
 
 ## 5. Distribución de Releases Android y Transparencia VirusTotal
