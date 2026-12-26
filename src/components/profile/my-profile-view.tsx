@@ -26,6 +26,8 @@ import { MyPointsTab } from "@/components/profile/my-points-tab";
 import { MyMissionsTab } from "@/components/profile/my-missions-tab";
 import { MyCosmeticsTab } from "@/components/profile/my-cosmetics-tab";
 import { FriendsOnlinePanel } from "@/components/social/friends-online-panel";
+import { StreakBadge } from "@/components/ui/streak-badge";
+import { isStreakSafeThisWeek } from "@/lib/streaks";
 
 const SupporterTab = dynamic(
   () =>
@@ -141,6 +143,37 @@ export function MyProfileView() {
   const [following, setFollowing] = React.useState<FollowUserRow[]>([]);
   const [socialLoading, setSocialLoading] = React.useState(false);
   const [socialError, setSocialError] = React.useState<string | null>(null);
+  const [headerStreak, setHeaderStreak] = React.useState<{
+    current_weeks: number;
+    freeze_tokens: number;
+    last_active_iso_week: string | null;
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .from("user_streaks")
+      .select("current_weeks, freeze_tokens, last_active_iso_week")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(
+        ({ data }) => {
+          if (active && data) {
+            setHeaderStreak({
+              current_weeks: Number(data.current_weeks ?? 0),
+              freeze_tokens: Number(data.freeze_tokens ?? 0),
+              last_active_iso_week: data.last_active_iso_week ?? null,
+            });
+          }
+        },
+        () => undefined
+      );
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
   const [claimableMissionsCount, setClaimableMissionsCount] = React.useState(0);
 
   const [cacheUsage, setCacheUsage] = React.useState<{
@@ -421,6 +454,16 @@ export function MyProfileView() {
 
   return (
     <div className="space-y-6">
+      {headerStreak && headerStreak.current_weeks > 0 && (
+        <div className="flex items-center justify-end">
+          <StreakBadge
+            currentWeeks={headerStreak.current_weeks}
+            freezeTokens={headerStreak.freeze_tokens}
+            isSafeThisWeek={isStreakSafeThisWeek(headerStreak.last_active_iso_week)}
+            locale={locale}
+          />
+        </div>
+      )}
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-charcoal pb-3">
         {(
