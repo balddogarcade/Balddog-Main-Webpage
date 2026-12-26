@@ -156,11 +156,13 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
 
         {/* Auth Action / User Menu (Desktop) */}
         <div className="hidden sm:flex items-center gap-2 relative">
-          <RouletteNavTrigger locale={locale} />
           <LanguageSwitcher variant="desktop" />
+          {!isLoading && user && (
+            <NavbarPointsBadge userId={user.id} locale={locale} />
+          )}
+          <RouletteNavTrigger locale={locale} />
           {!isLoading && user ? (
             <div className="flex items-center gap-2">
-              <NavbarPointsBadge userId={user.id} locale={locale} />
               <LiveNotificationBell userId={user.id} locale={locale} />
               <div className="relative">
               <button
@@ -251,10 +253,12 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
 
         {/* Mobile menu trigger */}
         <div className="flex md:hidden items-center gap-1.5">
+          {!isLoading && user && (
+            <NavbarPointsBadge userId={user.id} locale={locale} compact />
+          )}
           <RouletteNavTrigger locale={locale} />
           {!isLoading && user ? (
             <>
-              <NavbarPointsBadge userId={user.id} locale={locale} compact />
               <LiveNotificationBell userId={user.id} locale={locale} />
               <Link
                 href={profileHref}
