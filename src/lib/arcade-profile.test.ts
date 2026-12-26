@@ -187,3 +187,39 @@ describe("toReplayModalItem", () => {
     assert.equal(item.global_points, 1500);
   });
 });
+
+describe("computeArcadeBadges extras", () => {
+  it("emits streak, GOTW and bounty hunter medals when extras are provided", () => {
+    const profile: PublicWebProfile = {
+      username: "hunter",
+      avatar_seed: "seed",
+      bio: null,
+      country_code: "CL",
+      is_private: false,
+      social_links: {},
+      total_plays: 10,
+      total_play_seconds: 1200,
+      global_points: 100,
+      global_rank: 5,
+      first_places: 0,
+      podiums: 0,
+      total_1cc: 0,
+      verified_replays: 0,
+      netplay_matches: 0,
+      followers_count: 0,
+      following_count: 0,
+      high_scores: [],
+      recent_matches: [],
+    };
+    const badges = computeArcadeBadges(profile, {
+      streakWeeks: 12,
+      gotwMedals: [{ medal_id: "gotw_gold" }, { medal_id: "gotw_bronze" }],
+      bountiesWon: 3,
+    });
+    const ids = badges.map((b) => b.id);
+    assert.ok(ids.includes("streak"));
+    assert.ok(ids.includes("gotw_gold"));
+    assert.ok(ids.includes("gotw_bronze"));
+    assert.ok(ids.includes("bounty_hunter"));
+  });
+});

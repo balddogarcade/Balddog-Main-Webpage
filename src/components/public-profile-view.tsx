@@ -111,7 +111,15 @@ export function PublicProfileView({
 
   const recordsSectionRef = React.useRef<HTMLElement | null>(null);
 
-  const badges = React.useMemo(() => computeArcadeBadges(profile), [profile]);
+  const badges = React.useMemo(
+    () =>
+      computeArcadeBadges(profile, {
+        streakWeeks: extras?.streak?.best_weeks ?? extras?.streak?.current_weeks ?? 0,
+        gotwMedals: extras?.gotw_medals ?? [],
+        bountiesWon: extras?.bounties_won ?? 0,
+      }),
+    [profile, extras]
+  );
   const socialLinks = React.useMemo(
     () => resolveSocialLinks(profile.social_links),
     [profile.social_links]

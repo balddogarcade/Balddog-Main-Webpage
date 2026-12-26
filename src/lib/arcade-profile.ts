@@ -180,7 +180,16 @@ export interface ArcadeBadge {
   tier?: string;
 }
 
-export function computeArcadeBadges(profile: PublicWebProfile): ArcadeBadge[] {
+export interface ArcadeBadgeExtras {
+  streakWeeks?: number;
+  gotwMedals?: Array<{ medal_id: string }>;
+  bountiesWon?: number;
+}
+
+export function computeArcadeBadges(
+  profile: PublicWebProfile,
+  extras?: ArcadeBadgeExtras
+): ArcadeBadge[] {
   const badges: ArcadeBadge[] = [];
 
   if (profile.first_places > 0) {
@@ -228,6 +237,43 @@ export function computeArcadeBadges(profile: PublicWebProfile): ArcadeBadge[] {
     badges.push({ id: "netplay", title: "ANFITRIÓN NETPLAY", subtitle: `${netplay} salas`, tier: "PLATA" });
   } else if (netplay >= 25) {
     badges.push({ id: "netplay", title: "ANFITRIÓN NETPLAY", subtitle: `${netplay} salas`, tier: "BRONCE" });
+  }
+
+  const streakWeeks = extras?.streakWeeks ?? 0;
+  if (streakWeeks >= 26) {
+    badges.push({ id: "streak", title: "RACHA LEGENDARIA", subtitle: `${streakWeeks} sem`, tier: "ORO" });
+  } else if (streakWeeks >= 12) {
+    badges.push({ id: "streak", title: "RACHA ACTIVA", subtitle: `${streakWeeks} sem`, tier: "PLATA" });
+  } else if (streakWeeks >= 4) {
+    badges.push({ id: "streak", title: "RACHA CONSTANTE", subtitle: `${streakWeeks} sem`, tier: "BRONCE" });
+  }
+
+  const gotwMedals = extras?.gotwMedals ?? [];
+  const goldCount = gotwMedals.filter((m) => m.medal_id === "gotw_gold").length;
+  const silverCount = gotwMedals.filter((m) => m.medal_id === "gotw_silver").length;
+  const bronzeCount = gotwMedals.filter((m) => m.medal_id === "gotw_bronze").length;
+  const partCount = gotwMedals.filter((m) => m.medal_id === "gotw_participant").length;
+
+  if (goldCount > 0) {
+    badges.push({ id: "gotw_gold", title: "CAMPEÓN GOTW", subtitle: `${goldCount} × Oro`, tier: "ORO" });
+  }
+  if (silverCount > 0) {
+    badges.push({ id: "gotw_silver", title: "PLATA GOTW", subtitle: `${silverCount} × Plata`, tier: "PLATA" });
+  }
+  if (bronzeCount > 0) {
+    badges.push({ id: "gotw_bronze", title: "BRONCE GOTW", subtitle: `${bronzeCount} × Bronce`, tier: "BRONCE" });
+  }
+  if (partCount > 0) {
+    badges.push({ id: "gotw_participant", title: "PARTICIPANTE GOTW", subtitle: `${partCount} sem` });
+  }
+
+  const bountiesWon = extras?.bountiesWon ?? 0;
+  if (bountiesWon >= 5) {
+    badges.push({ id: "bounty_hunter", title: "CAZARRECOMPENSAS", subtitle: `${bountiesWon} cobrados`, tier: "ORO" });
+  } else if (bountiesWon >= 3) {
+    badges.push({ id: "bounty_hunter", title: "CAZARRECOMPENSAS", subtitle: `${bountiesWon} cobrados`, tier: "PLATA" });
+  } else if (bountiesWon >= 1) {
+    badges.push({ id: "bounty_hunter", title: "CAZARRECOMPENSAS", subtitle: `${bountiesWon} cobrados`, tier: "BRONCE" });
   }
 
   return badges;
