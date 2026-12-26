@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { DiceBearAvatar } from "@/components/dicebear-avatar";
 import { UsernameWithBadge } from "@/components/ui/username-with-badge";
 import { LiveNotificationBell } from "@/components/notifications/live-notification-bell";
+import { NavbarPointsBadge } from "@/components/profile/navbar-points-badge";
 import { RouletteNavTrigger } from "@/components/games/roulette-nav-trigger";
 import { getExpansionDictionary } from "@/i18n/expansion";
 import { trackEvent, trackNavigation } from "@/lib/analytics";
@@ -159,6 +160,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
           <LanguageSwitcher variant="desktop" />
           {!isLoading && user ? (
             <div className="flex items-center gap-2">
+              <NavbarPointsBadge userId={user.id} locale={locale} />
               <LiveNotificationBell userId={user.id} locale={locale} />
               <div className="relative">
               <button
@@ -252,6 +254,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
           <RouletteNavTrigger locale={locale} />
           {!isLoading && user ? (
             <>
+              <NavbarPointsBadge userId={user.id} locale={locale} compact />
               <LiveNotificationBell userId={user.id} locale={locale} />
               <Link
                 href={profileHref}
