@@ -11,6 +11,7 @@ import { LiveGamePlayerModal } from "@/components/emulator/live-game-player-moda
 import { ReplayPlayerModal } from "@/components/replay-player-modal";
 import { CreateRoomModal } from "@/components/netplay/create-room-modal";
 import {
+  GameDetailExploreLinks,
   GameDetailHistoryPanel,
   GameDetailLeaderboard,
   GameDetailMarqueeBanner,
@@ -93,6 +94,10 @@ export function GameDetailView({ game }: { game: PublicGame }) {
               onPlayReplay={(replay) => setActiveReplay(replay)}
             />
             <GameDetailHistoryPanel game={game} />
+            <GameDetailExploreLinks
+              game={game}
+              onCreateRoom={handleCreateRoomClick}
+            />
           </div>
 
           {/* Columna derecha: Tarjeta ROM (icono + título, 16:9 gameplay, portada grande sobresaliente, Jugar + Netplay), Video y Galería */}

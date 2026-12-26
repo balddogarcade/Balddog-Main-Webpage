@@ -1602,61 +1602,124 @@ export function GameActionLinksBar({
   const { locale, t } = useTranslation();
   const isEn = locale === "en";
 
-  const links = [
+  const cards = [
     {
       key: "rankings",
-      label: t.games.linkRankings1cc,
-      icon: <Trophy className="h-3.5 w-3.5 text-arcade-amber" aria-hidden="true" />,
+      title: isEn ? "Top 1CC Rankings" : "Rankings 1CC",
+      description: isEn
+        ? "See who leads the global arcade boards."
+        : "Mira quién lidera las tablas arcade.",
+      icon: <Trophy className="h-7 w-7 text-arcade-amber shrink-0" aria-hidden="true" />,
       href: "#rankings",
     },
     {
+      key: "create-room",
+      title: isEn ? "Create a Room" : "Crear Sala Netplay",
+      description: isEn
+        ? "Invite friends to play online in seconds."
+        : "Invita amigos a jugar online al instante.",
+      icon: <Wifi className="h-7 w-7 text-arcade-magenta shrink-0" aria-hidden="true" />,
+      onClick: onCreateRoom,
+      featured: true,
+    },
+    {
       key: "rooms",
-      label: t.games.linkRooms,
-      icon: <Wifi className="h-3.5 w-3.5 text-silver-gray" aria-hidden="true" />,
+      title: isEn ? "Live Rooms" : "Salas en Vivo",
+      description: isEn
+        ? "Join open multiplayer matches right now."
+        : "Únete a partidas abiertas ahora mismo.",
+      icon: <Users className="h-7 w-7 text-pure-white shrink-0" aria-hidden="true" />,
       href: "#rooms",
     },
     {
       key: "wiki",
-      label: t.games.linkHow1cc,
-      icon: <BookOpen className="h-3.5 w-3.5 text-silver-gray" aria-hidden="true" />,
+      title: isEn ? "How 1CC Works" : "¿Cómo funciona el 1CC?",
+      description: isEn
+        ? "Quick guide to one-credit score runs."
+        : "Guía rápida para récords de 1 crédito.",
+      icon: <BookOpen className="h-7 w-7 text-silver-gray shrink-0" aria-hidden="true" />,
       href: "#wiki",
     },
     {
       key: "system",
-      label: `${t.games.linkMoreSystem} ${game.system}`,
-      icon: <Gamepad2 className="h-3.5 w-3.5 text-arcade-magenta" aria-hidden="true" />,
+      title: isEn ? `More ${game.system} Games` : `Más juegos ${game.system}`,
+      description: isEn
+        ? "Explore more classics from this arcade board."
+        : "Explora más clásicos de esta misma placa.",
+      icon: <Gamepad2 className="h-7 w-7 text-arcade-magenta shrink-0" aria-hidden="true" />,
       href: "#catalog",
+      wide: true,
     },
   ];
 
   return (
     <section className="border border-charcoal bg-carbon rounded-none">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-charcoal font-mono text-[11px]">
-        <button
-          type="button"
-          onClick={onCreateRoom}
-          className="px-3.5 py-3 flex items-center justify-center gap-2 bg-arcade-magenta/15 hover:bg-arcade-magenta/30 text-pure-white font-bold uppercase tracking-wider transition-colors cursor-pointer"
-        >
-          <Wifi className="h-3.5 w-3.5 text-arcade-magenta shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {isEn ? "New Room" : "Crear Sala"}
-          </span>
-        </button>
+      <GameSectionHeader
+        title={isEn ? "EXPLORE & PLAY MORE" : "EXPLORA Y SIGUE JUGANDO"}
+        icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-charcoal bg-obsidian/60">
+        {cards.map((card) => {
+          const inner = (
+            <div className="flex items-center gap-4 w-full min-w-0">
+              <div
+                className={cn(
+                  "h-14 w-14 shrink-0 border flex items-center justify-center transition-colors",
+                  card.featured
+                    ? "border-arcade-magenta/60 bg-arcade-magenta/10 group-hover:bg-arcade-magenta/20"
+                    : "border-charcoal bg-pure-black group-hover:border-steel"
+                )}
+              >
+                {card.icon}
+              </div>
+              <div className="min-w-0 flex-1 space-y-0.5 text-left">
+                <div className="font-display text-sm font-bold text-pure-white group-hover:text-arcade-magenta transition-colors truncate">
+                  {card.title}
+                </div>
+                <p className="font-sans text-xs text-muted-gray leading-snug line-clamp-2">
+                  {card.description}
+                </p>
+              </div>
+              <ExternalLink
+                className="h-4 w-4 shrink-0 text-muted-gray group-hover:text-pure-white transition-colors"
+                aria-hidden="true"
+              />
+            </div>
+          );
 
-        {links.map((link) => (
-          <a
-            key={link.key}
-            href={link.href}
-            onClick={(e) => e.preventDefault()}
-            className="px-3.5 py-3 flex items-center justify-between gap-2 bg-obsidian/70 hover:bg-graphite text-silver-gray hover:text-pure-white transition-colors min-w-0"
-          >
-            <span className="inline-flex items-center gap-2 min-w-0">
-              {link.icon}
-              <span className="truncate">{link.label}</span>
-            </span>
-            <ExternalLink className="h-3 w-3 shrink-0 text-muted-gray" aria-hidden="true" />
-          </a>
-        ))}
+          const cellClasses = cn(
+            "group p-4 flex items-center transition-colors cursor-pointer border-t first:border-t-0 border-charcoal",
+            card.featured
+              ? "bg-arcade-magenta/10 hover:bg-arcade-magenta/20"
+              : "bg-carbon hover:bg-graphite/70",
+            card.wide ? "sm:col-span-2" : ""
+          );
+
+          if (card.onClick) {
+            return (
+              <button
+                key={card.key}
+                type="button"
+                onClick={card.onClick}
+                aria-label={card.title || t.games.linkRooms}
+                className={cellClasses}
+              >
+                {inner}
+              </button>
+            );
+          }
+
+          return (
+            <a
+              key={card.key}
+              href={card.href}
+              onClick={(e) => e.preventDefault()}
+              className={cellClasses}
+            >
+              {inner}
+            </a>
+          );
+        })}
       </div>
     </section>
   );

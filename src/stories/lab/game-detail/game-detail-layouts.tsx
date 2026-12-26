@@ -240,6 +240,8 @@ export function LayoutCabinetStageFirst({
           )}
 
           <GameHistoryPanel game={game} />
+
+          <GameActionLinksBar game={game} />
         </div>
 
         {/* Columna derecha: Tarjeta estilo ROM Card, Video y Galería debajo */}
