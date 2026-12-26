@@ -11,6 +11,8 @@
 - **UI surfaces:**
   - `GotwBanner` mounted on Home (`HomeLiveSections`), `/rankings/` (`RankingsView`), and `/gotw/`.
   - `GotwTab` consumes `get_gotw_weekly_leaderboard(week.id, 10)` (shows Top 10, projected Iconify medal, clan `[TAG]`, user's own rank row, explicit error + *Retry* state) and renders enriched voting cards (`GameImage`, year/genre, link to `/games/[slug]`, `slot_kind` badge, vote `%` bar via `computeGotwVoteShare()`).
+  - **Past GOTW Podiums (Hall of Fame):** `get_gotw_history(p_limit)` returns closed `gotw_weeks` with their Top 3 podium (`gotw_results.reward_ap` + Iconify medals); rendered in `GotwTab` and mirrored in `PublicProfileView` via the dedicated GOTW Medals showcase (`laurel-crown`, `podium-second`, `podium-third`).
+  - **Head-to-Head 1CC Rivalries:** When signed in and viewing another player's non-private `/u/[username]`, `HeadToHeadRivalryCard` compares common games via `computeHeadToHeadRivalry()` (derived 100% from `high_scores`) with a direct CTA to challenge with a bounty.
 
 ## 2. Community Bounties (*Skin in the Game* · `/bounties/`)
 - **Types:** `dethrone_rank1` (beat #1 verified 1CC) and `target_score` (reach explicit 1CC target).

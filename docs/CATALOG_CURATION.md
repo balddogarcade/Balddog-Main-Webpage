@@ -23,8 +23,9 @@ Calculated automatically via `get_game_1cc_difficulty(p_game_id)` (detail view) 
 
 ## 3. Multi-Category Reviews & Self-Moderation
 - **Play-gate enforced in DB (`upsert_game_review`):** Requires at least 1 record in `public.high_scores` OR `public.match_history` (`participant_ids`) for the game; otherwise raises `PLAY_REQUIRED`.
-- Four `1–5` categories: **Gameplay**, **Art / Sound**, **1CC Difficulty**, **Addiction**.
+- Four `1–5` categories: **Gameplay**, **Art / Sound**, **1CC Difficulty**, **Addiction**. Aggregated community averages (`computeReviewCategoryAverages`) and per-review 1–5 category pills render in `GameReviewsSection`.
 - Max comment length: `500` characters; displays author username & DiceBear avatar.
 - Automatic `✓ Verified 1CC` badge if author holds a verified record.
-- **Helpful voting:** `toggle_game_review_helpful(p_review_id)` backed by `public.game_review_votes` and `helpful_count`.
+- **Helpful voting:** `toggle_game_review_helpful(p_review_id)` backed by `public.game_review_votes` (with authenticated `SELECT` RLS policy so active vote state persists on reload) and `helpful_count`.
+- **User-owned collections management:** Owners can edit (`update_my_collection`) or delete (`delete_my_collection`, 2-click inline confirmation) their own non-official (`is_official = false`) collections in `CollectionsDirectoryView`.
 - Reports go to `DISCORD_MODERATION_WEBHOOK_URL` (`#⛔moderation`) via `POST /api/community-event`. Content automatically hides at **`3` unique reports**.
