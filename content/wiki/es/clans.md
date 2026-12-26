@@ -32,6 +32,7 @@ El Mecha sube de clase automáticamente con el **poder acumulado** que generan s
 - **`[TAG]` único** de `2–4` caracteres alfanuméricos en mayúsculas (mostrado en rankings, replays, pulso y perfil).
 - **Política de ingreso configurable:** *Abierto* (cualquiera entra) o *Por aprobación* (requiere solicitud revisada por líder/oficiales), visible como insignia en la cabecera del clan. Al aprobar o rechazar una solicitud, el solicitante recibe una **notificación interna** en la campana del Navbar.
 - **Límite estricto de 50 miembros:** Garantizado de forma atómica en base de datos.
+- **Disolución de clanes vacíos (`1/50`):** Si eres el único miembro de tu clan, puedes disolverlo en 2 clics desde la ficha del clan.
 - **Editor libre del Robot Voxel-Bot:** En *Ajustes del clan* puedes escribir una semilla personalizada o generar una aleatoria con **vista previa en vivo** antes de guardar.
 - **Roles y contribución:** Líder, Oficiales (promovibles/degradables desde la ficha del clan) y Miembros, ordenados por su **poder aportado (`+PWR`)**.
 - Fundar un clan quema **`100 AP`**; cambiar nombre o `[TAG]` quema **`75 AP`**.
