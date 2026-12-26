@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
+### Added
+- **Automated bundle & HTML auditor:** Added `scripts/audit-bundle.mjs` (`npm run audit:bundle`) with baseline (`docs/baselines/2026-12-baseline.json`) and post-optimization (`docs/baselines/2026-12-post-optimization.json`) snapshots.
+- **Native deferred GA4 (`gtag.js`) & Core Web Vitals:** Replaced Firebase with native GA4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`), Do Not Track support, `requestIdleCallback` script deferral, `content_group` enrichment, native `PerformanceObserver` Web Vitals (`LCP`, `CLS`, `INP`), and expanded Web/PWA event taxonomy (`search`, `game_card_click`, `language_switch`, `wiki_article_read`, `pwa_install_click`, `play_web_cta_click`, `supporter_wallet_connect`, `donation_address_copy`, `emulator_error`, `replay_watch_start`, `replay_watch_complete`).
+- **GA4 Key Events & Custom Dimensions:** Verified property `balddog` (`565823188` / `G-9FEJSY8QNF`) and configured all 7 Event-scoped custom dimensions (`game_slug`, `locale`, `content_group`, `method`, `network`, `mode`, `area`) plus key events (`netplay_room_created`, `supporter_wallet_connect`, `contact_submitted`).
+- **SEO & Open Graph `1200×630`:** Generated `public/images/og-default.png` (`scripts/generate-og-image.py`), replaced deprecated `MobileApplication` JSON-LD with `@graph` (`Organization`, `WebSite` with `SearchAction`, `WebApplication`), updated `VideoGame` schema to `Web Browser` + `playMode`, added `x-default` hreflang to `sitemap.ts`, and enhanced edge OG/canonical injection (`functions/_lib/og-meta.ts`).
+- **Image optimization scripts & assets:** Added `scripts/generate-game-thumbnails.py` producing 154 `flyer-thumb.webp` (400px, `21.89 MB → 6.45 MB`, `-70.5%`) and `public/images/brand-logo-arcade-128.webp` (`99.8 KB → 5.8 KB`, `-94.2%`).
+- **Static lazy country flags:** Served all 265 3×2 flag SVGs from `public/flags/` with `<img loading="lazy" decoding="async" />` and decoupled `LanguageSwitcher` with two tiny inline SVGs.
+- **Comprehensive documentation:** Created `docs/PERFORMANCE_OPTIMIZATION.md` and updated `docs/ANALYTICS_AND_MAINTENANCE.md`, `docs/SEO_AND_SEARCH_CONSOLE.md`, and `AGENTS.md` with GA4, performance, and Cloudflare/Supabase hygiene rules.
+
+### Changed
+- **Performance (measured via `npm run audit:bundle`):**
+  - Largest JS chunk (`/es/u/_/`): **6,348.4 KB → 262.5 KB (`-95.9%`)**.
+  - Total JS on `/es/u/_/`: **7,819.8 KB → 1,056.8 KB (`-86.5%`)**.
+  - Total JS on Home (`/es/`): **1,605.6 KB → 1,039.1 KB (`-35.3%`)**.
+  - HTML on `/es/games/`: **869.4 KB → 234.4 KB (`-73.0%`)** via lean `CatalogGameSummary` projection.
+  - HTML on `/es/rankings/`: **869.2 KB → 234.0 KB (`-73.1%`)**.
+  - Static HTML pages in `out/`: **573 → 384 (`-33.0%`)**; total `out/` size: **202.52 MB → 167.46 MB (`-17.3%`)**.
+- **Code-splitting:** Applied `next/dynamic(..., { ssr: false })` to `AuthModalHost`, `BugReportModal`, `ContactModal`, `LiveGamePlayerModal`, `ReplayPlayerModal`, `CreateRoomModal`, `NetplayGameModal`, `SupporterTab`, and `CryptoNetworkIcon` (`Philosophy`).
+- **Provider scoping:** Moved `Web3Provider` (`wagmi`/`viem`/`@tanstack/react-query`) out of `RootLayout` into `SupporterTab`.
+- **Hero SSG hydration & media loading:** Fixed `HomeLiveSections` to render `initialStats` immediately without flicker, added `fetchPriority="high"` to Hero LCP image, converted Footer CSS background to lazy `<Image>`, and added `decoding="async"` on `GameImage`.
+- **Edge redirects & cache headers:** Added `Vary: Accept-Language` on 302 redirects in `functions/_middleware.ts`, extended `/images/*` cache to 30 days + SWR, and added immutable caching for `/flags/*` and `/audio/*`.
+- **100% Web/PWA copy:** Updated `public/site.webmanifest`, `src/components/footer.tsx` release link, `src/lib/email.ts`, and `src/data/wiki.ts` legal/guide articles to remove deprecated Android/APK references.
+- **Next.js config:** Enabled `experimental.optimizePackageImports` for `lucide-react` and `@web3icons/react`.
+
+### Removed
+- Removed `firebase` SDK (`116` packages) and `src/lib/firebase.ts`, plus `NEXT_PUBLIC_FIREBASE_*` from `.env.example` and `.env.local`.
+- Removed `@iconify-json/game-icons` (replaced by 14-icon subset `src/lib/game-icons-data.ts`).
+- Removed `country-flag-icons` (replaced by static `public/flags/*.svg`).
+- Removed deprecated `public/.well-known/assetlinks.json` and duplicate root redirect pages (`src/app/games`, `rankings`, `rooms`, `wiki`, `profile`, `replays`, `room`, `u`).
+
+### Previous Unreleased Items (Merged into v0.8.0)
+
 ### Added
 - Enabled **Cloudflare Email Routing** on `bald.dog` with `hola@bald.dog` and global catch-all (`*@bald.dog`) forwarded to `bald.dog.arcade@gmail.com` without affecting outbound Resend records on `send.bald.dog`.
 - Added a public bilingual **Contact** modal (`ContactModal`) in the footer directly above **Report a bug**, featuring a direct `hola@bald.dog` banner (`mailto:` + copy button), **Cloudflare Turnstile**, honeypot, origin allowlist, elapsed-time bot guard, Firebase 3-pillar observability (no PII), and Cloudflare Pages Function `POST /api/contact` (`functions/api/contact.ts`) posting new threads to a Discord forum webhook (`DISCORD_CONTACT_WEBHOOK_URL`) with no email dispatch.
