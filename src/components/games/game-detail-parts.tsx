@@ -791,11 +791,6 @@ export function GameDetailHistoryPanel({ game }: { game: PublicGame }) {
         >
           {game.history}
         </p>
-        {game.history_copyright_long && (
-          <p className="pt-3 border-t border-charcoal font-mono text-[10px] text-muted-gray">
-            {game.history_copyright_long}
-          </p>
-        )}
       </div>
     </section>
   );

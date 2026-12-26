@@ -34,7 +34,6 @@ const PUBLIC_GAME_SELECT = [
   "input_buttons",
   "buttons_colors",
   "history",
-  "history_copyright_long",
   "youtube_video_id",
   "url_image_ingame",
   "url_image_title",

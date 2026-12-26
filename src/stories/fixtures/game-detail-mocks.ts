@@ -48,8 +48,7 @@ export const mockGameComplete: PublicGame = {
   buttons_colors: "Red, Yellow",
   history:
     "Basado en la película clásica de 1986 dirigida por James Cameron, Aliens pone a los jugadores en la piel de Ellen Ripley y el cabo Dwayne Hicks a través de la infestada colonia Hadley's Hope.\n\nDesarrollado por Konami sobre placa arcade de 16 bits, el título alterna fases de acción lateral de alto ritmo —armados con rifle de pulsos, lanzallamas, escopeta inteligente y el mítico exoesqueleto Power Loader— con trepidantes secciones de disparo en tercera persona dentro del APC y los conductos de ventilación.\n\nSu diseño directo, el soporte cooperativo simultáneo para dos jugadores y su fidelidad sonora lo convierten en uno de los run 'n gun más celebrados del catálogo arcade de principios de los noventa.",
-  history_copyright_long:
-    "Texto de referencia de preservación arcade — catálogo bald.dog ARCADE. Todos los derechos pertenecen a sus respectivos autores.",
+  history_copyright_long: null,
   youtube_video_id: "dQw4w9WgXcQ",
   url_image_ingame: "/images/games/aliens/ingame.webp",
   url_image_title: "/images/games/aliens/title.webp",
