@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **1CC Leaderboards (8 games):** Enabled verified `rcheevos` 1CC `score_config` expressions in Supabase (`127_add_score_configs_8_games.sql`) for `biomtoy`, `abcop`, `androdun`, `viewpoin`, `toki`, `shinobi`, `flipshot`, and `3countb`.
+
+### Fixed
+- **`biomtoy` boot coin guard:** Added per-game `GAME_MIN_BOOT_FRAMES` (`1020` frames for `biomtoy`) in `src/lib/score-capture.ts` (`getMinBootFramesForCoin`) and `LiveGamePlayerModal` so coin inputs are blocked until the Gaelco POST/boot sequence initializes its credit handler, preventing premature 1st-credit acceptance and 2nd-credit 1CC disqualification.
+- **`abcop` & racing controls (`L2`/`R2`):** Added `RETRO_BIT.L2` (bit 12) and `RETRO_BIT.R2` (bit 13) to `src/lib/controls.ts` and `ControlRemapModal` (`KeyE` / `Space` defaults, gamepad triggers `6` / `7`) so FBNeo racing drivers like `abcop` (`Accelerator` mapped to `JOYPAD_R2`) receive accelerator and brake inputs.
+
 ### Changed
 - **Catalog cover artwork (14 games):** Replaced placeholder covers with WebP-optimized artwork (`640px` max width, quality `82`) in `public/images/covers/` for `aliens`, `captaven`, `dkong`, `dkongjr`, `gunbird2`, `jpark`, `megaman`, `mwalk`, `nitd`, `outrun`, `pang3`, `pow`, `term2`, and `vendetta`.
 
