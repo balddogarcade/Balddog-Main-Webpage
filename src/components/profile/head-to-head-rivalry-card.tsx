@@ -91,8 +91,8 @@ export function HeadToHeadRivalryCard({
           <Link
             href={localizePath(
               summary.biggestGap
-                ? `/bounties?game=${encodeURIComponent(summary.biggestGap.game_slug)}`
-                : "/bounties",
+                ? `/games/bounties?game=${encodeURIComponent(summary.biggestGap.game_slug)}`
+                : "/games/bounties",
               locale
             )}
             className="px-2.5 py-1 bg-obsidian border border-arcade-amber/50 hover:border-arcade-amber font-mono text-[10px] font-bold uppercase text-arcade-amber rounded-none"

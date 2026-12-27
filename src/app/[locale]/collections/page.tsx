@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { CollectionsDirectoryView } from "@/components/games/collections-directory-view";
+import { LegacyTabRedirect } from "@/components/games/legacy-tab-redirect";
 import { DEFAULT_LOCALE, getDictionary, isValidLocale, localizePath } from "@/i18n";
 
 export async function generateMetadata({
@@ -69,7 +69,7 @@ export default async function CollectionsPage({
         </div>
       </div>
       <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 sm:px-5 lg:px-6 py-6 sm:py-8 space-y-6">
-        <CollectionsDirectoryView locale={locale} />
+        <LegacyTabRedirect locale={locale} targetPath="/games/collections" />
       </main>
       <Footer />
     </div>

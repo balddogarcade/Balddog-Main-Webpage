@@ -114,7 +114,7 @@ export function HomeLiveSections({ initialStats, gameSlugs }: HomeLiveSectionsPr
               data,
               locale,
               (slug) => localizePath(`/games/${slug}`, locale),
-              localizePath("/bounties", locale),
+              localizePath("/games/bounties", locale),
               localizePath("/rankings", locale)
             )
           );

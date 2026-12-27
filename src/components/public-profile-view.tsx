@@ -516,7 +516,7 @@ export function PublicProfileView({
                     </div>
                   </div>
                   <Link
-                    href={localizePath("/bounties", locale)}
+                    href={localizePath("/games/bounties", locale)}
                     className="px-2.5 py-1 bg-obsidian border border-arcade-magenta/40 hover:border-arcade-magenta font-mono text-[10px] font-bold uppercase text-arcade-magenta rounded-none"
                   >
                     {locale === "en" ? "View" : "Ver"} →
@@ -535,7 +535,7 @@ export function PublicProfileView({
                   {extras!.collections!.map((col) => (
                     <Link
                       key={col.id}
-                      href={localizePath(`/collections?collection=${encodeURIComponent(col.slug)}`, locale)}
+                      href={localizePath(`/games/collections?collection=${encodeURIComponent(col.slug)}`, locale)}
                       className="block px-4 py-3 hover:bg-obsidian transition-colors"
                     >
                       <div className="font-display text-xs font-bold text-pure-white hover:text-arcade-amber">
