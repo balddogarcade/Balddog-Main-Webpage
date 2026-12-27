@@ -6,6 +6,14 @@ const meta: Meta<typeof ReplayCard> = {
   title: "Current Cards/ReplayCard",
   component: ReplayCard,
   tags: ["autodocs"],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Tarjeta de récord/replay en producción (Home y Rankings). La cabecera muestra icono del juego, título, usuario con badge/clan y fecha de logro (sin fabricante/sistema), más avatar del jugador.",
+      },
+    },
+  },
   args: {
     item: mockReplays[0],
     copied: false,
