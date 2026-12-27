@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+- **Mobile emulator input & FPS optimization:** Eliminated `getBoundingClientRect` layout thrashing and React re-renders in `TouchOverlay` by caching D-pad geometry and button cluster hitboxes (`computeButtonClusterMask`), mutating pressed button classes and D-pad knob transforms directly via DOM refs, dropping `transition-colors` on rapid taps, and memoizing `TouchOverlay` and its subcomponents.
+- **Emulator modals & `rAF` loop:** Stabilized `TouchOverlay` callbacks in `LiveGamePlayerModal` and `NetplayGameModal`, throttled `liveScore` UI updates to 120ms (keeping `1CC` ref tracking exact per frame), rounded displayed FPS, preserved clamped `dt` while a worker step is in flight, ignored repeated `keydown` events, and blurred HUD buttons on click.
+- **Worker & controls:** Hoisted `RETRO_ACTIONS` in `src/lib/controls.ts` to avoid per-frame array allocations, recycled evicted `Uint8Array` buffers in `fbneo.worker.ts` `netplayStateCache`, skipped redundant base rollback snapshots, and transferred single-frame audio chunks directly without an extra copy.
+
 ## [0.9.2] - 2026-12-26
 
 ### Security
