@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Catalog cover artwork (13 games):** Replaced placeholder covers with WebP-optimized artwork (`640px` max width, quality `82`) in `public/images/covers/` for `aliens`, `captaven`, `dkong`, `gunbird2`, `jpark`, `megaman`, `mwalk`, `nitd`, `outrun`, `pang3`, `pow`, `term2`, and `vendetta`.
+
 ### Performance
 - **Mobile emulator input & FPS optimization:** Eliminated `getBoundingClientRect` layout thrashing and React re-renders in `TouchOverlay` by caching D-pad geometry and button cluster hitboxes (`computeButtonClusterMask`), mutating pressed button classes and D-pad knob transforms directly via DOM refs, dropping `transition-colors` on rapid taps, and memoizing `TouchOverlay` and its subcomponents.
 - **Emulator modals & `rAF` loop:** Stabilized `TouchOverlay` callbacks in `LiveGamePlayerModal` and `NetplayGameModal`, throttled `liveScore` UI updates to 120ms (keeping `1CC` ref tracking exact per frame), rounded displayed FPS, preserved clamped `dt` while a worker step is in flight, ignored repeated `keydown` events, and blurred HUD buttons on click.
