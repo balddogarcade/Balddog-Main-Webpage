@@ -93,7 +93,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
         <Link
           href={homeHref}
           onClick={() => trackNavigation(homeHref, "navbar_logo", t.common.brandName)}
-          className="flex items-center group"
+          className="flex items-center group shrink-0"
         >
           <Image
             src="/images/logo-neogeo.webp"
@@ -101,7 +101,7 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             width={196}
             height={32}
             unoptimized
-            className="h-7 sm:h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
+            className="h-5 sm:h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
             priority
           />
         </Link>
