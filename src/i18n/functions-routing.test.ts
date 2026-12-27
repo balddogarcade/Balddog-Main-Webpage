@@ -24,7 +24,7 @@ test("buildLocalizedShellPath generates localized and legacy fallback shells", (
   assert.equal(buildLocalizedShellPath("room", "en"), "/en/room/_/");
   assert.equal(buildLocalizedShellPath("u", "es"), "/es/u/_/");
   assert.equal(buildLocalizedShellPath("games", "en"), "/en/games/_/");
-  assert.equal(buildLocalizedShellPath("replays", null), "/replays/_/");
+  assert.equal(buildLocalizedShellPath("replays", null), "/es/replays/_/");
 });
 
 test("extractDynamicSegment resolves replay and profile IDs with or without locale prefix", () => {
@@ -67,6 +67,26 @@ test("resolveAcceptLanguageLocale and resolveLegacyRedirectPath handle legacy ro
     resolveLegacyRedirectPath("/wiki/primeros-pasos/", "en"),
     "/en/wiki/primeros-pasos/"
   );
+  assert.equal(
+    resolveLegacyRedirectPath(
+      "/replays/cjbaezilla-757a168e-fd9a-408c-9711-844f81865365",
+      "en-US"
+    ),
+    "/en/replays/cjbaezilla-757a168e-fd9a-408c-9711-844f81865365/"
+  );
+  assert.equal(
+    resolveLegacyRedirectPath(
+      "/replays/cjbaezilla-757a168e-fd9a-408c-9711-844f81865365",
+      "es-CL"
+    ),
+    "/es/replays/cjbaezilla-757a168e-fd9a-408c-9711-844f81865365/"
+  );
+  assert.equal(resolveLegacyRedirectPath("/u/cjbaezilla/", "en-US"), "/en/u/cjbaezilla/");
+  assert.equal(resolveLegacyRedirectPath("/room/ABC123", "es-ES"), "/es/room/ABC123/");
+  assert.equal(resolveLegacyRedirectPath("/clan/mecha-dogs", "en-US"), "/en/clan/mecha-dogs/");
+  assert.equal(resolveLegacyRedirectPath("/profile", "es-CL"), "/es/profile/");
+  assert.equal(resolveLegacyRedirectPath("/en/replays/cjbaezilla-757a168e-fd9a-408c-9711-844f81865365/", "en"), null);
+  assert.equal(resolveLegacyRedirectPath("/es/u/cjbaezilla/", "en"), null);
   assert.equal(resolveLegacyRedirectPath("/es/games/", "en"), null);
   assert.equal(resolveLegacyRedirectPath("/api/wallets/link", "en"), null);
   assert.equal(resolveLegacyRedirectPath("/", "en"), null);
