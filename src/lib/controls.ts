@@ -15,6 +15,8 @@ export const RETRO_BIT = {
 
 export type ArcadeAction = keyof typeof RETRO_BIT;
 
+const RETRO_ACTIONS = Object.keys(RETRO_BIT) as ArcadeAction[];
+
 export const ARCADE_ACTION_LABELS: Record<ArcadeAction, string> = {
   UP: "Arriba",
   DOWN: "Abajo",
@@ -135,7 +137,7 @@ export function buildJoypadMaskFromKeyboard(
   bindings: ControlBindings
 ): number {
   let mask = 0;
-  for (const action of Object.keys(RETRO_BIT) as ArcadeAction[]) {
+  for (const action of RETRO_ACTIONS) {
     const code = bindings.keyboard[action];
     if (code && pressedCodes.has(code)) {
       mask |= 1 << RETRO_BIT[action];
@@ -150,7 +152,7 @@ export function buildJoypadMaskFromGamepad(
   bindings: ControlBindings
 ): number {
   let mask = 0;
-  for (const action of Object.keys(RETRO_BIT) as ArcadeAction[]) {
+  for (const action of RETRO_ACTIONS) {
     const btnIdx = bindings.gamepad[action];
     if (btnIdx >= 0 && btnIdx < buttons.length && buttons[btnIdx]?.pressed) {
       mask |= 1 << RETRO_BIT[action];

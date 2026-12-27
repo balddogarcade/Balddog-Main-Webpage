@@ -119,3 +119,37 @@ export function computeEightWayDpadMask(
 
   return { mask, knobX, knobY };
 }
+
+export interface ButtonHitbox {
+  bit: number;
+  cx: number;
+  cy: number;
+  hitR: number;
+}
+
+export interface PointerPoint {
+  x: number;
+  y: number;
+}
+
+/**
+ * Evaluates active pointers against precomputed circular button hitboxes
+ * without triggering any DOM layout reads (getBoundingClientRect).
+ */
+export function computeButtonClusterMask(
+  pointers: Iterable<PointerPoint>,
+  hitboxes: ReadonlyArray<ButtonHitbox>
+): number {
+  let nextMask = 0;
+  for (const pos of pointers) {
+    for (let i = 0; i < hitboxes.length; i++) {
+      const box = hitboxes[i];
+      const dx = pos.x - box.cx;
+      const dy = pos.y - box.cy;
+      if (dx * dx + dy * dy <= box.hitR * box.hitR) {
+        nextMask |= 1 << box.bit;
+      }
+    }
+  }
+  return nextMask;
+}
