@@ -1,17 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
-import { Icon } from "@iconify/react";
 import { useInView } from "react-intersection-observer";
 import type { CatalogGameSummary } from "@/types/game";
 import { GameCard } from "@/components/games/game-card";
 import { trackFilter, trackSearch } from "@/lib/analytics";
 import { useTranslation } from "@/components/i18n/locale-context";
-import { localizePath } from "@/i18n/routing";
-import { ensureGameIconsRegistered } from "@/lib/game-icons-registry";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   buildCatalogUrl,
@@ -25,8 +21,6 @@ import {
 } from "@/lib/catalog-url-utils";
 
 const PAGE_SIZE = 12;
-
-ensureGameIconsRegistered();
 
 export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
   const { locale, t } = useTranslation();
@@ -285,19 +279,6 @@ export function CatalogGrid({ games }: { games: CatalogGameSummary[] }) {
               </option>
             ))}
         </select>
-        <Link
-          href={localizePath("/collections", locale)}
-          className="inline-flex items-center justify-center gap-2 bg-carbon border border-charcoal hover:border-arcade-amber px-4 py-2.5 text-sm font-mono text-silver-gray hover:text-pure-white rounded-none whitespace-nowrap shrink-0 transition-colors"
-        >
-          <Icon
-            icon="game-icons:star-medal"
-            width={16}
-            height={16}
-            className="text-arcade-amber shrink-0"
-            aria-hidden="true"
-          />
-          <span>{locale === "en" ? "Collections" : "Colecciones"}</span>
-        </Link>
       </div>
 
       {filteredAndSorted.length === 0 ? (

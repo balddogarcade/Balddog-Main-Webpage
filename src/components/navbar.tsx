@@ -50,10 +50,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
     cleanPathname === "/games" || cleanPathname.startsWith("/games/");
   const isRankingsActive =
     cleanPathname === "/rankings" || cleanPathname.startsWith("/rankings/");
-  const isGotwActive =
-    cleanPathname === "/gotw" || cleanPathname.startsWith("/gotw/");
-  const isBountiesActive =
-    cleanPathname === "/bounties" || cleanPathname.startsWith("/bounties/");
   const isWikiActive =
     cleanPathname === "/wiki" || cleanPathname.startsWith("/wiki/");
   const isClansActive =
@@ -78,8 +74,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
   const homeHref = localizePath("/", locale);
   const gamesHref = localizePath("/games", locale);
   const rankingsHref = localizePath("/rankings", locale);
-  const gotwHref = localizePath("/gotw", locale);
-  const bountiesHref = localizePath("/bounties", locale);
   const clansHref = localizePath("/clans", locale);
   const wikiHref = localizePath("/wiki", locale);
   const profileHref = localizePath("/profile", locale);
@@ -134,20 +128,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getDesktopLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
-          </Link>
-          <Link
-            href={gotwHref}
-            onClick={() => trackNavigation(gotwHref, "navbar_desktop", expT.gotw.tabLabel)}
-            className={getDesktopLinkClass(isGotwActive)}
-          >
-            {expT.gotw.tabLabel}
-          </Link>
-          <Link
-            href={bountiesHref}
-            onClick={() => trackNavigation(bountiesHref, "navbar_desktop", expT.bounties.tabLabel)}
-            className={getDesktopLinkClass(isBountiesActive)}
-          >
-            {expT.bounties.tabLabel}
           </Link>
           <Link
             href={clansHref}
@@ -349,26 +329,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
             className={getMobileLinkClass(isRankingsActive)}
           >
             {t.navbar.rankings}
-          </Link>
-          <Link
-            href={gotwHref}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              trackNavigation(gotwHref, "navbar_mobile", expT.gotw.tabLabel);
-            }}
-            className={getMobileLinkClass(isGotwActive)}
-          >
-            {expT.gotw.tabLabel}
-          </Link>
-          <Link
-            href={bountiesHref}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              trackNavigation(bountiesHref, "navbar_mobile", expT.bounties.tabLabel);
-            }}
-            className={getMobileLinkClass(isBountiesActive)}
-          >
-            {expT.bounties.tabLabel}
           </Link>
           <Link
             href={clansHref}
