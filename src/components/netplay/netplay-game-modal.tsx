@@ -177,6 +177,7 @@ export function NetplayGameModal({
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
       }
+      if (e.repeat) return;
       pressedKeysRef.current.add(e.code);
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -448,6 +449,25 @@ export function NetplayGameModal({
     }
   };
 
+  const handleTouchConfigChange = React.useCallback((next: TouchLayoutConfig) => {
+    setTouchConfig(next);
+    saveTouchLayoutConfig(next);
+  }, []);
+
+  const handleTouchMaskChange = React.useCallback((mask: number) => {
+    touchMaskRef.current = mask;
+  }, []);
+
+  const handleCoinPress = React.useCallback(() => {
+    pendingCoinFramesRef.current = 4;
+  }, []);
+
+  const handleOpenMenu = React.useCallback(() => {
+    void handleClose();
+  }, [handleClose]);
+
+  const handleFinishEditLayout = React.useCallback(() => {}, []);
+
   const mustRotate = isTouchDevice && !isLandscape;
   const showTopBar = !mustRotate && !isTouchDevice;
 
@@ -580,18 +600,11 @@ export function NetplayGameModal({
             fps={metrics.fps}
             creditsUsed={0}
             is1ccEligible={false}
-            onConfigChange={(next) => {
-              setTouchConfig(next);
-              saveTouchLayoutConfig(next);
-            }}
-            onMaskChange={(mask) => {
-              touchMaskRef.current = mask;
-            }}
-            onCoinPress={() => {
-              pendingCoinFramesRef.current = 4;
-            }}
-            onOpenMenu={() => void handleClose()}
-            onFinishEditLayout={() => {}}
+            onConfigChange={handleTouchConfigChange}
+            onMaskChange={handleTouchMaskChange}
+            onCoinPress={handleCoinPress}
+            onOpenMenu={handleOpenMenu}
+            onFinishEditLayout={handleFinishEditLayout}
           />
         ) : null}
       </div>

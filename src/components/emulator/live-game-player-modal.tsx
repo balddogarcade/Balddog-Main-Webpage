@@ -190,6 +190,7 @@ export function LiveGamePlayerModal({
   const inFlightStepRef = React.useRef(false);
   const telemetryFlushedRef = React.useRef(false);
   const activeSecondsRef = React.useRef(0);
+  const lastScoreUiUpdateRef = React.useRef(0);
   const sessionUuidRef = React.useRef(crypto.randomUUID());
 
   React.useEffect(() => {
@@ -386,6 +387,7 @@ export function LiveGamePlayerModal({
       ) {
         e.preventDefault();
       }
+      if (e.repeat) return;
       pressedKeysRef.current.add(e.code);
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -583,8 +585,17 @@ export function LiveGamePlayerModal({
                 creditsUsedRef.current === 1 && !is1ccDisqualifiedRef.current
                   ? Math.max(msg.lboardScore, nextPeak)
                   : msg.lboardScore;
-              liveScoreRef.current = displayScore;
-              setLiveScore(displayScore);
+              if (displayScore !== liveScoreRef.current) {
+                liveScoreRef.current = displayScore;
+                const perfNow = performance.now();
+                if (
+                  displayScore === 0 ||
+                  perfNow - lastScoreUiUpdateRef.current >= 120
+                ) {
+                  lastScoreUiUpdateRef.current = perfNow;
+                  setLiveScore(displayScore);
+                }
+              }
             }
 
             if (
@@ -686,11 +697,16 @@ export function LiveGamePlayerModal({
           const dt = Math.min(100, now - lastTime);
           lastTime = now;
 
-          if (isPausedRef.current || inFlightStepRef.current || !workerRef.current) {
+          if (isPausedRef.current || !workerRef.current) {
             return;
           }
 
           activeSecondsRef.current += dt / 1000;
+          if (inFlightStepRef.current) {
+            accumulator = Math.min(accumulator + dt, frameDurationMs * 2);
+            return;
+          }
+
           accumulator += dt;
           const batch: Array<[number, number, number, number]> = [];
           let probeCoinThisBatch = false;
@@ -778,7 +794,7 @@ export function LiveGamePlayerModal({
             fpsFrames += batch.length;
             const elapsed = now - fpsWindowStart;
             if (elapsed >= 500) {
-              setFps(Math.min(60, (fpsFrames * 1000) / elapsed));
+              setFps(Math.round(Math.min(60, (fpsFrames * 1000) / elapsed)));
               fpsFrames = 0;
               fpsWindowStart = now;
             }
@@ -1100,6 +1116,27 @@ export function LiveGamePlayerModal({
     saveTouchLayoutConfig(next);
   }, []);
 
+  const handleTouchMaskChange = React.useCallback((m: number) => {
+    touchMaskRef.current = m;
+  }, []);
+
+  const handleOpenQuickMenu = React.useCallback(() => {
+    setLiveScore(liveScoreRef.current);
+    setShowQuickMenu(true);
+    setIsPaused(true);
+    trackModal("in_game_quick_menu", "open");
+  }, []);
+
+  const touchConfigRef = React.useRef(touchConfig);
+  React.useEffect(() => {
+    touchConfigRef.current = touchConfig;
+  }, [touchConfig]);
+
+  const handleFinishEditLayout = React.useCallback(() => {
+    setEditLayoutMode(false);
+    saveTouchLayoutConfig(touchConfigRef.current);
+  }, []);
+
   const statusCard = (
     <div className="w-full max-w-md px-5 py-6 sm:px-6 sm:py-8 space-y-5 bg-carbon border border-charcoal">
       {isTouchDevice && (
@@ -1259,7 +1296,11 @@ export function LiveGamePlayerModal({
               <>
                 <button
                   type="button"
-                  onClick={() => setIsPaused((p) => !p)}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setLiveScore(liveScoreRef.current);
+                    setIsPaused((p) => !p);
+                  }}
                   className={`inline-flex h-10 sm:h-11 items-center gap-2 border px-3.5 text-xs font-mono font-semibold transition-colors cursor-pointer ${
                     isPaused
                       ? "border-arcade-amber bg-arcade-amber/20 text-arcade-amber hover:bg-arcade-amber/30"
@@ -1275,7 +1316,10 @@ export function LiveGamePlayerModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsMuted((m) => !m)}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setIsMuted((m) => !m);
+                  }}
                   className={`inline-flex h-10 sm:h-11 items-center gap-2 border px-3.5 text-xs font-mono font-semibold transition-colors cursor-pointer ${
                     isMuted
                       ? "border-red-500/60 bg-red-950/40 hover:bg-red-950/60 text-red-200"
@@ -1384,7 +1428,8 @@ export function LiveGamePlayerModal({
             {/* Start y Ficha */}
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.currentTarget.blur();
                 if (stage === "ready") {
                   handleStartRequest();
                 } else {
@@ -1404,7 +1449,8 @@ export function LiveGamePlayerModal({
 
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.currentTarget.blur();
                 if (stage === "ready") {
                   handleCoinRequest();
                 } else {
@@ -1496,19 +1542,10 @@ export function LiveGamePlayerModal({
               creditsUsed={creditsUsed}
               is1ccEligible={hasLboard && !is1ccDisqualified}
               onConfigChange={handleTouchConfigChange}
-              onMaskChange={(m) => {
-                touchMaskRef.current = m;
-              }}
+              onMaskChange={handleTouchMaskChange}
               onCoinPress={handleCoinRequest}
-              onOpenMenu={() => {
-                setShowQuickMenu(true);
-                setIsPaused(true);
-                trackModal("in_game_quick_menu", "open");
-              }}
-              onFinishEditLayout={() => {
-                setEditLayoutMode(false);
-                saveTouchLayoutConfig(touchConfig);
-              }}
+              onOpenMenu={handleOpenQuickMenu}
+              onFinishEditLayout={handleFinishEditLayout}
             />
             {isTouchDevice && !showQuickMenu && submitStatus && (
               <div className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-40 rounded-lg border border-steel bg-carbon/90 px-3 py-1.5 text-[11px] font-mono text-emerald-400">
