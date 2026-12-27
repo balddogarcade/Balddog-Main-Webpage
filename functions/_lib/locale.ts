@@ -13,7 +13,8 @@ export function buildLocalizedShellPath(
   baseRoute: "replays" | "room" | "u" | "games" | "clan",
   locale?: SupportedLocale | null
 ): string {
-  return locale ? `/${locale}/${baseRoute}/_/` : `/${baseRoute}/_/`;
+  const resolvedLocale = locale ?? "es";
+  return `/${resolvedLocale}/${baseRoute}/_/`;
 }
 
 export function extractDynamicSegment(
@@ -32,7 +33,8 @@ export function extractDynamicSegment(
   }
 }
 
-const LEGACY_UNLOCALIZED_PREFIX = /^\/(games|rankings|rooms|wiki|pulse|gotw|clans|collections|bounties)(\/|$)/;
+const LEGACY_UNLOCALIZED_PREFIX =
+  /^\/(games|rankings|rooms|room|replays|u|clan|profile|wiki|pulse|gotw|clans|collections|bounties)(\/|$)/;
 
 const LEGACY_LEGAL_SLUGS: Record<string, string> = {
   privacy: "politica-de-privacidad",
