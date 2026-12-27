@@ -24,6 +24,8 @@ const ACTIONS_ORDER: ArcadeAction[] = [
   "X",
   "L",
   "R",
+  "L2",
+  "R2",
   "START",
   "SELECT",
 ];

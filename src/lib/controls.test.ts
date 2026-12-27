@@ -32,4 +32,22 @@ describe("controls", () => {
       (1 << RETRO_BIT.B) | (1 << RETRO_BIT.START) | (1 << RETRO_BIT.LEFT)
     );
   });
+
+  it("maps L2 and R2 (accelerator/brake) bits for keyboard and gamepad", () => {
+    const kbMask = buildJoypadMaskFromKeyboard(
+      new Set(["KeyE", "Space"]),
+      DEFAULT_CONTROL_BINDINGS
+    );
+    assert.equal(kbMask, (1 << RETRO_BIT.L2) | (1 << RETRO_BIT.R2));
+
+    const buttons = Array.from({ length: 16 }, (_, i) => ({
+      pressed: i === 6 || i === 7,
+    }));
+    const padMask = buildJoypadMaskFromGamepad(
+      buttons,
+      [0, 0],
+      DEFAULT_CONTROL_BINDINGS
+    );
+    assert.equal(padMask, (1 << RETRO_BIT.L2) | (1 << RETRO_BIT.R2));
+  });
 });

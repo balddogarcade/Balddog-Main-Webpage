@@ -11,6 +11,8 @@ export const RETRO_BIT = {
   X: 9,
   L: 10,
   R: 11,
+  L2: 12,
+  R2: 13,
 } as const;
 
 export type ArcadeAction = keyof typeof RETRO_BIT;
@@ -28,6 +30,8 @@ export const ARCADE_ACTION_LABELS: Record<ArcadeAction, string> = {
   X: "Botón 4 (X)",
   L: "Botón 5 (L)",
   R: "Botón 6 (R)",
+  L2: "Botón 7 (L2 / Freno)",
+  R2: "Botón 8 (R2 / Acelerador)",
   START: "Start",
   SELECT: "Ficha (Coin)",
 };
@@ -43,6 +47,8 @@ export const ARCADE_ACTION_LABELS_EN: Record<ArcadeAction, string> = {
   X: "Button 4 (X)",
   L: "Button 5 (L)",
   R: "Button 6 (R)",
+  L2: "Button 7 (L2 / Brake)",
+  R2: "Button 8 (R2 / Accelerator)",
   START: "Start",
   SELECT: "Coin (Select)",
 };
@@ -75,6 +81,8 @@ export const DEFAULT_CONTROL_BINDINGS: ControlBindings = {
     X: "KeyS",
     L: "KeyQ",
     R: "KeyW",
+    L2: "KeyE",
+    R2: "Space",
     START: "Enter",
     SELECT: "ShiftLeft",
   },
@@ -89,6 +97,8 @@ export const DEFAULT_CONTROL_BINDINGS: ControlBindings = {
     X: 3,
     L: 4,
     R: 5,
+    L2: 6,
+    R2: 7,
     START: 9,
     SELECT: 8,
   },
