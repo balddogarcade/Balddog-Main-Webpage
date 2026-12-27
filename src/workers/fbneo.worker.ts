@@ -140,7 +140,19 @@ function captureStateIntoCache(frame: number): boolean {
   if (written <= 0) return false;
   let buf = netplayStateCache.get(frame);
   if (!buf || buf.byteLength !== written) {
-    buf = new Uint8Array(written);
+    if (!buf && netplayStateCache.size >= MAX_CACHED_STATES) {
+      const oldestKey = netplayStateCache.keys().next().value;
+      if (oldestKey !== undefined && oldestKey !== frame) {
+        const evicted = netplayStateCache.get(oldestKey);
+        netplayStateCache.delete(oldestKey);
+        if (evicted && evicted.byteLength === written) {
+          buf = evicted;
+        }
+      }
+    }
+    if (!buf || buf.byteLength !== written) {
+      buf = new Uint8Array(written);
+    }
   }
   buf.set(mod.HEAPU8.subarray(ptr, ptr + written));
   netplayStateCache.set(frame, buf);
@@ -384,11 +396,16 @@ function handleStep(cmd: Extract<WorkerCommand, { type: "step" }>) {
     videoCopy.set(mod.HEAPU8.subarray(vPtr, vPtr + w * h * 4));
   }
 
-  const audioMerged = new Int16Array(totalAudioSamples);
-  let offset = 0;
-  for (const chunk of audioChunks) {
-    audioMerged.set(chunk, offset);
-    offset += chunk.length;
+  let audioMerged: Int16Array;
+  if (audioChunks.length === 1) {
+    audioMerged = audioChunks[0];
+  } else {
+    audioMerged = new Int16Array(totalAudioSamples);
+    let offset = 0;
+    for (const chunk of audioChunks) {
+      audioMerged.set(chunk, offset);
+      offset += chunk.length;
+    }
   }
 
   const lboardActive = api.lboardIsActive ? api.lboardIsActive() === 1 : false;
@@ -608,7 +625,9 @@ function handleNetplayStep(cmd: Extract<WorkerCommand, { type: "netplayStep" }>)
       const runHeadless = api.runFrameHeadless ?? api.runFrame;
       for (let i = 0; i < cmd.rollbackFrames.length; i++) {
         const fNum = cmd.rollbackFromFrame + i;
-        captureStateIntoCache(fNum);
+        if (i > 0) {
+          captureStateIntoCache(fNum);
+        }
         const inp = cmd.rollbackFrames[i];
         api.setInputFrame(inp[0], inp[1], inp[2], inp[3]);
         runHeadless();
