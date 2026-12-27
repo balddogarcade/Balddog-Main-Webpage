@@ -18,7 +18,6 @@ import { trackNavigation } from "@/lib/analytics";
 import type { LatestReplayItem } from "@/lib/arcade-stats";
 import { useTranslation } from "@/components/i18n/locale-context";
 import { localizePath } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
 
 interface ReplayCardProps {
   item: LatestReplayItem;
@@ -26,14 +25,6 @@ interface ReplayCardProps {
   onShare: (item: LatestReplayItem) => void;
   onWatch: (item: LatestReplayItem) => void;
   trackingSource?: string;
-}
-
-function getSystemAccentText(system?: string | null): string {
-  const s = (system || "").toUpperCase();
-  if (s.includes("NEOGEO")) return "text-arcade-amber";
-  if (s.includes("CPS")) return "text-arcade-magenta";
-  if (s.includes("PGM")) return "text-pure-white";
-  return "text-silver-gray";
 }
 
 function formatShortDate(isoDate: string | null | undefined, locale: string): string {
@@ -80,7 +71,7 @@ export function ReplayCard({
 
   return (
     <article className="group flex h-full flex-col rounded-none border border-charcoal bg-carbon hover:border-arcade-magenta transition-colors overflow-hidden">
-      {/* Cabecera flush: Icono pixel | Título + Sistema/Fecha | Avatar jugador */}
+      {/* Cabecera flush: Icono pixel | Título + Usuario/Fecha | Avatar jugador */}
       <header className="flex items-stretch border-b border-charcoal bg-pure-black">
         <div className="shrink-0 w-12 flex items-center justify-center border-r border-charcoal bg-obsidian p-1.5">
           {iconFailed ? (
@@ -107,16 +98,12 @@ export function ReplayCard({
             {item.game_title}
           </Link>
           <p className="font-mono text-[10px] text-muted-gray tabular-nums truncate mt-0.5 flex items-center gap-1.5">
-            <span className={cn("font-bold uppercase", getSystemAccentText(item.system))}>
-              {item.system}
-            </span>
-            <span className="text-charcoal">|</span>
             <Link
               href={userHref}
               onClick={() =>
                 trackNavigation(userHref, `${trackingSource}_player`, item.username)
               }
-              className="text-silver-gray hover:text-pure-white truncate inline-flex items-center"
+              className="min-w-0 text-silver-gray hover:text-pure-white truncate inline-flex items-center"
             >
               <UsernameWithBadge
                 username={item.username}
@@ -127,7 +114,7 @@ export function ReplayCard({
               />
             </Link>
             {formattedDate && (
-              <span className="hidden 2xl:inline text-muted-gray">
+              <span className="shrink-0 text-muted-gray whitespace-nowrap">
                 <span className="mx-1 text-charcoal">|</span>
                 {formattedDate}
               </span>
