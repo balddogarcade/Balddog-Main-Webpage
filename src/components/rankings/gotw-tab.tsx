@@ -75,7 +75,13 @@ function getMedalIcon(medalId: string): { icon: string; colorClass: string; labe
   }
 }
 
-export function GotwTab({ locale = "es" }: { locale?: Locale }) {
+export function GotwTab({
+  locale = "es",
+  hideBanner = false,
+}: {
+  locale?: Locale;
+  hideBanner?: boolean;
+}) {
   ensureGameIconsRegistered();
   const isEn = locale === "en";
   const numLocale = isEn ? "en-US" : "es-ES";
@@ -252,13 +258,15 @@ export function GotwTab({ locale = "es" }: { locale?: Locale }) {
 
   return (
     <div className="space-y-6">
-      <GotwBanner
-        isoWeek={week.iso_week}
-        gameSlug={week.game_slug}
-        gameTitle={week.game_title}
-        endsAtIso={week.ends_at}
-        locale={locale}
-      />
+      {!hideBanner && (
+        <GotwBanner
+          isoWeek={week.iso_week}
+          gameSlug={week.game_slug}
+          gameTitle={week.game_title}
+          endsAtIso={week.ends_at}
+          locale={locale}
+        />
+      )}
 
       {/* Weekly Top 10 Leaderboard */}
       <section className="bg-carbon border border-charcoal rounded-none overflow-hidden">

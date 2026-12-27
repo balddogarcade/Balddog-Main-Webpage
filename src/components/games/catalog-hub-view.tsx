@@ -76,7 +76,7 @@ export function CatalogHubView({
 
   return (
     <div className="space-y-6">
-      {activeGotw && mode !== "gotw" && (
+      {activeGotw && (
         <GotwBanner
           isoWeek={activeGotw.iso_week}
           gameSlug={activeGotw.game_slug}
@@ -140,7 +140,7 @@ export function CatalogHubView({
       </div>
 
       {mode === "gotw" ? (
-        <GotwTab locale={locale} />
+        <GotwTab locale={locale} hideBanner />
       ) : mode === "collections" ? (
         <CollectionsDirectoryView locale={locale} />
       ) : mode === "bounties" ? (
