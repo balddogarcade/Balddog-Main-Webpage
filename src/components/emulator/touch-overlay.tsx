@@ -4,7 +4,9 @@ import * as React from "react";
 import { Coins, Play, RotateCw, X } from "lucide-react";
 import { RETRO_BIT } from "@/lib/controls";
 import {
+  computeButtonClusterMask,
   computeEightWayDpadMask,
+  type ButtonHitbox,
   type TouchLayoutConfig,
 } from "@/lib/touch-layout-prefs";
 import { useTranslation } from "@/components/i18n/locale-context";
@@ -109,7 +111,10 @@ interface PillButtonProps {
   onClickAction?: () => void;
 }
 
-function ArcadePillButton({
+const PILL_PRESSED_CLASSES = ["bg-pure-white", "text-pure-black", "border-pure-white"];
+const PILL_IDLE_BASE_CLASSES = ["bg-obsidian/85", "text-pure-white"];
+
+const ArcadePillButton = React.memo(function ArcadePillButton({
   label,
   icon,
   accentClass,
@@ -117,28 +122,47 @@ function ArcadePillButton({
   onPressChange,
   onClickAction,
 }: PillButtonProps) {
-  const [pressed, setPressed] = React.useState(false);
+  const buttonRef = React.useRef<HTMLButtonElement | null>(null);
+  const pressedRef = React.useRef(false);
   const pointerIdRef = React.useRef<number | null>(null);
 
-  const release = () => {
+  const setPressedVisual = React.useCallback(
+    (pressed: boolean) => {
+      const el = buttonRef.current;
+      if (!el) return;
+      if (pressed) {
+        el.classList.remove(...PILL_IDLE_BASE_CLASSES, accentClass);
+        el.classList.add(...PILL_PRESSED_CLASSES);
+      } else {
+        el.classList.remove(...PILL_PRESSED_CLASSES);
+        el.classList.add(...PILL_IDLE_BASE_CLASSES, accentClass);
+      }
+    },
+    [accentClass]
+  );
+
+  const release = React.useCallback(() => {
     if (pointerIdRef.current !== null) {
       pointerIdRef.current = null;
     }
-    if (pressed) {
-      setPressed(false);
+    if (pressedRef.current) {
+      pressedRef.current = false;
+      setPressedVisual(false);
       onPressChange?.(false);
     }
-  };
+  }, [onPressChange, setPressedVisual]);
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onPointerDown={(e) => {
         if (editMode) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
         pointerIdRef.current = e.pointerId;
-        setPressed(true);
+        pressedRef.current = true;
+        setPressedVisual(true);
         vibrateSoft();
         if (onClickAction) {
           onClickAction();
@@ -155,17 +179,13 @@ function ArcadePillButton({
         if (pointerIdRef.current !== e.pointerId) return;
         release();
       }}
-      className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-2xl border-[1.5px] text-[11px] font-mono font-bold uppercase tracking-wide transition-colors select-none ${
-        pressed
-          ? "bg-pure-white text-pure-black border-pure-white"
-          : `bg-obsidian/85 text-pure-white ${accentClass}`
-      }`}
+      className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-2xl border-[1.5px] text-[11px] font-mono font-bold uppercase tracking-wide select-none bg-obsidian/85 text-pure-white ${accentClass}`}
     >
       {icon}
       <span>{label}</span>
     </button>
   );
-}
+});
 
 interface EightWayDpadProps {
   sizePx: number;
@@ -176,7 +196,13 @@ interface EightWayDpadProps {
   onMaskChange: (mask: number) => void;
 }
 
-function ArcadeEightWayDpad({
+const DPAD_KNOB_ACTIVE_CLASSES = [
+  "bg-pure-white",
+  "shadow-[0_0_12px_rgba(255,255,255,0.45)]",
+];
+const DPAD_KNOB_IDLE_CLASSES = ["bg-silver-gray/75"];
+
+const ArcadeEightWayDpad = React.memo(function ArcadeEightWayDpad({
   sizePx,
   editMode,
   offsetX,
@@ -184,11 +210,69 @@ function ArcadeEightWayDpad({
   onDragOffset,
   onMaskChange,
 }: EightWayDpadProps) {
-  const [knob, setKnob] = React.useState({ x: 0, y: 0 });
-  const [active, setActive] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const knobRef = React.useRef<HTMLDivElement | null>(null);
   const pointerIdRef = React.useRef<number | null>(null);
   const dragLastRef = React.useRef<{ x: number; y: number } | null>(null);
   const lastMaskRef = React.useRef(0);
+  const rectCacheRef = React.useRef<{
+    cx: number;
+    cy: number;
+    maxRadius: number;
+  } | null>(null);
+
+  const measureRect = React.useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return null;
+    const next = {
+      cx: rect.left + rect.width / 2,
+      cy: rect.top + rect.height / 2,
+      maxRadius: rect.width / 2,
+    };
+    rectCacheRef.current = next;
+    return next;
+  }, []);
+
+  React.useEffect(() => {
+    rectCacheRef.current = null;
+    const raf = requestAnimationFrame(() => {
+      measureRect();
+    });
+    const invalidate = () => {
+      rectCacheRef.current = null;
+    };
+    window.addEventListener("resize", invalidate);
+    window.addEventListener("orientationchange", invalidate);
+    const orientation = window.screen?.orientation;
+    orientation?.addEventListener?.("change", invalidate);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", invalidate);
+      window.removeEventListener("orientationchange", invalidate);
+      orientation?.removeEventListener?.("change", invalidate);
+    };
+  }, [measureRect, sizePx, offsetX, offsetY, editMode]);
+
+  const setKnobTransform = (x: number, y: number) => {
+    const knobEl = knobRef.current;
+    if (knobEl) {
+      knobEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+  };
+
+  const setKnobActiveVisual = (active: boolean) => {
+    const knobEl = knobRef.current;
+    if (!knobEl) return;
+    if (active) {
+      knobEl.classList.remove(...DPAD_KNOB_IDLE_CLASSES);
+      knobEl.classList.add(...DPAD_KNOB_ACTIVE_CLASSES);
+    } else {
+      knobEl.classList.remove(...DPAD_KNOB_ACTIVE_CLASSES);
+      knobEl.classList.add(...DPAD_KNOB_IDLE_CLASSES);
+    }
+  };
 
   const emitMask = (nextMask: number) => {
     if (lastMaskRef.current !== nextMask) {
@@ -197,21 +281,27 @@ function ArcadeEightWayDpad({
     }
   };
 
-  const updateFromPointer = (clientX: number, clientY: number, rect: DOMRect) => {
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const res = computeEightWayDpadMask(clientX - cx, clientY - cy, rect.width / 2);
-    setKnob({ x: res.knobX, y: res.knobY });
+  const updateFromPointer = (clientX: number, clientY: number) => {
+    const cached = rectCacheRef.current ?? measureRect();
+    if (!cached) return;
+    const res = computeEightWayDpadMask(
+      clientX - cached.cx,
+      clientY - cached.cy,
+      cached.maxRadius
+    );
+    setKnobTransform(res.knobX, res.knobY);
     emitMask(res.mask);
   };
 
   return (
     <div
+      ref={containerRef}
       style={{
         width: sizePx,
         height: sizePx,
         transform: `translate3d(${offsetX}px, ${offsetY}px, 0)`,
         touchAction: "none",
+        contain: "layout style paint",
       }}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -221,12 +311,8 @@ function ArcadeEightWayDpad({
           dragLastRef.current = { x: e.clientX, y: e.clientY };
           return;
         }
-        setActive(true);
-        updateFromPointer(
-          e.clientX,
-          e.clientY,
-          e.currentTarget.getBoundingClientRect()
-        );
+        setKnobActiveVisual(true);
+        updateFromPointer(e.clientX, e.clientY);
       }}
       onPointerMove={(e) => {
         if (pointerIdRef.current !== e.pointerId) return;
@@ -238,27 +324,23 @@ function ArcadeEightWayDpad({
           onDragOffset(dx, dy);
           return;
         }
-        updateFromPointer(
-          e.clientX,
-          e.clientY,
-          e.currentTarget.getBoundingClientRect()
-        );
+        updateFromPointer(e.clientX, e.clientY);
       }}
       onPointerUp={(e) => {
         if (pointerIdRef.current !== e.pointerId) return;
         e.preventDefault();
         pointerIdRef.current = null;
         dragLastRef.current = null;
-        setActive(false);
-        setKnob({ x: 0, y: 0 });
+        setKnobActiveVisual(false);
+        setKnobTransform(0, 0);
         emitMask(0);
       }}
       onPointerCancel={(e) => {
         if (pointerIdRef.current !== e.pointerId) return;
         pointerIdRef.current = null;
         dragLastRef.current = null;
-        setActive(false);
-        setKnob({ x: 0, y: 0 });
+        setKnobActiveVisual(false);
+        setKnobTransform(0, 0);
         emitMask(0);
       }}
       className={`relative rounded-full bg-carbon/80 border-2 flex items-center justify-center select-none ${
@@ -269,18 +351,18 @@ function ArcadeEightWayDpad({
       <div className="pointer-events-none absolute inset-3 rounded-full border border-charcoal/60" />
       {/* Inner Stick / Knob */}
       <div
+        ref={knobRef}
         style={{
           width: sizePx * 0.36,
           height: sizePx * 0.36,
-          transform: `translate3d(${knob.x}px, ${knob.y}px, 0)`,
+          transform: "translate3d(0px, 0px, 0)",
+          willChange: "transform",
         }}
-        className={`pointer-events-none rounded-full transition-colors ${
-          active ? "bg-pure-white shadow-[0_0_12px_rgba(255,255,255,0.45)]" : "bg-silver-gray/75"
-        }`}
+        className="pointer-events-none rounded-full bg-silver-gray/75"
       />
     </div>
   );
-}
+});
 
 const CLUSTER_ROWS: Array<
   Array<{ bit: number; label: string; borderClass: string }>
@@ -299,6 +381,23 @@ const CLUSTER_ROWS: Array<
   ],
 ];
 
+const CLUSTER_BORDER_BY_BIT: Record<number, string> = {
+  [RETRO_BIT.L]: "border-muted-gray",
+  [RETRO_BIT.R]: "border-muted-gray",
+  [RETRO_BIT.Y]: "border-silver-gray",
+  [RETRO_BIT.X]: "border-silver-gray",
+  [RETRO_BIT.B]: "border-pure-white",
+  [RETRO_BIT.A]: "border-pure-white",
+};
+
+const CLUSTER_PRESSED_CLASSES = [
+  "bg-pure-white",
+  "text-pure-black",
+  "border-pure-white",
+  "scale-95",
+];
+const CLUSTER_IDLE_BASE_CLASSES = ["bg-carbon/85", "text-pure-white"];
+
 interface ButtonClusterProps {
   scale: number;
   editMode: boolean;
@@ -308,7 +407,7 @@ interface ButtonClusterProps {
   onMaskChange: (mask: number) => void;
 }
 
-function ArcadeButtonCluster({
+const ArcadeButtonCluster = React.memo(function ArcadeButtonCluster({
   scale,
   editMode,
   offsetX,
@@ -320,32 +419,82 @@ function ArcadeButtonCluster({
   const rowGap = Math.round(10 * scale);
   const colGap = Math.round(12 * scale);
 
-  const [activeMask, setActiveMask] = React.useState(0);
   const activeMaskRef = React.useRef(0);
   const pointersRef = React.useRef<Map<number, { x: number; y: number }>>(new Map());
   const btnRefs = React.useRef<Map<number, HTMLDivElement>>(new Map());
+  const hitboxesRef = React.useRef<ButtonHitbox[]>([]);
   const editPointerIdRef = React.useRef<number | null>(null);
   const dragLastRef = React.useRef<{ x: number; y: number } | null>(null);
 
-  const recomputeMask = React.useCallback(() => {
-    let nextMask = 0;
-    for (const pos of pointersRef.current.values()) {
+  const measureHitboxes = React.useCallback((): ButtonHitbox[] => {
+    const next: ButtonHitbox[] = [];
+    for (const [bit, el] of btnRefs.current.entries()) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      next.push({
+        bit,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        hitR: Math.max(rect.width, rect.height) * 0.62,
+      });
+    }
+    hitboxesRef.current = next;
+    return next;
+  }, []);
+
+  React.useEffect(() => {
+    hitboxesRef.current = [];
+    const raf = requestAnimationFrame(() => {
+      measureHitboxes();
+    });
+    const invalidate = () => {
+      hitboxesRef.current = [];
+    };
+    window.addEventListener("resize", invalidate);
+    window.addEventListener("orientationchange", invalidate);
+    const orientation = window.screen?.orientation;
+    orientation?.addEventListener?.("change", invalidate);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", invalidate);
+      window.removeEventListener("orientationchange", invalidate);
+      orientation?.removeEventListener?.("change", invalidate);
+    };
+  }, [measureHitboxes, scale, offsetX, offsetY, editMode]);
+
+  const applyButtonVisualDelta = React.useCallback(
+    (prevMask: number, nextMask: number) => {
+      const changed = prevMask ^ nextMask;
+      if (changed === 0) return;
       for (const [bit, el] of btnRefs.current.entries()) {
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const hitR = Math.max(rect.width, rect.height) * 0.62;
-        if (Math.hypot(pos.x - cx, pos.y - cy) <= hitR) {
-          nextMask |= 1 << bit;
+        const bitFlag = 1 << bit;
+        if ((changed & bitFlag) === 0) continue;
+        const idleBorder = editMode
+          ? "border-pure-white"
+          : (CLUSTER_BORDER_BY_BIT[bit] ?? "border-pure-white");
+        if ((nextMask & bitFlag) !== 0) {
+          el.classList.remove(...CLUSTER_IDLE_BASE_CLASSES, idleBorder);
+          el.classList.add(...CLUSTER_PRESSED_CLASSES);
+        } else {
+          el.classList.remove(...CLUSTER_PRESSED_CLASSES);
+          el.classList.add(...CLUSTER_IDLE_BASE_CLASSES, idleBorder);
         }
       }
-    }
-    if (activeMaskRef.current !== nextMask) {
+    },
+    [editMode]
+  );
+
+  const recomputeMask = React.useCallback(() => {
+    const hitboxes =
+      hitboxesRef.current.length > 0 ? hitboxesRef.current : measureHitboxes();
+    const nextMask = computeButtonClusterMask(pointersRef.current.values(), hitboxes);
+    const prevMask = activeMaskRef.current;
+    if (prevMask !== nextMask) {
       activeMaskRef.current = nextMask;
-      setActiveMask(nextMask);
+      applyButtonVisualDelta(prevMask, nextMask);
       onMaskChange(nextMask);
     }
-  }, [onMaskChange]);
+  }, [applyButtonVisualDelta, measureHitboxes, onMaskChange]);
 
   return (
     <div
@@ -353,6 +502,7 @@ function ArcadeButtonCluster({
         transform: `translate3d(${offsetX}px, ${offsetY}px, 0)`,
         gap: rowGap,
         touchAction: "none",
+        contain: "layout style paint",
       }}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -408,33 +558,26 @@ function ArcadeButtonCluster({
     >
       {CLUSTER_ROWS.map((row, rowIdx) => (
         <div key={rowIdx} className="flex items-center" style={{ gap: colGap }}>
-          {row.map((btn) => {
-            const isPressed = (activeMask & (1 << btn.bit)) !== 0;
-            return (
-              <div
-                key={btn.label}
-                ref={(el) => {
-                  if (el) btnRefs.current.set(btn.bit, el);
-                  else btnRefs.current.delete(btn.bit);
-                }}
-                style={{ width: btnSize, height: btnSize }}
-                className={`rounded-full border-[1.5px] flex items-center justify-center font-display font-extrabold text-[15px] transition-colors pointer-events-none ${
-                  isPressed
-                    ? "bg-pure-white text-pure-black border-pure-white scale-95"
-                    : `bg-carbon/85 text-pure-white ${
-                        editMode ? "border-pure-white" : btn.borderClass
-                      }`
-                }`}
-              >
-                {btn.label}
-              </div>
-            );
-          })}
+          {row.map((btn) => (
+            <div
+              key={btn.label}
+              ref={(el) => {
+                if (el) btnRefs.current.set(btn.bit, el);
+                else btnRefs.current.delete(btn.bit);
+              }}
+              style={{ width: btnSize, height: btnSize }}
+              className={`rounded-full border-[1.5px] flex items-center justify-center font-display font-extrabold text-[15px] pointer-events-none bg-carbon/85 text-pure-white ${
+                editMode ? "border-pure-white" : btn.borderClass
+              }`}
+            >
+              {btn.label}
+            </div>
+          ))}
         </div>
       ))}
     </div>
   );
-}
+});
 
 export interface TouchOverlayProps {
   visible: boolean;
@@ -451,7 +594,7 @@ export interface TouchOverlayProps {
   onFinishEditLayout: () => void;
 }
 
-export function TouchOverlay({
+export const TouchOverlay = React.memo(function TouchOverlay({
   visible,
   isLandscape,
   config,
@@ -469,6 +612,10 @@ export function TouchOverlay({
   const dpadMaskRef = React.useRef(0);
   const clusterMaskRef = React.useRef(0);
   const pillMaskRef = React.useRef(0);
+  const configRef = React.useRef(config);
+  React.useEffect(() => {
+    configRef.current = config;
+  }, [config]);
 
   const emitCombined = React.useCallback(() => {
     onMaskChange(dpadMaskRef.current | clusterMaskRef.current | pillMaskRef.current);
@@ -506,6 +653,30 @@ export function TouchOverlay({
       }
     },
     [emitCombined]
+  );
+
+  const handleDpadDragOffset = React.useCallback(
+    (dx: number, dy: number) => {
+      const cur = configRef.current;
+      onConfigChange({
+        ...cur,
+        dpadOffsetX: cur.dpadOffsetX + dx,
+        dpadOffsetY: cur.dpadOffsetY + dy,
+      });
+    },
+    [onConfigChange]
+  );
+
+  const handleButtonsDragOffset = React.useCallback(
+    (dx: number, dy: number) => {
+      const cur = configRef.current;
+      onConfigChange({
+        ...cur,
+        buttonsOffsetX: cur.buttonsOffsetX + dx,
+        buttonsOffsetY: cur.buttonsOffsetY + dy,
+      });
+    },
+    [onConfigChange]
   );
 
   if (!visible) return null;
@@ -569,13 +740,7 @@ export function TouchOverlay({
             editMode={editMode}
             offsetX={config.dpadOffsetX}
             offsetY={config.dpadOffsetY}
-            onDragOffset={(dx, dy) =>
-              onConfigChange({
-                ...config,
-                dpadOffsetX: config.dpadOffsetX + dx,
-                dpadOffsetY: config.dpadOffsetY + dy,
-              })
-            }
+            onDragOffset={handleDpadDragOffset}
             onMaskChange={handleDpadMask}
           />
         </div>
@@ -586,17 +751,11 @@ export function TouchOverlay({
             editMode={editMode}
             offsetX={config.buttonsOffsetX}
             offsetY={config.buttonsOffsetY}
-            onDragOffset={(dx, dy) =>
-              onConfigChange({
-                ...config,
-                buttonsOffsetX: config.buttonsOffsetX + dx,
-                buttonsOffsetY: config.buttonsOffsetY + dy,
-              })
-            }
+            onDragOffset={handleButtonsDragOffset}
             onMaskChange={handleClusterMask}
           />
         </div>
       </div>
     </div>
   );
-}
+});
