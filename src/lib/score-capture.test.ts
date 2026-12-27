@@ -274,5 +274,29 @@ describe("score-capture", () => {
       }),
       true
     );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        frameCount: 960,
+        gameSlug: "biomtoy",
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      false
+    );
+    assert.equal(
+      canStartCoinPulse({
+        pendingCoinFrames: 0,
+        awaitingCoinProbe: false,
+        frameCount: 1020,
+        gameSlug: "biomtoy",
+        hasLboard: true,
+        is1ccDisqualified: false,
+        creditsUsed: 0,
+      }),
+      true
+    );
   });
 });

@@ -420,6 +420,7 @@ export function LiveGamePlayerModal({
         pendingCoinFrames: pendingCoinFramesRef.current,
         awaitingCoinProbe: awaitingCoinProbeRef.current,
         frameCount: frameCountRef.current,
+        gameSlug: game.slug,
         hasLboard,
         is1ccDisqualified: is1ccDisqualifiedRef.current,
         creditsUsed: creditsUsedRef.current,
@@ -428,7 +429,7 @@ export function LiveGamePlayerModal({
       return;
     }
     pendingCoinFramesRef.current = 3;
-  }, [hasLboard, triggerReplayExportAndSubmit]);
+  }, [game.slug, hasLboard, triggerReplayExportAndSubmit]);
 
   const handleStartRequest = React.useCallback(() => {
     if (pendingStartFramesRef.current > 0) return;
@@ -765,6 +766,7 @@ export function LiveGamePlayerModal({
                     pendingCoinFrames: pendingCoinFramesRef.current,
                     awaitingCoinProbe: awaitingCoinProbeRef.current,
                     frameCount: frameCountRef.current,
+                    gameSlug: game.slug,
                     hasLboard,
                     is1ccDisqualified: is1ccDisqualifiedRef.current,
                     creditsUsed: creditsUsedRef.current,

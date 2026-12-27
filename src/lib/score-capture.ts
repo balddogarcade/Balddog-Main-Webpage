@@ -112,10 +112,26 @@ export function shouldInterceptExtraCoin({
 
 export const MIN_BOOT_FRAMES_FOR_COIN = 240;
 
+/**
+ * Per-game minimum boot frames before coin inputs are accepted.
+ * Games with long hardware POST/title initialization (e.g. Gaelco's biomtoy)
+ * can mutate unrelated RAM bytes on coin-port reads before the credit handler
+ * is ready, causing false-positive CoinProbe acceptance.
+ */
+export const GAME_MIN_BOOT_FRAMES: Record<string, number> = {
+  biomtoy: 1020,
+};
+
+export function getMinBootFramesForCoin(gameSlug?: string): number {
+  if (!gameSlug) return MIN_BOOT_FRAMES_FOR_COIN;
+  return GAME_MIN_BOOT_FRAMES[gameSlug] ?? MIN_BOOT_FRAMES_FOR_COIN;
+}
+
 export interface CoinPulseGuardInput extends ExtraCoinGuardInput {
   pendingCoinFrames: number;
   awaitingCoinProbe: boolean;
   frameCount?: number;
+  gameSlug?: string;
 }
 
 /**
@@ -126,11 +142,15 @@ export function canStartCoinPulse({
   pendingCoinFrames,
   awaitingCoinProbe,
   frameCount,
+  gameSlug,
   hasLboard,
   is1ccDisqualified,
   creditsUsed,
 }: CoinPulseGuardInput): boolean {
-  if (typeof frameCount === "number" && frameCount < MIN_BOOT_FRAMES_FOR_COIN) {
+  if (
+    typeof frameCount === "number" &&
+    frameCount < getMinBootFramesForCoin(gameSlug)
+  ) {
     return false;
   }
   if (shouldInterceptExtraCoin({ hasLboard, is1ccDisqualified, creditsUsed })) {
