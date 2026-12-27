@@ -278,7 +278,6 @@ export function Navbar({ transparentOnTop = false }: NavbarProps) {
           {!isLoading && user && (
             <NavbarPointsBadge userId={user.id} locale={locale} compact />
           )}
-          <RouletteNavTrigger locale={locale} />
           {!isLoading && user ? (
             <>
               <LiveNotificationBell userId={user.id} locale={locale} />
